@@ -5,7 +5,10 @@ document.addEventListener('DOMContentLoaded', function() {
 
     if (hamburger) {
         hamburger.addEventListener('click', function() {
-            navMenu.classList.toggle('active');
+            const isExpanded = navMenu.classList.toggle('active');
+            
+            // Update aria-expanded attribute
+            this.setAttribute('aria-expanded', isExpanded);
             
             // Animate hamburger icon
             this.classList.toggle('active');
