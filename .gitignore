@@ -1,0 +1,25 @@
+# Python
+__pycache__/
+*.py[cod]
+*.so
+*.egg
+*.egg-info/
+.eggs/
+*.pytest_cache/
+
+# Virtual env
+venv/
+.env
+.env.*
+
+# Streamlit uploads and local data
+uploads/
+data/
+
+# OS
+.DS_Store
+thumbs.db
+
+# Editor
+.vscode/
+.idea/
