@@ -20,6 +20,7 @@ document.addEventListener('DOMContentLoaded', function() {
             link.addEventListener('click', () => {
                 navMenu.classList.remove('active');
                 hamburger.classList.remove('active');
+                hamburger.setAttribute('aria-expanded', 'false');
             });
         });
     }
@@ -86,16 +87,17 @@ document.addEventListener('DOMContentLoaded', function() {
 
 // Helper function to show form messages
 function showFormMessage(message, type) {
+    const SUCCESS_MESSAGE_TIMEOUT = 5000;
     const formMessage = document.getElementById('formMessage');
     if (formMessage) {
         formMessage.textContent = message;
         formMessage.className = 'form-message ' + type;
         
-        // Auto-hide success message after 5 seconds
+        // Auto-hide success message after timeout
         if (type === 'success') {
             setTimeout(() => {
                 formMessage.style.display = 'none';
-            }, 5000);
+            }, SUCCESS_MESSAGE_TIMEOUT);
         }
     }
 }
