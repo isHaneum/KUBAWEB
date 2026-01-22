@@ -20,22 +20,37 @@ def init_files():
     os.makedirs("/home/gksdm/kubaweb/data", exist_ok=True)
     
     if not os.path.exists(FILES["activity"]):
-        pd.DataFrame(columns=["이름", "조", "날짜", "유형", "내용", "사진"]).to_csv(
+        pd.DataFrame(columns=["이름", "조", "날짜", "유형", "내용", "사진", "승인 상태"]).to_csv(
             FILES["activity"], index=False
         )
     if not os.path.exists(FILES["schedule"]):
-        pd.DataFrame(columns=["일정명", "시작일", "종료일", "필참여부", "시작시간", "지각마감"]).to_csv(FILES["schedule"], index=False)
+        pd.DataFrame(columns=["일정명", "시작일", "종료일", "필참 여부", "시작 시간", "지각 마감"]).to_csv(FILES["schedule"], index=False)
     if not os.path.exists(FILES["votes"]):
         pd.DataFrame(
-            columns=["vote_id", "조", "제목", "날짜옵션", "마감일", "생성자", "생성일", "복수선택"]
+            columns=[
+                "vote_id", "조", "제목", "설명", "날짜옵션", "마감일",
+                "생성자", "생성일", "복수선택", "상태", "확정일"
+            ]
         ).to_csv(FILES["votes"], index=False)
     if not os.path.exists(FILES["vote_responses"]):
         pd.DataFrame(columns=["vote_id", "이름", "선택날짜", "투표일"]).to_csv(
             FILES["vote_responses"], index=False
         )
+    if not os.path.exists(FILES["vote_attendance"]):
+        pd.DataFrame(columns=["vote_id", "이름", "참여여부", "응답일"]).to_csv(
+            FILES["vote_attendance"], index=False
+        )
     if not os.path.exists(FILES["attendance"]):
         pd.DataFrame(columns=["일정명", "날짜", "이름", "조", "체크시간", "상태"]).to_csv(
             FILES["attendance"], index=False
+        )
+    if not os.path.exists(FILES["notices"]):
+        pd.DataFrame(columns=["제목", "내용", "중요", "작성자", "작성일"]).to_csv(
+            FILES["notices"], index=False
+        )
+    if not os.path.exists(FILES["notice_reactions"]):
+        pd.DataFrame(columns=["notice_id", "user", "like", "heart", "check"]).to_csv(
+            FILES["notice_reactions"], index=False
         )
 
 
@@ -79,7 +94,7 @@ def load_members(member_type="korean"):
 
 def search_members(query, member_type="all"):
     """
-    쿼리로 멤버를 검색합니다.
+    쿼리로 멤버 검색
     query: 검색어
     member_type: "korean", "foreign", "all"
     """

@@ -5,6 +5,7 @@ KUBA 캘린더 렌더링 유틸리티
 import streamlit as st
 import calendar
 from datetime import datetime
+import re
 from config import HOLIDAYS
 
 
@@ -84,34 +85,44 @@ def render_calendar(year, month, user_data_map, schedule_map):
                 today_mark = " today-mark" if is_today else ""
                 html += f"<span class='date-num {num_class}{today_mark}'>{day}</span>"
                 
+                # 공휴일 표시 - 공식행사 스타일 적용
                 if holiday_name:
-                    html += f"<span class='holiday-label'>{holiday_name}</span>"
+                    long_class = " long" if len(holiday_name) > 5 else ""
+                    html += f"<span class='schedule-label holiday{long_class}'>{holiday_name}</span>"
                 
-                # 공식 일정명 표시
+                # 공식 일정명 표시 — 이름만 간결하게 표시 (괄호/추가설명 제거)
                 if date_str in schedule_map:
                     sch_name = schedule_map[date_str]
-                    html += f"<span class='schedule-label'>{sch_name}</span>"
+                    # 괄호로 표기된 날짜/추가설명 제거: e.g. "조원 OT(2.20)" -> "조원 OT"
+                    simple = re.sub(r"\s*\(.*?\)\s*", "", str(sch_name)).strip()
+                    # 긴 텍스트면 long 클래스 추가
+                    long_class = " long" if len(simple) > 5 else ""
+                    html += f"<span class='schedule-label official{long_class}'>{simple}</span>"
                 
+                # 사용자 활동 표시 - 공식행사 스타일로
                 if date_str in user_data_map:
-                    html += "<div style='margin-top:3px;'>"
                     acts = user_data_map[date_str]
                     types_shown = set()
                     for a in acts:
                         t = a['유형']
                         if t not in types_shown:
-                            dot_class = ""
+                            label_class = ""
+                            label_text = ""
                             if t == "밥조":
-                                dot_class = "dot-bobjo"
+                                label_class = "activity-bobjo"
+                                label_text = "밥조"
                             elif t == "미션":
-                                dot_class = "dot-mission"
+                                label_class = "activity-mission"
+                                label_text = "미션"
                             elif t == "랭익":
-                                dot_class = "dot-langex"
+                                label_class = "activity-langex"
+                                label_text = "랭익"
                             elif t == "주말 조모임":
-                                dot_class = "dot-weekend"
-                            if dot_class:
-                                html += f"<span class='activity-dot {dot_class}'></span>"
+                                label_class = "activity-weekend"
+                                label_text = "주말"
+                            if label_class:
+                                html += f"<span class='schedule-label {label_class}'>{label_text}</span>"
                             types_shown.add(t)
-                    html += "</div>"
                 
                 html += "</td>"
         html += "</tr>"

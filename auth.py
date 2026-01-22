@@ -1,8 +1,134 @@
 """
-KUBA 캘린더 인증 관리
-로그인/로그아웃 및 세션 관리 기능
+KUBA 46기 캘린더 인증 관리
+비밀번호 해싱 기반 보안 로그인 시스템
 """
 import streamlit as st
+import hashlib
+import os
+import pandas as pd
+
+
+# 사용자 데이터 파일 경로
+USERS_FILE = "/home/gksdm/kubaweb/data/users.csv"
+ADMIN_NAME = "유한음"
+ADMIN_GROUP = "Admin"
+DEFAULT_ADMIN_PASSWORD = "admin123"
+LEADER_JOIN_CODE = "46kuba!"
+
+
+def hash_password(password: str, salt: str = None) -> tuple:
+    """비밀번호를 해싱합니다."""
+    if salt is None:
+        salt = os.urandom(16).hex()
+    
+    hash_obj = hashlib.pbkdf2_hmac(
+        'sha256',
+        password.encode('utf-8'),
+        salt.encode('utf-8'),
+        100000
+    )
+    return hash_obj.hex(), salt
+
+
+def verify_password(password: str, hashed: str, salt: str) -> bool:
+    """비밀번호를 검증합니다."""
+    new_hash, _ = hash_password(password, salt)
+    return new_hash == hashed
+
+
+def init_users_file():
+    """사용자 파일을 초기화합니다."""
+    os.makedirs("/home/gksdm/kubaweb/data", exist_ok=True)
+    
+    if not os.path.exists(USERS_FILE):
+        df = pd.DataFrame(columns=["이름", "조", "역할", "비밀번호해시", "솔트", "생성일"])
+        df.to_csv(USERS_FILE, index=False)
+    
+    # 관리자 계정 보장
+    try:
+        df = pd.read_csv(USERS_FILE)
+    except Exception:
+        df = pd.DataFrame(columns=["이름", "조", "역할", "비밀번호해시", "솔트", "생성일"])
+    
+    admin_exists = len(df[(df["이름"] == ADMIN_NAME) & (df["조"] == ADMIN_GROUP)]) > 0
+    if not admin_exists:
+        admin_hash, admin_salt = hash_password(DEFAULT_ADMIN_PASSWORD)
+        admin_df = pd.DataFrame([{
+            "이름": ADMIN_NAME,
+            "조": ADMIN_GROUP,
+            "역할": "admin",
+            "비밀번호해시": admin_hash,
+            "솔트": admin_salt,
+            "생성일": pd.Timestamp.now().strftime("%Y-%m-%d")
+        }])
+        df = pd.concat([df, admin_df], ignore_index=True)
+        df.to_csv(USERS_FILE, index=False)
+
+
+def load_users() -> pd.DataFrame:
+    """사용자 목록을 로드합니다."""
+    init_users_file()
+    try:
+        return pd.read_csv(USERS_FILE)
+    except:
+        return pd.DataFrame(columns=["이름", "조", "역할", "비밀번호해시", "솔트", "생성일"])
+
+
+def save_users(df: pd.DataFrame):
+    """사용자 목록을 저장합니다."""
+    df.to_csv(USERS_FILE, index=False)
+
+
+def register_user(name: str, group: str, role: str, password: str) -> tuple:
+    """새 사용자를 등록합니다."""
+    df = load_users()
+    
+    # 중복 확인
+    if len(df[(df["이름"] == name) & (df["조"] == group)]) > 0:
+        return False, "이미 등록된 사용자입니다."
+    
+    # 비밀번호 해싱
+    pw_hash, salt = hash_password(password)
+    
+    # 새 사용자 추가
+    new_user = pd.DataFrame([{
+        "이름": name,
+        "조": group,
+        "역할": role,
+        "비밀번호해시": pw_hash,
+        "솔트": salt,
+        "생성일": pd.Timestamp.now().strftime("%Y-%m-%d")
+    }])
+    
+    df = pd.concat([df, new_user], ignore_index=True)
+    save_users(df)
+    
+    return True, "등록이 완료되었습니다."
+
+
+def authenticate_user(name: str, group: str, password: str) -> tuple:
+    """사용자를 인증합니다."""
+    df = load_users()
+    
+    # 사용자 찾기
+    user = df[(df["이름"] == name) & (df["조"] == group)]
+    
+    if len(user) == 0:
+        return False, None, "등록되지 않은 사용자입니다."
+    
+    user = user.iloc[0]
+    
+    # 비밀번호 검증
+    if verify_password(password, user["비밀번호해시"], user["솔트"]):
+        return True, user["역할"], "로그인 성공"
+    else:
+        return False, None, "비밀번호가 일치하지 않습니다."
+
+
+def get_group_members(group: str) -> pd.DataFrame:
+    """특정 조의 조원 목록을 반환합니다 (조장용)."""
+    df = load_users()
+    return df[df["조"] == group][["이름", "역할", "생성일"]]
 
 
 def init_session():
@@ -24,6 +150,9 @@ def init_session():
     
     if 'selected_group' not in st.session_state:
         st.session_state['selected_group'] = None
+    
+    if 'login_mode' not in st.session_state:
+        st.session_state['login_mode'] = 'login'  # 'login' or 'register'
 
 
 def logout():
@@ -32,112 +161,161 @@ def logout():
     st.session_state['user_group'] = None
     st.session_state['user_role'] = None
     st.session_state['selected_group'] = None
+    st.session_state['login_mode'] = 'login'
     st.query_params.clear()
     st.rerun()
 
 
 def render_login_page():
-    """로그인 화면을 렌더링합니다."""
-    st.markdown("<div class='login-title'>KUBA</div>", unsafe_allow_html=True)
+    """로그인/회원가입 화면을 렌더링합니다."""
+    st.markdown("<div class='login-title'>KUBA CALENDAR</div>", unsafe_allow_html=True)
     st.markdown("<div class='login-subtitle'>KOREA UNIVERSITY BUDDY ASSISTANT</div>", unsafe_allow_html=True)
     
-    # 이름 입력
-    name_input = st.text_input("이름", placeholder="예: 홍길동", label_visibility="visible")
+    # 로그인/회원가입 모드 전환 - 세로 배치로 오버플로 방지
+    mode = st.session_state.get('login_mode', 'login')
     
-    st.markdown("<p style='font-weight:600; margin:15px 0 10px 0;'>소속 조</p>", unsafe_allow_html=True)
+    if st.button("로그인", use_container_width=True, 
+                type="primary" if mode == 'login' else "secondary", key="btn_login_mode"):
+        st.session_state['login_mode'] = 'login'
+        st.rerun()
     
+    if st.button("회원가입", use_container_width=True,
+                type="primary" if mode == 'register' else "secondary", key="btn_register_mode"):
+        st.session_state['login_mode'] = 'register'
+        st.rerun()
+    
+    st.markdown("<div style='height: 16px;'></div>", unsafe_allow_html=True)
+    
+    if mode == 'login':
+        render_login_form()
+    else:
+        render_register_form()
+
+
+def render_login_form():
+    """로그인 폼을 렌더링합니다."""
+    name_input = st.text_input("이름", placeholder="이름을 입력하세요", key="login_name")
+    
+    # 조 선택 - 7개 버튼 (탭 스타일)
+    group_options = ["1조", "2조", "3조", "4조", "5조", "6조", "7조"]
     sel_group = st.session_state.get('selected_group')
+    default_idx = group_options.index(sel_group) if sel_group in group_options else 0
     
-    # 조 선택 버튼 - HTML 버튼 사용 (모바일에서도 레이아웃 유지)
-    group_btns_html = """
-    <style>
-    .group-btn-container {
-        display: flex !important;
-        flex-direction: row !important;
-        gap: 8px;
-        margin-bottom: 8px;
-    }
-    .group-btn-container-center {
-        display: flex !important;
-        flex-direction: row !important;
-        gap: 8px;
-        justify-content: center;
-    }
-    .group-btn {
-        flex: 1;
-        max-width: 25%;
-        padding: 12px 8px;
-        text-align: center;
-        border-radius: 8px;
-        font-weight: 600;
-        cursor: pointer;
-        border: 1px solid #dee2e6;
-        background: #ffffff;
-        color: #333333;
-    }
-    .group-btn-selected {
-        background: #881c1c !important;
-        color: #ffffff !important;
-        border: none !important;
-    }
-    </style>
-    """
-    st.markdown(group_btns_html, unsafe_allow_html=True)
+    st.markdown("<div class='segmented-tabs segmented-tabs--seven'>", unsafe_allow_html=True)
+    selected = st.radio(
+        "소속 조 선택",
+        group_options,
+        index=default_idx,
+        horizontal=True,
+        key="login_group_select",
+        label_visibility="collapsed"
+    )
+    st.markdown("</div>", unsafe_allow_html=True)
     
-    # 1행: 1~4조 버튼
-    cols1 = st.columns(4)
-    for i, col in enumerate(cols1, 1):
-        with col:
-            grp = f"{i}조"
-            btn_type = "primary" if sel_group == grp else "secondary"
-            if st.button(grp, key=f"grp_btn_{i}", use_container_width=True, type=btn_type):
-                st.session_state['selected_group'] = grp
-                st.rerun()
-    
-    # 2행: 5~7조 버튼 (중앙 정렬)
-    cols2 = st.columns([0.5, 1, 1, 1, 0.5])
-    for i, col in enumerate([cols2[1], cols2[2], cols2[3]], 5):
-        with col:
-            grp = f"{i}조"
-            btn_type = "primary" if sel_group == grp else "secondary"
-            if st.button(grp, key=f"grp_btn_{i}", use_container_width=True, type=btn_type):
-                st.session_state['selected_group'] = grp
-                st.rerun()
-    
-    st.markdown("<div style='margin-top:20px;'></div>", unsafe_allow_html=True)
+    if selected != sel_group:
+        st.session_state['selected_group'] = selected
+    sel_group = selected
     
     # 관리자 로그인
-    if name_input.lower() == "admin":
+    if name_input.strip() == ADMIN_NAME:
+        st.markdown("<div style='height: 8px;'></div>", unsafe_allow_html=True)
         if st.button("관리자 로그인", type="primary", use_container_width=True):
-            st.session_state['user_name'] = "admin"
-            st.session_state['user_group'] = "Admin"
+            st.session_state['user_name'] = ADMIN_NAME
+            st.session_state['user_group'] = ADMIN_GROUP
             st.session_state['user_role'] = "admin"
-            st.query_params["user"] = "admin"
-            st.query_params["group"] = "Admin"
+            st.query_params["user"] = ADMIN_NAME
+            st.query_params["group"] = ADMIN_GROUP
             st.query_params["role"] = "admin"
             st.rerun()
     
-    # 일반/조장 로그인
+    # 일반 로그인
     elif sel_group and name_input.strip():
-        role = "leader" if ("조장" in name_input or "부장" in name_input) else "member"
-        role_text = "조장" if role == "leader" else "조원"
+        st.markdown("<div style='height: 8px;'></div>", unsafe_allow_html=True)
+        password = st.text_input("비밀번호", type="password", key="login_pw")
         
-        st.markdown(f"<p style='text-align:center; color:#881c1c; font-weight:500;'>{name_input}님 - {sel_group} - {role_text}</p>", unsafe_allow_html=True)
-        
-        if st.button("로그인", type="primary", use_container_width=True):
-            st.session_state['user_name'] = name_input
-            st.session_state['user_group'] = sel_group
-            st.session_state['user_role'] = role
-            st.query_params["user"] = name_input
-            st.query_params["group"] = sel_group
-            st.query_params["role"] = role
-            st.rerun()
+        if st.button("로그인", type="primary", use_container_width=True, key="login_submit"):
+            success, role, msg = authenticate_user(name_input, sel_group, password)
+            if success:
+                st.session_state['user_name'] = name_input
+                st.session_state['user_group'] = sel_group
+                st.session_state['user_role'] = role
+                st.query_params["user"] = name_input
+                st.query_params["group"] = sel_group
+                st.query_params["role"] = role
+                st.rerun()
+            else:
+                if "등록되지 않은" in msg:
+                    st.error("가입 완료되지 않은 사용자입니다. 회원가입을 진행해주세요.")
+                else:
+                    st.error(msg)
     
     elif sel_group and not name_input.strip():
-        st.markdown("<p style='text-align:center; color:#e67700;'>이름을 입력해주세요</p>", unsafe_allow_html=True)
-    
+        st.info("이름을 입력해주세요")
     elif name_input.strip() and not sel_group:
-        st.markdown("<p style='text-align:center; color:#e67700;'>소속 조를 선택해주세요</p>", unsafe_allow_html=True)
+        st.info("소속 조를 선택해주세요")
+
+
+def render_register_form():
+    """회원가입 폼을 렌더링합니다."""
+    st.markdown("<div class='section-title'>회원가입</div>", unsafe_allow_html=True)
+    name_input = st.text_input("이름", placeholder="이름을 입력하세요", key="reg_name")
+    
+    # 조 선택 - 7개 버튼 (탭 스타일)
+    group_options = ["1조", "2조", "3조", "4조", "5조", "6조", "7조"]
+    sel_group = st.session_state.get('selected_group')
+    default_idx = group_options.index(sel_group) if sel_group in group_options else 0
+    
+    st.markdown("<div class='segmented-tabs segmented-tabs--seven'>", unsafe_allow_html=True)
+    selected = st.radio(
+        "소속 조 선택",
+        group_options,
+        index=default_idx,
+        horizontal=True,
+        key="register_group_select",
+        label_visibility="collapsed"
+    )
+    st.markdown("</div>", unsafe_allow_html=True)
+    
+    if selected != sel_group:
+        st.session_state['selected_group'] = selected
+    sel_group = selected
+    
+    if sel_group and name_input.strip():
+        st.markdown("<div style='height: 8px;'></div>", unsafe_allow_html=True)
+        
+        st.markdown("<div class='segmented-tabs'>", unsafe_allow_html=True)
+        role_option = st.radio("역할", ["조원", "조장/부장"], horizontal=True, key="reg_role", label_visibility="collapsed")
+        st.markdown("</div>", unsafe_allow_html=True)
+        role = "leader" if role_option == "조장/부장" else "member"
+
+        join_code = ""
+        if role == "leader":
+            join_code = st.text_input("조장/부장 가입 코드", type="password", key="reg_leader_code")
+        
+        password = st.text_input("비밀번호", type="password", key="reg_pw", 
+                                 help="4자리 이상 입력하세요")
+        password_confirm = st.text_input("비밀번호 확인", type="password", key="reg_pw_confirm")
+        
+        if st.button("회원가입", type="primary", use_container_width=True, key="reg_submit"):
+            if len(password) < 4:
+                st.error("비밀번호는 4자리 이상이어야 합니다.")
+            elif password != password_confirm:
+                st.error("비밀번호가 일치하지 않습니다.")
+            elif role == "leader" and join_code != LEADER_JOIN_CODE:
+                st.error("조장/부장 가입 코드가 올바르지 않습니다.")
+            else:
+                success, msg = register_user(name_input, sel_group, role, password)
+                if success:
+                    st.success(msg + " 로그인해주세요.")
+                    st.session_state['login_mode'] = 'login'
+                    st.rerun()
+                else:
+                    st.error(msg)
+    
+    elif sel_group and not name_input.strip():
+        st.info("이름을 입력해주세요")
+    elif name_input.strip() and not sel_group:
+        st.info("소속 조를 선택해주세요")
 
 
 def is_logged_in():
