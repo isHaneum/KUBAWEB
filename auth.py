@@ -216,6 +216,11 @@ def render_login_form():
         st.session_state['selected_group'] = selected
     sel_group = selected
     
+    # 이름이 입력되지 않은 경우 - 먼저 체크
+    if not name_input.strip():
+        st.info("이름을 입력해주세요")
+        return
+    
     # 관리자 로그인
     if name_input.strip() == ADMIN_NAME:
         st.markdown("<div style='height: 8px;'></div>", unsafe_allow_html=True)
@@ -227,32 +232,27 @@ def render_login_form():
             st.query_params["group"] = ADMIN_GROUP
             st.query_params["role"] = "admin"
             st.rerun()
+        return
     
-    # 일반 로그인
-    elif sel_group and name_input.strip():
-        st.markdown("<div style='height: 8px;'></div>", unsafe_allow_html=True)
-        password = st.text_input("비밀번호", type="password", key="login_pw")
-        
-        if st.button("로그인", type="primary", use_container_width=True, key="login_submit"):
-            success, role, msg = authenticate_user(name_input, sel_group, password)
-            if success:
-                st.session_state['user_name'] = name_input
-                st.session_state['user_group'] = sel_group
-                st.session_state['user_role'] = role
-                st.query_params["user"] = name_input
-                st.query_params["group"] = sel_group
-                st.query_params["role"] = role
-                st.rerun()
+    # 일반 로그인 - 이름과 조가 모두 있는 경우
+    st.markdown("<div style='height: 8px;'></div>", unsafe_allow_html=True)
+    password = st.text_input("비밀번호", type="password", key="login_pw")
+    
+    if st.button("로그인", type="primary", use_container_width=True, key="login_submit"):
+        success, role, msg = authenticate_user(name_input, sel_group, password)
+        if success:
+            st.session_state['user_name'] = name_input
+            st.session_state['user_group'] = sel_group
+            st.session_state['user_role'] = role
+            st.query_params["user"] = name_input
+            st.query_params["group"] = sel_group
+            st.query_params["role"] = role
+            st.rerun()
+        else:
+            if "등록되지 않은" in msg:
+                st.error("가입 완료되지 않은 사용자입니다. 회원가입을 진행해주세요.")
             else:
-                if "등록되지 않은" in msg:
-                    st.error("가입 완료되지 않은 사용자입니다. 회원가입을 진행해주세요.")
-                else:
-                    st.error(msg)
-    
-    elif sel_group and not name_input.strip():
-        st.info("이름을 입력해주세요")
-    elif name_input.strip() and not sel_group:
-        st.info("소속 조를 선택해주세요")
+                st.error(msg)
 
 
 def render_register_form():
@@ -280,42 +280,42 @@ def render_register_form():
         st.session_state['selected_group'] = selected
     sel_group = selected
     
-    if sel_group and name_input.strip():
-        st.markdown("<div style='height: 8px;'></div>", unsafe_allow_html=True)
-        
-        st.markdown("<div class='segmented-tabs'>", unsafe_allow_html=True)
-        role_option = st.radio("역할", ["조원", "조장/부장"], horizontal=True, key="reg_role", label_visibility="collapsed")
-        st.markdown("</div>", unsafe_allow_html=True)
-        role = "leader" if role_option == "조장/부장" else "member"
-
-        join_code = ""
-        if role == "leader":
-            join_code = st.text_input("조장/부장 가입 코드", type="password", key="reg_leader_code")
-        
-        password = st.text_input("비밀번호", type="password", key="reg_pw", 
-                                 help="4자리 이상 입력하세요")
-        password_confirm = st.text_input("비밀번호 확인", type="password", key="reg_pw_confirm")
-        
-        if st.button("회원가입", type="primary", use_container_width=True, key="reg_submit"):
-            if len(password) < 4:
-                st.error("비밀번호는 4자리 이상이어야 합니다.")
-            elif password != password_confirm:
-                st.error("비밀번호가 일치하지 않습니다.")
-            elif role == "leader" and join_code != LEADER_JOIN_CODE:
-                st.error("조장/부장 가입 코드가 올바르지 않습니다.")
-            else:
-                success, msg = register_user(name_input, sel_group, role, password)
-                if success:
-                    st.success(msg + " 로그인해주세요.")
-                    st.session_state['login_mode'] = 'login'
-                    st.rerun()
-                else:
-                    st.error(msg)
-    
-    elif sel_group and not name_input.strip():
+    # 이름이 입력되지 않은 경우 - 먼저 체크
+    if not name_input.strip():
         st.info("이름을 입력해주세요")
-    elif name_input.strip() and not sel_group:
-        st.info("소속 조를 선택해주세요")
+        return
+    
+    # 이름과 조가 모두 있는 경우 - 나머지 폼 표시
+    st.markdown("<div style='height: 8px;'></div>", unsafe_allow_html=True)
+    
+    st.markdown("<div class='segmented-tabs'>", unsafe_allow_html=True)
+    role_option = st.radio("역할", ["조원", "조장/부장"], horizontal=True, key="reg_role", label_visibility="collapsed")
+    st.markdown("</div>", unsafe_allow_html=True)
+    role = "leader" if role_option == "조장/부장" else "member"
+
+    join_code = ""
+    if role == "leader":
+        join_code = st.text_input("조장/부장 가입 코드", type="password", key="reg_leader_code")
+    
+    password = st.text_input("비밀번호", type="password", key="reg_pw", 
+                             help="4자리 이상 입력하세요")
+    password_confirm = st.text_input("비밀번호 확인", type="password", key="reg_pw_confirm")
+    
+    if st.button("회원가입", type="primary", use_container_width=True, key="reg_submit"):
+        if len(password) < 4:
+            st.error("비밀번호는 4자리 이상이어야 합니다.")
+        elif password != password_confirm:
+            st.error("비밀번호가 일치하지 않습니다.")
+        elif role == "leader" and join_code != LEADER_JOIN_CODE:
+            st.error("조장/부장 가입 코드가 올바르지 않습니다.")
+        else:
+            success, msg = register_user(name_input, sel_group, role, password)
+            if success:
+                st.success(msg + " 로그인해주세요.")
+                st.session_state['login_mode'] = 'login'
+                st.rerun()
+            else:
+                st.error(msg)
 
 
 def is_logged_in():

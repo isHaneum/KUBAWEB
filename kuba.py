@@ -195,18 +195,17 @@ else:
     # [Tab 1] 캘린더
     # ==========================================
     with tabs[tab_map["캘린더"]]:
-        # 월 네비게이션 - < 2026년 1월 > 한 줄 배치
-        nav_cols = st.columns([1, 4, 1])
+        # 월 네비게이션 - < 2026년 1월 > 한 줄 (심플 버튼)
+        nav_cols = st.columns([1, 5, 1])
         with nav_cols[0]:
-            if st.button("<", key="prev_month", use_container_width=True):
+            if st.button("‹", key="prev_month"):
                 if st.session_state['view_month'] > 1:
                     st.session_state['view_month'] -= 1
                     st.rerun()
         with nav_cols[1]:
-            st.markdown(f"<div class='month-title'>{current_year}년 {view_month}월</div>", 
-                       unsafe_allow_html=True)
+            st.markdown(f"<div class='month-title'>{current_year}년 {view_month}월</div>", unsafe_allow_html=True)
         with nav_cols[2]:
-            if st.button(">", key="next_month", use_container_width=True):
+            if st.button("›", key="next_month"):
                 if st.session_state['view_month'] < 12:
                     st.session_state['view_month'] += 1
                     st.rerun()
@@ -450,16 +449,43 @@ else:
                 st.markdown(f"**수정 중: {edit_row['날짜']} - {edit_row['유형']}**")
                 
                 with st.form("edit_activity_form"):
+                    # 기본 활동 유형
+                    base_types = ["밥조", "미션", "랭익", "주말 조모임"]
+                    official_types = ["입실렌티 출석", "ISF 출석", "필드데이 출석", "응원 OT 출석", "전체 OT 출석"]
+                    current_type = edit_row['유형']
+                    
+                    is_official = current_type in official_types
+                    
+                    st.markdown("**기본 활동**")
                     st.markdown("<div class='segmented-tabs'>", unsafe_allow_html=True)
-                    edit_type = st.radio(
+                    base_idx = base_types.index(current_type) if current_type in base_types else 0
+                    edit_type_base = st.radio(
                         "활동 유형",
-                        ["밥조", "미션", "랭익", "주말 조모임", "입실렌티", "응티", "기타"],
-                        index=["밥조", "미션", "랭익", "주말 조모임", "입실렌티", "응티", "기타"].index(edit_row['유형']),
+                        base_types,
+                        index=base_idx,
                         horizontal=True,
                         label_visibility="collapsed",
                         key="edit_activity_type"
                     )
                     st.markdown("</div>", unsafe_allow_html=True)
+                    
+                    st.markdown("**공식행사 출석**")
+                    use_official = st.checkbox("공식행사 출석으로 인증하기", value=is_official, key="edit_use_official")
+                    
+                    edit_type = edit_type_base
+                    if use_official:
+                        st.markdown("<div class='segmented-tabs'>", unsafe_allow_html=True)
+                        off_idx = official_types.index(current_type) if current_type in official_types else 0
+                        edit_type = st.radio(
+                            "공식행사 선택",
+                            official_types,
+                            index=off_idx,
+                            horizontal=True,
+                            key="edit_official_activity_type",
+                            label_visibility="collapsed"
+                        )
+                        st.markdown("</div>", unsafe_allow_html=True)
+                    
                     edit_date = st.date_input("날짜", datetime.strptime(str(edit_row['날짜']), '%Y-%m-%d'), format="YYYY-MM-DD")
                     
                     old_content = str(edit_row['내용'])
@@ -500,17 +526,40 @@ else:
             else:
                 with st.form("activity_form"):
                     # 활동 유형 선택 (탭 스타일)
+                    st.markdown("**기본 활동**")
                     st.markdown("<div class='segmented-tabs'>", unsafe_allow_html=True)
                     selected_type = st.session_state.get('selected_activity_type', '밥조')
-                    act_type = st.radio(
+                    base_types = ["밥조", "미션", "랭익", "주말 조모임"]
+                    if selected_type in base_types:
+                        default_idx = base_types.index(selected_type)
+                    else:
+                        default_idx = 0
+                    act_type_base = st.radio(
                         "유형 선택",
-                        ["밥조", "미션", "랭익", "주말 조모임", "입실렌티", "응티", "기타"],
-                        index=["밥조", "미션", "랭익", "주말 조모임", "입실렌티", "응티", "기타"].index(selected_type),
+                        base_types,
+                        index=default_idx,
                         horizontal=True,
                         key="activity_type_radio",
                         label_visibility="collapsed"
                     )
                     st.markdown("</div>", unsafe_allow_html=True)
+                    
+                    # 기타 활동 (공식행사 출석)
+                    st.markdown("**공식행사 출석**")
+                    official_types = ["입실렌티 출석", "ISF 출석", "필드데이 출석", "응원 OT 출석", "전체 OT 출석"]
+                    use_official = st.checkbox("공식행사 출석으로 인증하기", key="use_official_activity")
+                    
+                    act_type = act_type_base
+                    if use_official:
+                        st.markdown("<div class='segmented-tabs'>", unsafe_allow_html=True)
+                        act_type = st.radio(
+                            "공식행사 선택",
+                            official_types,
+                            horizontal=True,
+                            key="official_activity_type_radio",
+                            label_visibility="collapsed"
+                        )
+                        st.markdown("</div>", unsafe_allow_html=True)
                     
                     act_date = st.date_input("날짜", datetime.now(), format="YYYY-MM-DD")
                     act_members = st.text_input("멤버", placeholder="예: 1조 샘, 6조 다나카")

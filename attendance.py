@@ -127,8 +127,10 @@ def render_official_events_tab(members: pd.DataFrame, attendance: pd.DataFrame, 
                     if len(member_row) > 0 and event["id"] in attendance.columns:
                         is_attended = member_row[event["id"]].values[0] == "O"
                     
+                    # 고유 키 생성 (조 + 이벤트 + 멤버 + 탭 구분)
+                    unique_key = f"att_official_{group}_{event['id']}_{member_name}"
                     if st.checkbox("출석", value=is_attended, 
-                                   key=f"att_{event['id']}_{member_name}",
+                                   key=unique_key,
                                    label_visibility="collapsed"):
                         # 출석 처리
                         update_attendance(member_name, group, event["id"], True, attendance)
@@ -163,10 +165,11 @@ def render_regular_activities_tab(members: pd.DataFrame, attendance: pd.DataFram
     
     attended_members = []
     for _, member in members.iterrows():
-        if st.checkbox(member["이름"], key=f"reg_{member['이름']}_{selected_date}"):
+        unique_key = f"reg_{group}_{member['이름']}_{selected_date}_{activity_type}"
+        if st.checkbox(member["이름"], key=unique_key):
             attended_members.append(member["이름"])
     
-    if st.button("출석 저장", type="primary", use_container_width=True):
+    if st.button("출석 저장", type="primary", use_container_width=True, key=f"save_reg_{group}_{selected_date}"):
         # TODO: 날짜별 출석 저장 로직
         st.success(f"{len(attended_members)}명 출석 저장 완료!")
 

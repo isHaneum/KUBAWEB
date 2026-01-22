@@ -264,6 +264,71 @@ div.stButton:first-child > button {{
     line-height: 44px;
 }}
 
+/* 캘린더 네비게이션 - 심플 화살표 */
+.calendar-nav {{
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    margin: 8px 0 16px 0;
+}}
+
+.nav-arrow {{
+    background: transparent !important;
+    border: none !important;
+    font-size: 28px !important;
+    font-weight: 300 !important;
+    color: {text_secondary} !important;
+    cursor: pointer !important;
+    padding: 4px 12px !important;
+    transition: color 0.2s ease !important;
+    line-height: 1 !important;
+}}
+
+.nav-arrow:hover {{
+    color: {primary} !important;
+}}
+
+.nav-arrow:active {{
+    color: {primary_hover} !important;
+    transform: scale(0.95);
+}}
+
+/* 캘린더 월 네비게이션 버튼 스타일 오버라이드 */
+button[key="prev_month"],
+button[key="next_month"] {{
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    font-size: 24px !important;
+    font-weight: 300 !important;
+    color: {text_secondary} !important;
+    padding: 2px 8px !important;
+    min-height: unset !important;
+    height: auto !important;
+    width: auto !important;
+}}
+
+button[key="prev_month"]:hover,
+button[key="next_month"]:hover {{
+    background: transparent !important;
+    color: {primary} !important;
+    border: none !important;
+    box-shadow: none !important;
+    transform: none !important;
+}}
+
+button[key="prev_month"]:active,
+button[key="next_month"]:active,
+button[key="prev_month"]:focus,
+button[key="next_month"]:focus {{
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    outline: none !important;
+    color: {primary} !important;
+}}
+
 .section-title {{
     font-size: 13px;
     font-weight: 600;
@@ -655,12 +720,35 @@ div.stButton > button[data-testid="baseButton-primary"]:hover {{
 div.stButton > button:active {{
     transform: scale(0.98) !important;
     box-shadow: 0 2px 6px {shadow_color} !important;
+    background-color: {bg_card} !important;
+    color: {text_primary} !important;
+}}
+
+div.stButton > button:focus {{
+    outline: none !important;
+    box-shadow: 0 0 0 2px rgba({primary_rgb}, 0.3) !important;
+    background-color: {bg_card} !important;
+    color: {text_primary} !important;
+}}
+
+div.stButton > button:focus:not(:focus-visible) {{
+    box-shadow: 0 1px 3px {shadow_color} !important;
 }}
 
 div.stButton > button[kind="primary"]:active,
 div.stButton > button[data-testid="baseButton-primary"]:active {{
     transform: scale(0.98) !important;
     box-shadow: 0 2px 8px rgba({primary_rgb}, 0.5) !important;
+    background: linear-gradient(135deg, {primary} 0%, {primary_hover} 100%) !important;
+    color: #FFFFFF !important;
+}}
+
+div.stButton > button[kind="primary"]:focus,
+div.stButton > button[data-testid="baseButton-primary"]:focus {{
+    outline: none !important;
+    box-shadow: 0 0 0 3px rgba({primary_rgb}, 0.4) !important;
+    background: linear-gradient(135deg, {primary} 0%, {primary_hover} 100%) !important;
+    color: #FFFFFF !important;
 }}
 
 /* Calendar month nav buttons */
@@ -1087,6 +1175,20 @@ div[data-baseweb="calendar"] button:hover {{
     background-color: {hover_bg} !important;
 }}
 
+div[data-baseweb="calendar"] [role="button"]:focus,
+div[data-baseweb="calendar"] button:focus {{
+    outline: none !important;
+    box-shadow: none !important;
+    background-color: transparent !important;
+    color: {text_primary} !important;
+}}
+
+div[data-baseweb="calendar"] [role="button"]:active,
+div[data-baseweb="calendar"] button:active {{
+    background-color: {hover_bg} !important;
+    color: {text_primary} !important;
+}}
+
 /* 요일 헤더 */
 div[data-baseweb="calendar"] [role="columnheader"] {{
     color: {text_secondary} !important;
@@ -1112,6 +1214,20 @@ div[data-baseweb="calendar"] [aria-label*="day"]:hover,
 div[data-baseweb="calendar"] [aria-label*="Day"]:hover {{
     background-color: {primary_light} !important;
     border-color: {primary} !important;
+}}
+
+div[data-baseweb="calendar"] [aria-label*="day"]:focus,
+div[data-baseweb="calendar"] [aria-label*="Day"]:focus {{
+    outline: none !important;
+    box-shadow: none !important;
+    background-color: {calendar_cell_bg} !important;
+    color: {text_primary} !important;
+}}
+
+div[data-baseweb="calendar"] [aria-label*="day"]:active,
+div[data-baseweb="calendar"] [aria-label*="Day"]:active {{
+    background-color: {primary_light} !important;
+    color: {text_primary} !important;
 }}
 
 div[data-baseweb="calendar"] [aria-selected="true"] {{
@@ -1769,10 +1885,24 @@ div.stButton > button {{
     display: none !important;
 }}
 
-/* 7개 조 선택용 레이아웃 */
+/* 7개 조 선택용 레이아웃 - 6개 첫줄, 7조만 두번째 줄 */
+.segmented-tabs--seven div[data-testid="stRadio"] > div {{
+    display: flex !important;
+    flex-wrap: wrap !important;
+    gap: 4px !important;
+}}
+
 .segmented-tabs--seven div[data-testid="stRadio"] > div > label {{
-    flex: 1 1 calc(25% - 4px) !important;
-    min-width: 52px !important;
+    flex: 1 1 calc(16.666% - 4px) !important;
+    min-width: calc(16.666% - 4px) !important;
+    max-width: calc(16.666% - 4px) !important;
+}}
+
+/* 7번째 버튼(7조)만 전체 너비 */
+.segmented-tabs--seven div[data-testid="stRadio"] > div > label:nth-child(7) {{
+    flex: 1 1 100% !important;
+    min-width: 100% !important;
+    max-width: 100% !important;
 }}
 
 @media screen and (max-width: 768px) {{
@@ -1783,8 +1913,17 @@ div.stButton > button {{
     }}
 
     .segmented-tabs--seven div[data-testid="stRadio"] > div > label {{
-        flex: 1 1 calc(25% - 4px) !important;
-        min-width: 48px !important;
+        flex: 1 1 calc(16.666% - 4px) !important;
+        min-width: calc(16.666% - 4px) !important;
+        max-width: calc(16.666% - 4px) !important;
+        font-size: 11px !important;
+        padding: 7px 2px !important;
+    }}
+
+    .segmented-tabs--seven div[data-testid="stRadio"] > div > label:nth-child(7) {{
+        flex: 1 1 100% !important;
+        min-width: 100% !important;
+        max-width: 100% !important;
     }}
 }}
 
@@ -1797,15 +1936,17 @@ div.stButton > button {{
     }}
 
     .segmented-tabs--seven div[data-testid="stRadio"] > div > label {{
-        flex: 1 1 calc(25% - 4px) !important;
-        min-width: 44px !important;
+        flex: 1 1 calc(16.666% - 3px) !important;
+        min-width: calc(16.666% - 3px) !important;
+        max-width: calc(16.666% - 3px) !important;
+        font-size: 10px !important;
+        padding: 6px 1px !important;
     }}
 
-    button[key="prev_month"],
-    button[key="next_month"] {{
-        padding: 4px 6px !important;
-        min-height: 32px !important;
-        font-size: 12px !important;
+    .segmented-tabs--seven div[data-testid="stRadio"] > div > label:nth-child(7) {{
+        flex: 1 1 100% !important;
+        min-width: 100% !important;
+        max-width: 100% !important;
     }}
 }}
 
@@ -1819,6 +1960,20 @@ div.stButton > button {{
         font-size: 9px !important;
         border-radius: 5px !important;
         border-width: 1px !important;
+    }}
+
+    .segmented-tabs--seven div[data-testid="stRadio"] > div > label {{
+        flex: 1 1 calc(16.666% - 2px) !important;
+        min-width: calc(16.666% - 2px) !important;
+        max-width: calc(16.666% - 2px) !important;
+        font-size: 9px !important;
+        padding: 5px 0 !important;
+    }}
+
+    .segmented-tabs--seven div[data-testid="stRadio"] > div > label:nth-child(7) {{
+        flex: 1 1 100% !important;
+        min-width: 100% !important;
+        max-width: 100% !important;
     }}
 }}
 
