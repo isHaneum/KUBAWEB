@@ -52,7 +52,7 @@
 
 <div class="isf-wrap">
   <div class="isf-header">
-    <div class="section-title" data-kr="ISF 관리" data-en="ISF Management">🌍 ISF 관리</div>
+    <div class="section-title" data-kr="ISF 관리" data-en="ISF Management"> ISF 관리</div>
   </div>
 
   <!-- Country List -->
@@ -160,7 +160,7 @@
     <div id="isf-sec-zonemap" class="isf-section">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
         <span style="font-size:14px;font-weight:600;">구역배치 지도</span>
-        <label class="isf-btn isf-btn-primary isf-btn-sm" style="cursor:pointer;">📷 업로드<input type="file" accept="image/*,.svg" style="display:none;" onchange="isfUploadZoneMap(this.files)"></label>
+        <label class="isf-btn isf-btn-primary isf-btn-sm" style="cursor:pointer;"> 업로드<input type="file" accept="image/*,.svg" style="display:none;" onchange="isfUploadZoneMap(this.files)"></label>
       </div>
       <div id="isf-zonemap-tabs" style="display:flex;gap:4px;overflow-x:auto;margin-bottom:10px;"></div>
       <div id="isf-zonemap-viewer" style="display:none;text-align:center;"><img style="max-width:100%;border-radius:8px;border:1px solid var(--border-color);" id="isf-zonemap-img"></div>
@@ -252,7 +252,7 @@ window.isfSelectCountry=async function(country){
   var det=document.getElementById('isf-detail');
   det.classList.add('active');
   det.style.display='block';
-  document.getElementById('isf-detail-country-name').textContent='🏳️ '+country;
+  document.getElementById('isf-detail-country-name').textContent=' '+country;
   // highlight country button
   document.querySelectorAll('.isf-country-btn').forEach(function(b){b.classList.toggle('active',b.textContent===country);});
   // load first tab
@@ -294,7 +294,7 @@ function _isfRdStaff(){
   if(!staff.length){l.innerHTML='';em.style.display='block';return;}
   em.style.display='none';
   l.innerHTML=staff.map(function(s){
-    return'<div class="isf-list-item"><div class="isf-item-info"><div class="isf-item-name">'+_isfE(s.name)+' <span class="isf-badge isf-badge-blue">'+_isfE(s.role||'부스원')+'</span></div>'+(s.phone?'<div class="isf-item-desc">📞 '+_isfE(s.phone)+'</div>':'')+(s.note?'<div class="isf-item-desc">'+_isfE(s.note)+'</div>':'')+'</div><div style="display:flex;gap:4px;"><button class="isf-btn isf-btn-outline isf-btn-sm" onclick="isfEditStaff(\''+s.id+'\')">수정</button><button class="isf-btn isf-btn-danger isf-btn-sm" onclick="isfRemoveStaff(\''+s.id+'\')">삭제</button></div></div>';
+    return'<div class="isf-list-item"><div class="isf-item-info"><div class="isf-item-name">'+_isfE(s.name)+' <span class="isf-badge isf-badge-blue">'+_isfE(s.role||'부스원')+'</span></div>'+(s.phone?'<div class="isf-item-desc"> '+_isfE(s.phone)+'</div>':'')+(s.note?'<div class="isf-item-desc">'+_isfE(s.note)+'</div>':'')+'</div><div style="display:flex;gap:4px;"><button class="isf-btn isf-btn-outline isf-btn-sm" onclick="isfEditStaff(\''+s.id+'\')">수정</button><button class="isf-btn isf-btn-danger isf-btn-sm" onclick="isfRemoveStaff(\''+s.id+'\')">삭제</button></div></div>';
   }).join('');
 }
 
@@ -565,7 +565,7 @@ function _isfRdZoneMaps(){
   if(_isfActiveMap>=maps.length)_isfActiveMap=0;
   tabs.innerHTML=maps.map(function(m,i){
     return'<button class="isf-tab'+(i===_isfActiveMap?' active':'')+'" onclick="isfSelectZoneMap('+i+')" style="font-size:12px;">'+_isfE(m.name||'지도 '+(i+1))+'</button>';
-  }).join('')+'<button class="isf-tab" onclick="isfRenameZoneMap()" style="font-size:11px;opacity:.7;">✏️</button>'+'<button class="isf-tab" onclick="isfDeleteZoneMap()" style="font-size:11px;color:#e74c3c;">🗑</button>';
+  }).join('')+'<button class="isf-tab" onclick="isfRenameZoneMap()" style="font-size:11px;opacity:.7;"></button>'+'<button class="isf-tab" onclick="isfDeleteZoneMap()" style="font-size:11px;color:#e74c3c;"></button>';
   var cur=maps[_isfActiveMap];
   if(cur&&cur.url){
     document.getElementById('isf-zonemap-img').src=cur.url;

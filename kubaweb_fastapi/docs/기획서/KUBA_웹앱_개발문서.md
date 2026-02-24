@@ -6,7 +6,7 @@
 
 ---
 
-## 📁 프로젝트 구조
+##  프로젝트 구조
 
 ```
 kubaweb_fastapi/
@@ -24,7 +24,7 @@ kubaweb_fastapi/
 │   │   ├── activities.py       # 활동인증 API
 │   │   ├── notices.py          # 공지사항 API
 │   │   ├── score.py            # 점수 API
-│   │   ├── langex.py           # 🔥 랭익 API (NEW)
+│   │   ├── langex.py           #  랭익 API (NEW)
 │   │   ├── draft.py            # 드래프트 API
 │   │   ├── votes.py            # 투표 API
 │   │   └── admin.py            # 운영진/조관리 API
@@ -43,11 +43,11 @@ kubaweb_fastapi/
 │           ├── notices.html    # 공지사항
 │           ├── activities.html # 활동인증
 │           ├── records.html    # 활동기록
-│           ├── langex.html     # 🔥 랭익 (NEW)
+│           ├── langex.html     #  랭익 (NEW)
 │           ├── score.html      # 점수
 │           ├── group.html      # 조관리
 │           └── draft.html      # 드래프트
-├── data/                       # 📂 데이터 저장소 (CSV)
+├── data/                       #  데이터 저장소 (CSV)
 │   ├── users.csv               # 사용자 정보
 │   ├── activity.csv            # 활동 기록
 │   ├── attendance.csv          # 출석 기록
@@ -63,7 +63,7 @@ kubaweb_fastapi/
 
 ---
 
-## 🎯 핵심 기능
+##  핵심 기능
 
 ### 1. 캘린더 탭
 - **월별 캘린더 표시**: 스와이프 또는 버튼으로 월 이동
@@ -73,17 +73,17 @@ kubaweb_fastapi/
   - 학교 일정 (개강, 수강신청, 기말고사 등)
   - 기간 일정 (설 연휴, 중간고사 등) - 테두리로 표시
 - **활동 기록 표시**: 색깔 점(dot)으로 표시
-  - 🟤 밥조
-  - 🟣 미션
-  - 🔵 랭익
-  - 🟢 주말 조모임
+  -  밥조
+  -  미션
+  -  랭익
+  -  주말 조모임
 - **날짜 클릭 시 상세 모달**: 해당 날짜의 모든 일정과 활동 표시
 - **월별 통계**: 밥조/미션/랭익 횟수
 
 ### 2. 공지사항 탭
 - **전체/조별 공지 필터**
 - **공지 상세 보기**
-- **리액션 기능**: 👍 좋아요, 🔥 불 (각각 카운트 표시)
+- **리액션 기능**:  좋아요,  불 (각각 카운트 표시)
 - **새 공지 작성** (운영진 전용)
 
 ### 3. 활동인증 탭
@@ -101,7 +101,7 @@ kubaweb_fastapi/
 - **월별 통계** (밥조/미션/랭익/조모임)
 - **활동 내역 리스트**
 
-### 5. 🔥 랭익 탭 (NEW)
+### 5.  랭익 탭 (NEW)
 - **랭익 참가**: 열린 번개 목록 조회 및 참가
 - **랭익 생성**: 새 번개 모임 생성
 - **언어별 필터**: 영어, 일본어, 중국어, 스페인어, 프랑스어
@@ -123,23 +123,23 @@ kubaweb_fastapi/
 ### 8. 드래프트 탭 (NEW - 완전 재구성)
 - **데이터 업로드**: CSV/Excel 파일 업로드
 - **10가지 선발 기준 설정**:
-  1. 🎂 나이
-  2. 🏫 학과
-  3. ⚧ 성별
-  4. 🎓 학번 (입학년도)
-  5. 🎮 취미
-  6. 🍺 주량
-  7. 🧠 MBTI
-  8. 🌐 관심 언어
-  9. 📚 해외 경험
-  10. 💬 지원 동기
+  1.  나이
+  2.  학과
+  3.  성별
+  4.  학번 (입학년도)
+  5.  취미
+  6.  주량
+  7.  MBTI
+  8.  관심 언어
+  9.  해외 경험
+  10.  지원 동기
 - **가중치 슬라이더**: 0~100 조절
 - **옵션 선택**: 다양하게/비슷하게/우선순위 등
 - **결과 표시**: 순위별 정렬, 내보내기 기능
 
 ---
 
-## 🔧 기술 스택
+##  기술 스택
 
 ### Backend
 - **Framework**: FastAPI (Python 3.12)
@@ -161,7 +161,7 @@ kubaweb_fastapi/
 
 ---
 
-## 📂 데이터베이스 구조 (CSV 기반)
+##  데이터베이스 구조 (CSV 기반)
 
 ### 탭별 데이터 파일 매핑
 
@@ -171,7 +171,7 @@ kubaweb_fastapi/
 | 공지사항 | `notices.py` | `kuba_notices_db.csv`, `kuba_notice_reactions_db.csv` |
 | 활동인증 | `activities.py` | `kuba_activity_db.csv` |
 | 활동기록 | `activities.py` | `kuba_activity_db.csv` |
-| 🔥 랭익 | `langex.py` | `langex_meetings.csv`, `langex_participants.csv`, `langex_buddies.csv`, `langex_cafes.csv`, `langex_expressions.csv` |
+|  랭익 | `langex.py` | `langex_meetings.csv`, `langex_participants.csv`, `langex_buddies.csv`, `langex_cafes.csv`, `langex_expressions.csv` |
 | 점수 | `score.py` | `kuba_attendance_db.csv` |
 | 조관리 | `admin.py` | `users.csv`, `kuba_activity_db.csv` |
 | 드래프트 | `draft.py` | 업로드된 CSV/Excel |
@@ -213,7 +213,7 @@ b001,John Smith,미국,영어,2024E001,john@email.com,2026-01-15
 
 ---
 
-## 🔐 인증 시스템
+##  인증 시스템
 
 ### User 클래스 (app/auth/dependencies.py)
 ```python
@@ -254,7 +254,7 @@ async def get_my_score(
 
 ---
 
-## 🐛 해결한 이슈들
+##  해결한 이슈들
 
 ### 1. 캘린더 요일 정렬 오류
 - **문제**: 1일이 목요일인데 다른 위치에 표시
@@ -300,8 +300,8 @@ async def get_my_score(
 ### 7. User 객체 접근 오류 (2026-01-29)
 - **문제**: 점수, 조관리 탭에서 "활동을 불러올 수 없습니다" 오류
 - **원인**: `score.py`, `admin.py`에서 User 객체를 dictionary처럼 접근
-  - ❌ `user["name"]`, `user.get("is_admin")`
-  - ✅ `user.name`, `user.is_admin`
+  -  `user["name"]`, `user.get("is_admin")`
+  -  `user.name`, `user.is_admin`
 - **해결**: 
   - User 클래스 import 추가
   - 타입 힌트 `dict` → `User` 변경
@@ -318,7 +318,7 @@ async def get_my_score(
 
 ---
 
-## 📅 일정 데이터 구조
+##  일정 데이터 구조
 
 ### config.py 주요 설정
 
@@ -347,7 +347,7 @@ OFFICIAL_EVENTS = [
 
 ---
 
-## 🎨 UI/UX 설계
+##  UI/UX 설계
 
 ### 색상 테마
 ```css
@@ -374,7 +374,7 @@ OFFICIAL_EVENTS = [
 
 ---
 
-## 🚀 서버 운영
+##  서버 운영
 
 ### 서버 시작
 ```bash
@@ -405,7 +405,7 @@ CSS/JS 변경 시 `base.html`의 버전 파라미터 업데이트:
 
 ---
 
-## 📋 TODO / 추후 개발
+##  TODO / 추후 개발
 
 ### 진행 중
 - [ ] 외국인 버디 가입 시스템 (학번 기반)
@@ -426,14 +426,14 @@ CSS/JS 변경 시 `base.html`의 버전 파라미터 업데이트:
 - [x] 드래프트 Excel 업로드
 - [x] 탭 레이아웃 개선
 - [x] 모바일 호환성 수정 (ES5)
-- [x] 🔥 랭익 탭 구현 (참가/생성)
-- [x] 🔥 드래프트 탭 재구성 (10개 기준 설정)
+- [x]  랭익 탭 구현 (참가/생성)
+- [x]  드래프트 탭 재구성 (10개 기준 설정)
 - [x] User 객체 접근 오류 수정
 - [x] CSV NaN 값 처리
 
 ---
 
-## 🔗 연관 시스템
+##  연관 시스템
 
 ### 기존 kubaweb (Flask)
 - 경로: `/home/gksdm/kubaweb`
@@ -463,7 +463,7 @@ CSS/JS 변경 시 `base.html`의 버전 파라미터 업데이트:
 
 ---
 
-## 📞 문의
+##  문의
 
 - **관리자**: 운영진
 - **접속 URL**: https://kuba46.art

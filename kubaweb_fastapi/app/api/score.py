@@ -133,11 +133,11 @@ async def get_my_score(request: Request, user: User = Depends(get_current_user))
         badges = []
         total = score_data["total_score"]
         if total >= 2.0:
-            badges.append({"name": "모범 부원", "icon": "⭐", "class": "gold"})
+            badges.append({"name": "모범 부원", "icon": "", "class": "gold"})
         if score_data["details"]["weekday_meetings"]["count"] >= 12:
-            badges.append({"name": "랭쿠인", "icon": "🍽️", "class": "langcuine"})
+            badges.append({"name": "랭쿠인", "icon": "", "class": "langcuine"})
         if score_data["award_bonus"] > 0:
-            badges.append({"name": "미션 우수자", "icon": "🏆", "class": "mission"})
+            badges.append({"name": "미션 우수자", "icon": "", "class": "mission"})
         
         # 공식 일정 출석 현황
         events_details = []

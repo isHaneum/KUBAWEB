@@ -412,7 +412,7 @@
                 // Directions / How to get there
                 if (b.directions) {
                     html += '<div class="kumap-pd-directions">' +
-                        '<div class="kumap-pd-dir-title">📍 How to get there</div>' +
+                        '<div class="kumap-pd-dir-title"> How to get there</div>' +
                         '<div class="kumap-pd-dir-text">' + b.directions + '</div>' +
                         '</div>';
                 }

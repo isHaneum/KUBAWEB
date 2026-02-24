@@ -42,17 +42,17 @@ def update_users():
     csv_path = Path("/home/gksdm/kubaweb/data/users.csv")
     
     if not csv_path.exists():
-        print(f"❌ 파일을 찾을 수 없습니다: {csv_path}")
+        print(f" 파일을 찾을 수 없습니다: {csv_path}")
         return False
     
     # CSV 읽기
     df = pd.read_csv(csv_path)
-    print(f"📊 전체 사용자 수: {len(df)}")
+    print(f" 전체 사용자 수: {len(df)}")
     
     # 백업
     backup_path = csv_path.parent / f"users_backup_{pd.Timestamp.now().strftime('%Y%m%d_%H%M%S')}.csv"
     df.to_csv(backup_path, index=False)
-    print(f"💾 백업 완료: {backup_path}")
+    print(f" 백업 완료: {backup_path}")
     
     # 업데이트
     updated_count = 0
@@ -64,13 +64,13 @@ def update_users():
             df.loc[mask, "역할"] = info["역할"]
             df.loc[mask, "직책"] = info["직책"]
             updated_count += 1
-            print(f"✅ {name}: {info['조']} - {info['역할']} - {info['직책'] or '조장'}")
+            print(f" {name}: {info['조']} - {info['역할']} - {info['직책'] or '조장'}")
         else:
-            print(f"⚠️  {name}: 사용자를 찾을 수 없습니다")
+            print(f"  {name}: 사용자를 찾을 수 없습니다")
     
     # 저장
     df.to_csv(csv_path, index=False)
-    print(f"\n✨ 총 {updated_count}명의 운영진 정보가 업데이트되었습니다.")
+    print(f"\n 총 {updated_count}명의 운영진 정보가 업데이트되었습니다.")
     return True
 
 if __name__ == "__main__":

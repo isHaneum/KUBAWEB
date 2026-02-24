@@ -512,7 +512,7 @@ function showModal(date, data) {
         content += '<span class="item-title">' + escHtml(getLangName(data.holiday)) + '</span>';
         content += '</div>';
         if (lang === 'en' && data.holiday.desc_en) {
-            content += '<div class="item-details"><div class="detail-row"><span class="detail-label">📖</span><span class="detail-value">' + escHtml(data.holiday.desc_en) + '</span></div></div>';
+            content += '<div class="item-details"><div class="detail-row"><span class="detail-label"></span><span class="detail-value">' + escHtml(data.holiday.desc_en) + '</span></div></div>';
         }
         content += '</div>';
     }
@@ -529,12 +529,12 @@ function showModal(date, data) {
             content += '<span class="item-title">' + escHtml(getLangName(p)) + '</span>';
             content += '</div>';
             content += '<div class="item-details">';
-            content += '<div class="detail-row"><span class="detail-label">📅</span><span class="detail-value">' + p.start + ' ~ ' + p.end + '</span></div>';
+            content += '<div class="detail-row"><span class="detail-label"></span><span class="detail-value">' + p.start + ' ~ ' + p.end + '</span></div>';
             if (p.start_time) {
-                content += '<div class="detail-row"><span class="detail-label">🕐</span><span class="detail-value">' + p.start_time + ' ~ ' + (p.end_time || '') + '</span></div>';
+                content += '<div class="detail-row"><span class="detail-label"></span><span class="detail-value">' + p.start_time + ' ~ ' + (p.end_time || '') + '</span></div>';
             }
             if (lang === 'en' && p.desc_en) {
-                content += '<div class="detail-row"><span class="detail-label">📖</span><span class="detail-value">' + escHtml(p.desc_en) + '</span></div>';
+                content += '<div class="detail-row"><span class="detail-label"></span><span class="detail-value">' + escHtml(p.desc_en) + '</span></div>';
             }
             content += '</div>';
             content += '</div>';
@@ -551,14 +551,14 @@ function showModal(date, data) {
             content += '<span class="item-title">' + escHtml(getLangName(s)) + '</span>';
             content += '</div>';
             content += '<div class="item-details">';
-            if (s.time) content += '<div class="detail-row"><span class="detail-label">🕐</span><span class="detail-value">' + escHtml(s.time) + '</span></div>';
-            if (s.location) content += '<div class="detail-row"><span class="detail-label">📍</span><span class="detail-value">' + escHtml(s.location) + '</span></div>';
-            if (s.required) content += '<div class="detail-row"><span class="detail-label">⚠️</span><span class="detail-value">' + (lang==='en'?'Required':'필수 참석') + '</span></div>';
+            if (s.time) content += '<div class="detail-row"><span class="detail-label"></span><span class="detail-value">' + escHtml(s.time) + '</span></div>';
+            if (s.location) content += '<div class="detail-row"><span class="detail-label"></span><span class="detail-value">' + escHtml(s.location) + '</span></div>';
+            if (s.required) content += '<div class="detail-row"><span class="detail-label"></span><span class="detail-value">' + (lang==='en'?'Required':'필수 참석') + '</span></div>';
             // 점수 정보
             var sName = s.name || getLangName(s);
             var scoreInfo = SCORE_INFO[sName];
             if (scoreInfo) {
-                content += '<div class="detail-row"><span class="detail-label">📊</span><span class="detail-value" style="color:var(--primary);font-weight:600;">' + (lang==='en'?scoreInfo.en:scoreInfo.kr) + '</span></div>';
+                content += '<div class="detail-row"><span class="detail-label"></span><span class="detail-value" style="color:var(--primary);font-weight:600;">' + (lang==='en'?scoreInfo.en:scoreInfo.kr) + '</span></div>';
             }
             content += '</div>';
             content += '</div>';
@@ -577,9 +577,9 @@ function showModal(date, data) {
             content += '<span class="item-title">' + escHtml(n.title) + '</span>';
             content += '</div>';
             content += '<div class="item-details">';
-            if (n.event_time) content += '<div class="detail-row"><span class="detail-label">🕐</span><span class="detail-value">' + escHtml(n.event_time) + (n.event_end_time ? ' ~ ' + escHtml(n.event_end_time) : '') + '</span></div>';
-            if (n.event_place) content += '<div class="detail-row"><span class="detail-label">📍</span><span class="detail-value">' + escHtml(n.event_place) + '</span></div>';
-            if (n.content) content += '<div class="detail-row"><span class="detail-label">📝</span><span class="detail-value">' + escHtml(n.content.length > 80 ? n.content.substring(0, 80) + '...' : n.content) + '</span></div>';
+            if (n.event_time) content += '<div class="detail-row"><span class="detail-label"></span><span class="detail-value">' + escHtml(n.event_time) + (n.event_end_time ? ' ~ ' + escHtml(n.event_end_time) : '') + '</span></div>';
+            if (n.event_place) content += '<div class="detail-row"><span class="detail-label"></span><span class="detail-value">' + escHtml(n.event_place) + '</span></div>';
+            if (n.content) content += '<div class="detail-row"><span class="detail-label"></span><span class="detail-value">' + escHtml(n.content.length > 80 ? n.content.substring(0, 80) + '...' : n.content) + '</span></div>';
             content += '</div></div>';
         }
     }
@@ -594,8 +594,8 @@ function showModal(date, data) {
             content += '<span class="item-title">' + (lang==='en'?'Activity Record':'활동 기록') + '</span>';
             content += '</div>';
             content += '<div class="item-details">';
-            if (a.place) content += '<div class="detail-row"><span class="detail-label">📍</span><span class="detail-value">' + escHtml(a.place) + '</span></div>';
-            if (a.members) content += '<div class="detail-row"><span class="detail-label">👥</span><span class="detail-value">' + escHtml(a.members) + '</span></div>';
+            if (a.place) content += '<div class="detail-row"><span class="detail-label"></span><span class="detail-value">' + escHtml(a.place) + '</span></div>';
+            if (a.members) content += '<div class="detail-row"><span class="detail-label"></span><span class="detail-value">' + escHtml(a.members) + '</span></div>';
             content += '</div></div>';
         }
     }

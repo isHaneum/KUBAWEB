@@ -481,7 +481,7 @@ function renderMemberCard(m) {
         '<div class="member-actions">' +
         (m.is_leader ? '<span class="member-badge leader">조장</span>' : '') +
         (m.group ? '<span class="member-group-badge">' + m.group + '</span>' : '') +
-        '<span class="member-arrow">▶</span></div></div>' +
+        '<span class="member-arrow"></span></div></div>' +
         '<div class="member-expand" id="' + id + '-expand"></div></div>';
 }
 
@@ -969,7 +969,7 @@ async function loadRegisteredBuddies() {
         var groups = Object.keys(byGroup).sort();
         if (groups.length === 0) {
             list.innerHTML = '<div style="text-align:center;padding:20px;color:var(--text-muted);">' +
-                '<div style="font-size:32px;margin-bottom:8px;">📋</div>' +
+                '<div style="font-size:32px;margin-bottom:8px;"></div>' +
                 '<div data-kr="아직 웹에 가입한 버디가 없습니다." data-en="No buddies have registered on the web yet.">아직 웹에 가입한 버디가 없습니다.</div></div>';
             return;
         }

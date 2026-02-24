@@ -269,9 +269,9 @@ function createBdCalOverlay() {
     div.onclick = function(e) { if (e.target === div) closeBdCal(); };
     div.innerHTML = '<div class="bd-cal-popup" onclick="event.stopPropagation()">' +
         '<div class="bd-cal-top">' +
-            '<button type="button" onclick="bdCalPrev()">◀</button>' +
+            '<button type="button" onclick="bdCalPrev()"></button>' +
             '<span class="bd-cal-title" id="bd-cal-title" onclick="bdCalToggleView()"></span>' +
-            '<button type="button" onclick="bdCalNext()">▶</button>' +
+            '<button type="button" onclick="bdCalNext()"></button>' +
         '</div>' +
         '<div id="bd-cal-body"></div>' +
     '</div>';
@@ -920,7 +920,7 @@ var TRANSLATIONS = {
     '드래프트 - 조원 선발': 'Draft - Member Selection',
     '드래프트 시작': 'Start Draft',
     '일시정지': 'Pause',
-    '▶ 재개': '▶ Resume',
+    ' 재개': ' Resume',
     '데이터 불러오기': 'Load Data',
     '초기화': 'Reset',
     '● 연결 안됨': '● Disconnected',
