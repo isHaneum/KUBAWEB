@@ -1,0 +1,102 @@
+nohup: ignoring input
+INFO:     Will watch for changes in these directories: ['/home/gksdm/kubaweb_fastapi']
+INFO:     Uvicorn running on http://127.0.0.1:8502 (Press CTRL+C to quit)
+INFO:     Started reloader process [1768883] using StatReload
+INFO:     Started server process [1768892]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     223.119.20.215:0 - "GET / HTTP/1.1" 200 OK
+INFO:     223.119.20.215:0 - "GET /api/score/my HTTP/1.1" 200 OK
+INFO:     223.119.20.215:0 - "GET /api/staff/recruitments HTTP/1.1" 200 OK
+INFO:     223.119.20.215:0 - "GET /api/calendar/2026/1 HTTP/1.1" 200 OK
+INFO:     223.119.20.215:0 - "GET /api/langex/meetings?limit=20&status=open HTTP/1.1" 200 OK
+INFO:     223.119.20.215:0 - "GET /api/notices/ HTTP/1.1" 200 OK
+INFO:     223.119.20.215:0 - "GET /api/community/posts HTTP/1.1" 200 OK
+INFO:     223.119.20.215:0 - "GET /api/activities/ HTTP/1.1" 200 OK
+INFO:     223.119.20.215:0 - "GET /api/calendar/stats/2026/1 HTTP/1.1" 200 OK
+INFO:     223.119.20.215:0 - "GET /api/calendar/2026/2 HTTP/1.1" 200 OK
+INFO:     223.119.20.215:0 - "GET /api/calendar/stats/2026/2 HTTP/1.1" 200 OK
+INFO:     223.119.20.215:0 - "GET /api/calendar/2026/1 HTTP/1.1" 200 OK
+INFO:     223.119.20.215:0 - "GET /api/calendar/stats/2026/1 HTTP/1.1" 200 OK
+INFO:     223.119.20.215:0 - "GET /api/calendar/stats/2025/12 HTTP/1.1" 200 OK
+INFO:     223.119.20.215:0 - "GET /api/calendar/2025/12 HTTP/1.1" 200 OK
+INFO:     223.119.20.215:0 - "GET /api/calendar/stats/2026/1 HTTP/1.1" 200 OK
+INFO:     223.119.20.215:0 - "GET /api/calendar/2026/1 HTTP/1.1" 200 OK
+INFO:     223.119.20.215:0 - "GET /api/calendar/stats/2026/2 HTTP/1.1" 200 OK
+INFO:     223.119.20.215:0 - "GET /api/calendar/2026/2 HTTP/1.1" 200 OK
+INFO:     223.119.20.215:0 - "GET /api/calendar/day/2026-02-02 HTTP/1.1" 422 Unprocessable Entity
+INFO:     223.119.20.215:0 - "GET /api/calendar/2026/3 HTTP/1.1" 200 OK
+INFO:     223.119.20.215:0 - "GET /api/calendar/stats/2026/3 HTTP/1.1" 200 OK
+INFO:     223.119.20.215:0 - "GET /api/calendar/2026/4 HTTP/1.1" 200 OK
+INFO:     223.119.20.215:0 - "GET /api/calendar/stats/2026/4 HTTP/1.1" 200 OK
+INFO:     223.119.20.215:0 - "GET /api/calendar/2026/3 HTTP/1.1" 200 OK
+INFO:     223.119.20.215:0 - "GET /api/calendar/stats/2026/3 HTTP/1.1" 200 OK
+INFO:     2a06:98c0:3600::103:0 - "GET /wordpress/wp-admin/setup-config.php HTTP/1.1" 404 Not Found
+INFO:     43.228.125.75:0 - "GET / HTTP/1.1" 303 See Other
+INFO:     43.228.125.75:0 - "GET /login HTTP/1.1" 200 OK
+INFO:     43.228.125.75:0 - "GET / HTTP/1.1" 303 See Other
+INFO:     43.228.125.75:0 - "GET /login HTTP/1.1" 200 OK
+INFO:     2a06:98c0:3600::103:0 - "GET /wp-admin/setup-config.php HTTP/1.1" 404 Not Found
+INFO:     223.119.20.215:0 - "GET /api/langex/meetings?limit=20&status=open HTTP/1.1" 200 OK
+INFO:     2a06:98c0:3600::103:0 - "GET /wp-admin/setup-config.php HTTP/1.1" 404 Not Found
+INFO:     2a06:98c0:3600::103:0 - "GET /wordpress/wp-admin/setup-config.php HTTP/1.1" 404 Not Found
+INFO:     2a06:98c0:3600::103:0 - "GET /wordpress/wp-admin/setup-config.php HTTP/1.1" 404 Not Found
+INFO:     43.228.125.75:0 - "GET / HTTP/1.1" 303 See Other
+INFO:     43.228.125.75:0 - "GET /login HTTP/1.1" 200 OK
+INFO:     2a06:98c0:3600::103:0 - "GET /wp-admin/setup-config.php HTTP/1.1" 404 Not Found
+INFO:     2a06:98c0:3600::103:0 - "GET /wp-admin/setup-config.php HTTP/1.1" 404 Not Found
+INFO:     2a06:98c0:3600::103:0 - "GET /wordpress/wp-admin/setup-config.php HTTP/1.1" 404 Not Found
+INFO:     2a06:98c0:3600::103:0 - "GET /wordpress/wp-admin/setup-config.php HTTP/1.1" 404 Not Found
+WARNING:  StatReload detected changes in 'app/api/community.py'. Reloading...
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [1768892]
+INFO:     Started server process [1779737]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+WARNING:  StatReload detected changes in 'app/api/community.py'. Reloading...
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [1779737]
+INFO:     Started server process [1779803]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+WARNING:  StatReload detected changes in 'app/api/community.py'. Reloading...
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [1779803]
+INFO:     Started server process [1779858]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+WARNING:  StatReload detected changes in 'app/api/community.py'. Reloading...
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [1779858]
+INFO:     Started server process [1779914]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+WARNING:  StatReload detected changes in 'app/api/community.py'. Reloading...
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [1779914]
+INFO:     Started server process [1779983]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+WARNING:  StatReload detected changes in 'app/api/community.py'. Reloading...
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [1779983]
+INFO:     Started server process [1780240]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [1780240]
+INFO:     Stopping reloader process [1768883]

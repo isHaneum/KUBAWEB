@@ -1,0 +1,413 @@
+<!-- Lucky Roulette - Spinning Random Selection -->
+<style>
+.roulette-wrapper {
+    max-width: 400px;
+    margin: 0 auto;
+    text-align: center;
+}
+
+.roulette-config {
+    background: var(--bg-card);
+    border-radius: var(--radius-md);
+    padding: var(--space-md);
+    border: 1px solid var(--border-color);
+    margin-bottom: var(--space-md);
+    text-align: left;
+}
+
+.roulette-config label {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: var(--space-xs);
+}
+
+.roulette-options-list {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin-bottom: var(--space-sm);
+}
+
+.roulette-opt-row {
+    display: flex;
+    align-items: center;
+    gap: var(--space-xs);
+}
+
+.roulette-opt-row input {
+    flex: 1;
+    padding: 6px 10px;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-sm);
+    background: var(--bg-input);
+    color: var(--text-primary);
+    font-size: 13px;
+}
+
+.roulette-opt-row .color-dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    flex-shrink: 0;
+}
+
+.roulette-opt-btns {
+    display: flex;
+    gap: var(--space-sm);
+    margin-bottom: var(--space-sm);
+}
+
+.roulette-opt-btns button {
+    padding: 6px 14px;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-sm);
+    background: var(--bg-input);
+    color: var(--text-primary);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.roulette-canvas-area {
+    position: relative;
+    display: inline-block;
+    margin: 0 auto;
+}
+
+.roulette-canvas-area canvas {
+    display: block;
+    border-radius: 50%;
+}
+
+.roulette-pointer {
+    position: absolute;
+    top: -12px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 0;
+    height: 0;
+    border-left: 20px solid transparent;
+    border-right: 20px solid transparent;
+    border-top: 40px solid var(--primary);
+    z-index: 2;
+    filter: drop-shadow(0 3px 6px rgba(0,0,0,0.4));
+}
+
+.roulette-spin-btn {
+    margin-top: var(--space-md);
+    padding: 14px 48px;
+    background: var(--primary);
+    color: white;
+    border: none;
+    border-radius: var(--radius-full);
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 0.1s;
+}
+
+.roulette-spin-btn:active {
+    transform: scale(0.96);
+}
+
+.roulette-spin-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.roulette-result-modal {
+    display: none;
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(0,0,0,0.6);
+    z-index: 1000;
+    align-items: center;
+    justify-content: center;
+}
+
+.roulette-result-modal.show {
+    display: flex;
+}
+
+.roulette-result-card {
+    background: var(--bg-card);
+    border-radius: var(--radius-lg);
+    padding: var(--space-xl);
+    text-align: center;
+    max-width: 300px;
+    width: 90%;
+    animation: roulettePopIn 0.3s ease;
+}
+
+@keyframes roulettePopIn {
+    from { transform: scale(0.7); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+}
+
+.roulette-result-card .winner-label {
+    font-size: 14px;
+    color: var(--text-muted);
+    margin-bottom: var(--space-sm);
+}
+
+.roulette-result-card .winner-name {
+    font-size: 28px;
+    font-weight: 800;
+    color: var(--primary);
+    margin-bottom: var(--space-lg);
+}
+
+.roulette-result-card button {
+    padding: 10px 28px;
+    background: var(--primary);
+    color: white;
+    border: none;
+    border-radius: var(--radius-full);
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+/* Confetti */
+.confetti-piece {
+    position: fixed;
+    width: 8px;
+    height: 8px;
+    border-radius: 2px;
+    z-index: 1001;
+    pointer-events: none;
+    animation: confettiFall 2s ease-in forwards;
+}
+
+@keyframes confettiFall {
+    0% { opacity: 1; transform: translateY(0) rotate(0deg); }
+    100% { opacity: 0; transform: translateY(100vh) rotate(720deg); }
+}
+</style>
+
+<div class="roulette-wrapper">
+    <div class="roulette-config">
+        <label>항목 설정</label>
+        <div class="roulette-options-list" id="roulette-options"></div>
+        <div class="roulette-opt-btns">
+            <button onclick="addRouletteOption()">+ 추가</button>
+            <button onclick="removeRouletteOption()">- 삭제</button>
+        </div>
+    </div>
+
+    <div class="roulette-canvas-area">
+        <div class="roulette-pointer"></div>
+        <canvas id="roulette-canvas" width="300" height="300"></canvas>
+    </div>
+
+    <button class="roulette-spin-btn" id="roulette-spin-btn" onclick="spinRoulette()">돌리기!</button>
+</div>
+
+<!-- Result Modal -->
+<div class="roulette-result-modal" id="roulette-modal">
+    <div class="roulette-result-card">
+        <div class="winner-label">당첨!</div>
+        <div class="winner-name" id="roulette-winner"></div>
+        <button onclick="closeRouletteModal()">확인</button>
+    </div>
+</div>
+
+<script>
+var RT = {
+    canvas: null, ctx: null,
+    options: [],
+    angle: 0,
+    spinning: false,
+    colors: ['#e94560','#0d6efd','#198754','#ff9800','#9c27b0','#00bcd4','#e91e63','#4caf50','#ff5722','#3f51b5']
+};
+
+function initRoulette() {
+    RT.canvas = document.getElementById('roulette-canvas');
+    RT.ctx = RT.canvas.getContext('2d');
+    RT.angle = 0;
+    RT.spinning = false;
+    // Default options
+    setRouletteOptionsCount(4);
+    drawWheel();
+}
+
+function setRouletteOptionsCount(n) {
+    var container = document.getElementById('roulette-options');
+    var html = '';
+    for (var i = 0; i < n; i++) {
+        html += '<div class="roulette-opt-row">';
+        html += '<span class="color-dot" style="background:' + RT.colors[i % RT.colors.length] + ';"></span>';
+        html += '<input id="ro-' + i + '" placeholder="\ud56d\ubaa9 ' + (i+1) + '" value="\ud56d\ubaa9 ' + (i+1) + '" oninput="drawWheel()">';
+        html += '</div>';
+    }
+    container.innerHTML = html;
+}
+
+function addRouletteOption() {
+    var rows = document.querySelectorAll('.roulette-opt-row');
+    if (rows.length >= 10) return;
+    var n = rows.length + 1;
+    setRouletteOptionsCount(n);
+    drawWheel();
+}
+
+function removeRouletteOption() {
+    var rows = document.querySelectorAll('.roulette-opt-row');
+    if (rows.length <= 2) return;
+    var n = rows.length - 1;
+    // Save current values
+    var vals = [];
+    for (var i = 0; i < n; i++) {
+        var el = document.getElementById('ro-' + i);
+        vals.push(el ? el.value : '\ud56d\ubaa9 ' + (i+1));
+    }
+    setRouletteOptionsCount(n);
+    for (var i = 0; i < n; i++) {
+        document.getElementById('ro-' + i).value = vals[i];
+    }
+    drawWheel();
+}
+
+function readOptions() {
+    var rows = document.querySelectorAll('.roulette-opt-row');
+    RT.options = [];
+    for (var i = 0; i < rows.length; i++) {
+        var el = document.getElementById('ro-' + i);
+        RT.options.push(el ? el.value || ('\ud56d\ubaa9 ' + (i+1)) : '\ud56d\ubaa9 ' + (i+1));
+    }
+}
+
+function drawWheel() {
+    readOptions();
+    var c = RT.ctx;
+    var cx = 150, cy = 150, r = 140;
+    var n = RT.options.length;
+    if (n === 0) return;
+
+    c.clearRect(0, 0, 300, 300);
+
+    var sliceAngle = (Math.PI * 2) / n;
+
+    for (var i = 0; i < n; i++) {
+        var startA = RT.angle + i * sliceAngle - Math.PI / 2;
+        var endA = startA + sliceAngle;
+
+        // Slice
+        c.beginPath();
+        c.moveTo(cx, cy);
+        c.arc(cx, cy, r, startA, endA);
+        c.closePath();
+        c.fillStyle = RT.colors[i % RT.colors.length];
+        c.fill();
+
+        // Border
+        c.strokeStyle = 'rgba(255,255,255,0.5)';
+        c.lineWidth = 4;
+        c.stroke();
+
+        // Text
+        var midA = startA + sliceAngle / 2;
+        var textR = r * 0.65;
+        var tx = cx + Math.cos(midA) * textR;
+        var ty = cy + Math.sin(midA) * textR;
+
+        c.save();
+        c.translate(tx, ty);
+        c.rotate(midA);
+        c.fillStyle = 'white';
+        c.font = 'bold ' + Math.max(10, Math.min(14, Math.floor(180 / n))) + 'px "Noto Sans KR", sans-serif';
+        c.textAlign = 'center';
+        c.textBaseline = 'middle';
+        var label = RT.options[i];
+        if (label.length > 8) label = label.substring(0, 7) + '..';
+        c.fillText(label, 0, 0);
+        c.restore();
+    }
+
+    // Center circle
+    c.beginPath();
+    c.arc(cx, cy, 18, 0, Math.PI * 2);
+    c.fillStyle = 'white';
+    c.fill();
+    c.strokeStyle = 'rgba(0,0,0,0.1)';
+    c.lineWidth = 2;
+    c.stroke();
+
+    // Outer ring
+    c.beginPath();
+    c.arc(cx, cy, r, 0, Math.PI * 2);
+    c.strokeStyle = 'rgba(0,0,0,0.25)';
+    c.lineWidth = 5;
+    c.stroke();
+}
+
+function spinRoulette() {
+    if (RT.spinning) return;
+    readOptions();
+    if (RT.options.length < 2) return;
+
+    RT.spinning = true;
+    document.getElementById('roulette-spin-btn').disabled = true;
+
+    // Random speed + deceleration
+    var speed = 0.3 + Math.random() * 0.15;
+    var decel = 0.997 - Math.random() * 0.002;
+    var minSpeed = 0.001;
+
+    function tick() {
+        RT.angle += speed;
+        speed *= decel;
+        drawWheel();
+
+        if (speed > minSpeed) {
+            requestAnimationFrame(tick);
+        } else {
+            RT.spinning = false;
+            document.getElementById('roulette-spin-btn').disabled = false;
+            // Determine winner
+            var n = RT.options.length;
+            var sliceAngle = (Math.PI * 2) / n;
+            // Pointer is at top (12 o'clock = -PI/2)
+            var norm = ((Math.PI * 2) - (RT.angle % (Math.PI * 2))) % (Math.PI * 2);
+            var idx = Math.floor(norm / sliceAngle) % n;
+            showRouletteResult(RT.options[idx]);
+        }
+    }
+    requestAnimationFrame(tick);
+}
+
+function showRouletteResult(name) {
+    document.getElementById('roulette-winner').textContent = name;
+    document.getElementById('roulette-modal').classList.add('show');
+    spawnConfetti();
+}
+
+function closeRouletteModal() {
+    document.getElementById('roulette-modal').classList.remove('show');
+    // Remove confetti
+    var pieces = document.querySelectorAll('.confetti-piece');
+    for (var i = 0; i < pieces.length; i++) pieces[i].remove();
+}
+
+function spawnConfetti() {
+    var colors = ['#e94560','#FFD700','#0d6efd','#198754','#ff9800','#e91e63','#00bcd4'];
+    for (var i = 0; i < 40; i++) {
+        var piece = document.createElement('div');
+        piece.className = 'confetti-piece';
+        piece.style.left = (Math.random() * 100) + 'vw';
+        piece.style.top = '-10px';
+        piece.style.background = colors[Math.floor(Math.random() * colors.length)];
+        piece.style.animationDelay = (Math.random() * 0.5) + 's';
+        piece.style.animationDuration = (1.5 + Math.random()) + 's';
+        piece.style.width = (6 + Math.random() * 6) + 'px';
+        piece.style.height = (6 + Math.random() * 6) + 'px';
+        document.body.appendChild(piece);
+    }
+    setTimeout(function() {
+        var pieces = document.querySelectorAll('.confetti-piece');
+        for (var i = 0; i < pieces.length; i++) pieces[i].remove();
+    }, 3000);
+}
+</script>

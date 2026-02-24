@@ -1,0 +1,1612 @@
+<!-- 조관리 컴포넌트 (조장용) - 인라인 확장 방식 -->
+<div class="group-section">
+    <div class="sub-tabs">
+        {% if user.group != "운영진" or user.name in ["유한음", "박효빈", "오여름"] %}
+        <button class="sub-tab active" data-subtab="members" data-kr="조원 관리" data-en="Members">조원 관리</button>
+        <button class="sub-tab" data-subtab="buddy" data-kr="버디 관리" data-en="Buddies">버디 관리</button>
+        <button class="sub-tab" data-subtab="activity-history" data-kr="활동 내역" data-en="Activity Log">활동 내역</button>
+        <button class="sub-tab" data-subtab="approval" data-kr="활동 승인" data-en="Approval">활동 승인</button>
+        <button class="sub-tab" data-subtab="bonus" data-kr="가/감점 부여" data-en="Bonus">가/감점 부여</button>
+        {% endif %}
+    </div>
+    
+    {% if user.group != "운영진" or user.name in ["유한음", "박효빈", "오여름"] %}
+    <div id="subtab-members" class="sub-pane active">
+        <div class="section-title" data-kr="{% if user.is_admin or user.name in ['유한음', '박효빈', '오여름'] %}전체{% else %}{{ user.group }}{% endif %} 조원 목록" data-en="{% if user.is_admin or user.name in ['유한음', '박효빈', '오여름'] %}All{% else %}{{ user.group }}{% endif %} Member List">{% if user.is_admin or user.name in ['유한음', '박효빈', '오여름'] %}전체{% else %}{{ user.group }}{% endif %} 조원 목록</div>
+        <div class="search-box"><input type="text" id="member-search" placeholder="이름/학번 검색..." data-kr-ph="이름/학번 검색..." data-en-ph="Search name/ID..." oninput="filterMembers()"></div>
+        {% if user.is_leader or user.is_admin %}
+        <details class="member-add-form">
+            <summary class="btn btn-outline btn-full" data-kr="+ 조원 추가" data-en="+ Add Member">+ 조원 추가</summary>
+            <form id="add-member-form" class="member-form">
+                <div class="form-group"><input type="text" name="name" placeholder="이름" data-kr-ph="이름" data-en-ph="Name" required></div>
+                <div class="form-row">
+                    <input type="text" name="student_id" placeholder="학번" data-kr-ph="학번" data-en-ph="Student ID">
+                    <input type="text" name="department" placeholder="학과" data-kr-ph="학과" data-en-ph="Department">
+                </div>
+                <div class="form-row">
+                    <select name="gender"><option value="" data-kr="성별" data-en="Gender">성별</option><option value="남" data-kr="남" data-en="M">남</option><option value="여" data-kr="여" data-en="F">여</option></select>
+                    <input type="tel" name="phone" placeholder="전화번호" data-kr-ph="전화번호" data-en-ph="Phone">
+                </div>
+                <button type="submit" class="btn btn-primary btn-full" data-kr="추가" data-en="Add">추가</button>
+            </form>
+        </details>
+        {% endif %}
+        <div id="members-list"><div class="loading">로딩 중...</div></div>
+    </div>
+    
+    <div id="subtab-buddy" class="sub-pane">
+        <!-- 통계 요약 (조장/운영진) -->
+        {% if user.is_leader or user.is_admin or user.name in ['유한음', '박효빈', '오여름'] %}
+        <div id="buddy-stats-bar" style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;">
+            <div class="buddy-stat-chip" style="flex:1;min-width:60px;text-align:center;padding:8px;background:var(--bg-card);border-radius:var(--radius-md);border:1px solid var(--border-light);">
+                <div style="font-size:18px;font-weight:700;color:var(--primary)" id="bs-total">-</div>
+                <div style="font-size:11px;color:var(--text-muted)" data-kr="전체" data-en="Total">전체</div>
+            </div>
+            <div class="buddy-stat-chip" style="flex:1;min-width:60px;text-align:center;padding:8px;background:var(--bg-card);border-radius:var(--radius-md);border:1px solid var(--border-light);">
+                <div style="font-size:18px;font-weight:700;color:#38A169" id="bs-contacted">-</div>
+                <div style="font-size:11px;color:var(--text-muted)" data-kr="연락완료" data-en="Contacted">연락완료</div>
+            </div>
+            <div class="buddy-stat-chip" style="flex:1;min-width:60px;text-align:center;padding:8px;background:var(--bg-card);border-radius:var(--radius-md);border:1px solid var(--border-light);">
+                <div style="font-size:18px;font-weight:700;color:#DD6B20" id="bs-pending">-</div>
+                <div style="font-size:11px;color:var(--text-muted)" data-kr="미연락" data-en="Pending">미연락</div>
+            </div>
+            <div class="buddy-stat-chip" style="flex:1;min-width:60px;text-align:center;padding:8px;background:var(--bg-card);border-radius:var(--radius-md);border:1px solid var(--border-light);">
+                <div style="font-size:18px;font-weight:700;color:#E53E3E" id="bs-unreachable">-</div>
+                <div style="font-size:11px;color:var(--text-muted)" data-kr="연락불가" data-en="N/A">연락불가</div>
+            </div>
+        </div>
+        <!-- 다운로드 버튼 -->
+        <button onclick="downloadBuddyCSV()" class="btn btn-outline btn-full" style="margin-bottom:12px;font-size:13px;" data-kr="버디 매칭 데이터 다운로드" data-en="Download Buddy Data">버디 매칭 데이터 다운로드</button>
+        {% endif %}
+        
+        <div class="section-title" data-kr="{% if user.is_admin or user.name in ['유한음', '박효빈', '오여름'] %}전체{% else %}{{ user.group }}{% endif %} 버디 매칭 현황" data-en="{% if user.is_admin or user.name in ['유한음', '박효빈', '오여름'] %}All{% else %}{{ user.group }}{% endif %} Buddy Matching">{% if user.is_admin or user.name in ['유한음', '박효빈', '오여름'] %}전체{% else %}{{ user.group }}{% endif %} 버디 매칭 현황</div>
+        <div style="margin-bottom:10px;">
+            <div style="display:flex;gap:6px;margin-bottom:6px;flex-wrap:wrap;">
+                <input type="text" id="buddy-search" placeholder="이름 검색..." oninput="filterBuddies()" style="flex:1;min-width:80px;padding:8px 10px;border:1px solid var(--border-color);border-radius:var(--radius-md);background:var(--bg-input);color:var(--text-primary);font-size:12px;" data-kr-ph="이름 검색..." data-en-ph="Search name...">
+                <select id="grp-buddy-filter-country" onchange="filterBuddies()" style="flex:0 0 auto;padding:8px 10px;border:1px solid var(--border-color);border-radius:var(--radius-md);background:var(--bg-input);color:var(--text-primary);font-size:12px;max-width:110px;">
+                    <option value="">국가 전체</option>
+                </select>
+                <select id="grp-buddy-filter-gender" onchange="filterBuddies()" style="flex:0 0 auto;padding:8px 10px;border:1px solid var(--border-color);border-radius:var(--radius-md);background:var(--bg-input);color:var(--text-primary);font-size:12px;">
+                    <option value="">성별 전체</option>
+                </select>
+                <select id="grp-buddy-filter-univ" onchange="filterBuddies()" style="flex:0 0 auto;padding:8px 10px;border:1px solid var(--border-color);border-radius:var(--radius-md);background:var(--bg-input);color:var(--text-primary);font-size:12px;max-width:110px;">
+                    <option value="">학교 전체</option>
+                </select>
+            </div>
+            <span id="grp-buddy-filter-count" style="font-size:11px;color:var(--text-muted);"></span>
+        </div>
+        <div id="buddy-members-list"><div class="loading">로딩 중...</div></div>
+        
+        <!-- 웹 가입 버디 현황 (조별) -->
+        {% if user.is_leader or user.is_admin or user.name in ['유한음', '박효빈', '오여름'] %}
+        <div style="margin-top:16px;border-top:1px solid var(--border-color);padding-top:14px;">
+            <div class="section-title" data-kr="웹 가입 버디 현황 (조별)" data-en="Registered Buddies (by Group)">웹 가입 버디 현황 (조별)</div>
+            <div id="registered-buddies-list"><div class="loading" data-kr="로딩 중..." data-en="Loading...">로딩 중...</div></div>
+        </div>
+        {% endif %}
+    </div>
+    
+    <!-- ===== 조원 활동 내역 ===== -->
+    <div id="subtab-activity-history" class="sub-pane">
+        <div class="section-title" data-kr="조원 활동 내역" data-en="Activity History">조원 활동 내역</div>
+        
+        <!-- 보기 모드 탭: 전체 / 조별 / 조원별 -->
+        <div style="display:flex;gap:0;margin-bottom:10px;border:1px solid var(--border-color);border-radius:var(--radius-md);overflow:hidden;">
+            <button class="ah-mode-btn active" onclick="setAhMode(this,'all')" style="flex:1;padding:8px;border:none;background:var(--primary);color:#fff;font-size:13px;font-weight:600;cursor:pointer;">전체</button>
+            <button class="ah-mode-btn" onclick="setAhMode(this,'group')" style="flex:1;padding:8px;border:none;border-left:1px solid var(--border-color);background:var(--bg-card);color:var(--text-primary);font-size:13px;font-weight:600;cursor:pointer;">조별</button>
+            <button class="ah-mode-btn" onclick="setAhMode(this,'member')" style="flex:1;padding:8px;border:none;border-left:1px solid var(--border-color);background:var(--bg-card);color:var(--text-primary);font-size:13px;font-weight:600;cursor:pointer;">조원별</button>
+        </div>
+        
+        <!-- 조별 모드에서만 보이는 조 선택 -->
+        <div id="ah-group-selector" style="display:none;margin-bottom:10px;">
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                {% for i in range(1, 8) %}
+                <button class="ah-grp-btn" onclick="selectAhGroup(this,'{{ i }}조')" style="padding:6px 14px;border:1px solid var(--border-color);border-radius:var(--radius-full);background:var(--bg-card);color:var(--text-primary);font-size:12px;font-weight:600;cursor:pointer;">{{ i }}조</button>
+                {% endfor %}
+            </div>
+        </div>
+        
+        <!-- 조원별 모드에서만 보이는 조원 선택 -->
+        <div id="ah-member-selector" style="display:none;margin-bottom:10px;">
+            <select id="ah-member-select" onchange="loadActivityHistory()" style="width:100%;padding:8px;border:1px solid var(--border-color);border-radius:var(--radius-md);background:var(--bg-input);color:var(--text-primary);font-size:13px;">
+                <option value="">-- 조원 선택 --</option>
+            </select>
+        </div>
+        
+        <div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;">
+            <select id="ah-view-mode" onchange="loadActivityHistory()" style="flex:1;min-width:80px;padding:8px;border:1px solid var(--border-color);border-radius:var(--radius-md);background:var(--bg-input);color:var(--text-primary);font-size:13px;">
+                <option value="weekly" data-kr="주별" data-en="Weekly">주별</option>
+                <option value="monthly" data-kr="월별" data-en="Monthly">월별</option>
+            </select>
+            <select id="ah-activity-type" onchange="loadActivityHistory()" style="flex:1;min-width:80px;padding:8px;border:1px solid var(--border-color);border-radius:var(--radius-md);background:var(--bg-input);color:var(--text-primary);font-size:13px;">
+                <option value="" data-kr="전체 유형" data-en="All Types">전체 유형</option>
+                <option value="밥조" data-kr="밥조" data-en="Meal Group">밥조</option>
+                <option value="주말 조모임" data-kr="주말 조모임" data-en="Weekend Meeting">주말 조모임</option>
+                <option value="필수행사" data-kr="필수행사" data-en="Events">필수행사</option>
+                <option value="랭익" data-kr="랭익" data-en="LangEx">랭익</option>
+                <option value="미션" data-kr="미션" data-en="Mission">미션</option>
+            </select>
+            <select id="ah-month" onchange="onAhMonthChange()" style="flex:1;min-width:60px;padding:8px;border:1px solid var(--border-color);border-radius:var(--radius-md);background:var(--bg-input);color:var(--text-primary);font-size:13px;">
+                <option value="0" data-kr="전체 월" data-en="All Months">전체 월</option>
+                <option value="2">2월</option>
+                <option value="3">3월</option>
+                <option value="4">4월</option>
+                <option value="5">5월</option>
+                <option value="6">6월</option>
+            </select>
+            <select id="ah-week" onchange="loadActivityHistory()" style="flex:1;min-width:60px;padding:8px;border:1px solid var(--border-color);border-radius:var(--radius-md);background:var(--bg-input);color:var(--text-primary);font-size:13px;">
+                <option value="0">전체 주</option>
+                <option value="1">1주차</option>
+                <option value="2">2주차</option>
+                <option value="3">3주차</option>
+                <option value="4">4주차</option>
+                <option value="5">5주차</option>
+            </select>
+        </div>
+        <div style="display:flex;gap:8px;margin-bottom:12px;">
+            <button onclick="downloadActivityExcel()" class="btn btn-outline" style="flex:1;font-size:13px;" data-kr="Excel 다운로드" data-en="Download Excel">Excel 다운로드</button>
+            <button onclick="downloadActivityPhotos()" class="btn btn-outline" style="flex:1;font-size:13px;" data-kr="사진 다운로드" data-en="Download Photos">사진 다운로드</button>
+        </div>
+        <div id="activity-history-list"><div class="loading">로딩 중...</div></div>
+    </div>
+
+    <div id="subtab-approval" class="sub-pane">
+        <div class="section-title" data-kr="승인 대기 활동" data-en="Pending Activities">승인 대기 활동</div>
+        <div id="pending-approval-list"><div class="loading">로딩 중...</div></div>
+        
+        <!-- 활동 자료 다운로드 -->
+        <div style="margin-top:var(--space-lg);border-top:1px solid var(--border-color);padding-top:var(--space-md);">
+            <div class="section-title" data-kr="활동 자료 다운로드" data-en="Download Activity Data">활동 자료 다운로드</div>
+            <div style="display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap;">
+                <select id="dl-type" style="flex:1;min-width:100px;padding:8px;border:1px solid var(--border-color);border-radius:var(--radius-md);background:var(--bg-input);color:var(--text-primary);font-size:13px;">
+                    <option value="">전체 유형</option>
+                    <option value="밥조">밥조</option>
+                    <option value="주말 조모임">주말 조모임</option>
+                    <option value="필수행사">필수행사</option>
+                </select>
+                <select id="dl-month" style="flex:1;min-width:80px;padding:8px;border:1px solid var(--border-color);border-radius:var(--radius-md);background:var(--bg-input);color:var(--text-primary);font-size:13px;">
+                    <option value="0">전체 월</option>
+                    <option value="2">2월</option>
+                    <option value="3">3월</option>
+                    <option value="4">4월</option>
+                    <option value="5">5월</option>
+                    <option value="6">6월</option>
+                </select>
+            </div>
+            <div style="display:flex;gap:8px;">
+                <button class="btn btn-primary" style="flex:1;padding:10px;font-size:13px;" onclick="var t=(document.getElementById('dl-type')||{}).value||'';var m=(document.getElementById('dl-month')||{}).value||'0';window.open('/api/activities/download/excel?activity_type='+encodeURIComponent(t)+'&month='+m,'_blank')">엑셀 다운로드</button>
+                <button class="btn btn-outline" style="flex:1;padding:10px;font-size:13px;" onclick="var t=(document.getElementById('dl-type')||{}).value||'';var m=(document.getElementById('dl-month')||{}).value||'0';window.open('/api/activities/download/photos?activity_type='+encodeURIComponent(t)+'&month='+m,'_blank')">사진 다운로드</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 가/감점 부여 서브탭 -->
+    <div id="subtab-bonus" class="sub-pane">
+        <div class="section-title" data-kr="가/감점 부여" data-en="Bonus/Deduction">가/감점 부여</div>
+        
+        <!-- 가/감점 부여 폼 -->
+        <div style="background:var(--bg-card);border-radius:var(--radius-md);padding:var(--space-md);border:1px solid var(--border-light);margin-bottom:var(--space-md);">
+            <form id="bonus-form" onsubmit="return submitBonus(event)">
+                <!-- 가점/감점 선택 -->
+                <div class="form-group" style="margin-bottom:10px;">
+                    <label style="font-size:12px;font-weight:700;color:var(--text-muted);display:block;margin-bottom:4px;">유형</label>
+                    <div style="display:flex;gap:8px;">
+                        <label style="flex:1;display:flex;align-items:center;gap:6px;padding:8px 12px;border:1px solid var(--border-color);border-radius:var(--radius-md);cursor:pointer;font-size:13px;background:var(--bg-input);">
+                            <input type="radio" name="bonus_type" value="bonus" checked onchange="toggleBonusType()"> 가점 (+)
+                        </label>
+                        <label style="flex:1;display:flex;align-items:center;gap:6px;padding:8px 12px;border:1px solid var(--border-color);border-radius:var(--radius-md);cursor:pointer;font-size:13px;background:var(--bg-input);">
+                            <input type="radio" name="bonus_type" value="deduction" onchange="toggleBonusType()"> 감점 (-)
+                        </label>
+                    </div>
+                </div>
+                <!-- 조 선택 -->
+                <div class="form-group" style="margin-bottom:10px;">
+                    <label style="font-size:12px;font-weight:700;color:var(--text-muted);display:block;margin-bottom:4px;" data-kr="조 선택" data-en="Select Group">조 선택</label>
+                    <select id="bonus-group" class="form-control" onchange="filterBonusMembers()" style="width:100%;padding:8px;border:1px solid var(--border-color);border-radius:var(--radius-md);background:var(--bg-input);color:var(--text-primary);font-size:13px;">
+                        <option value="">전체</option>
+                        <option value="1조">1조</option>
+                        <option value="2조">2조</option>
+                        <option value="3조">3조</option>
+                        <option value="4조">4조</option>
+                        <option value="5조">5조</option>
+                        <option value="6조">6조</option>
+                        <option value="7조">7조</option>
+                    </select>
+                </div>
+                <!-- 조원 선택 -->
+                <div class="form-group" style="margin-bottom:10px;">
+                    <label style="font-size:12px;font-weight:700;color:var(--text-muted);display:block;margin-bottom:4px;" data-kr="조원 선택" data-en="Select Member">조원 선택</label>
+                    <select id="bonus-member" name="member" class="form-control" required style="width:100%;padding:8px;border:1px solid var(--border-color);border-radius:var(--radius-md);background:var(--bg-input);color:var(--text-primary);font-size:13px;">
+                        <option value="">-- 조를 먼저 선택하세요 --</option>
+                    </select>
+                </div>
+                <div class="form-group" style="margin-bottom:10px;">
+                    <label style="font-size:12px;font-weight:700;color:var(--text-muted);display:block;margin-bottom:4px;" data-kr="사유" data-en="Reason">사유</label>
+                    <select id="bonus-reason" name="reason" class="form-control" required onchange="updateBonusPoints()" style="width:100%;padding:8px;border:1px solid var(--border-color);border-radius:var(--radius-md);background:var(--bg-input);color:var(--text-primary);font-size:13px;">
+                        <option value="">-- 선택 --</option>
+                        <option value="랑쿠인" data-pts="1.0">랑쿠인 (+1.0)</option>
+                        <option value="미션우수자" data-pts="0.5">미션우수자 (+0.5)</option>
+                        <option value="STAFF" data-pts="0.5">STAFF (+0.5)</option>
+                        <option value="참석" data-pts="0.5">참석 (+0.5)</option>
+                        <option value="__custom__">직접 입력</option>
+                    </select>
+                    <input type="text" id="bonus-reason-custom" placeholder="사유를 직접 입력하세요" style="display:none;width:100%;padding:8px;border:1px solid var(--border-color);border-radius:var(--radius-md);background:var(--bg-input);color:var(--text-primary);font-size:13px;margin-top:6px;box-sizing:border-box;">
+                </div>
+                <div class="form-group" style="margin-bottom:10px;">
+                    <label style="font-size:12px;font-weight:700;color:var(--text-muted);display:block;margin-bottom:4px;" data-kr="점수" data-en="Points">점수</label>
+                    <input type="number" id="bonus-points" name="points" step="0.1" min="0.1" max="5.0" value="0.5" required style="width:100%;padding:8px;border:1px solid var(--border-color);border-radius:var(--radius-md);background:var(--bg-input);color:var(--text-primary);font-size:13px;box-sizing:border-box;">
+                </div>
+                <button type="submit" id="bonus-submit-btn" class="btn btn-primary btn-full" style="padding:10px;font-size:14px;font-weight:600;">가점 부여</button>
+            </form>
+        </div>
+        
+        <!-- 가/감점 이력 -->
+        <div class="section-title" data-kr="가/감점 이력" data-en="Bonus/Deduction History">가/감점 이력</div>
+        <div id="bonus-history"><div class="loading">로딩 중...</div></div>
+    </div>
+    {% endif %}
+</div>
+
+<style>
+.member-add-form,.excel-upload-form{margin-bottom:var(--space-md)}
+.member-form{padding:var(--space-md);background:var(--bg-main);border-radius:var(--radius-md);margin-top:var(--space-sm)}
+.form-row{display:flex;gap:var(--space-sm);margin-bottom:var(--space-sm)}
+.form-row input,.form-row select{flex:1;padding:10px;border:1px solid var(--border-color);border-radius:var(--radius-md);background:var(--bg-input);color:var(--text-primary)}
+.search-box{margin-bottom:var(--space-sm)}
+.search-box input{width:100%;padding:8px 12px;border:1px solid var(--border-color);border-radius:var(--radius-md);background:var(--bg-input);color:var(--text-primary);font-size:13px;box-sizing:border-box}
+
+/* 조별 접기/펴기 */
+.group-collapse{margin-bottom:var(--space-md);border:1px solid var(--border-light);border-radius:var(--radius-md);overflow:hidden}
+.group-collapse-header{padding:var(--space-sm) var(--space-md);background:var(--bg-card);cursor:pointer;font-weight:700;font-size:14px;color:var(--text-primary);display:flex;align-items:center;user-select:none}
+.group-collapse-header:hover{background:var(--bg-main)}
+.group-collapse-arrow{display:inline-block;transition:transform .2s;margin-right:var(--space-xs)}
+.group-collapse[open] .group-collapse-arrow{transform:rotate(0deg)}
+.group-collapse:not([open]) .group-collapse-arrow{transform:rotate(-90deg)}
+.group-collapse-content{padding:var(--space-sm)}
+
+/* 중첩 접기 (버디용) */
+.group-collapse-inner{margin-bottom:var(--space-sm);border:1px solid var(--border-light);border-radius:var(--radius-sm);overflow:hidden}
+.group-collapse-header-inner{padding:var(--space-xs) var(--space-sm);background:var(--bg-main);cursor:pointer;font-weight:600;font-size:13px;color:var(--text-primary);display:flex;align-items:center;user-select:none}
+.group-collapse-header-inner:hover{opacity:.8}
+.group-collapse-arrow-inner{display:inline-block;transition:transform .2s;margin-right:var(--space-xs);font-size:11px}
+.group-collapse-inner[open] .group-collapse-arrow-inner{transform:rotate(0deg)}
+.group-collapse-inner:not([open]) .group-collapse-arrow-inner{transform:rotate(-90deg)}
+.group-collapse-content-inner{padding:var(--space-xs)}
+
+/* 조원 카드 */
+.member-card{background:var(--bg-card);border-radius:var(--radius-md);margin-bottom:var(--space-sm);overflow:hidden;border:1px solid var(--border-light);transition:border-color .2s}
+.member-card.expanded{border-color:var(--primary)}
+
+/* 버디 매칭 카드 */
+.buddy-match-card{background:var(--bg-card);border-radius:var(--radius-md);margin-bottom:var(--space-sm);overflow:hidden;border:1px solid var(--border-light);transition:all .2s}
+.buddy-match-card.expanded{border-color:var(--primary)}
+.buddy-match-header{display:flex;justify-content:space-between;align-items:center;padding:12px;cursor:pointer;transition:background .2s}
+.buddy-match-header:hover{background:var(--bg-main)}
+.buddy-match-left{display:flex;flex-direction:column;gap:2px;flex:1;min-width:0}
+.buddy-match-name{font-weight:700;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.buddy-match-meta{font-size:12px;color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.buddy-match-right{display:flex;align-items:center;gap:6px;flex-shrink:0}
+.buddy-status-badge{font-size:11px;padding:2px 8px;border-radius:12px;font-weight:600;white-space:nowrap}
+.buddy-status-badge.contacted{background:#C6F6D5;color:#276749}
+.buddy-status-badge.not-contacted{background:#FEFCBF;color:#975A16}
+.buddy-status-badge.unreachable{background:#FED7D7;color:#9B2C2C}
+.buddy-match-expand{padding:0 12px 12px;display:none}
+.buddy-match-card.expanded .buddy-match-expand{display:block}
+.buddy-info-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;margin-bottom:10px}
+.buddy-info-item{font-size:12px}
+.buddy-info-label{color:var(--text-muted);font-weight:600;display:block;margin-bottom:1px}
+.buddy-info-value{color:var(--text-primary);word-break:break-all}
+.buddy-info-value a{color:var(--primary);text-decoration:none}
+.buddy-info-value a:hover{text-decoration:underline}
+.buddy-actions{display:flex;gap:8px;align-items:flex-start;flex-wrap:wrap}
+.buddy-status-select{padding:6px 8px;border:1px solid var(--border-color);border-radius:var(--radius-sm);background:var(--bg-input);color:var(--text-primary);font-size:12px;flex-shrink:0}
+.buddy-notes-input{flex:1;min-width:120px;padding:6px 8px;border:1px solid var(--border-color);border-radius:var(--radius-sm);background:var(--bg-input);color:var(--text-primary);font-size:12px}
+.buddy-save-btn{padding:6px 12px;border:none;border-radius:var(--radius-sm);background:var(--primary);color:#fff;font-size:12px;font-weight:600;cursor:pointer;flex-shrink:0}
+.buddy-save-btn:hover{opacity:.9}
+.buddy-member-header{font-weight:700;font-size:13px;padding:8px 12px;background:var(--bg-main);border-radius:var(--radius-sm);margin-bottom:6px;display:flex;justify-content:space-between;align-items:center;color:var(--text-primary)}
+.member-card-header{display:flex;justify-content:space-between;align-items:center;padding:var(--space-md);cursor:pointer;transition:background .2s}
+.member-card-header:hover{background:var(--bg-main)}
+.member-info{display:flex;flex-direction:column}
+.member-name{font-weight:600;font-size:14px}
+.member-meta{font-size:12px;color:var(--text-muted)}
+.member-actions{display:flex;align-items:center;gap:var(--space-sm)}
+.member-badge{font-size:10px;padding:2px 8px;border-radius:var(--radius-full);background:var(--primary);color:white}
+.member-badge.leader{background:#8B2635}
+.member-arrow{color:var(--text-muted);font-size:12px;transition:transform .2s}
+.member-card.expanded .member-arrow{transform:rotate(90deg)}
+
+/* 확장 패널 */
+.member-expand{display:none;border-top:1px solid var(--border-light);background:var(--bg-main)}
+.member-card.expanded .member-expand{display:block}
+
+/* 내부 탭 */
+.me-tabs{display:flex;gap:0;border-bottom:1px solid var(--border-light);background:var(--bg-card)}
+.me-tab{flex:1;padding:8px 0;border:none;background:transparent;color:var(--text-muted);font-size:12px;font-weight:600;cursor:pointer;text-align:center;border-bottom:2px solid transparent;transition:all .2s}
+.me-tab.active{color:var(--primary);border-bottom-color:var(--primary)}
+.me-pane{display:none;padding:var(--space-md)}
+.me-pane.active{display:block}
+
+/* 폼 내부 */
+.me-form-group{margin-bottom:var(--space-sm)}
+.me-form-group label{font-size:11px;color:var(--text-muted);margin-bottom:2px;display:block}
+.me-form-group input,.me-form-group select{width:100%;padding:8px;border:1px solid var(--border-color);border-radius:var(--radius-sm);background:var(--bg-input);color:var(--text-primary);font-size:13px;box-sizing:border-box}
+.me-form-row{display:flex;gap:var(--space-sm)}
+.me-form-row .me-form-group{flex:1}
+.me-btn-row{display:flex;gap:var(--space-sm);margin-top:var(--space-md)}
+.me-btn-row .btn{flex:1;padding:10px;font-size:13px}
+
+/* 출석 */
+.att-list{display:flex;flex-direction:column;gap:4px}
+.att-row{display:flex;justify-content:space-between;align-items:center;padding:6px var(--space-sm);background:var(--bg-card);border-radius:var(--radius-sm);font-size:12px}
+.att-row-name{font-weight:500}
+.att-row select{padding:3px 6px;border:1px solid var(--border-color);border-radius:var(--radius-sm);background:var(--bg-input);color:var(--text-primary);font-size:11px}
+
+/* 밥조 */
+.bobjo-section{margin-top:var(--space-sm)}
+.bobjo-count{font-size:24px;font-weight:700;color:var(--primary);text-align:center;margin:var(--space-md) 0}
+
+/* 전체 인원 - 조 이동 */
+.group-select-inline{padding:4px 8px;border:1px solid var(--border-color);border-radius:var(--radius-sm);background:var(--bg-card);color:var(--text-primary);font-size:12px;cursor:pointer}
+
+/* 수평 조 선택 버튼 바 */
+.group-select-bar{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:var(--space-md);padding:var(--space-sm) 0}
+.group-select-btn{padding:6px 14px;border:1px solid var(--border-color);border-radius:var(--radius-full);background:var(--bg-card);color:var(--text-primary);font-size:12px;font-weight:600;cursor:pointer;transition:all .2s;white-space:nowrap}
+.group-select-btn:hover{background:var(--bg-main);border-color:var(--primary)}
+.group-select-btn.active{background:var(--primary);color:white;border-color:var(--primary)}
+.member-group-badge{font-size:11px;padding:2px 8px;border-radius:var(--radius-full);background:var(--primary-light,rgba(139,38,53,0.1));color:var(--primary);font-weight:600}
+
+/* 점수 */
+.score-list{display:flex;flex-direction:column;gap:var(--space-sm)}
+.score-item{display:flex;justify-content:space-between;align-items:center;padding:var(--space-md);background:var(--bg-card);border-radius:var(--radius-md);cursor:pointer;transition:background .2s}
+.score-item:hover{background:var(--bg-main)}
+.score-info{display:flex;flex-direction:column;gap:2px}
+.score-name{font-weight:600}
+.score-value{font-size:20px;font-weight:700;color:var(--primary)}
+.form-actions{display:flex;gap:var(--space-sm);margin-top:var(--space-md)}
+.form-actions .btn{flex:1}
+/* 활동 내역 */
+.ah-period{background:var(--bg-card);border-radius:var(--radius-lg);margin-bottom:10px;border:1px solid var(--border-light);overflow:hidden}
+.ah-period-title{padding:12px 14px;font-weight:700;font-size:14px;cursor:pointer;color:var(--text-primary)}
+.ah-items{padding:0 14px 14px}
+.ah-item{background:var(--bg-input);border-radius:var(--radius-md);padding:10px;margin-bottom:8px}
+.ah-item-header{display:flex;align-items:center;gap:8px;margin-bottom:4px}
+.ah-type{color:#fff;font-size:11px;padding:2px 8px;border-radius:10px;font-weight:600}
+.ah-name{font-weight:600;font-size:13px}
+.ah-date{margin-left:auto;font-size:11px;color:var(--text-muted)}
+.ah-content{font-size:12px;color:var(--text-secondary);margin-bottom:4px}
+.ah-photo{margin-top:6px}
+</style>
+
+<script>
+// 서브탭 전환
+document.querySelectorAll('#tab-group .sub-tab').forEach(function(tab) {
+    tab.addEventListener('click', function() {
+        var subtab = tab.dataset.subtab;
+        document.querySelectorAll('#tab-group .sub-tab').forEach(function(t){ t.classList.remove('active'); });
+        tab.classList.add('active');
+        document.querySelectorAll('#tab-group .sub-pane').forEach(function(p){ p.classList.remove('active'); });
+        document.getElementById('subtab-' + subtab).classList.add('active');
+        if (subtab === 'approval') { loadPendingActivities(); startPendingPolling(); } else { stopPendingPolling(); }
+        if (subtab === 'members') loadGroupMembers();
+        if (subtab === 'buddy') { loadBuddyMembers(); loadRegisteredBuddies(); }
+        if (subtab === 'activity-history') loadActivityHistory();
+        if (subtab === 'bonus') { loadBonusMemberList(); loadBonusHistory(); }
+    });
+});
+
+// 검색 필터
+function filterMembers() {
+    var q = (document.getElementById('member-search').value || '').toLowerCase();
+    document.querySelectorAll('#members-list .member-card').forEach(function(card) {
+        var name = (card.querySelector('.member-name') || {}).textContent || '';
+        var meta = (card.querySelector('.member-meta') || {}).textContent || '';
+        var groupMatch = !window._currentGroupFilter || window._currentGroupFilter === 'all' || card.getAttribute('data-group') === window._currentGroupFilter;
+        card.style.display = (groupMatch && (name.toLowerCase().indexOf(q) >= 0 || meta.toLowerCase().indexOf(q) >= 0)) ? '' : 'none';
+    });
+}
+
+// 조 필터 (수평 버튼)
+function filterGroupView(btn, group) {
+    window._currentGroupFilter = group;
+    document.querySelectorAll('.group-select-btn').forEach(function(b) { b.classList.remove('active'); });
+    btn.classList.add('active');
+    document.querySelectorAll('#members-list .member-card').forEach(function(card) {
+        if (group === 'all') {
+            card.style.display = '';
+        } else {
+            card.style.display = card.getAttribute('data-group') === group ? '' : 'none';
+        }
+    });
+    // 검색 필터도 재적용
+    filterMembers();
+}
+
+// 조원 목록 로드
+async function loadGroupMembers() {
+    try {
+        var res = await fetch('/api/admin/group-members');
+        var data = await res.json();
+        var list = document.getElementById('members-list');
+        if (!data.members || data.members.length === 0) {
+            list.innerHTML = '<div class="empty-state">조원이 없습니다.</div>';
+            return;
+        }
+        var isAdmin = window.USER_ROLE === 'admin' || window.USER_NAME === '유한음' || window.USER_NAME === '박효빈' || window.USER_NAME === '오여름';
+        var html = '';
+        if (isAdmin) {
+            var byGroup = {};
+            data.members.forEach(function(m) {
+                var grp = m.group || '미정';
+                if (!byGroup[grp]) byGroup[grp] = [];
+                byGroup[grp].push(m);
+            });
+            // 수평 조 선택 버튼
+            var groups = Object.keys(byGroup).sort();
+            html += '<div class="group-select-bar">';
+            html += '<button class="group-select-btn active" data-group="all" onclick="filterGroupView(this, \'all\')">전체 (' + data.members.length + ')</button>';
+            groups.forEach(function(grp) {
+                html += '<button class="group-select-btn" data-group="' + grp + '" onclick="filterGroupView(this, \'' + grp + '\')">' + grp + ' (' + byGroup[grp].length + ')</button>';
+            });
+            html += '</div>';
+            // 모든 멤버 카드 (data-group 속성 포함)
+            data.members.forEach(function(m) {
+                html += renderMemberCard(m);
+            });
+        } else {
+            data.members.forEach(function(m) { html += renderMemberCard(m); });
+        }
+        list.innerHTML = html;
+    } catch (e) {
+        document.getElementById('members-list').innerHTML = '<div class="empty-state">조원을 불러올 수 없습니다.</div>';
+    }
+}
+
+function renderMemberCard(m) {
+    var id = 'mc-' + m.name.replace(/[^a-zA-Z0-9가-힣]/g, '_');
+    var dept = m.department || '';
+    var sid = m.student_id || '';
+    // Fix "n n" display: only show non-empty, non-nan values
+    if (dept === 'n' || dept === 'nan' || dept === 'NaN') dept = '';
+    if (sid === 'n' || sid === 'nan' || sid === 'NaN') sid = '';
+    // Fix float display (e.g., "2025131303.0" → "2025131303")
+    if (sid && sid.endsWith('.0') && !isNaN(sid)) sid = sid.slice(0, -2);
+    var metaParts = [];
+    if (dept) metaParts.push(dept);
+    if (sid) metaParts.push(sid);
+    var metaText = metaParts.length > 0 ? metaParts.join(' ') : '';
+    return '<div class="member-card" id="' + id + '" data-group="' + (m.group || '미정') + '">' +
+        '<div class="member-card-header" onclick="toggleMemberExpand(\'' + m.name + '\',\'' + id + '\')">' +
+        '<div class="member-info"><span class="member-name">' + m.name + '</span>' +
+        '<span class="member-meta">' + metaText + '</span></div>' +
+        '<div class="member-actions">' +
+        (m.is_leader ? '<span class="member-badge leader">조장</span>' : '') +
+        (m.group ? '<span class="member-group-badge">' + m.group + '</span>' : '') +
+        '<span class="member-arrow">▶</span></div></div>' +
+        '<div class="member-expand" id="' + id + '-expand"></div></div>';
+}
+
+// 토글 확장
+async function toggleMemberExpand(name, cardId) {
+    var card = document.getElementById(cardId);
+    if (card.classList.contains('expanded')) {
+        card.classList.remove('expanded');
+        return;
+    }
+    // 다른 카드 닫기
+    document.querySelectorAll('.member-card.expanded').forEach(function(c){ c.classList.remove('expanded'); });
+    card.classList.add('expanded');
+    var expand = document.getElementById(cardId + '-expand');
+    expand.innerHTML = '<div class="loading" style="padding:var(--space-md);">로딩 중...</div>';
+    
+    try {
+        var results = await Promise.all([
+            fetch('/api/admin/group-members'),
+            fetch('/api/community/profile?name=' + encodeURIComponent(name)),
+            fetch('/api/admin/member-attendance/' + encodeURIComponent(name))
+        ]);
+        if (!results[0].ok) throw new Error('조원 목록을 불러올 수 없습니다.');
+        var membersData = await results[0].json();
+        var member = membersData.members.find(function(m){ return m.name === name; });
+        if (!member) { expand.innerHTML = '<div style="padding:var(--space-md)">정보를 찾을 수 없습니다.</div>'; return; }
+        var profile = {};
+        if (results[1].ok) { var pd = await results[1].json(); profile = pd.profile || {}; }
+        var attData = results[2].ok ? await results[2].json() : {attendance: []};
+        var records = attData.attendance || [];
+
+        var genderM = (profile.gender||member.gender)==='남' ? 'selected' : '';
+        var genderF = (profile.gender||member.gender)==='여' ? 'selected' : '';
+
+        // 밥조 횟수 계산
+        var bobjoCount = 0;
+        try {
+            var scoreRes = await fetch('/api/admin/member-score/' + encodeURIComponent(name));
+            if (scoreRes.ok) {
+                var sd = await scoreRes.json();
+                bobjoCount = (sd.score && sd.score.details && sd.score.details.weekday_meetings) ? sd.score.details.weekday_meetings.count : 0;
+            }
+        } catch(e){}
+
+        var html = '<div class="me-tabs">' +
+            '<button class="me-tab active" onclick="switchMeTab(this,\'' + cardId + '\',\'info\')">개인정보</button>' +
+            '<button class="me-tab" onclick="switchMeTab(this,\'' + cardId + '\',\'att\')">출석관리</button>' +
+            '<button class="me-tab" onclick="switchMeTab(this,\'' + cardId + '\',\'bobjo\')">밥조</button>' +
+            '<button class="me-tab" onclick="switchMeTab(this,\'' + cardId + '\',\'mission\')">미션</button></div>';
+
+        // === 개인정보 탭 ===
+        html += '<div class="me-pane active" data-pane="info">' +
+            '<form onsubmit="saveMemberInfo(event,\'' + name + '\')">' +
+            '<input type="hidden" name="original_name" value="' + member.name + '">' +
+            '<div class="me-form-group"><label>이름</label><input type="text" name="name" value="' + member.name + '" required></div>' +
+            '<div class="me-form-row">' +
+            '<div class="me-form-group"><label>학과</label><input type="text" name="department" value="' + (member.department||'') + '"></div>' +
+            '<div class="me-form-group"><label>학번</label><input type="text" name="student_id" value="' + (member.student_id||'') + '"></div></div>' +
+            '<div class="me-form-row">' +
+            '<div class="me-form-group"><label>성별</label><select name="gender"><option value="">선택</option><option value="남" ' + genderM + '>남</option><option value="여" ' + genderF + '>여</option></select></div>' +
+            '<div class="me-form-group"><label>전화번호</label><input type="tel" name="phone" value="' + (profile.phone||member.phone||'') + '"></div></div>' +
+            '<div class="me-form-row">' +
+            '<div class="me-form-group"><label>카카오톡 ID</label><input type="text" name="kakao_id" value="' + (profile.kakao_id||member.kakao_id||'') + '"></div>' +
+            '<div class="me-form-group"><label>인스타그램 ID</label><input type="text" name="instagram_id" value="' + (profile.instagram||member.instagram_id||'') + '"></div></div>';
+
+        // 역할/직책 편집 (슈퍼유저만)
+        var isSuperUser = window.USER_ROLE === 'admin' || window.USER_NAME === '유한음' || window.USER_NAME === '박효빈' || window.USER_NAME === '오여름';
+        if (isSuperUser) {
+            var roleOpts = ['조원','leader','admin','buddy'].map(function(r) {
+                return '<option value="' + r + '"' + ((member.role||'') === r ? ' selected' : '') + '>' + r + '</option>';
+            }).join('');
+            var posOpts = ['','조직부장','기획부장','홍보부장','미디어부장','총무부장','커뮤니케이션 부장'].map(function(p) {
+                return '<option value="' + p + '"' + ((member.position||'') === p ? ' selected' : '') + '>' + (p || '없음') + '</option>';
+            }).join('');
+            // 직책 select는 역할에 따라 표시/숨김
+            var showPosition = (member.role === 'leader' || member.role === 'admin' || member.role === '조장');
+            html += '<div class="me-form-row">' +
+                '<div class="me-form-group"><label>역할</label><select name="role" onchange="togglePositionSelect(this)">' + roleOpts + '</select></div>' +
+                '<div class="me-form-group position-group"' + (showPosition ? '' : ' style="display:none"') + '><label>직책</label><select name="position">' + posOpts + '</select></div></div>';
+        }
+
+        html += '<div class="me-btn-row">' +
+            '<button type="submit" class="btn btn-primary">저장</button>' +
+            '<button type="button" class="btn btn-danger" onclick="deleteMember(\'' + member.name + '\')">삭제</button>' +
+            '</div></form></div>';
+
+        // === 출석관리 탭 ===
+        var allSchedules = ['조원OT','전체 OT','City Tour','응원 OT','Field Day','ISF','입실렌티',
+            '주말 조모임 1','주말 조모임 2','주말 조모임 3','주말 조모임 4','버디쉽 회의'];
+        html += '<div class="me-pane" data-pane="att"><div class="att-list">';
+        allSchedules.forEach(function(sch) {
+            var rec = records.find(function(r){ return r.schedule===sch; });
+            var status = rec ? rec.status : '';
+            var opts = ['','출석','지각','결석'].map(function(o){
+                return '<option value="' + o + '"' + (status===o?' selected':'') + '>' + (o||'미정') + '</option>';
+            }).join('');
+            html += '<div class="att-row"><span class="att-row-name">' + sch + '</span>' +
+                '<select data-schedule="' + sch + '" data-name="' + name + '" onchange="updateAttStatus(this)">' + opts + '</select></div>';
+        });
+        html += '</div></div>';
+
+        // === 밥조 탭 ===
+        html += '<div class="me-pane" data-pane="bobjo">' +
+            '<div style="text-align:center;padding:var(--space-md) 0;">' +
+            '<div style="font-size:13px;color:var(--text-muted);">밥조 참여 횟수</div>' +
+            '<div class="bobjo-count">' + bobjoCount + ' <span style="font-size:14px;color:var(--text-muted);">/ 16</span></div>' +
+            '<div style="font-size:12px;color:var(--text-muted);">매주 평일 1회 이상 밥조 활동</div>' +
+            '</div></div>';
+
+        // === 미션 탭 ===
+        html += '<div class="me-pane" data-pane="mission"><div class="att-list" id="mission-pane-' + name.replace(/\s/g,'_') + '">';
+        html += '<div style="text-align:center;padding:var(--space-sm);color:var(--text-muted);font-size:12px;">로딩 중...</div>';
+        html += '</div></div>';
+        expand.innerHTML = html;
+
+        // 미션 데이터 로드 (mission_data.json 연동) - DOM 설정 후 호출
+        loadMemberMission(name);
+    } catch(e) {
+        expand.innerHTML = '<div style="padding:var(--space-md)">오류: ' + e.message + '</div>';
+    }
+}
+
+// 내부 탭 전환
+function switchMeTab(btn, cardId, pane) {
+    var expand = document.getElementById(cardId + '-expand');
+    expand.querySelectorAll('.me-tab').forEach(function(t){ t.classList.remove('active'); });
+    btn.classList.add('active');
+    expand.querySelectorAll('.me-pane').forEach(function(p){ p.classList.remove('active'); });
+    expand.querySelector('[data-pane="' + pane + '"]').classList.add('active');
+}
+
+// 개인정보 저장
+async function saveMemberInfo(e, name) {
+    e.preventDefault();
+    var formData = new FormData(e.target);
+    var res = await fetch('/api/admin/update-member', { method:'POST', body:formData });
+    if (res.ok) { alert('저장되었습니다.'); loadGroupMembers(); }
+    else { var err = await res.json(); alert(err.error || '수정에 실패했습니다.'); }
+}
+
+// 출석 상태 변경
+async function updateAttStatus(sel) {
+    var schedule = sel.dataset.schedule, name = sel.dataset.name, status = sel.value;
+    if (!status) return;
+    try {
+        var res = await fetch('/api/admin/member-attendance/' + encodeURIComponent(name), {
+            method:'POST', headers:{'Content-Type':'application/json'},
+            body:JSON.stringify({schedule:schedule, status:status})
+        });
+        if (!res.ok) alert('변경 실패');
+    } catch(e) { alert('오류: ' + e.message); }
+}
+
+// 조원 삭제
+async function deleteMember(name) {
+    if (!confirm(name + '님을 정말 삭제하시겠습니까?')) return;
+    try {
+        var res = await fetch('/api/admin/delete-member/' + encodeURIComponent(name), { method:'DELETE' });
+        if (res.ok) { alert('삭제되었습니다.'); loadGroupMembers(); }
+        else { var err = await res.json(); alert(err.error||'삭제 실패'); }
+    } catch(e) { alert('오류: ' + e.message); }
+}
+
+// 조원 점수
+async function loadMemberScores() {
+    try {
+        var res = await fetch('/api/admin/group-members');
+        var data = await res.json();
+        var list = document.getElementById('member-scores-list');
+        if (!data.members || data.members.length===0) { list.innerHTML='<div class="empty-state">조원이 없습니다.</div>'; return; }
+        var html = '<div class="score-list">';
+        for (var i=0; i<data.members.length; i++) {
+            var m = data.members[i];
+            try {
+                var sr = await fetch('/api/admin/member-score/' + encodeURIComponent(m.name));
+                var sd = await sr.json();
+                var sc = sd.score||{}; var ts = sc.total_score||0;
+                html += '<div class="score-item"><div class="score-info"><span class="score-name">' + m.name + '</span></div>' +
+                    '<div class="score-value">' + ts.toFixed(2) + '</div></div>';
+            } catch(e) {
+                html += '<div class="score-item"><div class="score-info"><span class="score-name">' + m.name + '</span></div><div class="score-value">-</div></div>';
+            }
+        }
+        html += '</div>';
+        list.innerHTML = html;
+    } catch(e) { document.getElementById('member-scores-list').innerHTML='<div class="empty-state">점수를 불러올 수 없습니다.</div>'; }
+}
+
+// 직책 토글 (역할이 leader/admin일 때만 직책 표시)
+function togglePositionSelect(sel) {
+    var row = sel.closest('.me-form-row');
+    var posGroup = row.querySelector('.position-group');
+    if (posGroup) {
+        var show = (sel.value === 'leader' || sel.value === 'admin' || sel.value === '조장');
+        posGroup.style.display = show ? '' : 'none';
+        if (!show) { var posSel = posGroup.querySelector('select'); if(posSel) posSel.value = ''; }
+    }
+}
+
+// 승인 대기 활동
+async function loadPendingActivities() {
+    try {
+        var res = await fetch('/api/activities/pending');
+        var data = await res.json();
+        var list = document.getElementById('pending-approval-list');
+        if (!data.activities || data.activities.length===0) { list.innerHTML='<div class="empty-state">승인 대기 중인 활동이 없습니다.</div>'; return; }
+        var html = '';
+        data.activities.forEach(function(act) {
+            html += '<div class="pending-item">' +
+                '<div class="pending-header"><span><strong>' + act.name + '</strong> · ' + act.type + ' · ' + act.date + (act.submitted_at ? ' · <span style="font-size:11px;color:var(--text-muted);">제출: ' + act.submitted_at + '</span>' : '') + '</span></div>' +
+                '<div class="pending-content">' + (act.content||act.place||'') + '</div>' +
+                (act.photo ? '<img src="/'+act.photo+'" class="pending-photo thumbnail" alt="사진">' : '') +
+                '<div class="pending-actions">' +
+                '<button class="btn btn-small btn-primary" onclick="approveActivity('+act.id+')">승인</button>' +
+                '<button class="btn btn-small" style="background:#E67E22;color:white;" onclick="lateActivity('+act.id+')">지각</button>' +
+                '<button class="btn btn-small btn-danger" onclick="rejectActivity('+act.id+')">반려</button></div></div>';
+        });
+        list.innerHTML = html;
+    } catch(e) { document.getElementById('pending-approval-list').innerHTML='<div class="empty-state">활동을 불러올 수 없습니다.</div>'; }
+}
+async function approveActivity(id) { var r=await fetch('/api/activities/'+id+'/approve',{method:'POST'}); if(r.ok) loadPendingActivities(); }
+async function lateActivity(id) {
+    if(!confirm('이 활동을 지각으로 처리하시겠습니까?')) return;
+    var r=await fetch('/api/activities/'+id+'/late',{method:'POST'}); if(r.ok) loadPendingActivities();
+}
+async function rejectActivity(id) {
+    var reason=prompt('반려 사유를 입력하세요:'); if(reason===null) return;
+    var fd=new FormData(); fd.append('reason',reason);
+    var r=await fetch('/api/activities/'+id+'/reject',{method:'POST',body:fd}); if(r.ok) loadPendingActivities();
+}
+
+// 운영진 승인 페이지 자동 폴링 (5초마다 새 활동 감지)
+var _grpPendingPollTimer = null;
+var _grpLastPendingHash = '';
+
+async function pollPendingUpdates() {
+    try {
+        var res = await fetch('/api/activities/pending');
+        var data = await res.json();
+        var hash = JSON.stringify(data.activities || []);
+        if (_grpLastPendingHash && hash !== _grpLastPendingHash) {
+            loadPendingActivities();
+        }
+        _grpLastPendingHash = hash;
+    } catch(e) { /* ignore */ }
+}
+
+function startPendingPolling() {
+    if (_grpPendingPollTimer) clearInterval(_grpPendingPollTimer);
+    _grpPendingPollTimer = setInterval(pollPendingUpdates, 5000);
+}
+
+function stopPendingPolling() {
+    if (_grpPendingPollTimer) { clearInterval(_grpPendingPollTimer); _grpPendingPollTimer = null; }
+}
+
+// 조원 추가
+document.getElementById('add-member-form')?.addEventListener('submit', async function(e) {
+    e.preventDefault(); var f=e.target; var fd=new FormData(f);
+    var r=await fetch('/api/admin/add-member',{method:'POST',body:fd});
+    if(r.ok){f.reset();f.closest('details').open=false;loadGroupMembers();}else{alert('추가 실패');}
+});
+
+// 버디 매칭 관리
+var _grpBuddyByMember = {};
+var _grpBuddyCurrentMember = '';
+async function loadBuddyMembers() {
+    try {
+        var isLeader = window.USER_ROLE === 'leader' || window.USER_ROLE === 'admin' || window.USER_NAME === '유한음' || window.USER_NAME === '박효빈';
+        var isAdmin = window.USER_NAME === '유한음' || window.USER_NAME === '박효빈';
+        var list = document.getElementById('buddy-members-list');
+        
+        if (isLeader) {
+            // 조장/운영진: 조별 전체 버디 현황
+            var [buddyRes, statsRes] = await Promise.all([
+                fetch('/api/buddy-matching/group-buddies'),
+                fetch('/api/buddy-matching/stats')
+            ]);
+            var buddyData = await buddyRes.json();
+            var statsData = await statsRes.json();
+            
+            // 통계 업데이트
+            var el;
+            if ((el = document.getElementById('bs-total'))) el.textContent = statsData.total || 0;
+            if ((el = document.getElementById('bs-contacted'))) el.textContent = statsData.contacted || 0;
+            if ((el = document.getElementById('bs-pending'))) el.textContent = statsData.not_contacted || 0;
+            if ((el = document.getElementById('bs-unreachable'))) el.textContent = statsData.unreachable || 0;
+            
+            if (!buddyData.buddies || buddyData.buddies.length === 0) {
+                list.innerHTML = '<div class="empty-state" data-kr="매칭된 버디가 없습니다." data-en="No matched buddies.">매칭된 버디가 없습니다.</div>';
+                return;
+            }
+            
+            // 필터 드롭다운 업데이트
+            _updateGrpBuddyFilters(buddyData.buddies);
+            
+            // 조별 → 조원별 그룹화
+            var byGroup = {};
+            buddyData.buddies.forEach(function(b) {
+                var grp = b.matched_group || '미정';
+                if (!byGroup[grp]) byGroup[grp] = {};
+                var mem = b.member_name || '미정';
+                if (!byGroup[grp][mem]) byGroup[grp][mem] = [];
+                byGroup[grp][mem].push(b);
+            });
+            
+            var html = '';
+            var groups = Object.keys(byGroup).sort();
+            groups.forEach(function(grp) {
+                var members = byGroup[grp];
+                var memberCount = Object.keys(members).length;
+                var buddyCount = Object.values(members).reduce(function(s, arr) { return s + arr.length; }, 0);
+                var contactedCount = Object.values(members).reduce(function(s, arr) {
+                    return s + arr.filter(function(b) { return b.contact_status === '연락완료'; }).length;
+                }, 0);
+                
+                var openAttr = isAdmin ? '' : ' open';
+                html += '<details class="group-collapse"' + openAttr + '>' +
+                    '<summary class="group-collapse-header">' +
+                    '<span class="group-collapse-arrow">&#9660;</span> ' + grp + 
+                    ' <span style="font-weight:400;font-size:12px;color:var(--text-muted);margin-left:6px;">' +
+                    memberCount + '명 / 버디 ' + buddyCount + '명 / 연락완료 ' + contactedCount + '/' + buddyCount +
+                    '</span></summary>' +
+                    '<div class="group-collapse-content">';
+                
+                // 수평 칩 바
+                var memberNames = Object.keys(members).sort();
+                var grpSlug = grp.replace(/[^a-zA-Z0-9가-힣]/g,'_');
+                html += '<div class="buddy-member-chips" id="grp-chips-'+grpSlug+'" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid var(--border-light);">';
+                memberNames.forEach(function(memName, idx) {
+                    var memBuddies = members[memName];
+                    var mc = memBuddies.filter(function(b){return b.contact_status==='연락완료';}).length;
+                    var allDone = mc === memBuddies.length;
+                    html += '<button class="buddy-member-chip'+(idx===0?' active':'')+'" style="padding:5px 10px;border:1.5px solid var(--border-color);border-radius:18px;background:transparent;color:var(--text-secondary);font-size:11px;font-weight:600;cursor:pointer;white-space:nowrap;" data-member="'+memName+'" data-grp="'+grpSlug+'" onclick="selectGrpBuddyMember(this,\''+memName.replace(/'/g,"\\'")+'\',\''+grpSlug+'\')">'+memName+' <span style="font-size:10px;opacity:.7;color:'+(allDone?'#38A169':'inherit')+';">'+mc+'/'+memBuddies.length+'</span></button>';
+                });
+                html += '</div>';
+                
+                // 버디 카드 영역 (첫 멤버만 표시)
+                html += '<div id="grp-cards-'+grpSlug+'">';
+                var firstMem = memberNames[0];
+                if (firstMem) {
+                    members[firstMem].forEach(function(buddy) {
+                        html += renderBuddyMatchCard(buddy, firstMem, true);
+                    });
+                }
+                html += '</div>';
+                
+                html += '</div></details>';
+            });
+            
+            // 전역 데이터 저장
+            _grpBuddyByMember = byGroup;
+            list.innerHTML = html;
+        } else {
+            // 일반 조원: 본인의 버디만
+            var res = await fetch('/api/buddy-matching/my-buddies');
+            var data = await res.json();
+            
+            if (!data.buddies || data.buddies.length === 0) {
+                list.innerHTML = '<div class="empty-state" data-kr="매칭된 버디가 없습니다." data-en="No matched buddies.">매칭된 버디가 없습니다.</div>';
+                return;
+            }
+            
+            // 필터 드롭다운 업데이트
+            _updateGrpBuddyFilters(data.buddies);
+            
+            var html = '';
+            data.buddies.forEach(function(buddy) {
+                html += renderBuddyMatchCard(buddy, data.member_name, true);
+            });
+            list.innerHTML = html;
+        }
+    } catch (e) {
+        console.error('buddy load error:', e);
+        document.getElementById('buddy-members-list').innerHTML = '<div class="empty-state">버디 매칭 정보를 불러올 수 없습니다.</div>';
+    }
+}
+
+function selectGrpBuddyMember(btn, memName, grpSlug) {
+    // 해당 조의 칩만 토글
+    document.querySelectorAll('#grp-chips-'+grpSlug+' .buddy-member-chip').forEach(function(c){c.classList.remove('active');c.style.background='transparent';c.style.color='var(--text-secondary)';c.style.borderColor='var(--border-color)';});
+    btn.classList.add('active');btn.style.background='var(--primary)';btn.style.color='#fff';btn.style.borderColor='var(--primary)';
+    // 해당 조의 멤버 버디 표시
+    var container = document.getElementById('grp-cards-'+grpSlug);
+    if (!container) return;
+    // byGroup에서 해당 조의 해당 멤버 찾기
+    var groups = Object.keys(_grpBuddyByMember);
+    for (var i=0;i<groups.length;i++) {
+        var grp = groups[i];
+        var gs = grp.replace(/[^a-zA-Z0-9가-힣]/g,'_');
+        if (gs === grpSlug && _grpBuddyByMember[grp][memName]) {
+            var html = '';
+            _grpBuddyByMember[grp][memName].forEach(function(buddy) {
+                html += renderBuddyMatchCard(buddy, memName, true);
+            });
+            container.innerHTML = html;
+            break;
+        }
+    }
+}
+
+function _updateGrpBuddyFilters(buddies) {
+    var countries = {}, genders = {}, univs = {};
+    buddies.forEach(function(b) {
+        if (b.country) countries[b.country] = 1;
+        if (b.nationality) countries[b.nationality] = 1;
+        if (b.gender) genders[b.gender] = 1;
+        if (b.university) univs[b.university] = 1;
+    });
+    var cf = document.getElementById('grp-buddy-filter-country');
+    if (cf) { var cv = cf.value; cf.innerHTML = '<option value="">국가 전체</option>' + Object.keys(countries).sort().map(function(c){return '<option value="'+c+'">'+c+'</option>';}).join(''); cf.value = cv; }
+    var gf = document.getElementById('grp-buddy-filter-gender');
+    if (gf) { var gv = gf.value; gf.innerHTML = '<option value="">성별 전체</option>' + Object.keys(genders).sort().map(function(g){return '<option value="'+g+'">'+g+'</option>';}).join(''); gf.value = gv; }
+    var uf = document.getElementById('grp-buddy-filter-univ');
+    if (uf) { var uv = uf.value; uf.innerHTML = '<option value="">학교 전체</option>' + Object.keys(univs).sort().map(function(u){return '<option value="'+u+'">'+u+'</option>';}).join(''); uf.value = uv; }
+}
+
+function renderBuddyMatchCard(buddy, memberName, canEdit) {
+    var statusClass = buddy.contact_status === '연락완료' ? 'contacted' : 
+                      buddy.contact_status === '연락불가' ? 'unreachable' : 'not-contacted';
+    var statusText = buddy.contact_status || '미연락';
+    var uid = (memberName + '_' + buddy.name).replace(/[^a-zA-Z0-9가-힣]/g, '_');
+    
+    // 이름 축약 (너무 길면)
+    var displayName = buddy.name;
+    if (displayName.length > 25) displayName = displayName.substring(0, 22) + '...';
+    
+    var html = '<div class="buddy-match-card" id="bmc-' + uid + '" data-search="' + 
+        (buddy.name + ' ' + buddy.country + ' ' + buddy.nationality + ' ' + buddy.university + ' ' + memberName).toLowerCase() + '" data-country="' + (buddy.country||buddy.nationality||'') + '" data-gender="' + (buddy.gender||'') + '" data-univ="' + (buddy.university||'') + '">' +
+        '<div class="buddy-match-header" onclick="toggleBuddyCard(\'' + uid + '\')">' +
+        '<div class="buddy-match-left">' +
+        '<div class="buddy-match-name">' + displayName + '</div>' +
+        '<div class="buddy-match-meta">' + (buddy.country || '') + ' · ' + (buddy.university || '') + '</div>' +
+        '</div>' +
+        '<div class="buddy-match-right">' +
+        '<span class="buddy-status-badge ' + statusClass + '">' + statusText + '</span>' +
+        '</div></div>';
+    
+    // 확장 영역
+    html += '<div class="buddy-match-expand">' +
+        '<div class="buddy-info-grid">' +
+        '<div class="buddy-info-item"><span class="buddy-info-label" data-kr="이름" data-en="Name">이름</span><span class="buddy-info-value">' + buddy.name + '</span></div>' +
+        '<div class="buddy-info-item"><span class="buddy-info-label" data-kr="학번" data-en="ID">학번</span><span class="buddy-info-value">' + (buddy.student_id || '-') + '</span></div>' +
+        '<div class="buddy-info-item"><span class="buddy-info-label" data-kr="프로그램" data-en="Program">프로그램</span><span class="buddy-info-value">' + (buddy.program || '-') + '</span></div>' +
+        '<div class="buddy-info-item"><span class="buddy-info-label" data-kr="지역" data-en="Region">지역</span><span class="buddy-info-value">' + (buddy.region || '-') + '</span></div>' +
+        '<div class="buddy-info-item"><span class="buddy-info-label" data-kr="나라" data-en="Country">나라</span><span class="buddy-info-value">' + (buddy.country || '-') + '</span></div>' +
+        '<div class="buddy-info-item"><span class="buddy-info-label" data-kr="출신교" data-en="University">출신교</span><span class="buddy-info-value">' + (buddy.university || '-') + '</span></div>' +
+        '<div class="buddy-info-item"><span class="buddy-info-label" data-kr="국적" data-en="Nationality">국적</span><span class="buddy-info-value">' + (buddy.nationality || '-') + '</span></div>' +
+        '<div class="buddy-info-item"><span class="buddy-info-label" data-kr="성별" data-en="Gender">성별</span><span class="buddy-info-value">' + (buddy.gender || '-') + '</span></div>' +
+        '<div class="buddy-info-item" style="grid-column:1/-1"><span class="buddy-info-label" data-kr="이메일" data-en="Email">이메일</span><span class="buddy-info-value">' +
+        (buddy.email1 ? '<a href="mailto:' + buddy.email1 + '">' + buddy.email1 + '</a>' : '-') +
+        (buddy.email2 ? '<br><a href="mailto:' + buddy.email2 + '">' + buddy.email2 + '</a>' : '') + '</span></div>' +
+        '</div>';
+    
+    if (canEdit) {
+        html += '<div class="buddy-actions">' +
+            '<select class="buddy-status-select" id="bstatus-' + uid + '" onchange="saveBuddyStatus(\'' + memberName.replace(/'/g, "\\'") + '\', \'' + buddy.name.replace(/'/g, "\\'") + '\', \'' + uid + '\')">' +
+            '<option value="미연락"' + (buddy.contact_status === '미연락' || !buddy.contact_status ? ' selected' : '') + '>미연락</option>' +
+            '<option value="연락완료"' + (buddy.contact_status === '연락완료' ? ' selected' : '') + '>연락완료</option>' +
+            '<option value="연락불가"' + (buddy.contact_status === '연락불가' ? ' selected' : '') + '>연락불가</option>' +
+            '</select>' +
+            '<input type="text" class="buddy-notes-input" id="bnotes-' + uid + '" placeholder="메모..." value="' + (buddy.notes || '').replace(/"/g, '&quot;') + '" oninput="debounceBuddySave(\'' + memberName.replace(/'/g, "\\'") + '\', \'' + buddy.name.replace(/'/g, "\\'") + '\', \'' + uid + '\')">' +
+            '</div>';
+    }
+    
+    html += '</div></div>';
+    return html;
+}
+
+function toggleBuddyCard(uid) {
+    var card = document.getElementById('bmc-' + uid);
+    if (card) card.classList.toggle('expanded');
+}
+
+// ── 웹 가입 버디 현황 (조별) ──
+async function loadRegisteredBuddies() {
+    var list = document.getElementById('registered-buddies-list');
+    if (!list) return;
+    list.innerHTML = '<div style="text-align:center;padding:16px;color:var(--text-muted);">로딩 중...</div>';
+    try {
+        var res = await fetch('/api/buddy-matching/registered-buddies');
+        if (!res.ok) { list.innerHTML = '<div style="text-align:center;padding:16px;color:var(--text-muted);">권한이 없습니다.</div>'; return; }
+        var data = await res.json();
+        var byGroup = data.by_group || {};
+        var groups = Object.keys(byGroup).sort();
+        if (groups.length === 0) {
+            list.innerHTML = '<div style="text-align:center;padding:20px;color:var(--text-muted);">' +
+                '<div style="font-size:32px;margin-bottom:8px;">📋</div>' +
+                '<div data-kr="아직 웹에 가입한 버디가 없습니다." data-en="No buddies have registered on the web yet.">아직 웹에 가입한 버디가 없습니다.</div></div>';
+            return;
+        }
+        var html = '';
+        // 총 가입자 수 표시
+        html += '<div style="display:flex;gap:8px;margin-bottom:12px;align-items:center;">' +
+            '<div style="flex:1;text-align:center;padding:10px;background:var(--bg-card);border-radius:var(--radius-md);border:1px solid var(--border-light);">' +
+            '<div style="font-size:20px;font-weight:700;color:var(--primary);">' + data.total + '</div>' +
+            '<div style="font-size:11px;color:var(--text-muted);" data-kr="총 가입 버디" data-en="Total Registered">총 가입 버디</div></div>' +
+            '<div style="flex:1;text-align:center;padding:10px;background:var(--bg-card);border-radius:var(--radius-md);border:1px solid var(--border-light);">' +
+            '<div style="font-size:20px;font-weight:700;color:#38A169;">' + data.group_count + '</div>' +
+            '<div style="font-size:11px;color:var(--text-muted);" data-kr="조" data-en="Groups">조</div></div></div>';
+        // 조별 접이식
+        groups.forEach(function(grp) {
+            var buddies = byGroup[grp];
+            html += '<details class="group-collapse" open>' +
+                '<summary class="group-collapse-header">' +
+                '<span class="group-collapse-arrow">&#9660;</span> ' + grp +
+                ' <span style="font-weight:400;font-size:12px;color:var(--text-muted);margin-left:6px;">' +
+                buddies.length + '명 가입</span></summary>' +
+                '<div class="group-collapse-content">';
+            buddies.forEach(function(b) {
+                var initials = (b.name || '?').charAt(0).toUpperCase();
+                html += '<div style="display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--bg-card);border-radius:var(--radius-md);margin-bottom:6px;border:1px solid var(--border-light);">' +
+                    '<div style="width:36px;height:36px;border-radius:50%;background:var(--primary);color:#fff;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:700;flex-shrink:0;">' + initials + '</div>' +
+                    '<div style="flex:1;min-width:0;">' +
+                    '<div style="font-weight:600;font-size:14px;color:var(--text-primary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + b.name + '</div>' +
+                    '<div style="font-size:12px;color:var(--text-muted);">' + (b.university || '-') + (b.nationality ? ' · ' + b.nationality : '') + '</div>' +
+                    '</div>' +
+                    '<div style="text-align:right;flex-shrink:0;">' +
+                    '<span style="font-size:10px;padding:2px 8px;border-radius:10px;background:#C6F6D5;color:#276749;font-weight:600;" data-kr="가입완료" data-en="Registered">가입완료</span>' +
+                    (b.created ? '<div style="font-size:10px;color:var(--text-muted);margin-top:2px;">' + b.created + '</div>' : '') +
+                    '</div></div>';
+            });
+            html += '</div></details>';
+        });
+        list.innerHTML = html;
+    } catch (e) {
+        console.error('registered buddies load error:', e);
+        list.innerHTML = '<div style="text-align:center;padding:16px;color:var(--text-muted);">데이터를 불러올 수 없습니다.</div>';
+    }
+}
+
+var _buddySaveTimers = {};
+function debounceBuddySave(memberName, buddyName, uid) {
+    if (_buddySaveTimers[uid]) clearTimeout(_buddySaveTimers[uid]);
+    _buddySaveTimers[uid] = setTimeout(function() {
+        saveBuddyStatus(memberName, buddyName, uid);
+    }, 800);
+}
+
+async function saveBuddyStatus(memberName, buddyName, uid) {
+    try {
+        var status = document.getElementById('bstatus-' + uid).value;
+        var notes = document.getElementById('bnotes-' + uid).value;
+        
+        var res = await fetch('/api/buddy-matching/update-status', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                member_name: memberName,
+                buddy_name: buddyName,
+                contact_status: status,
+                notes: notes
+            })
+        });
+        
+        if (res.ok) {
+            // 배지 업데이트
+            var card = document.getElementById('bmc-' + uid);
+            if (card) {
+                var badge = card.querySelector('.buddy-status-badge');
+                if (badge) {
+                    badge.className = 'buddy-status-badge ' + 
+                        (status === '연락완료' ? 'contacted' : status === '연락불가' ? 'unreachable' : 'not-contacted');
+                    badge.textContent = status;
+                }
+            }
+            // 통계 리로드 (조장인 경우)
+            try {
+                var statsRes = await fetch('/api/buddy-matching/stats');
+                var stats = await statsRes.json();
+                var el;
+                if ((el = document.getElementById('bs-total'))) el.textContent = stats.total || 0;
+                if ((el = document.getElementById('bs-contacted'))) el.textContent = stats.contacted || 0;
+                if ((el = document.getElementById('bs-pending'))) el.textContent = stats.not_contacted || 0;
+                if ((el = document.getElementById('bs-unreachable'))) el.textContent = stats.unreachable || 0;
+            } catch(e) {}
+            // 자동 저장 피드백
+            showBuddySaveToast('저장 완료');
+        } else {
+            var err = await res.json();
+            alert(err.error || '저장 실패');
+        }
+    } catch (e) {
+        alert('저장 중 오류: ' + e.message);
+    }
+}
+
+function showBuddySaveToast(msg) {
+    var toast = document.getElementById('buddy-save-toast');
+    if (!toast) {
+        toast = document.createElement('div');
+        toast.id = 'buddy-save-toast';
+        toast.style.cssText = 'position:fixed;bottom:80px;left:50%;transform:translateX(-50%);background:var(--primary);color:#fff;padding:8px 18px;border-radius:20px;font-size:13px;font-weight:600;z-index:9999;opacity:0;transition:opacity .3s;pointer-events:none;';
+        document.body.appendChild(toast);
+    }
+    toast.textContent = msg;
+    toast.style.opacity = '1';
+    setTimeout(function(){ toast.style.opacity = '0'; }, 1500);
+}
+
+function downloadBuddyCSV() {
+    window.open('/api/buddy-matching/download', '_blank');
+}
+
+// ===== 조원 활동 내역 =====
+var _ahMode = 'all';
+var _ahSelectedGroup = '';
+
+function setAhMode(btn, mode) {
+    _ahMode = mode;
+    document.querySelectorAll('.ah-mode-btn').forEach(function(b) {
+        b.style.background = 'var(--bg-card)';
+        b.style.color = 'var(--text-primary)';
+        b.classList.remove('active');
+    });
+    btn.style.background = 'var(--primary)';
+    btn.style.color = '#fff';
+    btn.classList.add('active');
+
+    document.getElementById('ah-group-selector').style.display = mode === 'group' ? '' : 'none';
+    document.getElementById('ah-member-selector').style.display = mode === 'member' ? '' : 'none';
+
+    if (mode === 'member') {
+        populateAhMemberSelect();
+    }
+    loadActivityHistory();
+}
+
+function selectAhGroup(btn, group) {
+    _ahSelectedGroup = group;
+    document.querySelectorAll('.ah-grp-btn').forEach(function(b) {
+        b.style.background = 'var(--bg-card)';
+        b.style.color = 'var(--text-primary)';
+        b.style.borderColor = 'var(--border-color)';
+    });
+    btn.style.background = 'var(--primary)';
+    btn.style.color = '#fff';
+    btn.style.borderColor = 'var(--primary)';
+    loadActivityHistory();
+}
+
+async function populateAhMemberSelect() {
+    var sel = document.getElementById('ah-member-select');
+    if (!sel) return;
+    try {
+        var res = await fetch('/api/admin/group-members');
+        var data = await res.json();
+        var html = '<option value="">-- 조원 선택 --</option>';
+        var members = (data.members || []).sort(function(a, b) {
+            var ga = a.group || '', gb = b.group || '';
+            if (ga !== gb) return ga.localeCompare(gb, 'ko');
+            return (a.name || '').localeCompare(b.name || '', 'ko');
+        });
+        var lastGroup = '';
+        members.forEach(function(m) {
+            if (m.group !== lastGroup) {
+                if (lastGroup) html += '</optgroup>';
+                html += '<optgroup label="' + m.group + '">';
+                lastGroup = m.group;
+            }
+            html += '<option value="' + m.name + '">' + m.name + '</option>';
+        });
+        if (lastGroup) html += '</optgroup>';
+        sel.innerHTML = html;
+    } catch(e) {
+        sel.innerHTML = '<option value="">목록 로드 실패</option>';
+    }
+}
+
+function onAhMonthChange() {
+    loadActivityHistory();
+}
+
+async function loadActivityHistory() {
+    var container = document.getElementById('activity-history-list');
+    if (!container) return;
+    container.innerHTML = '<div class="loading">로딩 중...</div>';
+
+    var viewMode = (document.getElementById('ah-view-mode') || {}).value || 'weekly';
+    var actType = (document.getElementById('ah-activity-type') || {}).value || '';
+    var month = parseInt((document.getElementById('ah-month') || {}).value || '0');
+    var week = parseInt((document.getElementById('ah-week') || {}).value || '0');
+
+    try {
+        var url = '/api/activities/approved?';
+        if (actType) url += 'activity_type=' + encodeURIComponent(actType) + '&';
+        if (month > 0) url += 'month=' + month + '&';
+        if (week > 0 && month > 0) url += 'week=' + week + '&';
+
+        var res = await fetch(url);
+        if (!res.ok) { container.innerHTML = '<div class="empty-state">활동 데이터를 불러올 수 없습니다.</div>'; return; }
+        var data = await res.json();
+        var activities = data.activities || [];
+
+        // 모드별 필터링
+        if (_ahMode === 'group' && _ahSelectedGroup) {
+            activities = activities.filter(function(a) { return a.group === _ahSelectedGroup; });
+        } else if (_ahMode === 'member') {
+            var selMember = (document.getElementById('ah-member-select') || {}).value || '';
+            if (selMember) {
+                activities = activities.filter(function(a) { return a.name === selMember; });
+            }
+        }
+
+        if (activities.length === 0) {
+            container.innerHTML = '<div class="empty-state" data-kr="활동 내역이 없습니다." data-en="No activities found.">활동 내역이 없습니다.</div>';
+            return;
+        }
+
+        // Helper: get month week label
+        function getMonthWeek(dateStr) {
+            var d = new Date(dateStr);
+            if (isNaN(d.getTime())) return { label: '미정', monthNum: 0, weekNum: 0 };
+            var m = d.getMonth() + 1;
+            var dayOfMonth = d.getDate();
+            var w = Math.ceil(dayOfMonth / 7);
+            return { label: m + '월 ' + w + '주차', monthNum: m, weekNum: w };
+        }
+
+        // Group by period
+        var groups = {};
+        activities.forEach(function(a) {
+            var dateStr = a.date || '';
+            var key, sortKey;
+            if (viewMode === 'monthly') {
+                var ym = dateStr.substring(0, 7) || '미정';
+                var parts = ym.split('-');
+                key = parts.length >= 2 ? parseInt(parts[1]) + '월' : ym;
+                sortKey = ym;
+            } else {
+                var mw = getMonthWeek(dateStr);
+                key = mw.label;
+                sortKey = String(mw.monthNum).padStart(2,'0') + '_' + mw.weekNum;
+            }
+            if (!groups[key]) groups[key] = { items: [], sortKey: sortKey };
+            groups[key].items.push(a);
+        });
+
+        var html = '';
+        var sortedKeys = Object.keys(groups).sort(function(a,b) {
+            return groups[a].sortKey.localeCompare(groups[b].sortKey);
+        });
+        sortedKeys.forEach(function(period) {
+            var items = groups[period].items;
+            items.sort(function(x,y) { return (x.date || '').localeCompare(y.date || ''); });
+            html += '<details class="ah-period" open><summary class="ah-period-title">' + period + ' <span style="font-size:12px;color:var(--text-muted);">(' + items.length + '건)</span></summary>';
+            html += '<div class="ah-items">';
+
+            if (_ahMode === 'group' || _ahMode === 'all') {
+                // 조별 하위 그룹핑
+                var byGrp = {};
+                items.forEach(function(a) {
+                    var g = a.group || '미정';
+                    if (!byGrp[g]) byGrp[g] = [];
+                    byGrp[g].push(a);
+                });
+                var grpKeys = Object.keys(byGrp).sort();
+                grpKeys.forEach(function(grp) {
+                    if (_ahMode === 'all' && grpKeys.length > 1) {
+                        html += '<div style="font-size:12px;font-weight:700;color:var(--primary);padding:6px 0 4px;border-bottom:1px solid var(--border-light);margin-bottom:6px;">' + grp + ' (' + byGrp[grp].length + '건)</div>';
+                    }
+                    byGrp[grp].forEach(function(a) {
+                        html += renderActivityItem(a);
+                    });
+                });
+            } else {
+                items.forEach(function(a) {
+                    html += renderActivityItem(a);
+                });
+            }
+
+            html += '</div></details>';
+        });
+        container.innerHTML = html;
+    } catch(e) {
+        container.innerHTML = '<div class="empty-state">오류: ' + e.message + '</div>';
+    }
+}
+
+function renderActivityItem(a) {
+    var name = a.name || '';
+    var type = a.type || '';
+    var content = a.content || '';
+    var date = a.date || '';
+    var photo = a.photo || '';
+    var group = a.group || '';
+    var typeColor = type.indexOf('밥조') >= 0 ? '#38A169' : type.indexOf('주말') >= 0 ? '#3182CE' : type.indexOf('필수') >= 0 ? '#E53E3E' : type.indexOf('랭익') >= 0 ? '#DD6B20' : type.indexOf('미션') >= 0 ? '#805AD5' : 'var(--primary)';
+    var uid = 'ah-' + Math.random().toString(36).substr(2,8);
+
+    var html = '<details class="ah-item-collapse" id="' + uid + '">';
+    html += '<summary class="ah-item-header" style="cursor:pointer;list-style:none;display:flex;align-items:center;gap:8px;padding:8px 10px;border-bottom:1px solid var(--border-light);">';
+    html += '<span style="font-size:10px;color:var(--text-muted);transition:transform .2s;display:inline-block;" class="ah-arrow">&#9654;</span>';
+    html += '<span class="ah-type" style="background:' + typeColor + ';color:#fff;font-size:11px;padding:2px 8px;border-radius:10px;white-space:nowrap;">' + type + '</span>';
+    html += '<span class="ah-name" style="font-weight:600;font-size:13px;">' + name + '</span>';
+    if (_ahMode !== 'group' && group) html += '<span style="font-size:11px;color:var(--text-muted);">[' + group + ']</span>';
+    html += '<span class="ah-date" style="font-size:11px;color:var(--text-muted);margin-left:auto;">' + date + '</span>';
+    html += '</summary>';
+    html += '<div class="ah-item-detail" style="padding:8px 10px 10px 28px;background:var(--bg-hover);border-bottom:1px solid var(--border-light);">';
+    if (content) html += '<div class="ah-content" style="font-size:13px;color:var(--text-secondary);margin-bottom:6px;">' + content + '</div>';
+    if (photo) {
+        var photoUrl = photo.startsWith('uploads/') ? '/' + photo : '/uploads/' + photo;
+        html += '<div class="ah-photo" style="margin-top:6px;"><img data-src="' + photoUrl + '" alt="활동 사진" onclick="window.open(this.src,\'_blank\')" style="max-width:100%;max-height:200px;border-radius:8px;cursor:pointer;object-fit:cover;display:none;" onload="this.style.display=\'block\'" onerror="this.style.display=\'none\'"></div>';
+    }
+    // Delete button: visible to activity author, admin, leader, super users
+    var canDel = false;
+    var myN = window.USER_NAME || '';
+    var myR = window.USER_ROLE || '';
+    var supers = ['유한음', '박효빈', '오여름'];
+    if (name === myN || myR === 'admin' || myR === 'leader' || supers.indexOf(myN) >= 0) canDel = true;
+    if (canDel && a.id !== undefined) {
+        html += '<div style="margin-top:8px;text-align:right;"><button onclick="event.stopPropagation();deleteActivityItem(' + a.id + ')" style="padding:4px 12px;font-size:11px;border:1px solid #E53E3E;border-radius:6px;background:rgba(229,62,62,0.08);color:#E53E3E;cursor:pointer;">Delete</button></div>';
+    }
+    html += '</div></details>';
+    return html;
+}
+
+async function deleteActivityItem(id) {
+    if (!confirm('Are you sure you want to delete this activity? This will also affect score calculations.')) return;
+    try {
+        var res = await fetch('/api/activities/' + id, { method: 'DELETE' });
+        if (res.ok) {
+            loadActivityHistory();
+        } else {
+            var data = await res.json();
+            alert(data.detail || 'Failed to delete');
+        }
+    } catch(e) { alert('Error: ' + e.message); }
+}
+
+// 접기/펴기 시 사진 lazy load + 화살표 회전
+document.addEventListener('toggle', function(e) {
+    if (e.target.classList && e.target.classList.contains('ah-item-collapse')) {
+        if (e.target.open) {
+            var imgs = e.target.querySelectorAll('img[data-src]');
+            imgs.forEach(function(img) {
+                if (!img.src || img.src === window.location.href) {
+                    img.src = img.getAttribute('data-src');
+                }
+            });
+            var arrow = e.target.querySelector('.ah-arrow');
+            if (arrow) arrow.style.transform = 'rotate(90deg)';
+        } else {
+            var arrow = e.target.querySelector('.ah-arrow');
+            if (arrow) arrow.style.transform = '';
+        }
+    }
+}, true);
+
+function downloadActivityExcel() {
+    var actType = (document.getElementById('ah-activity-type') || {}).value || '';
+    var month = (document.getElementById('ah-month') || {}).value || '0';
+    var week = (document.getElementById('ah-week') || {}).value || '0';
+    var url = '/api/activities/download/excel?activity_type=' + encodeURIComponent(actType) + '&month=' + month;
+    if (parseInt(week) > 0 && parseInt(month) > 0) url += '&week=' + week;
+    window.open(url, '_blank');
+}
+
+function downloadActivityPhotos() {
+    var actType = (document.getElementById('ah-activity-type') || {}).value || '';
+    var month = (document.getElementById('ah-month') || {}).value || '0';
+    var week = (document.getElementById('ah-week') || {}).value || '0';
+    var url = '/api/activities/download/photos?activity_type=' + encodeURIComponent(actType) + '&month=' + month;
+    if (parseInt(week) > 0 && parseInt(month) > 0) url += '&week=' + week;
+    window.open(url, '_blank');
+}
+
+function filterBuddies() {
+    var q = (document.getElementById('buddy-search').value || '').toLowerCase();
+    var fc = (document.getElementById('grp-buddy-filter-country')||{}).value || '';
+    var fg = (document.getElementById('grp-buddy-filter-gender')||{}).value || '';
+    var fu = (document.getElementById('grp-buddy-filter-univ')||{}).value || '';
+    var total=0, shown=0;
+    document.querySelectorAll('#buddy-members-list .buddy-match-card').forEach(function(card) {
+        total++;
+        var searchText = card.getAttribute('data-search') || '';
+        var dc = card.getAttribute('data-country') || '';
+        var dg = card.getAttribute('data-gender') || '';
+        var du = card.getAttribute('data-univ') || '';
+        var match = true;
+        if(q && !searchText.includes(q)) match = false;
+        if(fc && dc !== fc) match = false;
+        if(fg && dg !== fg) match = false;
+        if(fu && du !== fu) match = false;
+        card.style.display = match ? '' : 'none';
+        if(match) shown++;
+    });
+    var cnt = document.getElementById('grp-buddy-filter-count');
+    if(cnt) cnt.textContent = (q||fc||fg||fu) ? shown+'/'+total+'명 표시' : '';
+}
+
+document.addEventListener('DOMContentLoaded', loadGroupMembers);
+
+// ===== 가/감점 관리 =====
+var _allBonusMembers = [];
+
+function toggleBonusType() {
+    var isDeduction = document.querySelector('input[name="bonus_type"]:checked').value === 'deduction';
+    var btn = document.getElementById('bonus-submit-btn');
+    if (isDeduction) {
+        btn.textContent = '감점 부여';
+        btn.style.background = '#DC3545';
+    } else {
+        btn.textContent = '가점 부여';
+        btn.style.background = '';
+    }
+}
+
+function updateBonusPoints() {
+    var sel = document.getElementById('bonus-reason');
+    var opt = sel.options[sel.selectedIndex];
+    var customInput = document.getElementById('bonus-reason-custom');
+    if (sel.value === '__custom__') {
+        customInput.style.display = 'block';
+        customInput.focus();
+    } else {
+        customInput.style.display = 'none';
+        customInput.value = '';
+        var pts = opt ? opt.getAttribute('data-pts') : '0.5';
+        if (pts) document.getElementById('bonus-points').value = pts;
+    }
+}
+
+async function loadBonusMemberList() {
+    try {
+        var isAdmin = window.USER_ROLE === 'admin' || window.USER_NAME === '유한음' || window.USER_NAME === '박효빈' || window.USER_NAME === '오여름';
+        var url = isAdmin ? '/api/admin/members?all=true' : '/api/admin/members';
+        var res = await fetch(url);
+        var data = await res.json();
+        _allBonusMembers = (data.members || []).filter(function(m) {
+            return m.role !== 'buddy';
+        });
+        filterBonusMembers();
+    } catch(e) { console.error('bonus member load error:', e); }
+}
+
+function filterBonusMembers() {
+    var sel = document.getElementById('bonus-member');
+    var groupFilter = document.getElementById('bonus-group').value;
+    if (!sel) return;
+    
+    var filtered = _allBonusMembers;
+    if (groupFilter) {
+        filtered = filtered.filter(function(m) { return m.group === groupFilter; });
+    }
+    
+    // 조장/부장 분리, 나머지 가나다순
+    var leaders = filtered.filter(function(m) { return m.role === '조장' || m.role === 'leader' || m.role === 'admin'; });
+    var regular = filtered.filter(function(m) { return m.role !== '조장' && m.role !== 'leader' && m.role !== 'admin' && m.role !== 'buddy'; });
+    var buddies = filtered.filter(function(m) { return m.role === 'buddy'; });
+    
+    regular.sort(function(a, b) { return (a.name || '').localeCompare(b.name || '', 'ko'); });
+    buddies.sort(function(a, b) { return (a.name || '').localeCompare(b.name || '', 'en'); });
+    
+    sel.innerHTML = '<option value="">-- 선택 --</option>';
+    
+    if (!groupFilter) {
+        // 전체: 조별로 그룹핑
+        var byGroup = {};
+        filtered.forEach(function(m) {
+            var grp = m.group || '미정';
+            if (!byGroup[grp]) byGroup[grp] = [];
+            byGroup[grp].push(m);
+        });
+        Object.keys(byGroup).sort().forEach(function(grp) {
+            var og = document.createElement('optgroup');
+            og.label = grp;
+            byGroup[grp].sort(function(a, b) { return (a.name || '').localeCompare(b.name || '', 'ko'); });
+            byGroup[grp].forEach(function(m) {
+                var opt = document.createElement('option');
+                opt.value = m.name + '|' + (m.group || '');
+                opt.textContent = m.name;
+                og.appendChild(opt);
+            });
+            sel.appendChild(og);
+        });
+    } else {
+        // 조 선택: 조장 먼저, 나머지 가나다순
+        leaders.forEach(function(m) {
+            var opt = document.createElement('option');
+            opt.value = m.name + '|' + (m.group || '');
+            opt.textContent = m.name + ' (조장)';
+            sel.appendChild(opt);
+        });
+        regular.forEach(function(m) {
+            var opt = document.createElement('option');
+            opt.value = m.name + '|' + (m.group || '');
+            opt.textContent = m.name;
+            sel.appendChild(opt);
+        });
+        buddies.forEach(function(m) {
+            var opt = document.createElement('option');
+            opt.value = m.name + '|' + (m.group || '');
+            opt.textContent = m.name + ' (버디)';
+            sel.appendChild(opt);
+        });
+    }
+}
+
+async function loadBonusHistory() {
+    var list = document.getElementById('bonus-history');
+    if (!list) return;
+    try {
+        var res = await fetch('/api/score/bonus');
+        var data = await res.json();
+        if (!data.bonuses || data.bonuses.length === 0) {
+            list.innerHTML = '<div class="empty-state">아직 부여된 가/감점이 없습니다.</div>';
+            return;
+        }
+        var html = '';
+        data.bonuses.forEach(function(b) {
+            var pts = parseFloat(b.points);
+            var isNeg = pts < 0;
+            var badgeStyle = isNeg ? 'background:#DC3545;' : 'background:#198754;';
+            var ptsText = isNeg ? pts.toFixed(1) : '+' + pts.toFixed(1);
+            html += '<div class="member-card" style="cursor:default;"><div class="member-card-header" style="cursor:default;">' +
+                '<div class="member-info"><span class="member-name">' + b.name + ' <span style="font-size:11px;color:var(--text-muted);">(' + b.group + ')</span></span>' +
+                '<span class="member-meta">' + b.reason + ' · ' + b.date + ' · by ' + b.given_by + '</span></div>' +
+                '<div class="member-actions"><span class="member-badge" style="' + badgeStyle + '">' + ptsText + '</span></div>' +
+                '</div></div>';
+        });
+        list.innerHTML = html;
+    } catch(e) { list.innerHTML = '<div class="empty-state">가/감점 이력을 불러올 수 없습니다.</div>'; }
+}
+
+async function submitBonus(e) {
+    e.preventDefault();
+    var memberVal = document.getElementById('bonus-member').value;
+    var reasonSel = document.getElementById('bonus-reason').value;
+    var reason = reasonSel;
+    if (reasonSel === '__custom__') {
+        reason = document.getElementById('bonus-reason-custom').value.trim();
+        if (!reason) { alert('사유를 직접 입력해주세요.'); return false; }
+    }
+    var points = parseFloat(document.getElementById('bonus-points').value);
+    var isDeduction = document.querySelector('input[name="bonus_type"]:checked').value === 'deduction';
+    if (isDeduction) points = -Math.abs(points);
+    
+    if (!memberVal || !reason) { alert('조원과 사유를 선택해주세요.'); return false; }
+    
+    var parts = memberVal.split('|');
+    var name = parts[0];
+    var group = parts[1] || '';
+    
+    var typeText = isDeduction ? '감점' : '가점';
+    var ptsText = isDeduction ? points.toFixed(1) : '+' + points.toFixed(1);
+    if (!confirm(name + '님에게 ' + reason + ' ' + ptsText + '점을 부여하시겠습니까?')) return false;
+    
+    try {
+        var res = await fetch('/api/score/bonus', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({name: name, group: group, reason: reason, points: points})
+        });
+        var data = await res.json();
+        if (res.ok) {
+            alert(data.message || typeText + ' 부여 완료!');
+            document.getElementById('bonus-form').reset();
+            loadBonusHistory();
+        } else {
+            alert(data.error || '부여 실패');
+        }
+    } catch(ex) { alert('오류: ' + ex.message); }
+    return false;
+}
+
+// ===== 미션 관리 (mission_data.json 연동) =====
+async function loadMemberMission(name) {
+    var paneId = 'mission-pane-' + name.replace(/\s/g, '_');
+    var pane = document.getElementById(paneId);
+    if (!pane) return;
+    
+    var months = [3, 4, 5];
+    var missionStatuses = {};
+    
+    for (var i = 0; i < months.length; i++) {
+        try {
+            var res = await fetch('/api/admin/mission?month=' + months[i]);
+            if (res.ok) {
+                var data = await res.json();
+                missionStatuses[months[i]] = (data.missions && data.missions[name]) || '미정';
+            } else {
+                missionStatuses[months[i]] = '미정';
+            }
+        } catch(e) {
+            missionStatuses[months[i]] = '미정';
+        }
+    }
+    
+    var html = '';
+    months.forEach(function(m) {
+        var status = missionStatuses[m];
+        var opts = ['미정','참여','불참'].map(function(o) {
+            return '<option value="' + o + '"' + (status === o ? ' selected' : '') + '>' + o + '</option>';
+        }).join('');
+        html += '<div class="att-row"><span class="att-row-name">' + m + '월 미션</span>' +
+            '<select data-month="' + m + '" data-name="' + name + '" onchange="updateMemberMission(this)">' + opts + '</select></div>';
+    });
+    pane.innerHTML = html;
+}
+
+async function updateMemberMission(sel) {
+    var month = parseInt(sel.getAttribute('data-month'));
+    var name = sel.getAttribute('data-name');
+    var status = sel.value;
+    
+    // 기존 미션 데이터 로드 후 해당 멤버만 업데이트
+    try {
+        var res = await fetch('/api/admin/mission?month=' + month);
+        var existingData = {};
+        if (res.ok) {
+            var data = await res.json();
+            existingData = data.missions || {};
+        }
+        existingData[name] = status;
+        
+        var saveRes = await fetch('/api/admin/mission', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({ month: month, missions: existingData })
+        });
+        if (!saveRes.ok) {
+            alert('미션 상태 저장 실패');
+        }
+    } catch(e) {
+        alert('오류: ' + e.message);
+    }
+}
+</script>

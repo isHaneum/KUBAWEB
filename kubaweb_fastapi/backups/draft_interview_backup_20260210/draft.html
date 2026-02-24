@@ -1,0 +1,1592 @@
+<!-- 드래프트 (조원 선발) 탭 - 데스크톱 풀화면 + WebSocket 브로드캐스트 -->
+<div class="draft-container">
+    <h2 class="draft-title">드래프트 - 조원 선발</h2>
+
+    <!-- 상단: 타이머(크게, 왼쪽 3/4) + 설정(오른쪽 1/4) -->
+    <div class="draft-top-bar">
+        <div class="draft-turn-section">
+            <div class="turn-info">
+                <span class="turn-group" id="current-group">1조</span>
+                <span class="turn-round" id="current-round">1라운드</span>
+            </div>
+            <div class="turn-timer-section">
+                <div class="timer-display" id="timer-display">8</div>
+                <div class="timer-bar-wrap">
+                    <div class="timer-bar" id="timer-bar"></div>
+                </div>
+            </div>
+        </div>
+        <div class="draft-settings-bar">
+            <div class="draft-settings-row">
+                <label>순서</label>
+                <span id="draft-order-text" class="draft-order-display">7→2→4→1→5→6→3</span>
+            </div>
+            {% if user.is_admin or user.is_leader %}
+            <div class="draft-settings-row">
+                <button class="draft-btn draft-btn-start" id="btn-draft-start" onclick="startDraft()">드래프트 시작</button>
+                <button class="draft-btn draft-btn-pause" id="btn-draft-pause" onclick="pauseDraft()" style="display:none;">일시정지</button>
+                <button class="draft-btn draft-btn-resume" id="btn-draft-resume" onclick="resumeDraft()" style="display:none;">▶ 재개</button>
+            </div>
+            {% endif %}
+            <div class="draft-settings-row">
+                <button class="draft-btn draft-btn-primary" onclick="loadFromInterview()">데이터 불러오기</button>
+                <button class="draft-btn draft-btn-secondary" onclick="resetDraft()">초기화</button>
+                <span class="ws-status" id="ws-status">● 연결 안됨</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- 조별 현황: 1행 7열, 화면 꽉 차게 -->
+    <div class="draft-group-row" id="group-grid">
+        <!-- JS로 렌더링 -->
+    </div>
+
+    <!-- 하단: 검색 + 지원자 목록 (2/3) + 위시리스트 (1/3) -->
+    <div class="draft-bottom-layout">
+        <!-- 좌: 검색 + 지원자 목록 -->
+        <div class="draft-pick-panel">
+            <div class="draft-panel-section">
+                <div class="draft-pick-bar">
+                    <input type="text" id="pick-name" class="draft-pick-input" placeholder="이름 검색 (초성 가능: ㄱㅈㅅ)" oninput="onSearchInput(this.value)" onkeypress="handlePickEnter(event)">
+                    <button class="draft-btn draft-btn-primary" onclick="confirmPick()">선택</button>
+                    <button class="draft-btn draft-btn-secondary" onclick="skipTurn()">스킵</button>
+                </div>
+                <div class="draft-search-results" id="search-results" style="display:none;"></div>
+            </div>
+
+            <div class="draft-filter-bar">
+                <button class="draft-filter-btn active" id="filter-all" onclick="filterGender('all')">전체</button>
+                <button class="draft-filter-btn" id="filter-male" onclick="filterGender('male')">남</button>
+                <button class="draft-filter-btn" id="filter-female" onclick="filterGender('female')">여</button>
+                <span class="draft-remaining-total" id="remaining-count">0명</span>
+            </div>
+
+            <div class="draft-remaining-list" id="remaining-applicants">
+                <div class="draft-empty-state">데이터를 불러오세요.</div>
+            </div>
+        </div>
+
+        <!-- 우: 위시리스트 패널 -->
+        <div class="draft-wishlist-panel">
+            <div class="draft-panel-section">
+                <div class="draft-panel-header" style="display:flex;justify-content:space-between;align-items:center;">
+                    희망 조원 <span id="draft-wl-count" style="font-size:11px;font-weight:400;color:var(--text-muted,#999);">0명</span>
+                </div>
+                <!-- 등급 탭 -->
+                <div class="draft-wl-tabs" id="draft-wl-tabs">
+                    <button class="draft-wl-tab active" data-grade="ALL" onclick="switchWlTab('ALL')">전체</button>
+                    <button class="draft-wl-tab" data-grade="S" onclick="switchWlTab('S')" style="--tab-color:#FFD700;">S</button>
+                    <button class="draft-wl-tab" data-grade="A" onclick="switchWlTab('A')" style="--tab-color:#9C27B0;">A</button>
+                    <button class="draft-wl-tab" data-grade="B" onclick="switchWlTab('B')" style="--tab-color:#4CAF50;">B</button>
+                    <button class="draft-wl-tab" data-grade="C" onclick="switchWlTab('C')" style="--tab-color:#2196F3;">C</button>
+                    <button class="draft-wl-tab" data-grade="D" onclick="switchWlTab('D')" style="--tab-color:#FF9800;">D</button>
+                    <button class="draft-wl-tab" data-grade="" onclick="switchWlTab('')" style="--tab-color:#666;">?</button>
+                </div>
+                <!-- 위시리스트 아이템 -->
+                <div class="draft-wl-list" id="draft-wl-list">
+                    <div class="draft-empty-state">위시리스트 로딩 중...</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 하단: 드래프트 로그 + 트레이드 (전체 너비) -->
+    <div class="draft-log-section">
+        <div class="draft-log-panel">
+            <div class="draft-panel-section">
+                <div class="draft-panel-header" style="display:flex;justify-content:space-between;align-items:center;">
+                    <span>드래프트 로그</span>
+                    <button class="draft-btn draft-btn-primary" onclick="downloadExcel()" style="font-size:11px;padding:4px 10px;">📥 엑셀 다운로드</button>
+                </div>
+                <div class="draft-log" id="draft-log">
+                    <div class="draft-empty-state">아직 선택이 없습니다.</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 트레이드 패널 -->
+        <div class="draft-trade-panel">
+            <div class="draft-panel-section">
+                <div class="draft-panel-header">🔄 트레이드</div>
+                <div class="draft-trade-form">
+                    <input type="text" id="trade-name1" class="draft-trade-input" placeholder="이름 1 (초성 가능)">
+                    <span style="font-size:18px;font-weight:700;color:var(--primary,#e91e63);">↔</span>
+                    <input type="text" id="trade-name2" class="draft-trade-input" placeholder="이름 2 (초성 가능)">
+                    <button class="draft-btn draft-btn-primary" onclick="executeTrade()">트레이드 실행</button>
+                </div>
+                <div class="draft-trade-info" id="trade-info">
+                    두 사람의 이름을 입력하고 트레이드 실행을 클릭하세요.
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 선택 팝업 -->
+    <div class="draft-pick-popup" id="draft-pick-popup">
+        <div class="draft-pick-popup-name" id="popup-name"></div>
+        <div class="draft-pick-popup-group" id="popup-group"></div>
+    </div>
+</div>
+
+<style>
+/* ===== 드래프트 전체 컨테이너 ===== */
+.draft-container {
+    max-width: 100%;
+    width: 100%;
+    padding: 12px 0;
+    font-family: inherit;
+}
+
+.draft-title {
+    text-align: center;
+    font-size: 18px;
+    font-weight: 700;
+    margin-bottom: 10px;
+}
+
+/* ===== 상단바 ===== */
+.draft-top-bar {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 12px;
+    align-items: stretch;
+}
+
+.draft-turn-section {
+    display: flex;
+    gap: 16px;
+    align-items: center;
+    background: var(--bg-card, #fff);
+    border: 3px solid var(--primary, #e91e63);
+    border-radius: 10px;
+    padding: 12px 24px;
+    flex: 3;
+    min-width: 240px;
+}
+
+.turn-info { text-align: center; }
+.turn-group { font-size: 36px; font-weight: 900; color: var(--primary, #e91e63); display: block; line-height: 1.1; }
+.turn-round { font-size: 11px; color: var(--text-muted, #999); }
+
+.turn-timer-section { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.timer-display {
+    font-size: 88px; font-weight: 900; color: var(--primary, #e91e63);
+    font-family: 'Courier New', monospace; line-height: 1; min-width: 100px; text-align: center;
+}
+.timer-display.warning { color: #ff9800; }
+.timer-display.danger { color: #f44336; animation: draftPulse 0.3s ease-in-out infinite; }
+@keyframes draftPulse { 0%,100%{transform:scale(1)} 50%{transform:scale(1.1)} }
+
+.timer-bar-wrap { width: 100px; height: 6px; background: var(--bg-main, #222); border-radius: 3px; overflow: hidden; }
+.timer-bar { height: 100%; width: 100%; background: linear-gradient(90deg,#4caf50,#8bc34a); transition: width 1s linear; }
+.timer-bar.warning { background: linear-gradient(90deg,#ff9800,#ffc107); }
+.timer-bar.danger { background: linear-gradient(90deg,#f44336,#ff5722); }
+
+.btn-timer {
+    padding: 3px 14px; font-size: 11px; font-weight: 700;
+    border: 2px solid var(--primary, #e91e63); border-radius: 5px;
+    background: var(--bg-card, #1e1e1e); color: var(--primary, #e91e63); cursor: pointer;
+}
+.btn-timer:hover { background: var(--primary, #e91e63); color: white; }
+.btn-timer.running { background: #f44336; border-color: #f44336; color: white; }
+
+.draft-settings-bar {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    background: var(--bg-card, #1e1e1e);
+    border-radius: 10px;
+    padding: 8px 14px;
+}
+.draft-settings-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.draft-settings-bar label { font-size: 10px; color: var(--text-muted, #999); white-space: nowrap; }
+
+.draft-input-sm {
+    padding: 3px 6px; font-size: 11px; border: 1px solid var(--border-color, #333);
+    border-radius: 4px; background: var(--bg-main, #121212); color: var(--text-primary, #eee); width: 120px;
+}
+.draft-order-text { font-size: 10px; color: var(--text-muted, #999); }
+.draft-order-display { font-size: 14px; font-weight: 700; color: var(--primary, #e91e63); }
+.ws-status { font-size: 10px; margin-left: auto; }
+
+.draft-btn {
+    padding: 5px 12px; font-size: 12px; border-radius: 5px; cursor: pointer;
+    border: 1px solid var(--border-color, #333); font-weight: 600;
+}
+.draft-btn-primary { background: var(--primary, #e91e63); color: white; border-color: var(--primary, #e91e63); }
+.draft-btn-secondary { background: var(--bg-card, #1e1e1e); color: var(--text-primary, #eee); }
+.draft-btn-start { background: #4caf50; color: white; border-color: #4caf50; font-size: 13px; padding: 6px 14px; }
+.draft-btn-pause { background: #ff9800; color: white; border-color: #ff9800; }
+.draft-btn-resume { background: #2196f3; color: white; border-color: #2196f3; }
+
+/* ===== 조별 현황: 1행 7열, 화면 꽉 차게 ===== */
+.draft-group-row {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 6px;
+    margin-bottom: 12px;
+    width: 100%;
+}
+
+.draft-group-card {
+    background: var(--bg-card, #1e1e1e);
+    border-radius: 8px;
+    border: 1px solid var(--border-color, #333);
+    overflow: hidden;
+    min-height: 200px;
+    display: flex;
+    flex-direction: column;
+}
+
+.draft-group-card.active-turn {
+    border: 2px solid var(--primary, #e91e63);
+    box-shadow: 0 0 10px rgba(233, 30, 99, 0.4);
+}
+
+.draft-group-card.full {
+    opacity: 0.7;
+}
+.draft-group-card.full .draft-gc-header {
+    background: #2e7d32;
+    color: white;
+}
+.draft-group-card.full .draft-gc-cnt {
+    color: #c8e6c9 !important;
+}
+
+.draft-gc-header {
+    padding: 6px 8px;
+    font-weight: 700;
+    font-size: 13px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid var(--border-color, #333);
+    background: var(--bg-main, #121212);
+    flex-shrink: 0;
+}
+.draft-gc-header .draft-gc-cnt { font-size: 11px; color: var(--text-muted, #999); font-weight: 400; }
+
+.draft-gc-body {
+    flex: 1;
+    padding: 4px;
+    overflow-y: auto;
+}
+
+.draft-gc-member {
+    padding: 3px 6px;
+    font-size: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-radius: 3px;
+    gap: 4px;
+}
+.draft-gc-member:nth-child(odd) { background: rgba(255,255,255,0.03); }
+.draft-gc-member .gm-name { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.draft-gc-member .gm-gender { font-size: 10px; flex-shrink: 0; }
+.draft-gc-member .gm-gender.m { color: #42a5f5; }
+.draft-gc-member .gm-gender.f { color: #ef5350; }
+
+.draft-gc-footer {
+    padding: 6px 8px;
+    font-size: 13px;
+    font-weight: 700;
+    text-align: center;
+    border-top: 2px solid var(--border-color, #333);
+    flex-shrink: 0;
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+}
+.draft-gc-footer .gc-male { color: #42a5f5; }
+.draft-gc-footer .gc-female { color: #ef5350; }
+
+/* ===== 하단 레이아웃 ===== */
+.draft-bottom-layout {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 12px;
+}
+
+.draft-log-section {
+    margin-top: 12px;
+    display: grid;
+    grid-template-columns: 1fr 400px;
+    gap: 12px;
+}
+
+.draft-pick-panel, .draft-log-panel, .draft-trade-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+/* ===== 위시리스트 패널 ===== */
+.draft-wishlist-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+}
+
+.draft-wl-tabs {
+    display: flex;
+    gap: 2px;
+    padding: 4px 6px;
+    border-bottom: 1px solid var(--border-color, #333);
+    flex-wrap: wrap;
+}
+.draft-wl-tab {
+    padding: 3px 8px;
+    font-size: 11px;
+    font-weight: 700;
+    border: 1px solid var(--border-color, #333);
+    border-radius: 4px;
+    background: var(--bg-card, #1e1e1e);
+    color: var(--text-muted, #999);
+    cursor: pointer;
+    transition: all 0.15s;
+}
+.draft-wl-tab:hover {
+    border-color: var(--tab-color, var(--primary, #e91e63));
+    color: var(--tab-color, var(--primary, #e91e63));
+}
+.draft-wl-tab.active {
+    background: var(--tab-color, var(--primary, #e91e63));
+    color: #fff;
+    border-color: var(--tab-color, var(--primary, #e91e63));
+}
+
+.draft-wl-list {
+    max-height: 500px;
+    overflow-y: auto;
+    padding: 4px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4px;
+    align-content: start;
+}
+
+.draft-wl-card {
+    background: var(--bg-main, #121212);
+    border-radius: 6px;
+    padding: 6px 8px;
+    border: 1px solid var(--border-color, #333);
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    transition: opacity 0.2s, background 0.15s;
+    position: relative;
+}
+.draft-wl-card-main {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+.draft-wl-reorder {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1px;
+    flex-shrink: 0;
+}
+.wl-move-btn {
+    background: none;
+    border: none;
+    color: var(--text-muted, #999);
+    font-size: 8px;
+    cursor: pointer;
+    padding: 1px 4px;
+    line-height: 1;
+    border-radius: 3px;
+    transition: color 0.15s, background 0.15s;
+}
+.wl-move-btn:hover:not(:disabled) {
+    color: var(--primary, #e91e63);
+    background: rgba(233,30,99,0.1);
+}
+.wl-move-btn:disabled {
+    opacity: 0.2;
+    cursor: default;
+}
+.wl-rank {
+    font-size: 9px;
+    font-weight: 700;
+    color: var(--text-muted, #999);
+    line-height: 1;
+}
+.wl-rank-input {
+    width: 30px;
+    height: 24px;
+    padding: 2px 4px;
+    border: 1px solid var(--border-color, #ddd);
+    border-radius: 4px;
+    font-size: 10px;
+    font-weight: 700;
+    text-align: center;
+    background: var(--bg-input, #fff);
+    color: var(--text-primary, #333);
+}
+.wl-rank-input:focus {
+    outline: none;
+    border-color: var(--primary, #e91e63);
+}
+.draft-wl-card:hover {
+    background: rgba(233,30,99,0.06);
+}
+.draft-wl-card.picked {
+    opacity: 0.35;
+}
+.draft-wl-card.picked::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: rgba(128,128,128,0.15);
+    border-radius: 6px;
+    pointer-events: none;
+}
+.draft-wl-card-top {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+.draft-wl-grade {
+    display: inline-block;
+    width: 18px;
+    height: 18px;
+    line-height: 18px;
+    text-align: center;
+    border-radius: 3px;
+    font-size: 10px;
+    font-weight: 800;
+    color: #fff;
+    flex-shrink: 0;
+}
+.draft-wl-name {
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.draft-wl-gender {
+    font-size: 9px;
+    font-weight: 700;
+    flex-shrink: 0;
+}
+.draft-wl-gender.m { color: #42a5f5; }
+.draft-wl-gender.f { color: #ef5350; }
+.draft-wl-reapply {
+    font-size: 9px;
+    font-weight: 700;
+    padding: 1px 4px;
+    background: #FF9800;
+    color: white;
+    border-radius: 3px;
+    flex-shrink: 0;
+}
+.draft-wl-sub {
+    font-size: 9px;
+    color: var(--text-muted, #999);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.draft-wl-picked-by {
+    font-size: 8px;
+    color: var(--primary, #e91e63);
+    font-weight: 700;
+}
+
+.draft-panel-section {
+    background: var(--bg-card, #1e1e1e);
+    border-radius: 8px;
+    overflow: hidden;
+    border: 1px solid var(--border-color, #333);
+}
+
+.draft-panel-header {
+    padding: 6px 10px;
+    font-size: 12px;
+    font-weight: 700;
+    background: var(--bg-main, #121212);
+    border-bottom: 1px solid var(--border-color, #333);
+}
+
+/* 검색 바 */
+.draft-pick-bar {
+    display: flex;
+    gap: 6px;
+    padding: 8px 10px;
+}
+.draft-pick-input {
+    flex: 1; padding: 7px 10px; font-size: 13px;
+    border: 2px solid var(--border-color, #333); border-radius: 6px;
+    background: var(--bg-main, #121212); color: var(--text-primary, #eee); outline: none;
+}
+.draft-pick-input:focus { border-color: var(--primary, #e91e63); }
+
+.draft-search-results {
+    max-height: 180px; overflow-y: auto;
+    border-top: 1px solid var(--border-color, #333);
+}
+.draft-search-item {
+    padding: 6px 10px; cursor: pointer; display: flex;
+    justify-content: space-between; align-items: center; font-size: 12px;
+    border-bottom: 1px solid var(--border-color, #333);
+}
+.draft-search-item:hover { background: rgba(233,30,99,0.1); }
+.draft-search-item .name { font-weight: 600; }
+.draft-search-item .gender-badge { font-size: 10px; padding: 1px 5px; border-radius: 3px; }
+.draft-search-item .gender-badge.m { background: rgba(66,165,245,0.2); color: #42a5f5; }
+.draft-search-item .gender-badge.f { background: rgba(239,83,80,0.2); color: #ef5350; }
+
+/* 필터 바 */
+.draft-filter-bar {
+    display: flex; gap: 4px; padding: 4px 10px;
+    background: var(--bg-card, #1e1e1e); border-radius: 8px;
+    align-items: center; border: 1px solid var(--border-color, #333);
+}
+.draft-filter-btn {
+    padding: 3px 10px; font-size: 11px; border-radius: 4px;
+    border: 1px solid var(--border-color, #333);
+    background: var(--bg-card, #1e1e1e); color: var(--text-primary, #eee); cursor: pointer;
+}
+.draft-filter-btn.active { background: var(--primary, #e91e63); color: white; border-color: var(--primary, #e91e63); }
+.draft-remaining-total { margin-left: auto; font-size: 11px; color: var(--text-muted, #999); }
+
+/* 남은 지원자 목록 */
+.draft-remaining-list {
+    background: var(--bg-card, #1e1e1e); border-radius: 8px;
+    max-height: 400px; overflow-y: auto;
+    border: 1px solid var(--border-color, #333);
+}
+.draft-rem-item {
+    display: flex; align-items: center; padding: 6px 10px;
+    border-bottom: 1px solid var(--border-color, #333);
+    cursor: pointer; gap: 8px; transition: background 0.1s;
+}
+.draft-rem-item:hover { background: rgba(233,30,99,0.06); }
+.draft-rem-name { font-weight: 600; font-size: 13px; min-width: 50px; }
+.draft-rem-sub { font-size: 10px; color: var(--text-muted, #999); flex: 1; }
+.draft-rem-gender {
+    font-size: 11px; font-weight: 700; padding: 2px 8px;
+    border-radius: 4px; min-width: 24px; text-align: center;
+}
+.draft-rem-gender.male { background: rgba(66,165,245,0.15); color: #42a5f5; border: 1px solid rgba(66,165,245,0.3); }
+.draft-rem-gender.female { background: rgba(239,83,80,0.15); color: #ef5350; border: 1px solid rgba(239,83,80,0.3); }
+.draft-rem-gender.unchecked { background: rgba(255,255,255,0.05); color: #666; border: 1px solid #444; }
+
+.draft-rem-tags { display: flex; gap: 3px; }
+.draft-rem-tag { font-size: 9px; padding: 1px 5px; border-radius: 3px; font-weight: 600; }
+.draft-rem-tag.reapply { background: rgba(255,152,0,0.15); color: #ffb74d; }
+
+/* 드래프트 로그 */
+.draft-log { max-height: 200px; overflow-y: auto; padding: 6px; }
+.draft-log-entry { font-size: 11px; padding: 3px 6px; border-bottom: 1px solid var(--border-color, #333); display: inline-block; margin-right: 12px; }
+.draft-log-time { color: var(--text-muted, #999); margin-right: 6px; }
+.draft-log-group { font-weight: 700; color: var(--primary, #e91e63); }
+
+/* 트레이드 패널 */
+.draft-trade-panel {
+    background: var(--bg-card, #1e1e1e);
+    border-radius: 10px;
+    border: 1px solid var(--border-color, #333);
+    height: fit-content;
+    max-height: 200px;
+}
+.draft-trade-form {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px;
+    flex-wrap: wrap;
+}
+.draft-trade-input {
+    flex: 1;
+    min-width: 120px;
+    padding: 6px 10px;
+    font-size: 13px;
+    border: 1px solid var(--border-color, #333);
+    border-radius: 5px;
+    background: var(--bg-main, #121212);
+    color: var(--text-primary, #eee);
+}
+.draft-trade-info {
+    padding: 8px;
+    font-size: 11px;
+    color: var(--text-muted, #999);
+    border-top: 1px solid var(--border-color, #333);
+    max-height: 80px;
+    overflow-y: auto;
+}
+
+.draft-empty-state { text-align: center; padding: 24px; color: var(--text-muted, #999); font-size: 12px; }
+
+/* 선택 팝업 */
+.draft-pick-popup {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%) scale(0.8);
+    background: var(--primary, #e91e63);
+    color: white;
+    padding: 80px 160px;
+    border-radius: 30px;
+    font-size: 96px;
+    font-weight: 900;
+    box-shadow: 0 30px 80px rgba(0,0,0,0.6);
+    z-index: 10000;
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+    text-align: center;
+}
+.draft-pick-popup.show {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+}
+.draft-pick-popup-name {
+    text-shadow: 3px 3px 6px rgba(0,0,0,0.4);
+}
+.draft-pick-popup-group {
+    font-size: 48px;
+    margin-top: 20px;
+    opacity: 0.95;
+}
+
+/* 모바일 반응형 */
+@media (max-width: 900px) {
+    .draft-group-row { grid-template-columns: repeat(3, 1fr); }
+    .draft-top-bar { flex-direction: column; }
+    .draft-bottom-layout { grid-template-columns: 1fr; }
+    .draft-log-section { grid-template-columns: 1fr; }
+    .draft-wl-list { grid-template-columns: 1fr 1fr; }
+}
+</style>
+
+<script>
+// ===== 상태 =====
+var draftApplicants = [];
+var draftState = {
+    turnIndex: 0,
+    groups: {},
+    started: false,
+    paused: false
+};
+for (var g = 1; g <= 7; g++) {
+    draftState.groups[g] = { members: [], male: 0, female: 0 };
+}
+var groupOrder = [7, 2, 4, 1, 5, 6, 3];  // 고정 순서
+var currentGenderFilter = 'all';
+
+// 타이머
+var turnTimer = null;
+var turnTimeLeft = 8;
+var TURN_TIME_LIMIT = 8;
+var timerRunning = false;
+var autoSkipTimeout = null;  // autoSkip setTimeout 참조
+var IS_STAFF = {{ 'true' if (user.is_admin or user.is_leader) else 'false' }};
+
+// WebSocket
+var ws = null;
+var wsReconnectTimer = null;
+
+// 위시리스트
+var draftWishlistNames = [];
+var currentWlGradeTab = 'ALL';
+
+// ===== WebSocket =====
+function connectWS() {
+    var protocol = location.protocol === 'https:' ? 'wss:' : 'ws:';
+    ws = new WebSocket(protocol + '//' + location.host + '/ws/draft');
+    ws.onopen = function() {
+        document.getElementById('ws-status').innerHTML = '● 연결됨';
+    };
+    ws.onmessage = function(event) {
+        try { handleWSMessage(JSON.parse(event.data)); } catch(e) {}
+    };
+    ws.onclose = function() {
+        document.getElementById('ws-status').innerHTML = '● 연결 끊김';
+        wsReconnectTimer = setTimeout(connectWS, 3000);
+    };
+    ws.onerror = function() {
+        document.getElementById('ws-status').innerHTML = '● 오류';
+    };
+}
+
+function sendWS(msg) {
+    if (ws && ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify(msg));
+}
+
+function handleWSMessage(msg) {
+    switch (msg.type) {
+        case 'pick': applyRemotePick(msg); break;
+        case 'skip': applyRemoteSkip(msg); break;
+        case 'timer_start': startTimerFromRemote(); break;
+        case 'reset': applyRemoteReset(); break;
+        case 'full_state': applyFullState(msg); break;
+        case 'draft_start': applyDraftStart(msg); break;
+        case 'draft_pause': applyDraftPause(); break;
+        case 'draft_resume': applyDraftResume(); break;
+    }
+}
+
+// ===== 초성 검색 =====
+var CHO = ['ㄱ','ㄲ','ㄴ','ㄷ','ㄸ','ㄹ','ㅁ','ㅂ','ㅃ','ㅅ','ㅆ','ㅇ','ㅈ','ㅉ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'];
+function getChosung(str) {
+    var r = '';
+    for (var i = 0; i < str.length; i++) {
+        var c = str.charCodeAt(i) - 0xAC00;
+        r += (c >= 0 && c <= 11171) ? CHO[Math.floor(c / 588)] : str[i];
+    }
+    return r;
+}
+function isChosung(ch) { return /^[ㄱ-ㅎ]$/.test(ch); }
+function isAllChosung(s) { return /^[ㄱ-ㅎ]+$/.test(s); }
+
+function fuzzyMatch(query, name) {
+    if (!query) return false;
+    query = query.trim();
+    var nl = name.toLowerCase(), ql = query.toLowerCase();
+    if (nl.includes(ql)) return true;
+    // 동명이인: 정지민22 → 정지민(22), 박수연23 → 박수연(23)
+    var numSuffix = ql.match(/^(.+?)(\d{2})$/);
+    if (numSuffix) {
+        var baseName = numSuffix[1], num = numSuffix[2];
+        if (nl === baseName + '(' + num + ')') return true;
+    }
+    if (isAllChosung(query)) { if (getChosung(name).includes(query)) return true; }
+    // 초성+일반 혼합
+    var cho = getChosung(name);
+    if (query.length <= name.length) {
+        var ok = true;
+        for (var i = 0; i < query.length; i++) {
+            if (isChosung(query[i])) { if (i >= cho.length || cho[i] !== query[i]) { ok = false; break; } }
+            else { if (i >= nl.length || nl[i] !== ql[i]) { ok = false; break; } }
+        }
+        if (ok && query.length > 0) return true;
+    }
+    return false;
+}
+
+function onSearchInput(query) {
+    var rd = document.getElementById('search-results');
+    if (!query || !query.trim()) { rd.style.display = 'none'; return; }
+    var avail = draftApplicants.filter(function(a) { return !a.picked; });
+    var matches = avail.filter(function(a) { return fuzzyMatch(query, a.name); });
+    if (!matches.length) { rd.style.display = 'none'; return; }
+    var html = '';
+    matches.slice(0, 10).forEach(function(a) {
+        var gc = a.gender === '남' ? 'm' : (a.gender === '여' ? 'f' : '');
+        var gb = gc ? '<span class="gender-badge '+gc+'">'+a.gender+'</span>' : '';
+        var tags = '';
+        if (a.reapply === 'o') tags += ' <span style="color:#ffb74d;font-size:9px;">[재지원]</span>';
+        html += '<div class="draft-search-item" onclick="selectFromSearch(\''+a.name.replace(/'/g,"\\'")+'\')">';
+        html += '<span class="name">'+a.name+tags+'</span><span>'+gb+'</span></div>';
+    });
+    rd.innerHTML = html;
+    rd.style.display = 'block';
+}
+function selectFromSearch(name) {
+    document.getElementById('pick-name').value = name;
+    document.getElementById('search-results').style.display = 'none';
+}
+
+// ===== 타이머 =====
+function startTurnTimer() {
+    stopTurnTimer();
+    if (!draftState.started) return;  // 드래프트 시작 전이면 타이머 시작하지 않음
+    if (draftState.paused) return;  // 일시정지 상태면 타이머 시작하지 않음
+    turnTimeLeft = TURN_TIME_LIMIT;
+    timerRunning = true;
+    updateTimerDisplay();
+    turnTimer = setInterval(function() {
+        // 일시정지 상태면 타이머 즉시 정지
+        if (draftState.paused) {
+            stopTurnTimer();
+            return;
+        }
+        turnTimeLeft--;
+        updateTimerDisplay();
+        if (turnTimeLeft <= 0) {
+            stopTurnTimer();
+            // 자동 스킵 비활성화 - 수동 스킵만 허용
+        }
+    }, 1000);
+}
+
+function startTimerFromRemote() { 
+    if (!draftState.paused) {
+        startTurnTimer(); 
+    }
+}
+
+function stopTurnTimer() {
+    if (turnTimer) { 
+        clearInterval(turnTimer); 
+        turnTimer = null; 
+    }
+    timerRunning = false;
+    turnTimeLeft = TURN_TIME_LIMIT;  // 리셋
+    updateTimerDisplay();
+}
+
+function updateTimerDisplay() {
+    var d = document.getElementById('timer-display');
+    var b = document.getElementById('timer-bar');
+    if (!d || !b) return;
+    d.textContent = turnTimeLeft;
+    var pct = (turnTimeLeft / TURN_TIME_LIMIT) * 100;
+    b.style.width = pct + '%';
+    d.className = 'timer-display';
+    b.className = 'timer-bar';
+    if (turnTimeLeft <= 2) { d.className += ' danger'; b.className += ' danger'; }
+    else if (turnTimeLeft <= 4) { d.className += ' warning'; b.className += ' warning'; }
+}
+
+// ===== 드래프트 제어 =====
+function startDraft() {
+    if (draftState.started) { alert('이미 시작되었습니다.'); return; }
+    draftState.started = true;
+    draftState.paused = false;
+    updateDraftButtons();
+    startTurnTimer();
+    sendWS({ 
+        type: 'draft_start', 
+        groupOrder: groupOrder, 
+        turnIndex: draftState.turnIndex 
+    });
+    saveDraftState();
+}
+
+function pauseDraft() {
+    if (!draftState.started || draftState.paused) return;
+    draftState.paused = true;
+    stopTurnTimer();  // 완전히 정지
+    if (autoSkipTimeout) { clearTimeout(autoSkipTimeout); autoSkipTimeout = null; }  // 대기중인 자동스킵도 취소
+    updateDraftButtons();
+    sendWS({ type: 'draft_pause' });
+    saveDraftState();
+}
+
+function resumeDraft() {
+    if (!draftState.started || !draftState.paused) return;
+    draftState.paused = false;
+    updateDraftButtons();
+    startTurnTimer();
+    sendWS({ type: 'draft_resume' });
+    saveDraftState();
+}
+
+function updateDraftButtons() {
+    var btnStart = document.getElementById('btn-draft-start');
+    var btnPause = document.getElementById('btn-draft-pause');
+    var btnResume = document.getElementById('btn-draft-resume');
+    if (!btnStart) return;  // 운영진 아닐 수 있음
+    
+    if (!draftState.started) {
+        btnStart.style.display = '';
+        btnPause.style.display = 'none';
+        btnResume.style.display = 'none';
+    } else if (draftState.paused) {
+        btnStart.style.display = 'none';
+        btnPause.style.display = 'none';
+        btnResume.style.display = '';
+    } else {
+        btnStart.style.display = 'none';
+        btnPause.style.display = '';
+        btnResume.style.display = 'none';
+    }
+}
+
+function applyDraftStart(msg) {
+    draftState.started = true;
+    draftState.paused = false;
+    // groupOrder는 항상 고정값 사용
+    groupOrder = [7, 2, 4, 1, 5, 6, 3];
+    // turnIndex 동기화
+    if (msg && typeof msg.turnIndex === 'number') {
+        draftState.turnIndex = msg.turnIndex;
+    }
+    updateCurrentTurn();
+    updateDraftButtons();
+    startTurnTimer();
+}
+
+function applyDraftPause() {
+    draftState.paused = true;
+    stopTurnTimer();  // 완전히 정지
+    if (autoSkipTimeout) { clearTimeout(autoSkipTimeout); autoSkipTimeout = null; }  // 대기중인 자동스킵도 취소
+    updateDraftButtons();
+}
+
+function applyDraftResume() {
+    draftState.paused = false;
+    updateDraftButtons();
+    startTurnTimer();
+}
+
+function getCurrentGroup() { return groupOrder[draftState.turnIndex % 7]; }
+function getCurrentRound() { return Math.floor(draftState.turnIndex / 7) + 1; }
+function updateCurrentTurn() {
+    document.getElementById('current-group').textContent = getCurrentGroup() + '조';
+    document.getElementById('current-round').textContent = getCurrentRound() + '라운드';
+    updateGroupStatus();
+}
+
+// ===== 데이터 로딩 =====
+async function loadFromInterview(silent) {
+    try {
+        var res = await fetch('/api/draft/all-candidates');
+        if (!res.ok) { if (!silent) alert('데이터를 불러올 수 없습니다.'); return; }
+        var data = await res.json();
+        var candidates = data.candidates || [];
+
+        var existingPicked = {};
+        draftApplicants.forEach(function(a) {
+            if (a.picked) existingPicked[a.name] = { picked: true, pickedBy: a.pickedBy };
+        });
+
+        draftApplicants = candidates.map(function(item) {
+            var gender = item.gender || '';
+            if (gender === 'undefined' || gender === 'null') gender = '';
+            var pi = existingPicked[item.name] || {};
+            return {
+                name: item.name,
+                gender: gender,
+                student_id: item.student_id || '',
+                major: item.major || '',
+                birth_date: item.birth_date || '',
+                reapply: item.reapply || 'x',
+                grade: item.grade || '',
+                avg_score: item.avg_score || 0,
+                picked: pi.picked || false,
+                pickedBy: pi.pickedBy || null
+            };
+        });
+
+        renderAll();
+        if (!silent) {
+            saveDraftState();
+            alert(candidates.length + '명의 지원자를 불러왔습니다.');
+        }
+    } catch (e) { if (!silent) alert('오류: ' + e.message); }
+}
+
+// ===== 렌더링 =====
+function renderAll() {
+    renderRemainingApplicants(currentGenderFilter);
+    updateGroupStatus();
+    renderDraftWishlist();
+}
+
+function renderRemainingApplicants(genderFilter) {
+    currentGenderFilter = genderFilter || 'all';
+    var list = document.getElementById('remaining-applicants');
+    var avail = draftApplicants.filter(function(a) { return !a.picked; });
+
+    if (genderFilter === 'male') avail = avail.filter(function(a) { return a.gender === '남'; });
+    else if (genderFilter === 'female') avail = avail.filter(function(a) { return a.gender === '여'; });
+
+    // 등급 순서로 정렬 (S > A > B > C > D > F > 미지정)
+    var gradeWeight = {'S':0,'A':1,'B':2,'C':3,'D':4,'F':5,'':6};
+    avail.sort(function(a, b) {
+        var ga = gradeWeight[a.grade || ''] !== undefined ? gradeWeight[a.grade || ''] : 6;
+        var gb = gradeWeight[b.grade || ''] !== undefined ? gradeWeight[b.grade || ''] : 6;
+        if (ga !== gb) return ga - gb;
+        return (b.avg_score || 0) - (a.avg_score || 0);
+    });
+
+    document.getElementById('remaining-count').textContent = avail.length + '명';
+    ['all','male','female'].forEach(function(f) {
+        var btn = document.getElementById('filter-' + f);
+        if (btn) btn.classList.toggle('active', f === currentGenderFilter);
+    });
+
+    if (!avail.length) {
+        list.innerHTML = '<div class="draft-empty-state">해당하는 지원자가 없습니다.</div>';
+        return;
+    }
+
+    var html = '';
+    var gradeColors = {'S':'#FFD700','A':'#9C27B0','B':'#4CAF50','C':'#2196F3','D':'#FF9800','F':'#F44336'};
+    avail.forEach(function(a) {
+        var gc = a.gender === '남' ? 'male' : (a.gender === '여' ? 'female' : 'unchecked');
+        var gText = a.gender || '?';
+        var subParts = [];
+        if (a.birth_date) { var yr = (a.birth_date.match(/(19|20)(\d{2})/) || [])[2]; if (yr) subParts.push(yr+'년생'); }
+        if (a.student_id && a.student_id.length >= 4) subParts.push(a.student_id.substring(2,4)+'학번');
+        if (a.major) subParts.push(a.major);
+        var tags = '';
+        if (a.grade) tags += '<span class="draft-rem-tag" style="background:' + (gradeColors[a.grade]||'#666') + ';color:#fff;">' + a.grade + '</span>';
+        if (a.reapply === 'o') tags += '<span class="draft-rem-tag reapply">재지원</span>';
+
+        html += '<div class="draft-rem-item" onclick="selectApplicant(\''+a.name.replace(/'/g,"\\'")+'\')">';
+        html += '<span class="draft-rem-name">'+a.name+'</span>';
+        html += '<span class="draft-rem-sub">'+subParts.join(' · ')+'</span>';
+        if (tags) html += '<span class="draft-rem-tags">'+tags+'</span>';
+        html += '<span class="draft-rem-gender '+gc+'">'+gText+'</span>';
+        html += '</div>';
+    });
+    list.innerHTML = html;
+}
+
+function updateGroupStatus() {
+    var grid = document.getElementById('group-grid');
+    var cg = getCurrentGroup();
+    var html = '';
+    for (var g = 1; g <= 7; g++) {
+        var gd = draftState.groups[g] || { members: [], male: 0, female: 0 };
+        var isFull = gd.members.length >= 15;
+        html += '<div class="draft-group-card'+(g===cg?' active-turn':'')+(isFull?' full':'')+'">';
+        html += '<div class="draft-gc-header">'+g+'조 <span class="draft-gc-cnt">'+gd.members.length+'/15명</span></div>';
+        html += '<div class="draft-gc-body">';
+        if (!gd.members.length) {
+            html += '<div style="text-align:center;color:var(--text-muted,#666);font-size:11px;padding:16px;">-</div>';
+        } else {
+            gd.members.forEach(function(name) {
+                if (name === 'N/A') {
+                    html += '<div class="draft-gc-member" style="opacity:0.5;"><span class="gm-name" style="color:var(--text-muted,#999);font-style:italic;">N/A</span></div>';
+                } else {
+                    var a = draftApplicants.find(function(x){return x.name===name;});
+                    var gc = '', gText = '';
+                    if (a) { gc = a.gender==='남'?'m':(a.gender==='여'?'f':''); gText = a.gender||''; }
+                    html += '<div class="draft-gc-member"><span class="gm-name">'+name+'</span><span class="gm-gender '+gc+'">'+gText+'</span></div>';
+                }
+            });
+        }
+        html += '</div>';
+        html += '<div class="draft-gc-footer"><span class="gc-male">♂ '+gd.male+'</span><span class="gc-female">♀ '+gd.female+'</span></div>';
+        html += '</div>';
+    }
+    grid.innerHTML = html;
+}
+
+// ===== 선택 =====
+function selectApplicant(name) {
+    document.getElementById('pick-name').value = name;
+    document.getElementById('search-results').style.display = 'none';
+}
+
+function confirmPick() {
+    // 드래프트 시작 여부 체크
+    if (!draftState.started) {
+        alert('드래프트가 아직 시작되지 않았습니다.');
+        return;
+    }
+    // 일시정지 중에는 선택 불가
+    if (draftState.paused) {
+        alert('드래프트가 일시정지 상태입니다.');
+        return;
+    }
+    var name = document.getElementById('pick-name').value.trim();
+    if (!name) { alert('이름을 입력하세요.'); return; }
+    // 동명이인 숫자 접미사 → 괄호 변환: 정지민22 → 정지민(22)
+    var numSuffix = name.match(/^(.+?)(\d{2})$/);
+    if (numSuffix) {
+        var converted = numSuffix[1] + '(' + numSuffix[2] + ')';
+        var found = draftApplicants.find(function(x){return x.name===converted && !x.picked;});
+        if (found) name = converted;
+    }
+    var a = draftApplicants.find(function(x){return x.name===name && !x.picked;});
+    if (!a) { alert('지원자를 찾을 수 없거나 이미 선택되었습니다.'); return; }
+
+    var cg = getCurrentGroup();
+    // WebSocket 메시지만 보내고, 실제 처리는 applyRemotePick()에서 수행 (중복 방지)
+    stopTurnTimer();
+    sendWS({ type:'pick', name:name, group:cg, turnIndex:draftState.turnIndex, gender:a.gender });
+    document.getElementById('pick-name').value = '';
+    document.getElementById('search-results').style.display = 'none';
+    renderDraftWishlist();
+}
+
+function skipTurn() {
+    // 운영진만 스킵 가능
+    if (!IS_STAFF) {
+        alert('운영진만 스킵할 수 있습니다.');
+        return;
+    }
+    // 드래프트 시작 여부 체크
+    if (!draftState.started) {
+        alert('드래프트가 아직 시작되지 않았습니다.');
+        return;
+    }
+    // 일시정지 중에는 스킵 불가
+    if (draftState.paused) {
+        alert('드래프트가 일시정지 상태입니다.');
+        return;
+    }
+    if (!confirm('이 턴을 스킵하시겠습니까?')) return;
+    var cg = getCurrentGroup();
+    // WebSocket 메시지만 보내고, 실제 처리는 applyRemoteSkip()에서 수행 (중복 방지)
+    stopTurnTimer();
+    sendWS({ type:'skip', group:cg, turnIndex:draftState.turnIndex, reason: 'manual' });
+}
+
+// ===== 원격 적용 =====
+function applyRemotePick(msg) {
+    // 일시정지 중이면 pick 메시지 무시
+    if (draftState.paused) {
+        console.log('[Draft] 일시정지 중이므로 pick 무시:', msg);
+        return;
+    }
+    var a = draftApplicants.find(function(x){return x.name===msg.name;});
+    if (a && !a.picked) {
+        a.picked = true; a.pickedBy = msg.group;
+        var gd = draftState.groups[msg.group] || { members: [], male: 0, female: 0 };
+        gd.members.push(msg.name);
+        if (msg.gender === '남') gd.male++;
+        else if (msg.gender === '여') gd.female++;
+        addDraftLog(msg.group, msg.name);
+        showPickPopup(msg.name, msg.group);
+        draftState.turnIndex = msg.turnIndex + 1;
+        updateCurrentTurn();
+        renderRemainingApplicants(currentGenderFilter);
+        saveDraftState();
+        // 선택 후에도 타이머를 자동으로 시작하지 않음 (수동으로만 시작)
+    }
+}
+
+function applyRemoteSkip(msg) {
+    // 일시정지 중이면 skip 메시지 무시
+    if (draftState.paused) {
+        console.log('[Draft] 일시정지 중이므로 skip 무시:', msg);
+        return;
+    }
+    var gd = draftState.groups[msg.group] || { members: [], male: 0, female: 0 };
+    gd.members.push('N/A');
+    var logMsg = msg.reason === 'timeout' ? '(시간초과 스킵)' : '(스킵)';
+    addDraftLog(msg.group, logMsg);
+    draftState.turnIndex = (msg.turnIndex||draftState.turnIndex) + 1;
+    updateCurrentTurn();
+    saveDraftState();
+    // 스킵 후에는 타이머를 자동으로 시작하지 않음 (수동으로만 시작)
+}
+
+function applyRemoteReset() {
+    draftState.turnIndex = 0;
+    draftState.started = false;
+    draftState.paused = false;
+    for (var g=1;g<=7;g++) draftState.groups[g] = {members:[],male:0,female:0};
+    draftApplicants.forEach(function(a){a.picked=false;a.pickedBy=null;});
+    document.getElementById('draft-log').innerHTML = '<div class="draft-empty-state">아직 선택이 없습니다.</div>';
+    stopTurnTimer(); 
+    renderAll(); 
+    updateCurrentTurn();
+    updateDraftButtons();
+}
+
+function applyFullState(msg) {
+    if (!msg.state) return;
+    // groupOrder는 항상 고정값 사용
+    groupOrder = [7, 2, 4, 1, 5, 6, 3];
+    draftState.turnIndex = msg.state.turnIndex || 0;
+    draftState.started = msg.state.started || false;
+    draftState.paused = msg.state.paused || false;
+    draftState.groups = msg.state.groups || {};
+    for (var gg=1; gg<=7; gg++) {
+        if (!draftState.groups[gg]) draftState.groups[gg] = {members:[], male:0, female:0};
+    }
+    draftApplicants.forEach(function(a){a.picked=false; a.pickedBy=null;});
+    for (var g=1; g<=7; g++) {
+        var gd = draftState.groups[g] || {members:[]};
+        (gd.members || []).forEach(function(name) {
+            var a = draftApplicants.find(function(x){return x.name===name;});
+            if (a) { a.picked=true; a.pickedBy=g; }
+        });
+    }
+    renderAll(); 
+    updateCurrentTurn();
+    updateDraftButtons();
+    // 페이지 로드/재접속 시에는 타이머를 시작하지 않음 (운영진 조작에만 반응)
+}
+
+// ===== 로그 =====
+function addDraftLog(group, name) {
+    var log = document.getElementById('draft-log');
+    if (log.querySelector('.draft-empty-state')) log.innerHTML = '';
+    var now = new Date();
+    var t = now.getHours().toString().padStart(2,'0')+':'+now.getMinutes().toString().padStart(2,'0')+':'+now.getSeconds().toString().padStart(2,'0');
+    var entry = document.createElement('div');
+    entry.className = 'draft-log-entry';
+    var gl = (typeof group==='number') ? group+'조' : group;
+    entry.innerHTML = '<span class="draft-log-time">'+t+'</span> <span class="draft-log-group">'+gl+'</span> → '+name;
+    log.insertBefore(entry, log.firstChild);
+}
+
+// ===== 필터 =====
+function filterGender(f) { renderRemainingApplicants(f); }
+
+// ===== 저장/로드 =====
+async function saveDraftState() {
+    try {
+        await fetch('/api/draft/save-state', {
+            method:'POST', headers:{'Content-Type':'application/json'},
+            body: JSON.stringify({ 
+                turnIndex: draftState.turnIndex, 
+                groups: draftState.groups, 
+                groupOrder: groupOrder,
+                started: draftState.started,
+                paused: draftState.paused,
+                applicants: draftApplicants 
+            })
+        });
+    } catch(e) {}
+}
+
+async function loadDraftState() {
+    try {
+        var res = await fetch('/api/draft/load-state');
+        if (!res.ok) return;
+        var data = await res.json();
+        if (!data.state) return;
+        // groupOrder는 항상 고정값 사용 (저장된 값 무시)
+        groupOrder = [7, 2, 4, 1, 5, 6, 3];
+        var orderInput = document.getElementById('group-order-input');
+        if (orderInput) orderInput.value = groupOrder.join(',');
+        document.getElementById('draft-order-text').textContent = groupOrder.join('→');
+        
+        draftState.turnIndex = data.state.turnIndex||0;
+        draftState.started = data.state.started || false;
+        draftState.paused = data.state.paused || false;
+        if (data.state.groups) draftState.groups = data.state.groups;
+        for (var gg=1;gg<=7;gg++) if(!draftState.groups[gg]) draftState.groups[gg]={members:[],male:0,female:0};
+        if (data.state.applicants && data.state.applicants.length > 0) draftApplicants = data.state.applicants;
+        renderAll(); updateCurrentTurn(); updateDraftButtons();
+        // 페이지 로드 시에는 타이머를 시작하지 않음 (WS full_state에서 처리)
+    } catch(e) {}
+}
+
+function resetDraft() {
+    if (!confirm('드래프트를 초기화하시겠습니까? 모든 선발 데이터가 삭제됩니다.')) return;
+    stopTurnTimer();
+    draftState.turnIndex = 0;
+    draftState.started = false;
+    draftState.paused = false;
+    for (var g=1;g<=7;g++) draftState.groups[g] = {members:[],male:0,female:0};
+    draftApplicants.forEach(function(a){a.picked=false;a.pickedBy=null;});
+    document.getElementById('draft-log').innerHTML = '<div class="draft-empty-state">아직 선택이 없습니다.</div>';
+    sendWS({ type:'reset' });
+    renderAll(); 
+    updateCurrentTurn(); 
+    updateDraftButtons();
+    saveDraftState();
+}
+
+function handlePickEnter(event) {
+    if (event.key === 'Enter') {
+        var rs = document.getElementById('search-results');
+        if (rs.style.display !== 'none') {
+            var first = rs.querySelector('.draft-search-item');
+            if (first) { first.click(); return; }
+        }
+        confirmPick();
+    }
+}
+
+// ===== 위시리스트 =====
+async function loadDraftWishlist() {
+    try {
+        var res = await fetch('/api/interview/wishlist');
+        if (!res.ok) return;
+        var data = await res.json();
+        draftWishlistNames = data.wishlist || [];
+        renderDraftWishlist();
+    } catch (e) { console.error('Draft wishlist load error:', e); }
+}
+
+function switchWlTab(grade) {
+    currentWlGradeTab = grade;
+    document.querySelectorAll('.draft-wl-tab').forEach(function(btn) {
+        var g = btn.getAttribute('data-grade');
+        btn.classList.toggle('active', g === grade);
+    });
+    renderDraftWishlist();
+}
+
+// 위시리스트 순서 이동
+async function moveWishlist(name, direction) {
+    var idx = draftWishlistNames.indexOf(name);
+    if (idx < 0) return;
+    var newIdx = idx + direction;
+    if (newIdx < 0 || newIdx >= draftWishlistNames.length) return;
+    // swap
+    var temp = draftWishlistNames[idx];
+    draftWishlistNames[idx] = draftWishlistNames[newIdx];
+    draftWishlistNames[newIdx] = temp;
+    renderDraftWishlist();
+    // save to server
+    try {
+        await fetch('/api/interview/wishlist/update', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({ wishlist: draftWishlistNames })
+        });
+    } catch (e) { console.error('Wishlist reorder save error:', e); }
+}
+
+// 위시리스트 직접 순위 입력으로 이동
+async function moveWishlistToRank(name, targetRank) {
+    var idx = draftWishlistNames.indexOf(name);
+    if (idx < 0) return;
+    
+    var rank = parseInt(targetRank);
+    if (isNaN(rank) || rank < 1 || rank > draftWishlistNames.length) {
+        renderDraftWishlist(); // 입력 오류시 원래대로 복구
+        return;
+    }
+    
+    var newIdx = rank - 1; // 0-based index
+    if (newIdx === idx) return; // 같은 위치
+    
+    // 배열에서 제거 후 새 위치에 삽입
+    draftWishlistNames.splice(idx, 1);
+    draftWishlistNames.splice(newIdx, 0, name);
+    
+    renderDraftWishlist();
+    
+    // save to server
+    try {
+        await fetch('/api/interview/wishlist/update', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({ wishlist: draftWishlistNames })
+        });
+    } catch (e) { console.error('Wishlist reorder save error:', e); }
+}
+
+function renderDraftWishlist() {
+    var list = document.getElementById('draft-wl-list');
+    var countEl = document.getElementById('draft-wl-count');
+    if (!list) return;
+
+    var gradeColors = {'S':'#FFD700','A':'#9C27B0','B':'#4CAF50','C':'#2196F3','D':'#FF9800','F':'#F44336'};
+    var gradeOrder = {'S':0,'A':1,'B':2,'C':3,'D':4,'F':5,'':6};
+
+    // 위시리스트 이름 → 지원자 정보 매핑
+    var items = [];
+    draftWishlistNames.forEach(function(name) {
+        var a = draftApplicants.find(function(x) { return x.name === name; });
+        if (a) {
+            items.push(a);
+        } else {
+            items.push({ name: name, gender: '', grade: '', birth_date: '', student_id: '', major: '', reapply: 'x', picked: false, pickedBy: null });
+        }
+    });
+
+    // 등급별 필터
+    var filtered = items;
+    if (currentWlGradeTab !== 'ALL') {
+        filtered = items.filter(function(a) { return (a.grade || '') === currentWlGradeTab; });
+        // 등급순 정렬 (등급 탭에서만)
+        filtered.sort(function(a, b) {
+            var ga = gradeOrder[a.grade || ''] !== undefined ? gradeOrder[a.grade || ''] : 6;
+            var gb = gradeOrder[b.grade || ''] !== undefined ? gradeOrder[b.grade || ''] : 6;
+            return ga - gb;
+        });
+    }
+    // ALL 탭에서는 사용자 지정 순서 유지 (정렬 안 함)
+
+    // 탭별 카운트 표시
+    var tabCounts = {'ALL': items.length, 'S':0, 'A':0, 'B':0, 'C':0, 'D':0, 'F':0, '':0};
+    items.forEach(function(a) { var g = a.grade || ''; if (g in tabCounts) tabCounts[g]++; else tabCounts['']++; });
+    document.querySelectorAll('.draft-wl-tab').forEach(function(btn) {
+        var g = btn.getAttribute('data-grade');
+        var cnt = tabCounts[g] || 0;
+        var label = g === 'ALL' ? '전체' : (g || '?');
+        btn.textContent = label + (cnt > 0 ? '(' + cnt + ')' : '');
+    });
+
+    if (countEl) countEl.textContent = items.length + '명';
+
+    if (!filtered.length) {
+        list.innerHTML = '<div class="draft-empty-state" style="grid-column:1/-1;">해당 등급의 희망 조원이 없습니다.</div>';
+        return;
+    }
+
+    var html = '';
+    filtered.forEach(function(a, idx) {
+        var isPicked = a.picked || false;
+        var gc = a.gender === '남' ? 'm' : (a.gender === '여' ? 'f' : '');
+        var subParts = [];
+        if (a.birth_date) {
+            var yr = (a.birth_date.match(/(19|20)(\d{2})/) || [])[2];
+            if (yr) subParts.push(yr + '년생');
+        }
+        if (a.student_id && a.student_id.length >= 4) subParts.push(a.student_id.substring(2,4) + '학번');
+        if (a.major) subParts.push(a.major);
+        if (a.reapply === 'o') subParts.push('재지원');
+
+        html += '<div class="draft-wl-card' + (isPicked ? ' picked' : '') + '" data-name="' + a.name.replace(/"/g, '&quot;') + '">';
+        // Reorder buttons (only in ALL tab)
+        if (currentWlGradeTab === 'ALL') {
+            html += '<div class="draft-wl-reorder">';
+            html += '<button class="wl-move-btn" onclick="event.stopPropagation();moveWishlist(\'' + a.name.replace(/'/g, "\\'") + '\',-1)" title="위로"' + (idx === 0 ? ' disabled' : '') + '>▲</button>';
+            html += '<input type="number" class="wl-rank-input" value="' + (idx + 1) + '" min="1" max="' + filtered.length + '" data-name="' + a.name.replace(/"/g, '&quot;') + '" onchange="moveWishlistToRank(\'' + a.name.replace(/'/g, "\\'") + '\', this.value)" onclick="event.stopPropagation()" title="순위 직접 입력">';
+            html += '<button class="wl-move-btn" onclick="event.stopPropagation();moveWishlist(\'' + a.name.replace(/'/g, "\\'") + '\',1)" title="아래로"' + (idx === filtered.length - 1 ? ' disabled' : '') + '>▼</button>';
+            html += '</div>';
+        }
+        html += '<div class="draft-wl-card-main" onclick="selectApplicant(\'' + a.name.replace(/'/g, "\\'") + '\')">';
+        html += '<div class="draft-wl-card-top">';
+        if (a.grade) {
+            html += '<span class="draft-wl-grade" style="background:' + (gradeColors[a.grade] || '#666') + '">' + a.grade + '</span>';
+        }
+        html += '<span class="draft-wl-name">' + a.name + '</span>';
+        if (gc) html += '<span class="draft-wl-gender ' + gc + '">' + a.gender + '</span>';
+        if (a.reapply === 'o') html += '<span class="draft-wl-reapply">재</span>';
+        html += '</div>';
+        if (subParts.length) html += '<div class="draft-wl-sub">' + subParts.join(' · ') + '</div>';
+        if (isPicked && a.pickedBy) html += '<div class="draft-wl-picked-by">' + a.pickedBy + '조 선발됨</div>';
+        html += '</div>';
+        html += '</div>';
+    });
+    list.innerHTML = html;
+}
+
+// ===== 엑셀 다운로드 =====
+async function downloadExcel() {
+    try {
+        var res = await fetch('/api/draft/download-excel', {
+            credentials: 'include'
+        });
+        if (!res.ok) {
+            var errorData = await res.json().catch(function() { return {}; });
+            alert('엑셀 다운로드 실패: ' + (errorData.detail || '알 수 없는 오류'));
+            return;
+        }
+        var blob = await res.blob();
+        var url = window.URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = url;
+        a.download = '드래프트결과_' + new Date().toISOString().slice(0,19).replace(/:/g,'-') + '.xlsx';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        window.URL.revokeObjectURL(url);
+    } catch (e) {
+        alert('엑셀 다운로드 오류: ' + e.message);
+    }
+}
+
+// ===== 트레이드 =====
+async function executeTrade() {
+    var name1 = document.getElementById('trade-name1').value.trim();
+    var name2 = document.getElementById('trade-name2').value.trim();
+    
+    if (!name1 || !name2) {
+        alert('두 사람의 이름을 모두 입력해주세요.');
+        return;
+    }
+    
+    // 초성 검색 처리
+    var candidates1 = findCandidatesBySearch(name1);
+    var candidates2 = findCandidatesBySearch(name2);
+    
+    if (candidates1.length > 1) {
+        alert(name1 + '로 검색된 결과가 여러 명입니다. 정확한 이름을 입력해주세요.');
+        return;
+    }
+    if (candidates2.length > 1) {
+        alert(name2 + '로 검색된 결과가 여러 명입니다. 정확한 이름을 입력해주세요.');
+        return;
+    }
+    if (candidates1.length === 0) {
+        alert(name1 + '을(를) 찾을 수 없습니다.');
+        return;
+    }
+    if (candidates2.length === 0) {
+        alert(name2 + '을(를) 찾을 수 없습니다.');
+        return;
+    }
+    
+    var actualName1 = candidates1[0];
+    var actualName2 = candidates2[0];
+    
+    if (!confirm(actualName1 + ' ↔ ' + actualName2 + ' 트레이드를 실행하시겠습니까?')) {
+        return;
+    }
+    
+    try {
+        var res = await fetch('/api/draft/trade', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            credentials: 'include',
+            body: JSON.stringify({ name1: actualName1, name2: actualName2 })
+        });
+        
+        if (!res.ok) {
+            var errorText = await res.text();
+            throw new Error('서버 오류 (' + res.status + '): ' + errorText);
+        }
+        
+        var data = await res.json();
+        
+        if (data.success) {
+            alert(data.message);
+            document.getElementById('trade-name1').value = '';
+            document.getElementById('trade-name2').value = '';
+            document.getElementById('trade-info').textContent = data.message;
+            
+            // 상태 새로고침
+            await loadDraftState();
+            updateGroupStatus();
+        } else {
+            alert('트레이드 실패: ' + data.message);
+        }
+    } catch (e) {
+        alert('트레이드 오류: ' + e.message);
+    }
+}
+
+function findCandidatesBySearch(query) {
+    if (!query) return [];
+    query = query.trim();
+    
+    var results = [];
+    for (var i = 0; i < draftApplicants.length; i++) {
+        var a = draftApplicants[i];
+        if (fuzzyMatch(query, a.name)) {
+            results.push(a.name);
+        }
+    }
+    return results;
+}
+
+// ===== 선택 팝업 표시 =====
+function showPickPopup(name, group) {
+    var popup = document.getElementById('draft-pick-popup');
+    var nameEl = document.getElementById('popup-name');
+    var groupEl = document.getElementById('popup-group');
+    
+    nameEl.textContent = name;
+    groupEl.textContent = group + '조 선택!';
+    
+    // 팝업 표시
+    popup.classList.add('show');
+    
+    // 1초 후 자동으로 닫기
+    setTimeout(function() {
+        popup.classList.remove('show');
+    }, 1000);
+}
+
+// ===== 초기화 =====
+(async function initDraft() {
+    connectWS();
+    await loadDraftState();
+    updateDraftButtons();
+    // 저장된 지원자 데이터가 없으면 자동으로 면접 데이터 불러오기
+    if (!draftApplicants || draftApplicants.length === 0) {
+        await loadFromInterview(true);
+    }
+    // 위시리스트 로드
+    await loadDraftWishlist();
+})();
+</script>
