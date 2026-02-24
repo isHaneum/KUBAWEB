@@ -170,7 +170,7 @@ async def create_notice(
     # 푸시 알림 전송 (비동기로 처리)
     try:
         import threading
-        push_title = f"📢 {'[중요] ' if important else ''}새 공지: {title}"
+        push_title = f" {'[중요] ' if important else ''}새 공지: {title}"
         push_body = content[:100] + ("..." if len(content) > 100 else "")
         threading.Thread(
             target=send_push_to_all,

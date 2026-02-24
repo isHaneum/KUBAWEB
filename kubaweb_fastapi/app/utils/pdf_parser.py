@@ -125,7 +125,7 @@ def parse_candidate_info(text: str) -> dict:
     # 미디어 부원 희망
     if '□ Media Volunteer' in text or 'Media Volunteer' in text:
         # 체크되어 있는지 확인 (체크박스 표시 패턴)
-        if re.search(r'[☑✓✔√]\s*Media', text) or re.search(r'카메라\s*모델\s*[:：]\s*\S+', text):
+        if re.search(r'[✓✔√]\s*Media', text) or re.search(r'카메라\s*모델\s*[:：]\s*\S+', text):
             info['media_volunteer'] = True
     
     return info

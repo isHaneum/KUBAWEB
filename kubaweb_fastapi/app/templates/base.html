@@ -205,9 +205,9 @@
         banner.style.cssText = 'position:fixed;bottom:0;left:0;right:0;background:#8B2635;color:white;padding:16px 20px;z-index:10000;display:flex;align-items:center;gap:12px;box-shadow:0 -4px 20px rgba(0,0,0,0.15);animation:slideUpBanner 0.4s ease;font-family:var(--font-family);';
         
         if (isIOS) {
-            banner.innerHTML = '<div style="flex:1"><strong style="font-size:15px;">📱 KUBA 앱 설치</strong><p style="font-size:13px;margin:4px 0 0;opacity:0.9;">공유 버튼 <span style="font-size:16px;">⎋</span> → "홈 화면에 추가"를 눌러주세요</p></div><button onclick="dismissInstallBanner()" style="background:rgba(255,255,255,0.2);border:none;color:white;padding:8px 16px;border-radius:8px;font-size:13px;cursor:pointer;font-family:inherit;">닫기</button>';
+            banner.innerHTML = '<div style="flex:1"><strong style="font-size:15px;"> KUBA 앱 설치</strong><p style="font-size:13px;margin:4px 0 0;opacity:0.9;">공유 버튼 <span style="font-size:16px;">⎋</span> → "홈 화면에 추가"를 눌러주세요</p></div><button onclick="dismissInstallBanner()" style="background:rgba(255,255,255,0.2);border:none;color:white;padding:8px 16px;border-radius:8px;font-size:13px;cursor:pointer;font-family:inherit;">닫기</button>';
         } else {
-            banner.innerHTML = '<div style="flex:1"><strong style="font-size:15px;">📱 KUBA 앱 설치</strong><p style="font-size:13px;margin:4px 0 0;opacity:0.9;">홈 화면에 추가하면 앱처럼 사용할 수 있어요!</p></div><button onclick="installPWA()" style="background:white;color:#8B2635;border:none;padding:8px 20px;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit;">설치</button><button onclick="dismissInstallBanner()" style="background:none;border:none;color:rgba(255,255,255,0.7);font-size:20px;cursor:pointer;padding:4px 8px;">&times;</button>';
+            banner.innerHTML = '<div style="flex:1"><strong style="font-size:15px;"> KUBA 앱 설치</strong><p style="font-size:13px;margin:4px 0 0;opacity:0.9;">홈 화면에 추가하면 앱처럼 사용할 수 있어요!</p></div><button onclick="installPWA()" style="background:white;color:#8B2635;border:none;padding:8px 20px;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit;">설치</button><button onclick="dismissInstallBanner()" style="background:none;border:none;color:rgba(255,255,255,0.7);font-size:20px;cursor:pointer;padding:4px 8px;">&times;</button>';
         }
         
         document.body.appendChild(banner);
@@ -246,7 +246,7 @@
         var banner = document.createElement('div');
         banner.id = 'pwa-update-banner';
         banner.style.cssText = 'position:fixed;top:0;left:0;right:0;background:#198754;color:white;padding:12px 20px;z-index:10001;display:flex;align-items:center;gap:12px;box-shadow:0 4px 20px rgba(0,0,0,0.15);animation:slideDownIn 0.4s ease;font-family:var(--font-family);';
-        banner.innerHTML = '<div style="flex:1;font-size:14px;">🔄 새 버전이 있습니다!</div><button onclick="updatePWA()" style="background:white;color:#198754;border:none;padding:8px 20px;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit;">업데이트</button>';
+        banner.innerHTML = '<div style="flex:1;font-size:14px;"> 새 버전이 있습니다!</div><button onclick="updatePWA()" style="background:white;color:#198754;border:none;padding:8px 20px;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit;">업데이트</button>';
         document.body.appendChild(banner);
     }
     

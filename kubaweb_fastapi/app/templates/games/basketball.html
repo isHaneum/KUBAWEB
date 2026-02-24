@@ -81,11 +81,11 @@
 <div class="bball-wrapper">
  <div class="bball-canvas-wrap" id="bball-container">
   <canvas id="bball-canvas" width="400" height="750"></canvas>
-  <button class="bball-sound-btn" id="bball-sound-btn" onclick="SoundMgr.toggle()" title="Sound ON/OFF">🔊</button>
+  <button class="bball-sound-btn" id="bball-sound-btn" onclick="SoundMgr.toggle()" title="Sound ON/OFF"></button>
   <div class="bball-hud">
    <span class="streak-num" id="bball-streak">0</span>
    <span class="level-tag" id="bball-level">EASY</span>
-   <span class="fever-tag" id="bball-fever">🔥 FEVER x2</span>
+   <span class="fever-tag" id="bball-fever"> FEVER x2</span>
   </div>
   <div class="bball-start-overlay" id="bball-start-overlay">
    <div class="start-title">Basketball Challenge</div>
@@ -94,7 +94,7 @@
     위로 스와이프하면 그 방향으로 날아갑니다.<br>
     충분히 강하게 스와이프해야 슛이 됩니다!<br>
     <span style="color:#FFD700;">15연속부터 림이 움직여요</span><br>
-    <span style="color:#FF6B35;">15골 단위로 🔥피버타임 x2!</span>
+    <span style="color:#FF6B35;">15골 단위로 피버타임 x2!</span>
    </div>
    <button class="start-btn" onclick="bbStart()">게임 시작</button>
   </div>
@@ -114,8 +114,8 @@
  </div>
  <div class="bball-ranking" id="bball-ranking">
   <div class="bball-rank-tabs">
-   <button class="bball-rank-tab active" onclick="bbSwitchRankTab('streak',this)">🏀 연속 골 TOP10</button>
-   <button class="bball-rank-tab" onclick="bbSwitchRankTab('total',this)">⭐ 총 골 TOP10</button>
+   <button class="bball-rank-tab active" onclick="bbSwitchRankTab('streak',this)"> 연속 골 TOP10</button>
+   <button class="bball-rank-tab" onclick="bbSwitchRankTab('total',this)"> 총 골 TOP10</button>
   </div>
   <ul class="bball-rank-list" id="bball-rank-list">
    <li class="bball-rank-item" style="justify-content:center;color:var(--text-muted);">불러오는 중...</li>
@@ -124,7 +124,7 @@
  <!-- Ball Skins -->
  <div class="bball-skins" id="bball-skins">
   <div class="bball-skins-header" onclick="bbToggleSkins()">
-   <h4>🎨 공 변경</h4>
+   <h4> 공 변경</h4>
    <span class="skins-toggle" id="bball-skins-toggle">▼</span>
   </div>
   <div class="bball-skins-body" id="bball-skins-body">
@@ -138,7 +138,7 @@
  <!-- Admin Panel (유한음 only) -->
  <div class="bball-admin" id="bball-admin" style="display:none">
   <div class="bball-admin-header" onclick="bbToggleAdmin()">
-   <h4>📊 관리자 데이터</h4>
+   <h4> 관리자 데이터</h4>
    <span class="skins-toggle" id="bball-admin-toggle">▼</span>
   </div>
   <div class="bball-admin-body" id="bball-admin-body"></div>
@@ -183,7 +183,7 @@ var SoundMgr = {
     toggle: function(){
         this.enabled = !this.enabled;
         var btn = document.getElementById('bball-sound-btn');
-        btn.textContent = this.enabled ? '🔊' : '🔇';
+        btn.textContent = this.enabled ? '' : '';
         if(this.enabled && !this._inited) this.init();
         if(this.enabled) this.resume();
     },
@@ -610,7 +610,7 @@ function _bbUpdateHUD(){
     var feverEl = document.getElementById('bball-fever');
     if(BB.feverActive){
         var secs = Math.ceil(BB.feverTimer/1000);
-        feverEl.textContent = '🔥 FEVER x2 ('+secs+'s)';
+        feverEl.textContent = ' FEVER x2 ('+secs+'s)';
         feverEl.classList.add('active');
     }
 }
@@ -741,7 +741,7 @@ function _bbUpdate(){
             document.getElementById('bball-fever').classList.remove('active');
         } else {
             var secs = Math.ceil(BB.feverTimer/1000);
-            document.getElementById('bball-fever').textContent = '🔥 FEVER x2 ('+secs+'s)';
+            document.getElementById('bball-fever').textContent = ' FEVER x2 ('+secs+'s)';
         }
     }
 
@@ -1430,7 +1430,7 @@ function _skinGoldball(ctx,R){
     }ctx.restore();
     /* Crown emblem */
     ctx.save();ctx.globalAlpha=0.2;ctx.fillStyle='#FFFFFF';ctx.font='bold '+Math.round(R*0.6)+'px sans-serif';
-    ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('👑',0,0);ctx.restore();
+    ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('',0,0);ctx.restore();
 }
 
 /* ---------- DrawRim ---------- */
@@ -1866,7 +1866,7 @@ function _bbEndGame(){
     .then(function(r){return r.json();})
     .then(function(data){
         var recordMsg='';
-        if(data.updated){ recordMsg='🎉 NEW RECORD!'; }
+        if(data.updated){ recordMsg=' NEW RECORD!'; }
         else { recordMsg='최고 기록: '+data.previous_best; }
         document.getElementById('bball-record-msg').textContent=recordMsg;
 
@@ -1879,7 +1879,7 @@ function _bbEndGame(){
             var rankMsg='';
             if(rankData && rankData.my_rank){
                 if(rankData.my_rank===1){
-                    rankMsg='🏆 1등 달성을 축하드립니다!';
+                    rankMsg=' 1등 달성을 축하드립니다!';
                 } else if(rankData.above_me){
                     rankMsg=rankData.my_rank+'등! '+rankData.above_me.name+'님보다 '+rankData.above_me.gap+'골 더 넣어야 하는데 아쉽네요!';
                 } else {
@@ -1993,18 +1993,18 @@ function bbRenderRankTab(){
 
 /* ===== BALL SKINS SYSTEM ===== */
 var BALL_SKINS = [
-    {id:'basketball', name:'농구공', icon:'🏀', req:0},
-    {id:'baseball',   name:'야구공', icon:'⚾', req:500},
-    {id:'soccer',     name:'축구공', icon:'⚽', req:1000},
-    {id:'tennis',     name:'테니스공', icon:'🎾', req:2000},
-    {id:'bowling',    name:'볼링공', icon:'🎳', req:3000},
-    {id:'rugby',      name:'럭비공', icon:'🏈', req:4000},
-    {id:'volleyball', name:'배구공', icon:'🏐', req:5000},
-    {id:'softball',   name:'소프트볼', icon:'🥎', req:6000},
-    {id:'crystal',    name:'수정구', icon:'🔮', req:7000},
-    {id:'fireball',   name:'불꽃공', icon:'☄️', req:8000},
-    {id:'iceball',    name:'얼음공', icon:'❄️', req:9000},
-    {id:'goldball',   name:'금 공',  icon:'🌟', req:10000}
+    {id:'basketball', name:'농구공', icon:'', req:0},
+    {id:'baseball',   name:'야구공', icon:'', req:500},
+    {id:'soccer',     name:'축구공', icon:'', req:1000},
+    {id:'tennis',     name:'테니스공', icon:'', req:2000},
+    {id:'bowling',    name:'볼링공', icon:'', req:3000},
+    {id:'rugby',      name:'럭비공', icon:'', req:4000},
+    {id:'volleyball', name:'배구공', icon:'', req:5000},
+    {id:'softball',   name:'소프트볼', icon:'', req:6000},
+    {id:'crystal',    name:'수정구', icon:'', req:7000},
+    {id:'fireball',   name:'불꽃공', icon:'', req:8000},
+    {id:'iceball',    name:'얼음공', icon:'', req:9000},
+    {id:'goldball',   name:'금 공',  icon:'', req:10000}
 ];
 
 function bbToggleSkins(){
@@ -2027,7 +2027,7 @@ function bbRenderSkins(){
         if(active) cls+=' active';
         if(!unlocked) cls+=' locked';
         html+='<div class="'+cls+'" onclick="bbSelectBall(\''+s.id+'\','+s.req+')">';
-        if(!unlocked) html+='<span class="skin-lock">🔒</span>';
+        if(!unlocked) html+='<span class="skin-lock"></span>';
         html+='<span class="skin-icon">'+s.icon+'</span>';
         html+='<span class="skin-name">'+s.name+'</span>';
         html+='<span class="skin-req">'+(unlocked?'해금됨':s.req+'골 필요')+'</span>';
@@ -2099,7 +2099,7 @@ function _skinIcon(id){
     for(var i=0;i<BALL_SKINS.length;i++){
         if(BALL_SKINS[i].id===id) return BALL_SKINS[i].icon;
     }
-    return '🏀';
+    return '';
 }
 
 /* ===== PULL-TO-REFRESH ===== */

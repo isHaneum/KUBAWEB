@@ -12,7 +12,7 @@ from app.config import SCORE_CONFIG, OFFICIAL_EVENTS
 
 
 # ==========================================
-# 🎯 점수 상수
+#  점수 상수
 # ==========================================
 BASE_SCORE = SCORE_CONFIG["BASE_SCORE"]
 PASS_THRESHOLD = SCORE_CONFIG["PASS_THRESHOLD"]

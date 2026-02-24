@@ -4,7 +4,7 @@
    ============================================ */
 
 /* ============================================
-   🎨 Design Tokens
+    Design Tokens
    ============================================ */
 :root {
     /* Colors - Light Mode */
@@ -59,7 +59,7 @@
 }
 
 /* ============================================
-   🔒 Global Reset - 스크롤 완전 제어
+    Global Reset - 스크롤 완전 제어
    ============================================ */
 *, *::before, *::after {
     box-sizing: border-box;
@@ -90,7 +90,7 @@ body {
 }
 
 /* ============================================
-   📦 Layout
+    Layout
    ============================================ */
 .app-container {
     max-width: 480px;
@@ -100,7 +100,7 @@ body {
 }
 
 /* ============================================
-   🎯 Header
+    Header
    ============================================ */
 .app-header {
     text-align: center;
@@ -158,7 +158,7 @@ body {
 }
 
 /* ============================================
-   🗂️ Tabs
+    Tabs
    ============================================ */
 .tab-nav {
     display: flex;
@@ -290,7 +290,7 @@ body {
 }
 
 /* ============================================
-   🔘 Buttons
+    Buttons
    ============================================ */
 .btn {
     display: inline-flex;
@@ -306,7 +306,7 @@ body {
     transition: all 0.2s ease;
     text-decoration: none;
     
-    /* 🔒 스크롤 방지 */
+    /*  스크롤 방지 */
     touch-action: manipulation;
     user-select: none;
     -webkit-user-select: none;
@@ -352,7 +352,7 @@ body {
 }
 
 /* ============================================
-   📝 Forms
+    Forms
    ============================================ */
 .form-group {
     margin-bottom: var(--space-md);
@@ -437,7 +437,7 @@ select option,
 }
 
 /* ============================================
-   📅 Calendar
+    Calendar
    ============================================ */
 .calendar-section {
     padding: var(--space-md) 0;
@@ -464,7 +464,7 @@ select option,
     cursor: pointer;
     transition: all 0.2s ease;
     
-    /* 🔒 스크롤 방지 */
+    /*  스크롤 방지 */
     touch-action: manipulation;
 }
 
@@ -486,7 +486,7 @@ select option,
     box-shadow: 0 2px 8px var(--shadow);
     margin-bottom: var(--space-md);
     
-    /* 🔒 스크롤 방지 */
+    /*  스크롤 방지 */
     overflow: visible;
 }
 
@@ -749,7 +749,7 @@ select option,
     border-radius: var(--radius-md);
     margin-bottom: var(--space-md);
     
-    /* 🔒 스크롤 방지 */
+    /*  스크롤 방지 */
     overflow: visible;
 }
 
@@ -767,7 +767,7 @@ select option,
     grid-template-columns: repeat(3, 1fr);
     gap: var(--space-sm);
     
-    /* 🔒 스크롤 방지 */
+    /*  스크롤 방지 */
     overflow: visible;
 }
 
@@ -777,7 +777,7 @@ select option,
     padding: var(--space-md);
     text-align: center;
     
-    /* 🔒 스크롤 방지 */
+    /*  스크롤 방지 */
     overflow: visible;
 }
 
@@ -794,7 +794,7 @@ select option,
 }
 
 /* ============================================
-   📢 Notices
+    Notices
    ============================================ */
 .notice-card {
     background: var(--bg-card);
@@ -842,7 +842,7 @@ select option,
 }
 
 /* ============================================
-   ✅ Activities
+    Activities
    ============================================ */
 .activity-item {
     background: var(--bg-card);
@@ -912,7 +912,7 @@ select option,
 }
 
 /* ============================================
-   📋 Schedules
+    Schedules
    ============================================ */
 .schedule-card {
     background: var(--bg-card);
@@ -982,7 +982,7 @@ select option,
 }
 
 /* ============================================
-   🔐 Auth
+    Auth
    ============================================ */
 .auth-container {
     min-height: 100vh;
@@ -1051,7 +1051,7 @@ select option,
 }
 
 /* ============================================
-   🔲 Group Selection Buttons (조 선택)
+    Group Selection Buttons (조 선택)
    ============================================ */
 .group-grid {
     display: flex;
@@ -1099,7 +1099,7 @@ select option,
 }
 
 /* ============================================
-   🔧 Utilities
+    Utilities
    ============================================ */
 .section-title {
     font-size: 16px;
@@ -1154,7 +1154,7 @@ details[open] summary {
 }
 
 /* ============================================
-   📱 Mobile Optimizations
+    Mobile Optimizations
    ============================================ */
 @media screen and (max-width: 480px) {
     :root {
@@ -1200,7 +1200,7 @@ details[open] summary {
 }
 
 /* ============================================
-   🖥️ Desktop Optimizations
+    Desktop Optimizations
    ============================================ */
 @media screen and (min-width: 768px) {
     .app-container {
@@ -1217,7 +1217,7 @@ details[open] summary {
 }
 
 /* ============================================
-   🌙 Dark Mode
+    Dark Mode
    ============================================ */
 @media (prefers-color-scheme: dark) {
     :root {
@@ -1285,7 +1285,7 @@ details[open] summary {
 }
 
 /* ============================================
-   📸 Image Thumbnail & Modal
+    Image Thumbnail & Modal
    ============================================ */
 .thumbnail {
     width: 80px;
@@ -1434,7 +1434,7 @@ details[open] summary {
 }
 
 /* ============================================
-   📱 PWA 앱 모드 최적화
+    PWA 앱 모드 최적화
    ============================================ */
 
 /* Standalone (홈화면 앱) 모드 */

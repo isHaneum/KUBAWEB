@@ -66,13 +66,13 @@
 
         <!-- Top Bar Controls -->
         <div class="tw-topbar" id="tw-topbar" style="display:none">
-            <button class="tw-topbar-btn" id="tw-btn-pause" onclick="twTogglePause()" title="Pause / Resume">⏸</button>
+            <button class="tw-topbar-btn" id="tw-btn-pause" onclick="twTogglePause()" title="Pause / Resume"></button>
             <button class="tw-topbar-btn" id="tw-btn-restart" onclick="twRestart()" title="Restart">↺</button>
         </div>
 
         <!-- Start Overlay -->
         <div class="tw-overlay tw-start" id="tw-start">
-            <div class="ov-icon">🏢</div>
+            <div class="ov-icon"></div>
             <div class="ov-title" id="tw-ov-title">정운오 IT 교양관</div>
             <div class="ov-sub" id="tw-ov-sub">무한의 계단</div>
             <div class="ov-desc" id="tw-ov-desc">B2부터 10F까지 1100계단을 올라 정상에 도달하세요!<br>올바른 방향의 계단을 밟으세요.</div>
@@ -92,8 +92,8 @@
 
     <!-- Controls -->
     <div class="tw-controls">
-        <button class="tw-ctrl tw-ctrl-l" id="tw-bl" ontouchstart="twTouchL(event)" onclick="twClickL()"><span>◀</span></button>
-        <button class="tw-ctrl tw-ctrl-r" id="tw-br" ontouchstart="twTouchR(event)" onclick="twClickR()"><span>▶</span></button>
+        <button class="tw-ctrl tw-ctrl-l" id="tw-bl" ontouchstart="twTouchL(event)" onclick="twClickL()"><span></span></button>
+        <button class="tw-ctrl tw-ctrl-r" id="tw-br" ontouchstart="twTouchR(event)" onclick="twClickR()"><span></span></button>
     </div>
 
     <!-- Record -->
@@ -105,7 +105,7 @@
 
     <!-- Ranking -->
     <div class="tw-ranking" id="tw-ranking" style="display:none">
-        <div class="tw-rank-title" id="tw-rank-title">🏆 랭킹</div>
+        <div class="tw-rank-title" id="tw-rank-title"> 랭킹</div>
         <ul class="tw-rank-list" id="tw-rank-list"></ul>
     </div>
 </div>
@@ -132,7 +132,7 @@ var L = {
     best: isEN ? 'Best' : '최고 기록',
     topFloor: isEN ? 'Floor' : '최고 층',
     plays: isEN ? 'Plays' : '도전',
-    ranking: isEN ? '🏆 Ranking' : '🏆 랭킹',
+    ranking: isEN ? ' Ranking' : ' 랭킹',
     floors: isEN ? {
         'B2':'Liberal Arts Lab','B1':'Liberal Arts Lab',
         '1F':'Classrooms','2F':'Industry-Academia','3F':'Research Labs',
@@ -308,7 +308,7 @@ window.twStart = function(){
     go.classList.remove('show'); go.style.display='none';
     document.getElementById('tw-topbar').style.display='flex';
     var pauseBtn=document.getElementById('tw-btn-pause');
-    pauseBtn.textContent='⏸'; pauseBtn.classList.remove('paused');
+    pauseBtn.textContent=''; pauseBtn.classList.remove('paused');
 
     G.running=true;
     G.lastFrame=performance.now();
@@ -389,10 +389,10 @@ window.twTogglePause = function(){
     var btn=document.getElementById('tw-btn-pause');
     if(G.paused){
         G.running=false;
-        btn.textContent='▶'; btn.classList.add('paused');
+        btn.textContent=''; btn.classList.add('paused');
     } else {
         G.running=true;
-        btn.textContent='⏸'; btn.classList.remove('paused');
+        btn.textContent=''; btn.classList.remove('paused');
         G.lastFrame=performance.now();
         if(!G.animId) loop();
     }
@@ -930,7 +930,7 @@ function drawStairs(ctx){
             ctx.textAlign='center';
             ctx.shadowColor=theme.a;
             ctx.shadowBlur=10;
-            ctx.fillText(p.dir==='left'?'◀':'▶', Math.round(p.sx), Math.round(p.sy)-28);
+            ctx.fillText(p.dir==='left'?'':'', Math.round(p.sx), Math.round(p.sy)-28);
             ctx.shadowBlur=0;
             ctx.textAlign='start';
         }
@@ -1352,7 +1352,7 @@ function loop(){
         ctx.fillText('PAUSED',SCX,CH*0.45);
         ctx.font='14px Courier New';
         ctx.fillStyle='#666666';
-        ctx.fillText('▶ to resume',SCX,CH*0.45+30);
+        ctx.fillText(' to resume',SCX,CH*0.45+30);
         ctx.shadowBlur=0;
         ctx.textAlign='start';
         G.animId=requestAnimationFrame(loop);
