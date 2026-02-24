@@ -1,0 +1,4749 @@
+<!-- 면접 평가 컴포넌트 v4.0 FINAL (성별제거, 전체펼치기제거) - BUILD_20260202_1850 -->
+<div class="interview-container-v3">
+    <!-- 헤더 -->
+    <div class="iv-header">
+        <h2>KUBA 46기 면접 <span class="iv-team-badge" id="iv-team-badge">-조</span></h2>
+        <div class="iv-header-right">
+            <span class="iv-evaluator" id="iv-evaluator">로딩중</span>
+            <span class="iv-role-badge" id="iv-role-badge"></span>
+            <button class="iv-btn iv-btn-sm" onclick="toggleEvaluator()">전환</button>
+        </div>
+    </div>
+    
+    <!-- 날짜 탭 (1행 배치) -->
+    <div class="iv-date-tabs-h" id="iv-date-tabs">
+        <button class="iv-date-tab active" data-date="2026-02-02">2/2</button>
+        <button class="iv-date-tab" data-date="2026-02-03">2/3</button>
+        <button class="iv-date-tab" data-date="2026-02-04">2/4</button>
+        <button class="iv-date-tab" data-date="2026-02-05">2/5</button>
+        <button class="iv-date-tab" data-date="2026-02-06">2/6</button>
+        <button class="iv-date-tab" data-date="summary">종합</button>
+    </div>
+    
+    <!-- 시간 슬롯 아코디언 -->
+    <div class="iv-slots-accordion" id="iv-slots-accordion">
+        <!-- 동적으로 채워짐 -->
+    </div>
+    
+    <!-- 종합 뷰 -->
+    <div class="iv-summary-view" id="iv-summary-view" style="display:none;">
+        <div class="iv-summary-stats" id="iv-summary-stats"></div>
+        
+        <!-- 보기 모드 탭: 전체 vs 우선순위 -->
+        <div class="iv-view-mode-tabs">
+            <button class="iv-view-mode-tab active" id="iv-view-all-tab" onclick="switchViewMode('all')">전체 보기</button>
+            <button class="iv-view-mode-tab" id="iv-view-priority-tab" onclick="switchViewMode('priority')">우선순위 보기</button>
+        </div>
+        
+        <div class="iv-summary-search">
+            <input type="text" class="iv-search-input" id="iv-summary-search-input" placeholder="이름 검색..." oninput="filterSummaryBySearch(this.value)">
+        </div>
+        <div class="iv-summary-actions">
+            <button class="iv-btn iv-btn-primary" onclick="saveToDraft()">드래프트에 저장</button>
+            <button class="iv-btn iv-btn-secondary" onclick="resetRanking()">원상복구</button>
+        </div>
+        
+        <!-- 미평가 지원자 면접 시간대별 탭 -->
+        <div class="iv-date-filter-tabs" id="iv-detail-tabs" style="display:none;">
+            <button class="iv-date-tab active" onclick="showDateFilter('all')">전체</button>
+            <button class="iv-date-tab" onclick="showDateFilter('2026-02-02')">2/2</button>
+            <button class="iv-date-tab" onclick="showDateFilter('2026-02-03')">2/3</button>
+            <button class="iv-date-tab" onclick="showDateFilter('2026-02-04')">2/4</button>
+            <button class="iv-date-tab" onclick="showDateFilter('2026-02-05')">2/5</button>
+            <button class="iv-date-tab" onclick="showDateFilter('2026-02-06')">2/6</button>
+        </div>
+        
+        <div class="iv-summary-layout">
+            <div class="iv-summary-list" id="iv-summary-list"></div>
+            <div class="iv-wishlist-panel" id="iv-wishlist-panel">
+                <div class="iv-wishlist-header">희망 조원 리스트</div>
+                <div class="iv-wishlist-add">
+                    <input type="text" class="iv-wl-input" id="iv-wl-input" placeholder="이름 입력..." onkeypress="if(event.key==='Enter')addToWishlist()">
+                    <button class="iv-wl-add-btn" onclick="addToWishlist()">추가</button>
+                </div>
+                <div class="iv-wishlist-stats" id="iv-wishlist-stats">
+                    <div class="iv-wl-stat"><span class="iv-wl-label">총원</span><span class="iv-wl-value" id="wl-total">0</span></div>
+                    <div class="iv-wl-stat"><span class="iv-wl-label">남</span><span class="iv-wl-value male" id="wl-male">0</span></div>
+                    <div class="iv-wl-stat"><span class="iv-wl-label">여</span><span class="iv-wl-value female" id="wl-female">0</span></div>
+                    <div class="iv-wl-stat"><span class="iv-wl-label">재지원</span><span class="iv-wl-value" id="wl-reapply">0</span></div>
+                    <div class="iv-wl-stat"><span class="iv-wl-label">평균나이</span><span class="iv-wl-value" id="wl-avg-age">-</span></div>
+                </div>
+                <div class="iv-wishlist-items" id="iv-wishlist-items">
+                    <div style="text-align:center;padding:20px;color:var(--text-muted);font-size:11px;">이름을 입력하여 희망 조원을 추가하세요</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- PDF 모달 -->
+    <div class="iv-pdf-modal" id="iv-pdf-modal" style="display:none;">
+        <div class="iv-pdf-modal-overlay" onclick="closePdfModal()"></div>
+        <div class="iv-pdf-modal-content">
+            <div class="iv-pdf-modal-header">
+                <span id="iv-pdf-title">지원서</span>
+                <div class="iv-pdf-nav">
+                    <button class="iv-btn iv-btn-sm" onclick="prevPdfPage()">이전</button>
+                    <span id="iv-pdf-page">-</span>
+                    <button class="iv-btn iv-btn-sm" onclick="nextPdfPage()">다음</button>
+                </div>
+                <button class="iv-pdf-close" onclick="closePdfModal()">×</button>
+            </div>
+            <div class="iv-pdf-modal-body" id="iv-pdf-content">
+                <!-- PDF 이미지 -->
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+/* ===== 모바일 우선 레이아웃 ===== */
+.interview-container-v3 {
+    padding: 12px;
+    max-width: 100%;
+    background: var(--bg-main);
+}
+
+/* 헤더 */
+.iv-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+    padding-bottom: 10px;
+    border-bottom: 2px solid var(--primary);
+}
+
+.iv-header h2 {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin: 0;
+}
+
+.iv-team-badge {
+    font-size: 14px;
+    font-weight: 700;
+    color: white;
+    background: var(--primary);
+    padding: 2px 8px;
+    border-radius: 4px;
+    margin-left: 8px;
+}
+
+.iv-header-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.iv-evaluator {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--primary);
+    padding: 4px 8px;
+    background: var(--primary-light);
+    border-radius: 4px;
+}
+
+.iv-role-badge {
+    font-size: 10px;
+    font-weight: 600;
+    color: white;
+    padding: 2px 6px;
+    border-radius: 3px;
+    background: #6b7280;
+}
+
+.iv-role-badge.leader {
+    background: #f59e0b;
+}
+
+.iv-role-badge.vice {
+    background: #3b82f6;
+}
+
+/* 버튼 */
+.iv-btn {
+    padding: 6px 12px;
+    border: none;
+    border-radius: 4px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    background: var(--primary);
+    color: white;
+}
+
+.iv-btn:hover {
+    opacity: 0.9;
+}
+
+.iv-btn:active {
+    transform: scale(0.98);
+}
+
+.iv-btn-sm {
+    padding: 4px 8px;
+    font-size: 11px;
+}
+
+.iv-btn-outline {
+    background: transparent;
+    border: 1px solid var(--border-color);
+    color: var(--text-primary);
+}
+
+.iv-btn-danger {
+    background: #dc3545;
+}
+
+.iv-btn-success {
+    background: #28a745;
+}
+
+/* 날짜 탭 (1행 가로 배치) */
+.iv-date-tabs-h {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 12px;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: 4px;
+}
+
+.iv-date-tabs-h::-webkit-scrollbar {
+    height: 4px;
+}
+
+.iv-date-tab {
+    padding: 8px 14px;
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    background: var(--bg-card);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+.iv-date-tab:active {
+    transform: scale(0.95);
+}
+
+.iv-date-tab.active {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: white;
+}
+
+/* 시간 슬롯 아코디언 */
+.iv-slots-accordion {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.iv-slot-item {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.iv-slot-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 14px;
+    cursor: pointer;
+    background: var(--bg-card);
+    transition: background 0.2s;
+}
+
+.iv-slot-header:active {
+    background: var(--bg-main);
+}
+
+.iv-slot-header.expanded {
+    background: linear-gradient(135deg, var(--primary), #A02D3C);
+    color: white;
+}
+
+.iv-slot-time {
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.iv-slot-count {
+    font-size: 11px;
+    opacity: 0.85;
+}
+
+.iv-slot-toggle {
+    font-size: 16px;
+    transition: transform 0.2s;
+}
+
+.iv-slot-header.expanded .iv-slot-toggle {
+    transform: rotate(180deg);
+}
+
+.iv-slot-body {
+    display: none;
+    padding: 8px;
+    background: var(--bg-main);
+}
+
+.iv-slot-item.expanded .iv-slot-body {
+    display: block;
+}
+
+/* 지원자 탭 (1행 가로 스크롤) */
+.iv-candidates-tabs {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    padding: 8px 0;
+    margin-bottom: 8px;
+}
+
+.iv-candidates-tabs::-webkit-scrollbar {
+    height: 4px;
+}
+
+.iv-candidate-tab {
+    padding: 8px 14px;
+    border: 2px solid var(--border-color);
+    border-radius: 6px;
+    background: var(--bg-card);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    flex-shrink: 0;
+    position: relative;
+    transition: all 0.2s;
+}
+
+.iv-candidate-tab:active {
+    transform: scale(0.95);
+}
+
+.iv-candidate-tab.active {
+    border-color: var(--primary);
+    background: var(--primary-light);
+    color: var(--primary);
+}
+
+.iv-candidate-tab.evaluated {
+    border-color: #28a745;
+}
+
+.iv-candidate-tab.must-hire {
+    border-color: #28a745;
+    background: rgba(40, 167, 69, 0.1);
+}
+
+.iv-candidate-tab.never-hire {
+    border-color: #dc3545;
+    background: rgba(220, 53, 69, 0.1);
+}
+
+.iv-candidate-tab.skip-eval {
+    opacity: 0.5;
+    border-style: dashed;
+}
+
+.iv-tab-badge {
+    position: absolute;
+    top: -4px;
+    right: -4px;
+    font-size: 9px;
+    padding: 2px 5px;
+    border-radius: 3px;
+    font-weight: 700;
+}
+
+.iv-tab-badge.must {
+    background: #28a745;
+    color: white;
+}
+
+.iv-tab-badge.never {
+    background: #dc3545;
+    color: white;
+}
+
+.iv-tab-badge.skip {
+    background: #6c757d;
+    color: white;
+}
+
+/* 지원자 정보 카드 */
+.iv-candidate-panel {
+    display: none;
+    background: var(--bg-card);
+    border-radius: 8px;
+    padding: 14px;
+    margin-bottom: 8px;
+}
+
+.iv-candidate-panel.active {
+    display: block;
+}
+
+.iv-panel-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.iv-panel-name {
+    font-size: 16px;
+    font-weight: 700;
+}
+
+.iv-panel-tabs {
+    display: flex;
+    gap: 4px;
+}
+
+.iv-panel-tab {
+    padding: 6px 14px;
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+    background: var(--bg-card);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    color: var(--text-muted);
+}
+
+.iv-panel-tab.active {
+    background: var(--primary);
+    color: white;
+    border-color: var(--primary);
+}
+
+.iv-panel-tab:active {
+    transform: scale(0.95);
+}
+
+.iv-tab-content {
+    display: none;
+}
+
+.iv-tab-content.active {
+    display: block;
+}
+
+.iv-pdf-viewer {
+    background: var(--bg-main);
+    border-radius: 6px;
+    padding: 12px;
+    min-height: 400px;
+    max-height: 600px;
+    overflow-y: auto;
+}
+
+.iv-pdf-loading {
+    text-align: center;
+    padding: 40px;
+    color: var(--text-muted);
+    font-size: 13px;
+}
+
+.iv-pdf-image {
+    width: 100%;
+    border-radius: 4px;
+    margin-bottom: 10px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.iv-pdf-btn {
+    padding: 6px 12px;
+    background: var(--primary);
+    color: white;
+    border: none;
+    border-radius: 4px;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+/* 정보 입력 섹션 */
+.iv-info-section {
+    background: var(--bg-main);
+    padding: 12px;
+    border-radius: 6px;
+    margin-bottom: 12px;
+}
+
+.iv-section-title {
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 10px;
+    color: var(--text-primary);
+}
+
+.iv-eval-row {
+    display: flex;
+    align-items: center;
+    margin-bottom: 10px;
+    gap: 8px;
+}
+
+.iv-eval-label {
+    font-size: 12px;
+    font-weight: 600;
+    min-width: 60px;
+    flex-shrink: 0;
+}
+
+.iv-score-btns {
+    display: flex;
+    gap: 4px;
+    flex: 1;
+}
+
+.iv-score-btn {
+    flex: 1;
+    min-width: 32px;
+    height: 32px;
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+    background: var(--bg-card);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s;
+}
+
+.iv-score-btn:active {
+    transform: scale(0.9);
+}
+
+.iv-score-btn.active {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: white;
+}
+
+.iv-score-btn.na {
+    background: #6c757d;
+    border-color: #6c757d;
+    color: white;
+    font-size: 10px;
+}
+
+.iv-select {
+    flex: 1;
+    padding: 6px 8px;
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+    font-size: 12px;
+    background: var(--bg-input);
+    color: var(--text-primary);
+}
+
+/* 의견 입력 섹션 */
+.iv-opinion-section {
+    background: var(--bg-main);
+    padding: 12px;
+    border-radius: 6px;
+    margin-bottom: 12px;
+}
+
+.iv-opinion {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+    font-size: 13px;
+    resize: vertical;
+    min-height: 80px;
+    background: var(--bg-input);
+    color: var(--text-primary);
+    font-family: inherit;
+}
+
+.iv-select {
+    font-family: inherit;
+}
+
+/* 플래그 버튼 */
+.iv-flag-btns {
+    display: flex;
+    gap: 8px;
+}
+
+.iv-flag-btn {
+    flex: 1;
+    padding: 10px 14px;
+    border: 2px solid var(--border-color);
+    border-radius: 6px;
+    background: var(--bg-card);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.iv-flag-btn .check-icon {
+    opacity: 0;
+    margin-right: 4px;
+    font-size: 16px;
+    transition: opacity 0.2s;
+}
+
+.iv-flag-btn.active .check-icon {
+    opacity: 1;
+}
+
+.iv-flag-btn.must-hire {
+    color: #28a745;
+    border-color: #28a745;
+}
+
+.iv-flag-btn.must-hire.active {
+    background: #28a745;
+    color: white;
+    border-color: #28a745;
+}
+
+.iv-flag-btn.never-hire {
+    color: #dc3545;
+    border-color: #dc3545;
+}
+
+.iv-flag-btn.never-hire.active {
+    background: #dc3545;
+    color: white;
+    border-color: #dc3545;
+}
+
+.iv-flag-btn.skip-eval {
+    color: #6c757d;
+    border-color: #6c757d;
+}
+
+.iv-flag-btn.skip-eval.active {
+    background: #6c757d;
+    color: white;
+    border-color: #6c757d;
+}
+
+.iv-flag-btn:active {
+    transform: scale(0.95);
+}
+
+/* 성별 버튼 */
+.iv-gender-btns {
+    display: flex;
+    gap: 8px;
+}
+
+.iv-gender-btn {
+    padding: 6px 16px;
+    border: 2px solid var(--border-color);
+    border-radius: 6px;
+    background: var(--bg-card);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.iv-gender-btn.active.male {
+    background: #2196F3;
+    color: white;
+    border-color: #2196F3;
+}
+
+.iv-gender-btn.active.female {
+    background: #E91E63;
+    color: white;
+    border-color: #E91E63;
+}
+
+.iv-summary-gender-select {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 8px;
+}
+
+.iv-summary-gender-select .iv-gender-btn {
+    padding: 4px 12px;
+    font-size: 12px;
+}
+
+/* 액션 버튼 */
+.iv-action-btns {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-top: 12px;
+}
+
+.iv-action-btns .iv-btn {
+    width: 100%;
+    padding: 10px;
+    font-size: 13px;
+}
+
+/* PDF 모달 */
+.iv-pdf-modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 9999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.iv-pdf-modal-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.7);
+}
+
+.iv-pdf-modal-content {
+    position: relative;
+    background: var(--bg-card);
+    width: 95%;
+    height: 90vh;
+    max-width: 800px;
+    border-radius: 12px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.iv-pdf-modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border-color);
+    background: var(--bg-main);
+}
+
+#iv-pdf-title {
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.iv-pdf-nav {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.iv-pdf-close {
+    width: 32px;
+    height: 32px;
+    border: none;
+    background: #dc3545;
+    color: white;
+    border-radius: 4px;
+    font-size: 20px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.iv-pdf-modal-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.iv-pdf-image {
+    max-width: 100%;
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+    margin-bottom: 12px;
+}
+
+/* 종합 뷰 */
+.iv-summary-view {
+    padding: 8px 0;
+}
+
+.iv-summary-subinfo {
+    font-size: 11px;
+    color: var(--text-muted);
+    display: block;
+    margin-top: 2px;
+}
+
+.iv-gender-btn {
+    padding: 4px 10px;
+    font-size: 11px;
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+    background: var(--bg-card);
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: all 0.15s;
+}
+
+.iv-gender-btn.male {
+    border-color: #a0c4f0;
+}
+
+.iv-gender-btn.female {
+    border-color: #f0a0b8;
+}
+
+.iv-gender-btn:hover {
+    transform: scale(1.05);
+}
+
+.iv-gender-btn.male:hover {
+    background: rgba(74, 144, 226, 0.15);
+    border-color: #4a90e2;
+}
+
+.iv-gender-btn.female:hover {
+    background: rgba(233, 30, 99, 0.15);
+    border-color: #e91e63;
+}
+
+.iv-gender-btn.male.active {
+    background: #4a90e2;
+    color: white;
+    border-color: #4a90e2;
+}
+
+.iv-gender-btn.female.active {
+    background: #e91e63;
+    color: white;
+    border-color: #e91e63;
+}
+
+/* 희망 조원 추가 버튼 */
+.iv-wishlist-add-btn {
+    padding: 4px 8px;
+    font-size: 12px;
+    font-weight: 700;
+    border: 1px solid #4CAF50;
+    border-radius: 4px;
+    background: var(--bg-card);
+    color: #4CAF50;
+    cursor: pointer;
+    transition: all 0.15s;
+    margin-left: 4px;
+}
+
+.iv-wishlist-add-btn:hover {
+    background: #4CAF50;
+    color: white;
+    transform: scale(1.05);
+}
+
+.iv-reapply-btn {
+    padding: 4px 10px;
+    font-size: 11px;
+    font-weight: 700;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    background: var(--bg-card);
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: all 0.15s;
+    margin-left: 4px;
+}
+
+.iv-reapply-btn:hover {
+    transform: scale(1.05);
+    border-color: #ff9800;
+}
+
+.iv-reapply-btn.active {
+    background: #ff9800;
+    color: white;
+    border-color: #ff9800;
+    font-weight: 700;
+}
+
+.iv-media-btn {
+    padding: 4px 10px;
+    font-size: 11px;
+    font-weight: 700;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    background: var(--bg-card);
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: all 0.15s;
+    margin-left: 4px;
+}
+
+.iv-media-btn:hover {
+    transform: scale(1.05);
+    border-color: #9c27b0;
+}
+
+.iv-media-btn.active {
+    background: #9c27b0;
+    color: white;
+    border-color: #9c27b0;
+    font-weight: 700;
+}
+
+.iv-grade-select {
+    padding: 4px 8px;
+    font-size: 11px;
+    font-weight: 600;
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+    background: var(--bg-card);
+    color: var(--text-primary);
+    cursor: pointer;
+    margin-left: 4px;
+    min-width: 140px;
+    max-width: 180px;
+    transition: all 0.15s;
+}
+
+.iv-grade-select:hover {
+    border-color: var(--primary);
+    background: var(--bg-main);
+}
+
+.iv-grade-select:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 2px rgba(139, 0, 28, 0.1);
+}
+
+/* 등급 그룹 스타일 */
+.iv-grade-group {
+    margin-bottom: 16px;
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1px solid var(--border-color);
+}
+
+.iv-grade-header {
+    padding: 12px 16px;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-weight: 700;
+    font-size: 14px;
+    color: white;
+    user-select: none;
+    transition: opacity 0.2s;
+}
+
+.iv-grade-header:hover {
+    opacity: 0.9;
+}
+
+.iv-grade-title {
+    font-size: 15px;
+    font-weight: 700;
+}
+
+.iv-grade-toggle {
+    font-size: 14px;
+    transition: transform 0.2s;
+}
+
+.iv-grade-items {
+    background: var(--bg-card);
+}
+
+.iv-summary-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-bottom: 16px;
+}
+
+.iv-stat-box {
+    background: var(--bg-card);
+    padding: 12px;
+    border-radius: 8px;
+    text-align: center;
+    border: 1px solid var(--border-color);
+}
+
+.iv-stat-value {
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--primary);
+}
+
+.iv-stat-label {
+    font-size: 10px;
+    color: var(--text-muted);
+    margin-top: 4px;
+}
+
+/* 보기 모드 탭 */
+.iv-view-mode-tabs {
+    display: flex;
+    gap: 0;
+    margin-bottom: 12px;
+    border-radius: 8px;
+    overflow: hidden;
+    border: 1px solid var(--border-color);
+}
+.iv-view-mode-tab {
+    flex: 1;
+    padding: 10px 16px;
+    border: none;
+    background: var(--bg-card);
+    color: var(--text-muted);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: center;
+}
+.iv-view-mode-tab.active {
+    background: var(--primary);
+    color: white;
+}
+.iv-view-mode-tab:hover:not(.active) {
+    background: var(--bg-main);
+}
+
+/* 우선순위 보기 스타일 */
+.iv-priority-stats {
+    display: flex;
+    gap: 12px;
+    padding: 10px 14px;
+    background: var(--bg-card);
+    border-radius: 8px;
+    margin-bottom: 12px;
+    border: 1px solid var(--border-light);
+    flex-wrap: wrap;
+}
+.iv-priority-stat {
+    font-size: 13px;
+    color: var(--text-muted);
+}
+.iv-priority-stat strong {
+    color: var(--text-primary);
+    font-size: 15px;
+}
+.iv-priority-stat.male strong { color: #2196F3; }
+.iv-priority-stat.female strong { color: #E91E63; }
+
+/* 우선순위 카드 */
+.iv-priority-item {
+    position: relative;
+    display: flex;
+    align-items: stretch;
+    margin-bottom: 6px;
+    border-radius: 10px;
+    overflow: hidden;
+    border: 1px solid var(--border-light);
+    background: var(--bg-card);
+    transition: box-shadow 0.2s;
+}
+.iv-priority-item:hover {
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+}
+
+/* 순위 열 */
+.iv-priority-rank-col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    background: var(--primary);
+    flex-shrink: 0;
+    padding: 6px 0;
+    gap: 2px;
+}
+.iv-priority-rank-input {
+    width: 30px;
+    height: 24px;
+    text-align: center;
+    font-weight: 800;
+    font-size: 14px;
+    color: var(--primary);
+    border: 2px solid rgba(255,255,255,0.5);
+    border-radius: 4px;
+    background: rgba(255,255,255,0.9);
+    outline: none;
+    -moz-appearance: textfield;
+}
+.iv-priority-rank-input::-webkit-inner-spin-button,
+.iv-priority-rank-input::-webkit-outer-spin-button { -webkit-appearance: none; }
+.iv-priority-rank-input:focus {
+    border-color: #FFD700;
+    background: white;
+    box-shadow: 0 0 4px rgba(255,215,0,0.5);
+}
+.iv-rank-btn {
+    background: rgba(255,255,255,0.15);
+    border: none;
+    color: white;
+    font-size: 10px;
+    width: 26px;
+    height: 16px;
+    border-radius: 3px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    line-height: 1;
+}
+.iv-rank-btn:hover:not(:disabled) { background: rgba(255,255,255,0.4); }
+.iv-rank-btn:disabled { opacity: 0.25; cursor: default; }
+
+/* 카드 본체 */
+.iv-priority-card {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+/* 상단 행: 사진 + 정보 + 점수 */
+.iv-priority-top {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px 6px;
+    cursor: pointer;
+}
+.iv-p-portrait {
+    width: 52px;
+    height: 64px;
+    border-radius: 5px;
+    overflow: hidden;
+    flex-shrink: 0;
+    border: 1px solid var(--border-color);
+    background: var(--bg-main);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.iv-p-portrait img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+.iv-p-portrait-placeholder {
+    font-size: 22px;
+    opacity: 0.25;
+}
+.iv-p-info {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+.iv-p-name-row {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex-wrap: wrap;
+}
+.iv-p-gender {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 6px;
+    border-radius: 4px;
+    flex-shrink: 0;
+}
+.iv-p-gender.male { background: #E3F2FD; color: #1565C0; }
+.iv-p-gender.female { background: #FCE4EC; color: #C62828; }
+.iv-p-reapply {
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px 5px;
+    border-radius: 4px;
+    background: #FFF3E0;
+    color: #E65100;
+    flex-shrink: 0;
+}
+.iv-p-name {
+    font-weight: 700;
+    font-size: 16px;
+    color: var(--text-primary);
+}
+.iv-p-sub {
+    font-size: 11px;
+    color: var(--text-muted);
+}
+
+/* B이상 카운트 배지 */
+.iv-p-b-count {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 10px;
+    background: #E8F5E9;
+    color: #2E7D32;
+    flex-shrink: 0;
+}
+.iv-p-b-count.high { background: #C8E6C9; color: #1B5E20; }
+.iv-p-b-count.low { background: #FFF9C4; color: #F57F17; }
+
+/* 점수/등급 영역 */
+.iv-p-scores-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+.iv-p-our-grade {
+    color: white;
+    font-weight: 800;
+    font-size: 12px;
+    padding: 2px 8px;
+    border-radius: 4px;
+}
+.iv-p-score {
+    font-weight: 700;
+    font-size: 14px;
+    color: var(--primary);
+}
+.iv-p-rec {
+    font-weight: 600;
+    font-size: 13px;
+    color: #FF6B35;
+}
+.iv-p-expand-icon {
+    margin-left: auto;
+    font-size: 11px;
+    color: var(--text-muted);
+    transition: transform 0.2s;
+}
+.iv-priority-item.expanded .iv-p-expand-icon {
+    transform: rotate(180deg);
+}
+
+/* 우측 컨트롤 */
+.iv-p-controls {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex-shrink: 0;
+}
+.iv-p-grade-select {
+    font-size: 12px;
+    padding: 3px 4px;
+    border-radius: 4px;
+    border: 1px solid var(--border-light);
+    background: var(--bg-main);
+    cursor: pointer;
+}
+.iv-p-remove {
+    background: none;
+    border: none;
+    color: #999;
+    font-size: 16px;
+    cursor: pointer;
+    padding: 2px 4px;
+}
+.iv-p-remove:hover { color: #F44336; }
+
+/* 메모 */
+.iv-priority-memo {
+    padding: 0 12px 6px;
+}
+.iv-p-memo-input {
+    width: 100%;
+    border: 1px solid var(--border-light);
+    border-radius: 6px;
+    padding: 5px 8px;
+    font-size: 12px;
+    background: var(--bg-main);
+    color: var(--text-primary);
+    box-sizing: border-box;
+}
+
+/* 피드백 미리보기 태그 */
+.iv-p-fb-preview {
+    display: flex;
+    gap: 2px;
+    flex-wrap: wrap;
+    padding: 0 12px 8px;
+}
+.iv-fb-grade {
+    display: inline-block;
+    padding: 1px 5px;
+    border-radius: 3px;
+    font-weight: 700;
+    font-size: 10px;
+    color: white;
+    cursor: default;
+}
+.iv-fb-grade.s { background: #FFD700; color: #333; }
+.iv-fb-grade.a { background: #9C27B0; }
+.iv-fb-grade.b { background: #4CAF50; }
+.iv-fb-grade.c { background: #2196F3; }
+.iv-fb-grade.d { background: #FF9800; }
+.iv-fb-grade.f { background: #F44336; }
+.iv-fb-grade.e { background: #9E9E9E; }
+
+/* 펼침 상세 영역 */
+.iv-p-detail-area {
+    display: none;
+    border-top: 1px solid var(--border-light);
+    padding: 10px 12px;
+    background: var(--bg-main);
+}
+.iv-priority-item.expanded .iv-p-detail-area {
+    display: block;
+}
+
+/* 우리 팀 평가 상세 */
+.iv-p-team-eval {
+    margin-bottom: 10px;
+}
+.iv-p-section-title {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--primary);
+    margin-bottom: 6px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+.iv-p-eval-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-light);
+    border-radius: 8px;
+    padding: 8px 10px;
+    margin-bottom: 5px;
+}
+.iv-p-eval-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+.iv-p-eval-header .evaluator {
+    font-weight: 700;
+    font-size: 13px;
+}
+.iv-p-eval-header .badge {
+    font-size: 10px;
+    padding: 1px 6px;
+    border-radius: 4px;
+    font-weight: 700;
+}
+.iv-p-eval-header .badge.must { background: #FFD700; color: #333; }
+.iv-p-eval-header .badge.never { background: #F44336; color: white; }
+.iv-p-eval-header .badge.skip { background: #9E9E9E; color: white; }
+.iv-p-eval-header .rec-score {
+    margin-left: auto;
+    font-size: 12px;
+    color: #FF6B35;
+    font-weight: 600;
+}
+.iv-p-eval-scores {
+    display: flex;
+    gap: 8px;
+    margin-top: 5px;
+    font-size: 11px;
+    color: var(--text-muted);
+    flex-wrap: wrap;
+}
+.iv-p-eval-opinion {
+    margin-top: 5px;
+    font-size: 12px;
+    color: var(--text-secondary);
+    font-style: italic;
+    padding: 4px 8px;
+    background: var(--bg-main);
+    border-radius: 4px;
+    border-left: 3px solid var(--primary);
+}
+
+/* 운영진 평가 상세 그리드 */
+.iv-p-fb-section {
+    margin-top: 6px;
+}
+.iv-p-fb-comment {
+    font-size: 12px;
+    color: var(--text-secondary);
+    font-style: italic;
+    margin-bottom: 6px;
+    padding: 6px 8px;
+    background: var(--bg-card);
+    border-radius: 4px;
+    border-left: 3px solid #FF9800;
+}
+.iv-p-fb-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 3px;
+}
+@media (max-width: 600px) {
+    .iv-p-fb-grid { grid-template-columns: repeat(2, 1fr); }
+}
+.iv-p-fb-cell {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 4px 6px;
+    background: var(--bg-card);
+    border-radius: 4px;
+    font-size: 11px;
+    border: 1px solid var(--border-light);
+}
+.iv-p-fb-role {
+    color: var(--text-muted);
+    font-size: 10px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.iv-p-fb-grade-big {
+    font-weight: 800;
+    font-size: 13px;
+    padding: 1px 6px;
+    border-radius: 3px;
+    color: white;
+}
+.iv-p-fb-grade-big.s { background: #FFD700; color: #333; }
+.iv-p-fb-grade-big.a { background: #9C27B0; }
+.iv-p-fb-grade-big.b { background: #4CAF50; }
+.iv-p-fb-grade-big.c { background: #2196F3; }
+.iv-p-fb-grade-big.d { background: #FF9800; }
+.iv-p-fb-grade-big.f { background: #F44336; }
+.iv-p-fb-grade-big.e { background: #9E9E9E; }
+.iv-p-fb-eng {
+    margin-top: 6px;
+    font-size: 11px;
+    color: var(--text-muted);
+}
+
+/* 피드백 범례 */
+.iv-fb-legend {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 10px;
+    margin-bottom: 10px;
+    font-size: 11px;
+    color: var(--text-muted);
+    background: var(--bg-card);
+    border-radius: 6px;
+    border: 1px solid var(--border-light);
+}
+.iv-fb-legend-title { font-weight: 600; margin-right: 4px; }
+.iv-fb-grade-sample {
+    display: inline-block;
+    padding: 1px 6px;
+    border-radius: 3px;
+    font-weight: 700;
+    font-size: 10px;
+    color: white;
+}
+.iv-fb-grade-sample.s { background: #FFD700; color: #333; }
+.iv-fb-grade-sample.a { background: #9C27B0; }
+.iv-fb-grade-sample.b { background: #4CAF50; }
+.iv-fb-grade-sample.c { background: #2196F3; }
+.iv-fb-grade-sample.d { background: #FF9800; }
+.iv-fb-grade-sample.f { background: #F44336; }
+
+/* 종합 액션 버튼 영역 */
+.iv-summary-actions {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 16px;
+}
+
+.iv-btn-primary {
+    background: var(--primary);
+    color: #fff;
+    border: none;
+    padding: 10px 16px;
+    border-radius: 6px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.iv-btn-secondary {
+    background: transparent;
+    color: var(--text-primary);
+    border: 1px solid var(--border-color);
+    padding: 10px 16px;
+    border-radius: 6px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.iv-btn-primary:hover { opacity: 0.9; }
+.iv-btn-secondary:hover { background: var(--bg-card); }
+
+/* 상세 탭 */
+.iv-detail-tabs {
+    display: flex;
+    gap: 0;
+    margin-bottom: 12px;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.iv-detail-tab {
+    background: transparent;
+    border: none;
+    padding: 8px 12px;
+    font-size: 12px;
+    color: var(--text-muted);
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+}
+
+.iv-detail-tab.active {
+    color: var(--primary);
+    border-bottom-color: var(--primary);
+    font-weight: 600;
+}
+
+.iv-detail-section {
+    padding: 8px 0;
+}
+
+.iv-pdf-section {
+    max-height: 400px;
+    overflow-y: auto;
+    background: var(--bg-card);
+    border-radius: 4px;
+    padding: 8px;
+}
+
+.iv-pdf-section img {
+    width: 100%;
+    border-radius: 4px;
+    margin-bottom: 8px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+}
+
+.iv-pdf-loading {
+    text-align: center;
+    padding: 30px;
+    color: var(--text-muted);
+    font-size: 13px;
+}
+
+.iv-summary-layout {
+    display: grid;
+    grid-template-columns: 1fr 320px;
+    gap: 12px;
+    max-width: 1600px;
+    margin: 0 auto;
+    align-items: start;
+}
+
+.iv-summary-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    width: 100%;
+}
+
+/* 날짜 필터 탭 */
+.iv-date-filter-tabs {
+    display: flex;
+    gap: 0;
+    margin-bottom: 12px;
+    border-bottom: 1px solid var(--border-color);
+}
+.iv-date-tab {
+    background: transparent;
+    border: none;
+    padding: 8px 14px;
+    font-size: 12px;
+    color: var(--text-muted);
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    font-weight: 500;
+}
+.iv-date-tab.active {
+    color: var(--primary);
+    border-bottom-color: var(--primary);
+    font-weight: 700;
+}
+.iv-date-tab:hover { color: var(--primary); }
+
+/* 희망 조원 패널 */
+.iv-wishlist-panel {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    position: sticky;
+    top: 12px;
+    max-height: calc(100vh - 200px);
+    overflow-y: auto;
+}
+.iv-wishlist-header {
+    padding: 10px 14px;
+    font-weight: 700;
+    font-size: 14px;
+    border-bottom: 1px solid var(--border-color);
+    background: var(--bg-main);
+    position: sticky;
+    top: 0;
+    z-index: 1;
+}
+.iv-wishlist-stats {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 4px;
+    padding: 8px;
+    border-bottom: 1px solid var(--border-color);
+}
+.iv-wl-stat { text-align: center; }
+.iv-wl-label { display: block; font-size: 9px; color: var(--text-muted); }
+.iv-wl-value { display: block; font-size: 16px; font-weight: 700; color: var(--text-primary); }
+.iv-wl-value.male { color: #42a5f5; }
+.iv-wl-value.female { color: #ef5350; }
+.iv-wishlist-items { padding: 4px; }
+.iv-wishlist-add {
+    display: flex;
+    gap: 4px;
+    padding: 8px;
+    border-bottom: 1px solid var(--border-color);
+}
+.iv-wl-input {
+    flex: 1;
+    padding: 6px 10px;
+    font-size: 12px;
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+    background: var(--bg-main);
+    color: var(--text-primary);
+    outline: none;
+}
+.iv-wl-input:focus { border-color: var(--primary); }
+.iv-wl-add-btn {
+    padding: 6px 12px;
+    font-size: 11px;
+    font-weight: 700;
+    background: var(--primary);
+    color: white;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+}
+.iv-wl-add-btn:hover { opacity: 0.9; }
+.iv-wl-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 8px;
+    border-bottom: 1px solid var(--border-color);
+    font-size: 12px;
+}
+.iv-wl-item .wl-grade {
+    font-size: 10px;
+    font-weight: 700;
+    padding: 1px 6px;
+    border-radius: 3px;
+    color: #fff;
+    min-width: 18px;
+    text-align: center;
+}
+.iv-wl-item .wl-name { font-weight: 600; flex: 1; }
+.iv-wl-item .wl-gender { font-size: 10px; }
+.iv-wl-item .wl-gender.m { color: #42a5f5; }
+.iv-wl-item .wl-gender.f { color: #ef5350; }
+.iv-wl-item .wl-extra { font-size: 9px; color: var(--text-muted); }
+.iv-wl-item .wl-remove {
+    font-size: 10px;
+    color: var(--text-muted);
+    cursor: pointer;
+    padding: 2px 4px;
+    border-radius: 3px;
+    transition: all 0.15s;
+}
+.iv-wl-item .wl-remove:hover { color: #F44336; background: rgba(244,67,54,0.1); }
+
+@media (max-width: 1100px) {
+    .iv-summary-layout { grid-template-columns: 1fr; }
+    .iv-wishlist-panel { position: static; max-height: 300px; }
+}
+
+.iv-summary-item {
+    background: var(--bg-card);
+    border-radius: 6px;
+    border: 1px solid var(--border-color);
+    cursor: move;
+    transition: all 0.2s;
+    overflow: hidden;
+    position: relative;
+}
+
+.iv-summary-item.dragging {
+    opacity: 0.5;
+    border-color: var(--primary);
+}
+
+.iv-summary-item.drag-over {
+    border-top: 3px solid var(--primary);
+}
+
+.iv-summary-item:hover {
+    border-color: var(--primary);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+
+.iv-summary-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px;
+}
+
+.iv-summary-right {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    font-size: 11px;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+}
+
+.iv-summary-label {
+    color: var(--text-muted);
+    display: block;
+    font-size: 9px;
+}
+
+.iv-summary-score {
+    font-weight: 700;
+    color: var(--primary);
+    margin-left: 4px;
+}
+
+.iv-summary-score.rec {
+    color: #28a745;
+}
+
+.iv-summary-votes {
+    font-weight: 700;
+    margin-left: 4px;
+}
+
+.iv-candidate-detail {
+    padding: 12px;
+    background: var(--bg-main);
+    border-top: 1px solid var(--border-color);
+}
+
+.iv-score-bars {
+    margin-bottom: 12px;
+}
+
+.iv-score-bar-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 6px;
+    font-size: 11px;
+}
+
+.iv-score-bar-row > span {
+    min-width: 40px;
+    font-weight: 600;
+}
+
+.iv-eval-details {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.iv-eval-detail-row {
+    background: var(--bg-card);
+    padding: 8px;
+    border-radius: 4px;
+    font-size: 11px;
+}
+
+.iv-eval-detail-row .evaluator {
+    font-weight: 700;
+    color: var(--primary);
+    margin-right: 8px;
+}
+
+.iv-eval-detail-row .scores {
+    color: var(--text-muted);
+    font-size: 10px;
+}
+
+.iv-eval-detail-row .rec-score {
+    font-weight: 700;
+    color: #28a745;
+    margin-left: 8px;
+}
+
+.iv-eval-detail-row .opinion {
+    margin-top: 6px;
+    padding-top: 6px;
+    border-top: 1px solid var(--border-color);
+    font-size: 10px;
+    color: var(--text-primary);
+}
+
+.iv-range-slider {
+    flex: 1;
+    margin: 0 8px;
+}
+
+.iv-rec-value {
+    min-width: 50px;
+    text-align: center;
+}
+
+.iv-summary-item:active {
+    background: var(--bg-main);
+}
+
+.iv-summary-item.must-hire {
+    border-color: #28a745;
+    background: rgba(40, 167, 69, 0.05);
+}
+
+.iv-summary-item.never-hire {
+    border-color: #dc3545;
+    background: rgba(220, 53, 69, 0.05);
+}
+
+/* 순위 표시 */
+.iv-summary-rank {
+    min-width: 28px;
+    height: 28px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 700;
+    color: white;
+    background: var(--primary);
+    border-radius: 50%;
+    margin-right: 10px;
+}
+
+.iv-summary-item.must-hire .iv-summary-rank {
+    background: #28a745;
+}
+
+.iv-summary-item.never-hire .iv-summary-rank {
+    background: #dc3545;
+}
+
+/* 지원자 정보 */
+.iv-summary-info {
+    flex: 1;
+}
+
+.iv-summary-name {
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.iv-info-tags {
+    display: flex;
+    gap: 4px;
+    margin-top: 4px;
+}
+
+.iv-tag {
+    font-size: 10px;
+    padding: 2px 6px;
+    border-radius: 4px;
+    background: var(--bg-main);
+    color: var(--text-muted);
+}
+
+.iv-gender-tag {
+    font-size: 10px;
+    padding: 3px 8px;
+    border-radius: 4px;
+    font-weight: 600;
+    margin-right: 4px;
+}
+
+.iv-gender-tag.male {
+    background: rgba(33, 150, 243, 0.15);
+    color: #2196F3;
+}
+
+.iv-gender-tag.female {
+    background: rgba(233, 30, 99, 0.15);
+    color: #E91E63;
+}
+
+.iv-gender-tag.unchecked {
+    background: rgba(108, 117, 125, 0.15);
+    color: #6c757d;
+}
+
+.iv-tag.male {
+    background: rgba(33, 150, 243, 0.15);
+    color: #2196F3;
+}
+
+.iv-tag.female {
+    background: rgba(233, 30, 99, 0.15);
+    color: #E91E63;
+}
+
+.iv-tag.unchecked {
+    background: rgba(108, 117, 125, 0.15);
+    color: #6c757d;
+}
+
+/* 평가 상태 */
+.iv-eval-status {
+    font-size: 10px;
+    padding: 2px 6px;
+    border-radius: 4px;
+    margin-right: 8px;
+}
+
+.iv-eval-status.none {
+    background: #f8f9fa;
+    color: #6c757d;
+}
+
+.iv-eval-status.one {
+    background: #fff3cd;
+    color: #856404;
+}
+
+.iv-eval-status.full {
+    background: #d4edda;
+    color: #155724;
+}
+
+/* 증명사진 */
+.iv-portrait {
+    width: 44px;
+    height: 54px;
+    border-radius: 4px;
+    overflow: hidden;
+    flex-shrink: 0;
+    border: 1px solid var(--border-color);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--bg-main);
+    margin-right: 10px;
+}
+
+.iv-portrait img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.iv-portrait-placeholder {
+    font-size: 18px;
+    opacity: 0.3;
+}
+
+/* 메모 */
+.iv-memo-row {
+    padding: 0 12px 8px 12px;
+    border-top: 1px solid var(--border-color);
+    padding-top: 6px;
+}
+
+.iv-memo-input {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 4px 8px;
+    font-size: 12px;
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+    background: var(--bg-main);
+    color: var(--text-primary);
+    outline: none;
+    transition: border-color 0.15s;
+}
+
+.iv-memo-input:focus {
+    border-color: var(--primary);
+}
+
+.iv-memo-input::placeholder {
+    color: var(--text-muted);
+    opacity: 0.6;
+}
+
+.iv-summary-scores {
+    display: flex;
+    gap: 8px;
+}
+
+.iv-summary-score.avg {
+    color: var(--primary);
+}
+
+.iv-summary-score.rec {
+    color: #28a745;
+}
+
+.iv-expand-icon {
+    font-size: 10px;
+    color: var(--text-muted);
+    margin-left: 8px;
+    transition: transform 0.2s;
+}
+
+.iv-rank-input {
+    width: 42px;
+    height: 30px;
+    padding: 4px 6px;
+    font-size: 13px;
+    font-weight: 700;
+    text-align: center;
+    border: 2px solid var(--border-color);
+    border-radius: 6px;
+    background: var(--bg-main);
+    color: var(--text-primary);
+    margin-left: 6px;
+    flex-shrink: 0;
+}
+.iv-rank-input:focus {
+    border-color: var(--primary);
+    outline: none;
+    box-shadow: 0 0 0 2px rgba(233,30,99,0.2);
+}
+
+/* 평가자 상세 카드 */
+.iv-eval-detail-card {
+    background: var(--bg-card);
+    padding: 10px;
+    border-radius: 6px;
+    margin-bottom: 8px;
+    border: 1px solid var(--border-color);
+}
+
+.iv-eval-detail-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+}
+
+.iv-eval-detail-header .evaluator {
+    font-weight: 700;
+    color: var(--primary);
+}
+
+.iv-eval-detail-header .badge {
+    font-size: 9px;
+    padding: 2px 6px;
+    border-radius: 4px;
+}
+
+.iv-eval-detail-header .badge.must {
+    background: #28a745;
+    color: white;
+}
+
+.iv-eval-detail-header .badge.never {
+    background: #dc3545;
+    color: white;
+}
+
+.iv-eval-detail-header .badge.skip {
+    background: #6c757d;
+    color: white;
+}
+
+.iv-eval-detail-header .rec-score {
+    margin-left: auto;
+    font-weight: 700;
+    color: #28a745;
+}
+
+.iv-detail-scores {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    font-size: 11px;
+    color: var(--text-muted);
+}
+
+.iv-opinion {
+    margin-top: 8px;
+    padding: 8px;
+    background: var(--bg-main);
+    border-radius: 4px;
+    font-size: 11px;
+    color: var(--text-primary);
+}
+
+.iv-no-eval {
+    text-align: center;
+    padding: 20px;
+    color: var(--text-muted);
+    font-size: 12px;
+}
+
+.iv-detail-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border-color);
+}
+
+/* 통계 박스 */
+.iv-stat-box.must .iv-stat-value {
+    color: #28a745;
+}
+
+.iv-stat-box.never .iv-stat-value {
+    color: #dc3545;
+}
+
+.iv-summary-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.iv-score-bar {
+    width: 60px;
+    height: 6px;
+    background: var(--border-color);
+    border-radius: 3px;
+    overflow: hidden;
+}
+
+.iv-score-fill {
+    height: 100%;
+    background: var(--primary);
+    border-radius: 3px;
+}
+
+/* 태블릿 이상 */
+@media (min-width: 768px) {
+    .interview-container-v3 {
+        padding: 20px;
+    }
+    
+    .iv-header h2 {
+        font-size: 22px;
+    }
+    
+    .iv-evaluator {
+        font-size: 14px;
+        padding: 6px 12px;
+    }
+    
+    .iv-action-btns {
+        grid-template-columns: repeat(4, 1fr);
+    }
+    
+    .iv-summary-stats {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 16px;
+    }
+}
+
+/* 데스크톱 */
+@media (min-width: 1024px) {
+    .iv-date-tabs-h {
+        justify-content: flex-start;
+    }
+    
+    .iv-candidates-tabs {
+        justify-content: flex-start;
+    }
+}
+
+/* 검색 입력 */
+.iv-summary-search {
+    margin-bottom: 10px;
+}
+.iv-search-input {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 10px 14px;
+    font-size: 14px;
+    border: 2px solid var(--border-color);
+    border-radius: 8px;
+    background: var(--bg-card);
+    color: var(--text-primary);
+    outline: none;
+    transition: border-color 0.2s;
+}
+.iv-search-input:focus {
+    border-color: var(--primary);
+}
+.iv-search-input::placeholder {
+    color: var(--text-muted);
+}
+
+/* 상세 탭 (날짜별 필터) */
+.iv-detail-tabs {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 12px;
+    flex-wrap: wrap;
+}
+.iv-detail-tab {
+    padding: 8px 16px;
+    font-size: 13px;
+    font-weight: 600;
+    border: 2px solid var(--border-color);
+    border-radius: 6px;
+    background: var(--bg-card);
+    color: var(--text-primary);
+    cursor: pointer;
+    transition: all 0.2s;
+}
+.iv-detail-tab:hover {
+    background: var(--bg-main);
+    border-color: var(--primary);
+}
+.iv-detail-tab.active {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: white;
+}
+
+/* 종합뷰 데스크톱 전체너비 지원 */
+.iv-summary-view .iv-summary-list {
+    max-width: 100%;
+}
+
+/* 종합뷰 서브 정보 */
+.iv-summary-subinfo {
+    font-size: 11px;
+    color: var(--text-muted);
+    display: block;
+    margin-top: 2px;
+}
+
+/* 성별 버튼 */
+.iv-gender-btn {
+    padding: 3px 10px;
+    font-size: 11px;
+    font-weight: 700;
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+    background: var(--bg-main);
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: all 0.15s;
+}
+.iv-gender-btn.active.male { background: #2196F3; color: white; border-color: #2196F3; }
+.iv-gender-btn.active.female { background: #E91E63; color: white; border-color: #E91E63; }
+
+/* 재지원 버튼 */
+.iv-reapply-btn {
+    padding: 3px 8px;
+    font-size: 11px;
+    font-weight: 700;
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+    background: var(--bg-main);
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: all 0.15s;
+}
+.iv-reapply-btn.active { background: #FF9800; color: white; border-color: #FF9800; }
+
+/* 등급 셀렉트 */
+.iv-grade-select {
+    padding: 3px 6px;
+    font-size: 11px;
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+    background: var(--bg-main);
+    color: var(--text-primary);
+    cursor: pointer;
+    min-width: 90px;
+}
+
+/* 등급 그룹 */
+.iv-grade-group { margin-bottom: 8px; }
+.iv-grade-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 14px;
+    border-radius: 6px;
+    cursor: pointer;
+    color: white;
+    font-weight: 700;
+    font-size: 13px;
+}
+.iv-grade-title { flex: 1; }
+.iv-grade-toggle { font-size: 12px; }
+.iv-grade-items { padding-top: 6px; }
+
+/* 상세 탭 */
+.iv-detail-tabs {
+    display: flex;
+    gap: 4px;
+    margin-top: 10px;
+    border-top: 1px solid var(--border-color);
+    padding-top: 8px;
+}
+.iv-detail-tab {
+    padding: 5px 12px;
+    font-size: 11px;
+    font-weight: 600;
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+    background: var(--bg-main);
+    color: var(--text-muted);
+    cursor: pointer;
+}
+.iv-detail-tab.active {
+    background: var(--primary);
+    color: white;
+    border-color: var(--primary);
+}
+</style>
+
+<script>
+// 전역 상태
+var IVState = {
+    schedule: {},
+    evaluations: {},
+    currentEvaluator: '박민주',
+    currentDate: '2026-02-02',
+    selectedCandidate: null,
+    pdfCurrentPage: 1,
+    pdfTotalPages: 1,
+    criteria: [],
+    pdfCache: {},  // PDF 캐시
+    autoSaveTimers: {},  // 자동 저장 타이머
+    teamId: null,
+    role: null
+};
+
+// 초기화
+document.addEventListener('DOMContentLoaded', function() {
+    initInterviewV3();
+});
+
+async function initInterviewV3() {
+    try {
+        const res = await fetch('/api/interview/schedule');
+        if (res.ok) {
+            const data = await res.json();
+            IVState.schedule = data.schedule;
+            IVState.criteria = data.criteria;
+            IVState.teamId = data.team_id;
+            IVState.role = data.role;
+            
+            // 7조는 이름 기반, 나머지 조는 역할 기반
+            if (IVState.teamId === 7) {
+                IVState.currentEvaluator = data.evaluator === '유' ? '유한음' : data.evaluator;
+                document.getElementById('iv-evaluator').textContent = IVState.currentEvaluator;
+            } else {
+                // 1~6조: 역할 기반 (조장/부장)
+                IVState.currentEvaluator = IVState.role;  // "조장" 또는 "부장"
+                document.getElementById('iv-evaluator').textContent = IVState.currentEvaluator;
+            }
+            
+            document.getElementById('iv-team-badge').textContent = IVState.teamId + '조';
+            
+            // 역할 배지 설정
+            var roleBadge = document.getElementById('iv-role-badge');
+            if (IVState.role === '조장') {
+                roleBadge.textContent = '조장';
+                roleBadge.className = 'iv-role-badge leader';
+            } else if (IVState.role === '부장') {
+                roleBadge.textContent = '부장';
+                roleBadge.className = 'iv-role-badge vice';
+            } else {
+                roleBadge.textContent = '조원';
+                roleBadge.className = 'iv-role-badge';
+            }
+        }
+        
+        await loadIVEvaluations();
+        
+        // 날짜 탭 이벤트 (메인 날짜 탭만 - 종합뷰 필터 탭 제외)
+        document.querySelectorAll('#iv-date-tabs .iv-date-tab').forEach(function(tab) {
+            tab.addEventListener('click', function() {
+                document.querySelectorAll('#iv-date-tabs .iv-date-tab').forEach(function(t) { t.classList.remove('active'); });
+                this.classList.add('active');
+                
+                var dateVal = this.dataset.date;
+                if (dateVal === 'summary') {
+                    showSummaryView();
+                } else if (dateVal) {
+                    IVState.currentDate = dateVal;
+                    hideSummaryView();
+                    renderSlots();
+                }
+            });
+        });
+        
+        renderSlots();
+        
+        // PDF 캐시 빌드
+        fetch('/api/interview/rebuild-cache', {method: 'POST'}).catch(function(){});
+        
+    } catch (e) {
+        console.error('Init error:', e);
+    }
+}
+
+async function loadIVEvaluations() {
+    try {
+        const res = await fetch('/api/interview/evaluations');
+        if (res.ok) {
+            const data = await res.json();
+            IVState.evaluations = data.evaluations || {};
+        }
+    } catch (e) {
+        console.error('Load error:', e);
+    }
+}
+
+function toggleEvaluator() {
+    // 7조는 이름 기반, 나머지 조는 역할 기반
+    if (IVState.teamId === 7) {
+        IVState.currentEvaluator = IVState.currentEvaluator === '박민주' ? '유한음' : '박민주';
+    } else {
+        IVState.currentEvaluator = IVState.currentEvaluator === '조장' ? '부장' : '조장';
+    }
+    document.getElementById('iv-evaluator').textContent = IVState.currentEvaluator;
+    renderSlots();
+}
+
+function renderSlots() {
+    var container = document.getElementById('iv-slots-accordion');
+    var dateData = IVState.schedule[IVState.currentDate];
+    
+    if (!dateData) {
+        container.innerHTML = '<div style="text-align:center;padding:20px;color:var(--text-muted)">일정 없음</div>';
+        return;
+    }
+    
+    // 저장된 슬롯 상태 복원
+    var savedSlot = localStorage.getItem('iv_expanded_slot_' + IVState.currentDate);
+    
+    var html = '';
+    dateData.slots.forEach(function(slot, idx) {
+        var evalCount = 0;
+        slot.candidates.forEach(function(c) {
+            var key = c + '_' + IVState.currentEvaluator;
+            if (IVState.evaluations[key]) evalCount++;
+        });
+        
+        var slotId = 'slot-' + slot.slot;
+        // 저장된 슬롯이 있으면 해당 슬롯만 펼침, 없으면 모두 접음
+        var isExpanded = savedSlot ? (slotId === savedSlot) : false;
+        
+        // 면접자 이름 전체 표시
+        var candidateNames = slot.candidates.join(', ');
+        
+        html += '<div class="iv-slot-item ' + (isExpanded ? 'expanded' : '') + '" id="' + slotId + '">';
+        html += '<div class="iv-slot-header ' + (isExpanded ? 'expanded' : '') + '" onclick="toggleSlot(\'' + slotId + '\')">';
+        html += '<div style="flex:1;">';
+        html += '<div class="iv-slot-time">' + slot.time + '</div>';
+        html += '<div class="iv-slot-candidates" style="font-size: 11px; color: var(--text-muted); margin-top: 2px; word-wrap: break-word;">(' + candidateNames + ')</div>';
+        html += '<div class="iv-slot-count">' + evalCount + '/' + slot.candidates.length + '명 평가완료</div>';
+        html += '</div>';
+        html += '<span class="iv-slot-toggle">▼</span>';
+        html += '</div>';
+        html += '<div class="iv-slot-body">';
+        html += renderCandidatesTabs(slot.candidates, slotId);
+        html += '</div>';
+        html += '</div>';
+    });
+    
+    container.innerHTML = html;
+}
+
+function toggleSlot(slotId) {
+    var slot = document.getElementById(slotId);
+    var header = slot.querySelector('.iv-slot-header');
+    
+    if (slot.classList.contains('expanded')) {
+        slot.classList.remove('expanded');
+        header.classList.remove('expanded');
+        // 접을 때 저장 해제
+        localStorage.removeItem('iv_expanded_slot_' + IVState.currentDate);
+    } else {
+        // 다른 모든 슬롯 닫기
+        document.querySelectorAll('.iv-slot-item.expanded').forEach(function(item) {
+            item.classList.remove('expanded');
+            item.querySelector('.iv-slot-header').classList.remove('expanded');
+        });
+        
+        slot.classList.add('expanded');
+        header.classList.add('expanded');
+        // 펼친 슬롯 저장
+        localStorage.setItem('iv_expanded_slot_' + IVState.currentDate, slotId);
+    }
+}
+
+function renderCandidatesTabs(candidates, slotId) {
+    var html = '<div class="iv-candidates-tabs" id="tabs-' + slotId + '">';
+    
+    candidates.forEach(function(name, idx) {
+        var key = name + '_' + IVState.currentEvaluator;
+        var evalData = IVState.evaluations[key];
+        
+        var tabClass = 'iv-candidate-tab';
+        var badge = '';
+        
+        if (evalData) {
+            if (evalData.skip_eval) {
+                tabClass += ' skip-eval';
+                badge = '<span class="iv-tab-badge skip">X</span>';
+            } else if (evalData.never_hire) {
+                tabClass += ' never-hire';
+                badge = '<span class="iv-tab-badge never">!</span>';
+            } else if (evalData.must_hire) {
+                tabClass += ' must-hire';
+                badge = '<span class="iv-tab-badge must">★</span>';
+            } else {
+                tabClass += ' evaluated';
+            }
+        }
+        
+        if (idx === 0) tabClass += ' active';
+        
+        var nameId = name.replace(/[()]/g, '');
+        html += '<button class="' + tabClass + '" data-name="' + name + '" onclick="selectCandidateTab(\'' + slotId + '\', \'' + name + '\')">';
+        html += badge + name;
+        html += '</button>';
+    });
+    
+    html += '</div>';
+    
+    // 지원자 패널들
+    candidates.forEach(function(name, idx) {
+        html += renderCandidatePanel(name, idx === 0);
+    });
+    
+    return html;
+}
+
+function selectCandidateTab(slotId, name) {
+    var tabsContainer = document.getElementById('tabs-' + slotId);
+    tabsContainer.querySelectorAll('.iv-candidate-tab').forEach(function(t) { t.classList.remove('active'); });
+    
+    var clickedTab = tabsContainer.querySelector('[data-name="' + name + '"]');
+    if (clickedTab) clickedTab.classList.add('active');
+    
+    // 패널 전환
+    var slot = document.getElementById(slotId);
+    slot.querySelectorAll('.iv-candidate-panel').forEach(function(p) { p.classList.remove('active'); });
+    
+    var nameId = name.replace(/[()]/g, '');
+    var panel = document.getElementById('panel-' + nameId);
+    if (panel) panel.classList.add('active');
+}
+
+function renderCandidatePanel(name, isActive) {
+    var key = name + '_' + IVState.currentEvaluator;
+    var evalData = IVState.evaluations[key] || {};
+    
+    var nameId = name.replace(/[()]/g, '');
+    
+    var html = '<div class="iv-candidate-panel ' + (isActive ? 'active' : '') + '" id="panel-' + nameId + '">';
+    
+    // 헤더 - 탭 방식
+    html += '<div class="iv-panel-header">';
+    html += '<span class="iv-panel-name">' + name + '</span>';
+    html += '<div class="iv-panel-tabs">';
+    html += '<button class="iv-panel-tab active" data-tab="eval" onclick="switchPanelTab(\'' + nameId + '\', \'eval\')">평가</button>';
+    html += '<button class="iv-panel-tab" data-tab="pdf" onclick="switchPanelTab(\'' + nameId + '\', \'pdf\')">지원서</button>';
+    html += '</div>';
+    html += '</div>';
+    
+    // 평가 탭 내용
+    html += '<div class="iv-tab-content active" data-tab="eval" id="eval-tab-' + nameId + '">';
+    
+    // 정보 입력 섹션
+    html += '<div class="iv-info-section">';
+    html += '<div class="iv-section-title">평가 항목</div>';
+    
+    // 점수 항목들
+    var scoreItems = [
+        {key: 'language', name: '언어능력'},
+        {key: 'time_availability', name: '시간여유'},
+        {key: 'team_fit', name: '조적합성'},
+        {key: 'kuba_passion', name: '쿠바열정'},
+        {key: 'sociability', name: '사교성'}
+    ];
+    
+    scoreItems.forEach(function(item) {
+        var val = evalData[item.key] || 3;
+        var isNA = evalData[item.key] === -1;
+        
+        html += '<div class="iv-eval-row">';
+        html += '<span class="iv-eval-label">' + item.name + '</span>';
+        html += '<div class="iv-score-btns" data-field="' + item.key + '">';
+        for (var i = 1; i <= 5; i++) {
+            var btnClass = 'iv-score-btn';
+            if (i === val && !isNA) btnClass += ' active';
+            // 조적합성은 2배 점수 표시
+            var displayScore = (item.key === 'team_fit') ? (i * 2) : i;
+            html += '<button type="button" class="' + btnClass + '" data-score="' + i + '" onclick="setScoreV3(this, \'' + nameId + '\', \'' + item.key + '\', ' + i + ')">' + displayScore + '</button>';
+        }
+        // 반영안함 버튼
+        html += '<button type="button" class="iv-score-btn na ' + (isNA ? 'active' : '') + '" data-score="-1" onclick="setScoreV3(this, \'' + nameId + '\', \'' + item.key + '\', -1)">X</button>';
+        html += '</div></div>';
+    });
+    
+    // 성격
+    var personality = evalData.personality || '중립';
+    html += '<div class="iv-eval-row">';
+    html += '<span class="iv-eval-label">성격</span>';
+    html += '<select class="iv-select" id="eval-personality-' + nameId + '" onchange="autoSaveFromName(\'' + nameId + '\')">';
+    ['매우내향', '내향', '중립', '외향', '매우외향'].forEach(function(opt) {
+        html += '<option value="' + opt + '" ' + (personality === opt ? 'selected' : '') + '>' + opt + '</option>';
+    });
+    html += '</select></div>';
+    
+    // 주량
+    var drinking = evalData.drinking || '보통';
+    html += '<div class="iv-eval-row">';
+    html += '<span class="iv-eval-label">주량</span>';
+    html += '<select class="iv-select" id="eval-drinking-' + nameId + '" onchange="autoSaveFromName(\'' + nameId + '\')">';
+    ['안마심', '잘 못마심', '마심', '잘 마심', '매우 잘 마심'].forEach(function(opt) {
+        html += '<option value="' + opt + '" ' + (drinking === opt ? 'selected' : '') + '>' + opt + '</option>';
+    });
+    html += '</select></div>';
+    
+    html += '</div>';
+    
+    // 추천점수 섹션
+    html += '<div class="iv-opinion-section" style="margin-top:12px;">';
+    html += '<div class="iv-section-title">종합 추천점수</div>';
+    var recScore = evalData.recommendation_score || 5;
+    html += '<div class="iv-eval-row">';
+    html += '<span class="iv-eval-label">추천도</span>';
+    html += '<input type="range" min="1" max="10" value="' + recScore + '" class="iv-range-slider" id="eval-rec-' + nameId + '" oninput="updateRecScore(\'' + nameId + '\', this.value); autoSaveFromName(\'' + nameId + '\')">'; html += '<span class="iv-rec-value" id="rec-value-' + nameId + '" style="min-width:30px;font-weight:700;color:var(--primary)">' + recScore + '/10</span>';
+    html += '</div>';
+    html += '</div>';
+    
+    // 의견 입력 섹션
+    html += '<div class="iv-opinion-section">';
+    html += '<div class="iv-section-title">의견</div>';
+    html += '<textarea class="iv-opinion" id="eval-opinion-' + nameId + '" placeholder="이 지원자에 대한 의견을 작성하세요..." oninput="autoSaveFromName(\'' + nameId + '\')">' + (evalData.opinion || '') + '</textarea>';
+    html += '</div>';
+    
+    // 평가 플래그 체크박스
+    html += '<div class="iv-opinion-section" style="margin-top:12px;">';
+    html += '<div class="iv-section-title">평가 플래그</div>';
+    html += '<div class="iv-flag-btns">';
+    
+    var mustHireClass = evalData.must_hire ? 'active' : '';
+    var neverHireClass = evalData.never_hire ? 'active' : '';
+    
+    html += '<button type="button" class="iv-flag-btn must-hire ' + mustHireClass + '" id="flag-must-' + nameId + '" onclick="toggleFlag(\'' + nameId + '\', \'must\')">';
+    html += '<span class="check-icon">✓</span> 필수채용';
+    html += '</button>';
+    
+    html += '<button type="button" class="iv-flag-btn never-hire ' + neverHireClass + '" id="flag-never-' + nameId + '" onclick="toggleFlag(\'' + nameId + '\', \'never\')">';
+    html += '<span class="check-icon">✓</span> 절대안뽑음';
+    html += '</button>';
+    
+    // 미반영 버튼
+    var skipEvalClass = evalData.skip_eval ? 'active' : '';
+    html += '<button type="button" class="iv-flag-btn skip-eval ' + skipEvalClass + '" id="flag-skip-' + nameId + '" onclick="toggleFlag(\'' + nameId + '\', \'skip\')">';
+    html += '<span class="check-icon">✓</span> 미반영';
+    html += '</button>';
+    
+    html += '</div></div>';
+    
+    html += '</div>'; // eval tab content 닫기
+    
+    // PDF 탭 내용
+    html += '<div class="iv-tab-content" data-tab="pdf" id="pdf-tab-' + nameId + '">';
+    html += '<div class="iv-pdf-viewer">';
+    html += '<div class="iv-pdf-loading">지원서 탭을 클릭하면 PDF가 로드됩니다</div>';
+    html += '</div>';
+    html += '</div>';
+    
+    html += '</div>'; // panel 닫기
+    
+    return html;
+}
+
+function switchPanelTab(nameId, tab) {
+    var panel = document.getElementById('panel-' + nameId);
+    if (!panel) return;
+    
+    // 탭 버튼 전환
+    panel.querySelectorAll('.iv-panel-tab').forEach(function(t) { t.classList.remove('active'); });
+    panel.querySelector('.iv-panel-tab[data-tab="' + tab + '"]').classList.add('active');
+    
+    // 컨텐츠 전환
+    panel.querySelectorAll('.iv-tab-content').forEach(function(c) { c.classList.remove('active'); });
+    var content = panel.querySelector('.iv-tab-content[data-tab="' + tab + '"]');
+    if (content) content.classList.add('active');
+    
+    // PDF 탭 선택 시 로드 (캐시 확인)
+    if (tab === 'pdf') {
+        var name = panel.querySelector('.iv-panel-name').textContent;
+        // 캐시에 없을 때만 로드
+        if (!IVState.pdfCache[name]) {
+            loadPdfInline(nameId, name);
+        }
+    }
+}
+
+function setScoreV3(btn, nameId, field, score) {
+    var parent = btn.parentElement;
+    parent.querySelectorAll('.iv-score-btn').forEach(function(b) { b.classList.remove('active'); });
+    btn.classList.add('active');
+    
+    // 자동 저장 트리거 (1초 후)
+    var panel = document.getElementById('panel-' + nameId);
+    if (panel) {
+        var name = panel.querySelector('.iv-panel-name').textContent;
+        autoSave(name);
+    }
+}
+
+function updateRecScore(nameId, value) {
+    var display = document.getElementById('rec-value-' + nameId);
+    if (display) {
+        display.textContent = value + '/10';
+    }
+}
+
+function toggleFlag(nameId, type) {
+    var panel = document.getElementById('panel-' + nameId);
+    if (!panel) return;
+    
+    var name = panel.querySelector('.iv-panel-name').textContent;
+    var mustBtn = document.getElementById('flag-must-' + nameId);
+    var neverBtn = document.getElementById('flag-never-' + nameId);
+    
+    if (type === 'must') {
+        // 필수채용 토글
+        var isActive = mustBtn.classList.contains('active');
+        if (isActive) {
+            mustBtn.classList.remove('active');
+            saveEvalV3(name, false, false, false, true);
+        } else {
+            mustBtn.classList.add('active');
+            neverBtn.classList.remove('active'); // 상호배타
+            saveEvalV3(name, true, false, false, true);
+        }
+    } else if (type === 'never') {
+        // 절대안뽑음 토글
+        var isActive = neverBtn.classList.contains('active');
+        if (isActive) {
+            neverBtn.classList.remove('active');
+            saveEvalV3(name, false, false, false, true);
+        } else {
+            neverBtn.classList.add('active');
+            mustBtn.classList.remove('active'); // 상호배타
+            saveEvalV3(name, false, true, false, true);
+        }
+    }
+}
+
+function toggleFlag(nameId, type) {
+    var panel = document.getElementById('panel-' + nameId);
+    if (!panel) return;
+    
+    var name = panel.querySelector('.iv-panel-name').textContent;
+    var mustBtn = document.getElementById('flag-must-' + nameId);
+    var neverBtn = document.getElementById('flag-never-' + nameId);
+    var skipBtn = document.getElementById('flag-skip-' + nameId);
+    
+    if (type === 'must') {
+        // 필수채용 토글
+        var isActive = mustBtn.classList.contains('active');
+        if (isActive) {
+            mustBtn.classList.remove('active');
+            saveEvalV3(name, false, false, false, true);
+        } else {
+            mustBtn.classList.add('active');
+            neverBtn.classList.remove('active'); // 상호배타
+            if (skipBtn) skipBtn.classList.remove('active');
+            saveEvalV3(name, true, false, false, true);
+        }
+    } else if (type === 'never') {
+        // 절대안뵑음 토글
+        var isActive = neverBtn.classList.contains('active');
+        if (isActive) {
+            neverBtn.classList.remove('active');
+            saveEvalV3(name, false, false, false, true);
+        } else {
+            neverBtn.classList.add('active');
+            mustBtn.classList.remove('active'); // 상호배타
+            if (skipBtn) skipBtn.classList.remove('active');
+            saveEvalV3(name, false, true, false, true);
+        }
+    } else if (type === 'skip') {
+        // 미반영 토글
+        var isActive = skipBtn.classList.contains('active');
+        if (isActive) {
+            skipBtn.classList.remove('active');
+            saveEvalV3(name, false, false, false, true);
+        } else {
+            skipBtn.classList.add('active');
+            mustBtn.classList.remove('active');
+            neverBtn.classList.remove('active');
+            saveEvalWithSkip(name, true);
+        }
+    }
+}
+
+// 미반영 저장
+async function saveEvalWithSkip(name, skipEval) {
+    var nameId = name.replace(/[()]/g, '');
+    
+    var data = {
+        candidate_name: name,
+        date: IVState.currentDate,
+        evaluator: IVState.currentEvaluator,
+        skip_eval: skipEval
+    };
+    
+    try {
+        await fetch('/api/interview/evaluate', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify(data)
+        });
+        
+        // 로컬 상태 업데이트
+        var key = name + '_' + IVState.currentEvaluator;
+        if (!IVState.evaluations[key]) IVState.evaluations[key] = {};
+        IVState.evaluations[key].skip_eval = skipEval;
+        
+    } catch (err) {
+        console.error('저장 오류:', err);
+    }
+}
+
+// 성별 설정
+// 종합 탭에서 성별 설정
+function autoSave(name) {
+    // 기존 타이머 취소
+    if (IVState.autoSaveTimers[name]) {
+        clearTimeout(IVState.autoSaveTimers[name]);
+    }
+    
+    // 1초 후 자동 저장
+    IVState.autoSaveTimers[name] = setTimeout(function() {
+        saveEvalV3(name, false, false, false, true);
+    }, 1000);
+}
+
+function autoSaveFromName(nameId) {
+    var panel = document.getElementById('panel-' + nameId);
+    if (panel) {
+        var name = panel.querySelector('.iv-panel-name').textContent;
+        autoSave(name);
+    }
+}
+
+async function saveEvalV3(name, mustHire, neverHire, skipEval, isAutoSave) {
+    var nameId = name.replace(/[()]/g, '');
+    var panel = document.getElementById('panel-' + nameId);
+    
+    // 점수 수집
+    var scores = {};
+    ['language', 'time_availability', 'team_fit', 'kuba_passion', 'sociability'].forEach(function(field) {
+        var activeBtn = panel.querySelector('.iv-score-btns[data-field="' + field + '"] .iv-score-btn.active');
+        if (activeBtn) {
+            var score = parseInt(activeBtn.dataset.score);
+            scores[field] = score === -1 ? 0 : score;  // 반영안함은 0으로 처리
+        } else {
+            scores[field] = 3;
+        }
+    });
+    
+    // 성별 수집 제거됨
+    
+    var data = {
+        candidate_name: name,
+        date: IVState.currentDate,
+        evaluator: IVState.currentEvaluator,
+        language: scores.language,
+        time_availability: scores.time_availability,
+        team_fit: scores.team_fit,
+        kuba_passion: scores.kuba_passion,
+        sociability: scores.sociability,
+        personality: document.getElementById('eval-personality-' + nameId).value,
+        drinking: document.getElementById('eval-drinking-' + nameId).value,
+        recommendation_score: parseInt(document.getElementById('eval-rec-' + nameId).value),
+        opinion: document.getElementById('eval-opinion-' + nameId).value,
+        must_hire: mustHire,
+        never_hire: neverHire,
+        skip_eval: skipEval
+    };
+    
+    try {
+        var res = await fetch('/api/interview/evaluate', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify(data)
+        });
+        
+        if (res.ok) {
+            await loadIVEvaluations();
+            
+            // 자동 저장이든 수동 저장이든 조용히 처리 (탭 유지)
+            // renderSlots()를 호출하지 않아 현재 탭 유지됨
+        } else {
+            if (!isAutoSave) {
+                var err = await res.json();
+                alert('저장 실패: ' + (err.detail || '오류'));
+            }
+        }
+    } catch (e) {
+        if (!isAutoSave) {
+            alert('저장 중 오류');
+        }
+    }
+}
+
+async function loadPdfInline(nameId, name) {
+    var pdfTab = document.getElementById('pdf-tab-' + nameId);
+    if (!pdfTab) return;
+    
+    var viewer = pdfTab.querySelector('.iv-pdf-viewer');
+    if (!viewer) return;
+    
+    // 캐시된 PDF 확인
+    if (IVState.pdfCache[name]) {
+        viewer.innerHTML = IVState.pdfCache[name];
+        return;
+    }
+    
+    viewer.innerHTML = '<div class="iv-pdf-loading">로딩 중...</div>';
+    
+    try {
+        var res = await fetch('/api/interview/pdf/' + encodeURIComponent(name));
+        if (res.ok) {
+            var data = await res.json();
+            if (data.images && data.images.length > 0) {
+                var html = '';
+                data.images.forEach(function(img) {
+                    html += '<img src="' + img.data + '" class="iv-pdf-image" alt="지원서">';
+                });
+                
+                // 캐시에 저장
+                IVState.pdfCache[name] = html;
+                viewer.innerHTML = html;
+            } else {
+                viewer.innerHTML = '<div class="iv-pdf-loading">지원서를 찾을 수 없습니다</div>';
+            }
+        } else {
+            var error = await res.json();
+            viewer.innerHTML = '<div class="iv-pdf-loading">로드 실패: ' + (error.detail || '오류') + '</div>';
+        }
+    } catch (e) {
+        viewer.innerHTML = '<div class="iv-pdf-loading">오류 발생: ' + e.message + '</div>';
+    }
+}
+
+function openPdf(name) {
+    IVState.selectedCandidate = name;
+    IVState.pdfCurrentPage = 1;
+    loadPdfModal(name);
+    document.getElementById('iv-pdf-modal').style.display = 'flex';
+}
+
+function closePdfModal() {
+    document.getElementById('iv-pdf-modal').style.display = 'none';
+}
+
+async function loadPdfModal(name) {
+    document.getElementById('iv-pdf-title').textContent = name + ' 지원서';
+    document.getElementById('iv-pdf-content').innerHTML = '<div style="text-align:center;padding:40px;color:var(--text-muted)">로딩 중...</div>';
+    
+    try {
+        var res = await fetch('/api/interview/pdf/' + encodeURIComponent(name));
+        if (res.ok) {
+            var data = await res.json();
+            if (data.images && data.images.length > 0) {
+                var html = '';
+                data.images.forEach(function(img) {
+                    html += '<img src="' + img.data + '" class="iv-pdf-image" alt="지원서">';
+                    IVState.pdfTotalPages = img.total_pages;
+                });
+                document.getElementById('iv-pdf-content').innerHTML = html;
+                document.getElementById('iv-pdf-page').textContent = '1-' + data.images.length + ' / ' + IVState.pdfTotalPages;
+            } else {
+                document.getElementById('iv-pdf-content').innerHTML = '<div style="text-align:center;padding:40px;color:var(--text-muted)">지원서를 찾을 수 없습니다</div>';
+            }
+        } else {
+            document.getElementById('iv-pdf-content').innerHTML = '<div style="text-align:center;padding:40px;color:var(--text-muted)">로드 실패</div>';
+        }
+    } catch (e) {
+        document.getElementById('iv-pdf-content').innerHTML = '<div style="text-align:center;padding:40px;color:var(--text-muted)">오류 발생</div>';
+    }
+}
+
+async function prevPdfPage() {
+    if (IVState.pdfCurrentPage > 1 && IVState.selectedCandidate) {
+        IVState.pdfCurrentPage--;
+        await loadPdfPage(IVState.selectedCandidate, IVState.pdfCurrentPage);
+    }
+}
+
+async function nextPdfPage() {
+    if (IVState.pdfCurrentPage < IVState.pdfTotalPages && IVState.selectedCandidate) {
+        IVState.pdfCurrentPage++;
+        await loadPdfPage(IVState.selectedCandidate, IVState.pdfCurrentPage);
+    }
+}
+
+async function loadPdfPage(name, page) {
+    try {
+        var res = await fetch('/api/interview/pdf/' + encodeURIComponent(name) + '?page=' + page);
+        if (res.ok) {
+            var data = await res.json();
+            if (data.images && data.images.length > 0) {
+                var html = '<img src="' + data.images[0].data + '" class="iv-pdf-image" alt="지원서">';
+                document.getElementById('iv-pdf-content').innerHTML = html;
+                document.getElementById('iv-pdf-page').textContent = page + ' / ' + IVState.pdfTotalPages;
+            }
+        }
+    } catch (e) {}
+}
+
+function showSummaryView() {
+    document.getElementById('iv-slots-accordion').style.display = 'none';
+    document.getElementById('iv-summary-view').style.display = 'block';
+    
+    // 데스크톱 풀스크린 모드 활성화
+    var tabEl = document.getElementById('tab-interview');
+    if (tabEl) tabEl.classList.add('fullscreen-mode');
+    
+    loadSummary();
+    startSummaryPolling();  // 실시간 동기화 시작
+    loadPdfInfoForAll();    // PDF 정보 자동 로드
+}
+
+function hideSummaryView() {
+    document.getElementById('iv-slots-accordion').style.display = 'flex';
+    document.getElementById('iv-summary-view').style.display = 'none';
+    stopSummaryPolling();   // 폴링 중지
+    
+    // 풀스크린 모드 해제
+    var tabEl = document.getElementById('tab-interview');
+    if (tabEl) tabEl.classList.remove('fullscreen-mode');
+}
+
+// 날짜 선택 (날짜 탭 클릭 / goToCandidate에서 호출)
+function selectDate(date) {
+    // 종합탭이면 summary view 표시
+    if (date === 'summary') {
+        showSummaryView();
+        return;
+    }
+    
+    // 날짜 탭 활성화 UI 변경
+    document.querySelectorAll('#iv-date-tabs .iv-date-tab').forEach(function(t) { t.classList.remove('active'); });
+    var targetTab = document.querySelector('#iv-date-tabs .iv-date-tab[data-date="' + date + '"]');
+    if (targetTab) targetTab.classList.add('active');
+    
+    // 상태 변경
+    IVState.currentDate = date;
+    hideSummaryView();
+    renderSlots();
+}
+
+// 검색 필터
+function filterSummaryBySearch(query) {
+    query = (query || '').trim().toLowerCase();
+    var items = document.querySelectorAll('.iv-summary-item');
+    items.forEach(function(item) {
+        var name = (item.getAttribute('data-name') || '').toLowerCase();
+        if (!query || name.indexOf(query) !== -1) {
+            item.style.display = '';
+        } else {
+            item.style.display = 'none';
+        }
+    });
+}
+
+// 면접 일정 데이터 (백엔드와 동일한 구조)
+var INTERVIEW_SCHEDULE = null;
+var currentDetailTab = 'all';
+
+// 면접 일정 로드
+async function loadInterviewSchedule() {
+    try {
+        var res = await fetch('/api/interview/schedule');
+        if (!res.ok) return;
+        var data = await res.json();
+        INTERVIEW_SCHEDULE = data.schedule || data;
+    } catch (e) {
+        console.error('Failed to load schedule:', e);
+    }
+}
+
+// 날짜별 필터 표시
+function showDateFilter(date) {
+    currentDetailTab = date;
+    
+    // 탭 활성화 상태 변경
+    var tabs = document.querySelectorAll('#iv-detail-tabs .iv-date-tab');
+    tabs.forEach(function(tab) {
+        tab.classList.remove('active');
+        if ((date === 'all' && tab.textContent === '전체') || (tab.getAttribute('onclick') && tab.getAttribute('onclick').indexOf(date) !== -1)) {
+            tab.classList.add('active');
+        }
+    });
+    
+    // 일정 데이터가 아직 없으면 로드 후 필터링
+    if (!INTERVIEW_SCHEDULE && date !== 'all') {
+        loadInterviewSchedule().then(function() {
+            filterCandidatesByDate(date);
+        });
+        return;
+    }
+    
+    filterCandidatesByDate(date);
+}
+
+// 날짜별 지원자 필터링 (등급별 그룹 내부에서 필터)
+function filterCandidatesByDate(date) {
+    // 전체 보기
+    if (!INTERVIEW_SCHEDULE || date === 'all') {
+        var allItems = document.querySelectorAll('.iv-summary-item');
+        allItems.forEach(function(item) { item.style.display = ''; });
+        // 등급 헤더 카운트 업데이트
+        updateGradeHeaderCounts();
+        return;
+    }
+    
+    // 해당 날짜의 지원자 목록 추출
+    var dateSchedule = INTERVIEW_SCHEDULE[date];
+    if (!dateSchedule) return;
+    
+    var candidatesOnDate = [];
+    dateSchedule.slots.forEach(function(slot) {
+        slot.candidates.forEach(function(name) {
+            candidatesOnDate.push(name);
+        });
+    });
+    
+    // 지원자 아이템 필터링
+    var allItems = document.querySelectorAll('.iv-summary-item');
+    allItems.forEach(function(item) {
+        var name = item.getAttribute('data-name');
+        if (candidatesOnDate.indexOf(name) !== -1) {
+            item.style.display = '';
+        } else {
+            item.style.display = 'none';
+        }
+    });
+    
+    // 등급 헤더 카운트 업데이트
+    updateGradeHeaderCounts();
+}
+
+function updateGradeHeaderCounts() {
+    var gradeGroups = document.querySelectorAll('.iv-grade-group');
+    gradeGroups.forEach(function(group) {
+        var items = group.querySelectorAll('.iv-summary-item');
+        var visible = 0;
+        items.forEach(function(item) {
+            if (item.style.display !== 'none') visible++;
+        });
+        var header = group.querySelector('.iv-grade-title');
+        if (header) {
+            var text = header.textContent.replace(/\(\d+명\)/, '(' + visible + '명)');
+            header.textContent = text;
+        }
+        // 표시할 항목이 없으면 등급 그룹 자체를 숨김
+        var gradeItems = group.querySelector('.iv-grade-items');
+        var gradeHeader = group.querySelector('.iv-grade-header');
+        if (visible === 0) {
+            if (gradeItems) gradeItems.style.display = 'none';
+            if (gradeHeader) gradeHeader.style.display = 'none';
+        } else {
+            if (gradeItems) gradeItems.style.display = '';
+            if (gradeHeader) gradeHeader.style.display = '';
+        }
+    });
+}
+
+// PDF 정보 일괄 로드 (서버에 저장되지 않은 정보만)
+async function loadPdfInfoForAll() {
+    if (!ivSummaryCache || ivSummaryCache.length === 0) {
+        setTimeout(loadPdfInfoForAll, 1000);  // 데이터 로드 대기
+        return;
+    }
+    
+    for (var item of ivSummaryCache) {
+        // 이미 정보가 있으면 스킵
+        var extra = ivExtraDataCache[item.name] || {};
+        if (extra.student_id && extra.major && extra.birth_date) continue;
+        
+        try {
+            var res = await fetch('/api/interview/pdf-info/' + encodeURIComponent(item.name));
+            var result = await res.json();
+            if (result.success && result.info) {
+                var info = result.info;
+                if (info.student_id || info.major || info.birth_date) {
+                    // 서버에 저장
+                    await fetch('/api/interview/summary/update', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            name: item.name,
+                            student_id: info.student_id || '',
+                            major: info.major || '',
+                            birth_date: info.birth_date || ''
+                        })
+                    });
+                }
+            }
+        } catch (e) {
+            // 무시
+        }
+        
+        // API 과부하 방지
+        await new Promise(resolve => setTimeout(resolve, 100));
+    }
+    
+    // 정보 로드 후 화면 갱신
+    loadSummary();
+}
+
+async function loadSummary() {
+    try {
+        // 평가 데이터와 추가 데이터(성별/순위/PDF정보) 동시 로드
+        var [summaryRes, extraRes] = await Promise.all([
+            fetch('/api/interview/summary'),
+            fetch('/api/interview/summary/extra-data')
+        ]);
+        
+        if (!summaryRes.ok) return;
+        
+        var data = await summaryRes.json();
+        var extraData = await extraRes.json();
+        var summary = data.summary || [];
+        ivExtraDataCache = extraData.candidates || {};
+        
+        // 희망 조원 리스트 로드
+        await loadWishlist();
+        
+        // 추가 데이터 병합 (성별, 순위, PDF 정보, 재지원, 미디어, 등급)
+        summary.forEach(function(item) {
+            var extra = ivExtraDataCache[item.name] || {};
+            if (extra.gender) item.gender = extra.gender;
+            if (extra.rank !== undefined) item.rank = extra.rank;
+            if (extra.student_id) item.student_id = extra.student_id;
+            if (extra.major) item.major = extra.major;
+            if (extra.birth_date) item.birth_date = extra.birth_date;
+            item.reapply = extra.reapply || 'x';  // 기본값 'x'
+            item.media = extra.media || 'x';  // 기본값 'x'
+            item.grade = extra.grade || '';  // 등급 (SSS+, SS-, S, A+, B, C-, F 등)
+            item.memo = extra.memo || '';  // 메모
+        });
+        
+        // 순위로 재정렬
+        summary.sort(function(a, b) { return (a.rank || 999) - (b.rank || 999); });
+        ivSummaryCache = summary;
+        
+        var mustHires = summary.filter(function(s) { return s.must_hire_count > 0; }).length;
+        var neverHires = summary.filter(function(s) { return s.never_hire_count > 0; }).length;
+        var evalCount = summary.filter(function(s) { return s.eval_count > 0; }).length;
+        
+        document.getElementById('iv-summary-stats').innerHTML = 
+            '<div class="iv-stat-box"><div class="iv-stat-value">' + evalCount + '</div><div class="iv-stat-label">평가 완료</div></div>' +
+            '<div class="iv-stat-box must"><div class="iv-stat-value">' + mustHires + '</div><div class="iv-stat-label">필수 채용</div></div>' +
+            '<div class="iv-stat-box never"><div class="iv-stat-value">' + neverHires + '</div><div class="iv-stat-label">절대 안뽑음</div></div>';
+        
+        var listHtml = '';
+        
+        // 등급별로 그룹화하여 렌더링
+        if (currentViewMode === 'priority') {
+            renderPriorityView(summary);
+        } else {
+            renderByGrade(summary);
+        }
+        
+        // 증명사진 로드
+        loadAllPortraits(summary);
+        
+        // 원본 순위 저장 (원상복구용)
+        setTimeout(function() { saveOriginalRanking(); }, 100);
+        
+    } catch (e) {
+        console.error('Summary error:', e);
+    }
+}
+
+// 등급별 그룹화 및 렌더링
+// 보기 모드 전환 (전체 vs 우선순위)
+var currentViewMode = 'all';
+var feedbackData = null; // 조원 피드백 데이터 캐시
+
+// 피드백 데이터 로드
+async function loadFeedbackData() {
+    if (feedbackData) return feedbackData;
+    try {
+        var res = await fetch('/api/interview/feedback');
+        if (res.ok) {
+            var data = await res.json();
+            if (data.success) {
+                feedbackData = data.feedback;
+                return feedbackData;
+            }
+        }
+    } catch (e) { console.error('Feedback load error:', e); }
+    return null;
+}
+
+function switchViewMode(mode) {
+    currentViewMode = mode;
+    document.querySelectorAll('.iv-view-mode-tab').forEach(function(t) { t.classList.remove('active'); });
+    document.getElementById('iv-view-' + mode + '-tab').classList.add('active');
+    
+    if (mode === 'priority') {
+        renderPriorityView(ivSummaryCache);
+    } else {
+        renderByGrade(ivSummaryCache);
+    }
+}
+
+// 우선순위 보기: 사진 + 평가 상세 + B이상 카운트 + 수동 순위 조정
+async function renderPriorityView(summary) {
+    if (!summary || summary.length === 0) return;
+    
+    var listEl = document.getElementById('iv-summary-list');
+    
+    // 피드백 데이터 로드
+    var fb = await loadFeedbackData();
+    
+    // 우선순위 순서대로 필터
+    var priorityItems = [];
+    wishlistNames.forEach(function(name) {
+        var item = summary.find(function(c) { return c.name === name; });
+        if (item) priorityItems.push(item);
+    });
+    
+    if (priorityItems.length === 0) {
+        listEl.innerHTML = '<div style="text-align:center;padding:40px;color:var(--text-muted)">우선순위에 추가된 지원자가 없습니다.<br><br>전체 보기에서 <strong>+</strong> 버튼으로 희망 조원을 추가하세요.</div>';
+        return;
+    }
+    
+    // 통계
+    var maleCount = 0, femaleCount = 0, reapplyCount = 0;
+    priorityItems.forEach(function(item) {
+        if (item.gender === '남') maleCount++;
+        else if (item.gender === '여') femaleCount++;
+        if (item.reapply === 'o') reapplyCount++;
+    });
+    
+    var html = '';
+    
+    // 우선순위 통계 헤더
+    html += '<div class="iv-priority-stats">';
+    html += '<span class="iv-priority-stat">총 <strong>' + priorityItems.length + '</strong>명</span>';
+    html += '<span class="iv-priority-stat male">남 <strong>' + maleCount + '</strong></span>';
+    html += '<span class="iv-priority-stat female">여 <strong>' + femaleCount + '</strong></span>';
+    html += '<span class="iv-priority-stat">재지원 <strong>' + reapplyCount + '</strong></span>';
+    html += '</div>';
+    
+    var gradeOrder = ['회장','부회장','1조 조장','1조 부장','2조 조장','2조 부장','3조 조장','3조 부장','4조 조장','4조 부장','5조 조장','5조 부장','6조 조장','6조 부장','7조 조장','7조 부장'];
+    var gradeColors = {'S':'#FFD700','A':'#9C27B0','B':'#4CAF50','C':'#2196F3','D':'#FF9800','F':'#F44336'};
+    
+    // 순위별로 지원자 렌더링
+    priorityItems.forEach(function(item, idx) {
+        var fbItem = fb ? fb[item.name] : null;
+        var nameId = item.name.replace(/[^a-zA-Z0-9가-힣]/g, '');
+        
+        // B이상 카운트 계산
+        var bPlusCount = 0;
+        var totalEvalCount = 0;
+        if (fbItem && fbItem.grades) {
+            gradeOrder.forEach(function(role) {
+                var g = fbItem.grades[role];
+                if (g) {
+                    totalEvalCount++;
+                    var gr = g.grade.charAt(0);
+                    if (gr === 'S' || gr === 'A' || gr === 'B') bPlusCount++;
+                }
+            });
+        }
+        
+        html += '<div class="iv-priority-item" data-name="' + item.name + '" id="pri-item-' + nameId + '">';
+        
+        // 순위 열: ▲ [순위입력] ▼
+        html += '<div class="iv-priority-rank-col">';
+        html += '<button class="iv-rank-btn up" onclick="event.stopPropagation(); movePriorityUp(' + idx + ')" ' + (idx === 0 ? 'disabled' : '') + '>▲</button>';
+        html += '<input type="number" class="iv-priority-rank-input" value="' + (idx + 1) + '" min="1" max="' + priorityItems.length + '" onclick="event.stopPropagation(); this.select()" onkeydown="handlePriorityRankInput(event, ' + idx + ', ' + priorityItems.length + ')">';
+        html += '<button class="iv-rank-btn down" onclick="event.stopPropagation(); movePriorityDown(' + idx + ')" ' + (idx === priorityItems.length - 1 ? 'disabled' : '') + '>▼</button>';
+        html += '</div>';
+        
+        // 메인 카드
+        html += '<div class="iv-priority-card">';
+        
+        // 상단 행: 사진 + 정보 (클릭 시 펼치기)
+        html += '<div class="iv-priority-top" onclick="togglePriorityDetail(\'' + nameId + '\')">';
+        
+        // 증명사진
+        html += '<div class="iv-p-portrait" id="pri-portrait-' + nameId + '">';
+        html += '<span class="iv-p-portrait-placeholder" style="font-size:20px;color:var(--text-muted);">-</span>';
+        html += '</div>';
+        
+        // 이름/학과/B이상
+        html += '<div class="iv-p-info">';
+        html += '<div class="iv-p-name-row">';
+        var gender = item.gender || '';
+        var genderCls = gender === '남' ? 'male' : (gender === '여' ? 'female' : '');
+        if (gender) html += '<span class="iv-p-gender ' + genderCls + '">' + gender + '</span>';
+        if (item.reapply === 'o') html += '<span class="iv-p-reapply">재</span>';
+        html += '<span class="iv-p-name">' + item.name + '</span>';
+        if (totalEvalCount > 0) {
+            var bCls = bPlusCount >= 10 ? 'high' : (bPlusCount < 5 ? 'low' : '');
+            html += '<span class="iv-p-b-count ' + bCls + '">B↑ ' + bPlusCount + '/' + totalEvalCount + '</span>';
+        }
+        html += '</div>';
+        
+        // 학과 정보
+        var subInfo = [];
+        if (item.birth_date) {
+            var by = extractBirthYear(item.birth_date);
+            if (by) subInfo.push(by + '년생');
+        }
+        if (item.student_id && item.student_id.length >= 4) subInfo.push(item.student_id.substring(2,4) + '학번');
+        if (item.major) subInfo.push(item.major);
+        if (subInfo.length > 0) html += '<span class="iv-p-sub">' + subInfo.join(' · ') + '</span>';
+        
+        // 점수 행
+        html += '<div class="iv-p-scores-row">';
+        if (item.grade) {
+            html += '<span class="iv-p-our-grade" style="background:' + (gradeColors[item.grade]||'#666') + '">' + item.grade + '</span>';
+        }
+        html += '<span class="iv-p-score">평균 ' + item.total_avg.toFixed(1) + '</span>';
+        html += '<span class="iv-p-rec">추천 ' + item.recommendation_avg.toFixed(1) + '</span>';
+        if (fbItem) html += '<span style="font-size:11px;color:var(--text-muted)">운영진평균 ' + fbItem.avg_score.toFixed(1) + '</span>';
+        html += '</div>';
+        html += '</div>'; // info
+        
+        // 우측: 등급 선택, 삭제, 화살표
+        html += '<div class="iv-p-controls" onclick="event.stopPropagation()">';
+        html += '<select class="iv-p-grade-select" onchange="updateGradeInPriority(\'' + item.name + '\', this.value)">';
+        html += '<option value=""' + (!item.grade ? ' selected' : '') + '>등급</option>';
+        ['S','A','B','C','D','F'].forEach(function(g) {
+            html += '<option value="' + g + '"' + (item.grade === g ? ' selected' : '') + '>' + g + '</option>';
+        });
+        html += '</select>';
+        html += '<button class="iv-p-remove" onclick="removePriorityItem(\'' + item.name.replace(/'/g, "\\'") + '\')" title="제거">✕</button>';
+        html += '</div>';
+        html += '<span class="iv-p-expand-icon">▼</span>';
+        html += '</div>'; // priority-top
+        
+        // 메모
+        html += '<div class="iv-priority-memo" onclick="event.stopPropagation()">';
+        html += '<input type="text" class="iv-p-memo-input" placeholder="메모..." value="' + (item.memo || '').replace(/"/g, '&quot;') + '" onchange="updateMemo(\'' + item.name + '\', this.value)">';
+        html += '</div>';
+        
+        // 피드백 미리보기 태그
+        if (fbItem && fbItem.grades) {
+            html += '<div class="iv-p-fb-preview">';
+            gradeOrder.forEach(function(role) {
+                var g = fbItem.grades[role];
+                if (g) {
+                    var gcls = g.grade.charAt(0).toLowerCase();
+                    html += '<span class="iv-fb-grade ' + gcls + '" title="' + role + ' (' + g.evaluator + '): ' + g.grade + '">' + g.grade + '</span>';
+                }
+            });
+            html += '</div>';
+        }
+        
+        // ===== 펼침 상세 영역 (기본 숨김) =====
+        html += '<div class="iv-p-detail-area" id="pri-detail-' + nameId + '">';
+        
+        // 1) 우리 팀 평가 상세 (score_details)
+        if (item.score_details && item.score_details.length > 0) {
+            html += '<div class="iv-p-team-eval">';
+            html += '<div class="iv-p-section-title">우리 조 평가 (' + item.score_details.length + '명)</div>';
+            item.score_details.forEach(function(e) {
+                html += '<div class="iv-p-eval-card">';
+                html += '<div class="iv-p-eval-header">';
+                html += '<span class="evaluator">' + e.evaluator + '</span>';
+                if (e.must_hire) html += '<span class="badge must">필수채용</span>';
+                if (e.never_hire) html += '<span class="badge never">절대안뽑음</span>';
+                if (e.skip_eval) html += '<span class="badge skip">미반영</span>';
+                html += '<span class="rec-score">추천: ' + e.recommendation_score + '/10</span>';
+                html += '</div>';
+                // 태그
+                var tags = [];
+                if (e.gender && e.gender !== '' && e.gender !== 'undefined') tags.push('<span class="iv-tag ' + (e.gender === '남' ? 'male' : 'female') + '">' + e.gender + '</span>');
+                if (e.personality && e.personality !== '' && e.personality !== 'undefined') tags.push('<span class="iv-tag">' + e.personality + '</span>');
+                if (e.drinking && e.drinking !== '' && e.drinking !== 'undefined') tags.push('<span class="iv-tag">' + e.drinking + '</span>');
+                if (tags.length > 0) html += '<div class="iv-info-tags" style="margin-top:5px">' + tags.join('') + '</div>';
+                
+                html += '<div class="iv-p-eval-scores">';
+                html += '<span>언어: ' + e.language + '</span>';
+                html += '<span>시간: ' + e.time_availability + '</span>';
+                html += '<span>조적합: ' + (e.team_fit*2) + '</span>';
+                html += '<span>쿠바열정: ' + e.kuba_passion + '</span>';
+                html += '<span>사교성: ' + e.sociability + '</span>';
+                html += '</div>';
+                if (e.opinion) {
+                    html += '<div class="iv-p-eval-opinion">"' + e.opinion + '"</div>';
+                }
+                html += '</div>';
+            });
+            html += '</div>';
+        }
+        
+        // 2) 전체 운영진 평가 상세 (피드백 데이터)
+        if (fbItem && fbItem.grades) {
+            html += '<div class="iv-p-fb-section">';
+            html += '<div class="iv-p-section-title">전체 운영진 평가 (B이상 ' + bPlusCount + '/' + totalEvalCount + '명)</div>';
+            if (fbItem.feedback) {
+                html += '<div class="iv-p-fb-comment">"' + fbItem.feedback + '"</div>';
+            }
+            html += '<div class="iv-p-fb-grid">';
+            gradeOrder.forEach(function(role) {
+                var g = fbItem.grades[role];
+                if (g) {
+                    var gcls = g.grade.charAt(0).toLowerCase();
+                    html += '<div class="iv-p-fb-cell">';
+                    html += '<span class="iv-p-fb-role">' + role + '</span>';
+                    html += '<span class="iv-p-fb-grade-big ' + gcls + '">' + g.grade + '</span>';
+                    html += '</div>';
+                }
+            });
+            html += '</div>';
+            html += '<div class="iv-p-fb-eng">영어: <strong>' + (fbItem.english || '-') + '</strong></div>';
+            html += '</div>';
+        }
+        
+        html += '</div>'; // detail-area
+        html += '</div>'; // card
+        html += '</div>'; // priority-item
+    });
+    
+    listEl.innerHTML = html;
+    
+    // 사진 로드
+    loadPriorityPortraits(priorityItems);
+}
+
+// 우선순위 뷰 사진 로드
+async function loadPriorityPortraits(items) {
+    for (var i = 0; i < items.length; i++) {
+        var item = items[i];
+        var nameId = item.name.replace(/[^a-zA-Z0-9가-힣]/g, '');
+        var el = document.getElementById('pri-portrait-' + nameId);
+        if (!el) continue;
+        
+        if (portraitCache[item.name]) {
+            el.innerHTML = '<img src="' + portraitCache[item.name] + '">';
+            continue;
+        }
+        
+        try {
+            var res = await fetch('/api/interview/portrait/' + encodeURIComponent(item.name));
+            var data = await res.json();
+            if (data.success && data.portrait) {
+                portraitCache[item.name] = data.portrait;
+                el.innerHTML = '<img src="' + data.portrait + '">';
+            }
+        } catch (e) {}
+    }
+}
+
+// 우선순위 카드 펼치기/접기
+function togglePriorityDetail(nameId) {
+    var item = document.getElementById('pri-item-' + nameId);
+    if (item) {
+        item.classList.toggle('expanded');
+    }
+}
+
+// 수동 순위 입력 (Enter로 이동)
+function handlePriorityRankInput(event, currentIdx, totalCount) {
+    if (event.key === 'Enter') {
+        event.preventDefault();
+        var input = event.target;
+        var targetRank = parseInt(input.value);
+        if (isNaN(targetRank) || targetRank < 1 || targetRank > totalCount) {
+            input.value = currentIdx + 1;
+            return;
+        }
+        var targetIdx = targetRank - 1;
+        if (targetIdx === currentIdx) return;
+        
+        // 배열에서 현재 아이템을 꺼내서 목표 위치에 삽입
+        var name = wishlistNames[currentIdx];
+        wishlistNames.splice(currentIdx, 1);
+        wishlistNames.splice(targetIdx, 0, name);
+        
+        saveWishlistToServer();
+        renderPriorityView(ivSummaryCache);
+        renderWishlist(ivSummaryCache);
+    }
+}
+
+// 우선순위 순서 변경
+function movePriorityUp(idx) {
+    if (idx <= 0) return;
+    var temp = wishlistNames[idx];
+    wishlistNames[idx] = wishlistNames[idx - 1];
+    wishlistNames[idx - 1] = temp;
+    saveWishlistToServer();
+    renderPriorityView(ivSummaryCache);
+    renderWishlist(ivSummaryCache);
+}
+
+function movePriorityDown(idx) {
+    if (idx >= wishlistNames.length - 1) return;
+    var temp = wishlistNames[idx];
+    wishlistNames[idx] = wishlistNames[idx + 1];
+    wishlistNames[idx + 1] = temp;
+    saveWishlistToServer();
+    renderPriorityView(ivSummaryCache);
+    renderWishlist(ivSummaryCache);
+}
+
+function removePriorityItem(name) {
+    wishlistNames = wishlistNames.filter(function(n) { return n !== name; });
+    saveWishlistToServer();
+    renderPriorityView(ivSummaryCache);
+    renderWishlist(ivSummaryCache);
+}
+
+function updateGradeInPriority(name, grade) {
+    updateGrade(name, grade);
+    // 약간의 딜레이 후 우선순위 뷰 갱신 (데이터 반영 대기)
+    setTimeout(function() {
+        renderPriorityView(ivSummaryCache);
+    }, 300);
+}
+
+function renderByGrade(summary) {
+    // 등급 순서 및 색상 정의
+    var gradeOrder = ['S', 'A', 'B', 'C', 'D', 'F', ''];
+    var gradeColors = {
+        'S': '#FFD700',   // 무조건 뽑음
+        'A': '#9C27B0',   // 꼭 뽑고 싶음
+        'B': '#4CAF50',   // 뽑으면 좋음
+        'C': '#2196F3',   // 상관없음
+        'D': '#FF9800',   // 싫음
+        'F': '#F44336',   // 절대 X
+        '': '#9E9E9E'
+    };
+    var gradeNames = {
+        'S': 'S: 무조건 뽑음',
+        'A': 'A: 꼭 뽑고 싶지만 무조건까지는 아님',
+        'B': 'B: 뽑으면 좋음',
+        'C': 'C: 상관없음',
+        'D': 'D: 싫음',
+        'F': 'F: 절대 X',
+        '': '미지정'
+    };
+    
+    // 등급별로 분류
+    var gradeGroups = {};
+    gradeOrder.forEach(function(g) { gradeGroups[g] = []; });
+    
+    summary.forEach(function(item) {
+        var grade = item.grade || '';
+        if (gradeGroups[grade]) {
+            gradeGroups[grade].push(item);
+        } else {
+            gradeGroups[''].push(item);
+        }
+    });
+    
+    // 각 등급 내에서 점수순으로 정렬
+    Object.keys(gradeGroups).forEach(function(grade) {
+        gradeGroups[grade].sort(function(a, b) {
+            return b.total_avg - a.total_avg;
+        });
+    });
+    
+    // 날짜별 탭 항상 표시
+    var detailTabsEl = document.getElementById('iv-detail-tabs');
+    if (detailTabsEl) {
+        detailTabsEl.style.display = 'flex';
+        if (!INTERVIEW_SCHEDULE) {
+            loadInterviewSchedule();
+        }
+    }
+    
+    // HTML 생성
+    var html = '';
+    gradeOrder.forEach(function(grade) {
+        var items = gradeGroups[grade];
+        if (items.length === 0) return;
+        
+        var gradeColor = gradeColors[grade];
+        var gradeName = gradeNames[grade];
+        
+        // 등급 헤더 (접기 버튼)
+        html += '<div class="iv-grade-group">';
+        html += '<div class="iv-grade-header" style="background:' + gradeColor + ';" onclick="toggleGradeGroup(\'' + grade + '\')"><span class="iv-grade-title">' + gradeName + ' (' + items.length + '명)</span><span class="iv-grade-toggle" id="toggle-' + grade + '">▼</span></div>';
+        html += '<div class="iv-grade-items" id="grade-items-' + grade + '">';
+        
+        // 등급 내 지원자 목록
+        items.forEach(function(item, idx) {
+            html += renderCandidateItem(item, idx);
+        });
+        
+        html += '</div></div>';
+    });
+    
+    document.getElementById('iv-summary-list').innerHTML = html || '<div style="text-align:center;padding:40px;color:var(--text-muted)">평가 없음</div>';
+    
+    // 희망 조원 리스트 업데이트
+    renderWishlist(summary);
+}
+
+// 희망 조원 리스트 (수동 관리)
+var wishlistNames = [];
+
+async function loadWishlist() {
+    try {
+        var res = await fetch('/api/interview/wishlist');
+        if (res.ok) {
+            var data = await res.json();
+            wishlistNames = data.wishlist || [];
+        }
+    } catch (e) {}
+}
+
+async function saveWishlistToServer() {
+    try {
+        await fetch('/api/interview/wishlist/update', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ wishlist: wishlistNames })
+        });
+    } catch (e) { console.error('Wishlist save error:', e); }
+}
+
+function addToWishlist() {
+    var input = document.getElementById('iv-wl-input');
+    var name = (input.value || '').trim();
+    if (!name) return;
+    
+    // 이미 있는지 확인
+    if (wishlistNames.indexOf(name) !== -1) {
+        alert('이미 추가된 이름입니다.');
+        return;
+    }
+    
+    // ivSummaryCache에서 해당 이름의 지원자 존재 여부 확인
+    var candidate = ivSummaryCache.find(function(c) { return c.name === name; });
+    if (!candidate) {
+        if (!confirm(name + ' - 평가 데이터에 없는 이름입니다. 그래도 추가하시겠습니까?')) return;
+    }
+    
+    wishlistNames.push(name);
+    input.value = '';
+    saveWishlistToServer();
+    renderWishlist(ivSummaryCache);
+}
+
+// 빠른 희망 조원 추가 (성별 선택 옆 + 버튼용)
+function quickAddToWishlist(name) {
+    if (!name) return;
+    
+    // 이미 있는지 확인
+    if (wishlistNames.indexOf(name) !== -1) {
+        alert('이미 희망 조원에 추가된 이름입니다.');
+        return;
+    }
+    
+    wishlistNames.push(name);
+    saveWishlistToServer();
+    renderWishlist(ivSummaryCache);
+    
+    // 피드백 표시
+    var btn = event.target;
+    var originalText = btn.textContent;
+    btn.textContent = '✓';
+    btn.style.background = '#4CAF50';
+    setTimeout(function() {
+        btn.textContent = originalText;
+        btn.style.background = '';
+    }, 1000);
+}
+
+function removeFromWishlist(name) {
+    wishlistNames = wishlistNames.filter(function(n) { return n !== name; });
+    saveWishlistToServer();
+    renderWishlist(ivSummaryCache);
+}
+
+function renderWishlist(summary) {
+    var gradeColors = {'S':'#FFD700','A':'#9C27B0','B':'#4CAF50','C':'#2196F3','D':'#FF9800','F':'#F44336'};
+    
+    // 위시리스트에 있는 지원자 정보 매칭
+    var wishItems = [];
+    wishlistNames.forEach(function(name) {
+        var item = summary.find(function(c) { return c.name === name; });
+        if (item) {
+            wishItems.push(item);
+        } else {
+            // 평가 데이터 없는 경우 기본 객체
+            wishItems.push({ name: name, grade: '', gender: '', birth_date: '', reapply: 'x', total_avg: 0 });
+        }
+    });
+    
+    // 통계 계산
+    var maleCount = 0, femaleCount = 0, reapplyCount = 0;
+    var ages = [];
+    var currentYear = new Date().getFullYear();
+    
+    wishItems.forEach(function(item) {
+        if (item.gender === '남') maleCount++;
+        else if (item.gender === '여') femaleCount++;
+        if (item.reapply === 'o') reapplyCount++;
+        if (item.birth_date) {
+            var match = item.birth_date.match(/(19|20)(\d{2})/);
+            if (match) {
+                var birthYear = parseInt(match[1] + match[2]);
+                ages.push(currentYear - birthYear);
+            }
+        }
+    });
+    
+    var avgAge = ages.length > 0 ? (ages.reduce(function(a,b){return a+b;}, 0) / ages.length).toFixed(1) : '-';
+    
+    document.getElementById('wl-total').textContent = wishItems.length;
+    document.getElementById('wl-male').textContent = maleCount;
+    document.getElementById('wl-female').textContent = femaleCount;
+    document.getElementById('wl-reapply').textContent = reapplyCount;
+    document.getElementById('wl-avg-age').textContent = avgAge;
+    
+    // 아이템 렌더링
+    var html = '';
+    
+    wishItems.forEach(function(item) {
+        var gc = item.gender === '남' ? 'm' : (item.gender === '여' ? 'f' : '');
+        var extraParts = [];
+        if (item.birth_date) {
+            var match = item.birth_date.match(/(19|20)(\d{2})/);
+            if (match) extraParts.push(match[2] + '년생');
+        }
+        if (item.reapply === 'o') extraParts.push('재지원');
+        
+        html += '<div class="iv-wl-item">';
+        if (item.grade) {
+            html += '<span class="wl-grade" style="background:' + (gradeColors[item.grade]||'#666') + '">' + item.grade + '</span>';
+        }
+        html += '<span class="wl-name">' + item.name + '</span>';
+        if (gc) html += '<span class="wl-gender ' + gc + '">' + item.gender + '</span>';
+        html += '<span class="wl-extra">' + extraParts.join(' · ') + '</span>';
+        html += '<span class="wl-remove" onclick="removeFromWishlist(\'' + item.name.replace(/'/g, "\\'") + '\')">✕</span>';
+        html += '</div>';
+    });
+    
+    document.getElementById('iv-wishlist-items').innerHTML = html || '<div style="text-align:center;padding:20px;color:var(--text-muted);font-size:11px;">이름을 입력하여 희망 조원을 추가하세요</div>';
+}
+
+// 지원자 아이템 렌더링 함수
+function renderCandidateItem(item, idx) {
+    var cls = '';
+    if (item.never_hire_count > 0) cls = 'never-hire';
+    else if (item.must_hire_count > 0) cls = 'must-hire';
+    
+    var avgPct = (item.total_avg / 5) * 100;
+    var recPct = (item.recommendation_avg / 10) * 100;
+    var nameId = item.name.replace(/[()]/g, '');
+    var displayRank = item.rank || (idx + 1);
+    
+    var listHtml = '<div class="iv-summary-item ' + cls + '" draggable="true" data-name="' + item.name + '" ondragstart="handleDragStart(event)" ondragend="handleDragEnd(event)" ondragover="handleDragOver(event)" ondrop="handleDrop(event)" ondragleave="handleDragLeave(event)">';
+    listHtml += '<div class="iv-summary-header" onclick="toggleCandidateDetail(\'' + nameId + '\')"><div class="iv-portrait" id="portrait-' + nameId + '"><span class="iv-portrait-placeholder"></span></div><div class="iv-summary-info">';
+    listHtml += '<span class="iv-summary-name">' + item.name + '</span>';
+    
+    // 생일/학번/학과 표시 (PDF 정보) - 순서: 생일, 학번, 학과
+    if (item.student_id || item.major || item.birth_date) {
+        var infoStr = [];
+        if (item.birth_date) {
+            var birthYear = extractBirthYear(item.birth_date);
+            if (birthYear) infoStr.push(birthYear + '년생');
+        }
+        if (item.student_id && item.student_id.length >= 4) {
+            var sidYear = item.student_id.substring(2, 4);
+            infoStr.push(sidYear + '학번');
+        }
+        if (item.major) infoStr.push(item.major);
+        if (infoStr.length > 0) {
+            listHtml += '<span class="iv-summary-subinfo">' + infoStr.join(' · ') + '</span>';
+        }
+    }
+    
+    // 성격/주량 표시
+    var infoTags = [];
+    if (item.personality && item.personality !== '' && item.personality !== 'undefined' && item.personality !== '중립') {
+        infoTags.push('<span class="iv-tag">' + item.personality + '</span>');
+    }
+    if (item.drinking && item.drinking !== '' && item.drinking !== 'undefined' && item.drinking !== '마심') {
+        infoTags.push('<span class="iv-tag">' + item.drinking + '</span>');
+    }
+    if (infoTags.length > 0) {
+        listHtml += '<div class="iv-info-tags">' + infoTags.join('') + '</div>';
+    }
+    listHtml += '</div><div class="iv-summary-right">';
+    
+    // 성별 버튼 (남/여 별도 클릭)
+    var gender = item.gender || '';
+    listHtml += '<div class="iv-gender-buttons" style="display:inline-flex;gap:4px;" onclick="event.stopPropagation()">';
+    listHtml += '<button class="iv-gender-btn male ' + (gender === '남' ? 'active' : '') + '" data-name="' + item.name + '" onclick="setGender(\'' + item.name + '\', \'남\')">남</button>';
+    listHtml += '<button class="iv-gender-btn female ' + (gender === '여' ? 'active' : '') + '" data-name="' + item.name + '" onclick="setGender(\'' + item.name + '\', \'여\')">여</button>';
+    listHtml += '</div>';
+    
+    // 우선순위 추가 버튼 (희망 조원에 추가)
+    listHtml += '<button class="iv-wishlist-add-btn" onclick="event.stopPropagation(); quickAddToWishlist(\'' + item.name + '\')" title="희망 조원 추가">+</button>';
+    
+    // 재지원 버튼
+    var reapply = item.reapply || 'x';
+    listHtml += '<button class="iv-reapply-btn ' + (reapply === 'o' ? 'active' : '') + '" data-name="' + item.name + '" onclick="event.stopPropagation(); toggleReapply(\'' + item.name + '\')">재</button>';
+    
+    // 등급 선택
+    var grade = item.grade || '';
+    listHtml += '<select class="iv-grade-select" data-name="' + item.name + '" onchange="updateGrade(\'' + item.name + '\', this.value)" onclick="event.stopPropagation()">';
+    listHtml += '<option value=""' + (grade === '' ? ' selected' : '') + '>-</option>';
+    var grades = ['S', 'A', 'B', 'C', 'D', 'F'];
+    var gradeLabels = {
+        'S': 'S: 무조건 뽑음',
+        'A': 'A: 꼭 뽑고 싶음',
+        'B': 'B: 뽑으면 좋음',
+        'C': 'C: 상관없음',
+        'D': 'D: 싫음',
+        'F': 'F: 절대 X'
+    };
+    grades.forEach(function(g) {
+        listHtml += '<option value="' + g + '"' + (grade === g ? ' selected' : '') + '>' + gradeLabels[g] + '</option>';
+    });
+    listHtml += '</select>';
+    
+    listHtml += '<div class="iv-summary-scores">';
+    listHtml += '<span class="iv-summary-score avg">' + item.total_avg.toFixed(1) + '</span>';
+    listHtml += '<span class="iv-summary-score rec">' + item.recommendation_avg.toFixed(1) + '</span>';
+    listHtml += '</div>';
+    listHtml += '<input type="number" class="iv-rank-input" value="' + (item.rank || '') + '" placeholder="#" data-name="' + item.name + '" data-grade="' + (item.grade || '') + '" onclick="event.stopPropagation()" onkeydown="handleRankInput(event, \'' + item.name.replace(/'/g, "\\'") + '\', \'' + (item.grade || '') + '\')" title="순위 입력 후 Enter">';
+    listHtml += '<span class="iv-expand-icon">▼</span>';
+    listHtml += '</div></div>';
+    
+    // 메모 행 (항상 보임)
+    listHtml += '<div class="iv-memo-row" onclick="event.stopPropagation()">';
+    listHtml += '<input type="text" class="iv-memo-input" placeholder="메모..." value="' + (item.memo || '').replace(/"/g, '&quot;') + '" data-name="' + item.name + '" onchange="updateMemo(\'' + item.name + '\', this.value)">';
+    listHtml += '</div>';
+    
+    // 상세 정보 (기본 숨김)
+    listHtml += '<div class="iv-candidate-detail" id="detail-' + nameId + '" style="display:none;">';
+    
+    // 평가자별 상세
+    if (item.score_details && item.score_details.length > 0) {
+        listHtml += '<div class="iv-eval-details" id="eval-details-' + nameId + '">';
+        item.score_details.forEach(function(e) {
+            listHtml += '<div class="iv-eval-detail-card">';
+            listHtml += '<div class="iv-eval-detail-header">';
+            listHtml += '<span class="evaluator">' + e.evaluator + '</span>';
+            if (e.must_hire) listHtml += '<span class="badge must">필수채용</span>';
+            if (e.never_hire) listHtml += '<span class="badge never">절대안뽑음</span>';
+            if (e.skip_eval) listHtml += '<span class="badge skip">미반영</span>';
+            listHtml += '<span class="rec-score">추천: ' + e.recommendation_score + '/10</span>';
+            listHtml += '</div>';
+            
+            // 성별/성격/주량 태그
+            var tags = [];
+            if (e.gender && e.gender !== '' && e.gender !== 'undefined') {
+                tags.push('<span class="iv-tag ' + (e.gender === '남' ? 'male' : 'female') + '">' + e.gender + '</span>');
+            }
+            if (e.personality && e.personality !== '' && e.personality !== 'undefined') {
+                tags.push('<span class="iv-tag">' + e.personality + '</span>');
+            }
+            if (e.drinking && e.drinking !== '' && e.drinking !== 'undefined') {
+                tags.push('<span class="iv-tag">' + e.drinking + '</span>');
+            }
+            if (tags.length > 0) {
+                listHtml += '<div class="iv-info-tags" style="margin-top:8px;">' + tags.join('') + '</div>';
+            }
+            
+            listHtml += '<div class="iv-detail-scores">';
+            listHtml += '<span>언어: ' + e.language + '</span>';
+            listHtml += '<span>시간: ' + e.time_availability + '</span>';
+            listHtml += '<span>조적합: ' + (e.team_fit*2) + '</span>';
+            listHtml += '<span>쿠바열정: ' + e.kuba_passion + '</span>';
+            listHtml += '<span>사교성: ' + e.sociability + '</span>';
+            listHtml += '</div>';
+            if (e.opinion) {
+                listHtml += '<div class="iv-opinion">"' + e.opinion + '"</div>';
+            }
+            listHtml += '</div>';
+        });
+        listHtml += '</div>';
+    } else {
+        listHtml += '<div class="iv-no-eval" id="eval-details-' + nameId + '">평가 없음</div>';
+    }
+    
+    // 상세 탭 (지원서 보기만)
+    listHtml += '<div class="iv-detail-tabs">';
+    listHtml += '<button class="iv-detail-tab active" onclick="showCandidateTab(\'' + nameId + '\', \'info\')">평가 정보</button>';
+    listHtml += '<button class="iv-detail-tab" onclick="showCandidateTab(\'' + nameId + '\', \'pdf\')">지원서</button>';
+    listHtml += '</div>';
+    
+    // 지원서 영역 (기본 숨김)
+    listHtml += '<div class="iv-detail-section iv-pdf-section" id="pdf-section-' + nameId + '" style="display:none;">';
+    listHtml += '<div class="iv-pdf-loading">지원서 로딩중...</div>';
+    listHtml += '</div>';
+    
+    listHtml += '</div></div>';
+    return listHtml;
+}
+
+// 등급 그룹 접기/펼치기
+function toggleGradeGroup(grade) {
+    var items = document.getElementById('grade-items-' + grade);
+    var toggle = document.getElementById('toggle-' + grade);
+    if (items && toggle) {
+        if (items.style.display === 'none') {
+            items.style.display = 'block';
+            toggle.textContent = '▼';
+        } else {
+            items.style.display = 'none';
+            toggle.textContent = '▶';
+        }
+    }
+}
+
+function toggleCandidateDetail(nameId) {
+    var detail = document.getElementById('detail-' + nameId);
+    if (detail) {
+        var isHidden = detail.style.display === 'none';
+        detail.style.display = isHidden ? 'block' : 'none';
+        
+        // 아이콘 변경
+        var parent = detail.parentElement;
+        var icon = parent.querySelector('.iv-expand-icon');
+        if (icon) icon.textContent = isHidden ? '▲' : '▼';
+    }
+}
+
+// 지원자 평가 화면으로 이동
+function goToCandidate(name) {
+    // 해당 지원자가 있는 날짜와 슬롯 찾기
+    for (var date in IVState.schedule) {
+        var dateData = IVState.schedule[date];
+        if (!dateData.slots) continue;
+        
+        for (var i = 0; i < dateData.slots.length; i++) {
+            var slot = dateData.slots[i];
+            if (slot.candidates.indexOf(name) !== -1) {
+                // 해당 날짜로 이동
+                selectDate(date);
+                
+                // 약간의 딜레이 후 슬롯 펼치기
+                setTimeout(function() {
+                    var slotId = 'slot-' + slot.slot;
+                    var slotEl = document.getElementById(slotId);
+                    if (slotEl && !slotEl.classList.contains('expanded')) {
+                        toggleSlot(slotId);
+                    }
+                    
+                    // 지원자 탭 선택
+                    setTimeout(function() {
+                        var nameId = name.replace(/[()]/g, '');
+                        showCandidatePanel(nameId);
+                    }, 200);
+                }, 300);
+                
+                return;
+            }
+        }
+    }
+}
+
+// Summary에서 PDF 보기
+function viewPdfFromSummary(name) {
+    goToCandidate(name);
+    setTimeout(function() {
+        var nameId = name.replace(/[()]/g, '');
+        switchPanelTab(nameId, 'pdf');
+    }, 600);
+}
+
+// 드래그 앤 드롭 관련 변수
+var draggedElement = null;
+var draggedName = null;
+
+function handleDragStart(e) {
+    draggedElement = e.currentTarget;
+    draggedName = e.currentTarget.getAttribute('data-name');
+    e.currentTarget.classList.add('dragging');
+    e.dataTransfer.effectAllowed = 'move';
+    e.dataTransfer.setData('text/html', e.currentTarget.innerHTML);
+}
+
+function handleDragEnd(e) {
+    e.currentTarget.classList.remove('dragging');
+    document.querySelectorAll('.iv-summary-item').forEach(function(item) {
+        item.classList.remove('drag-over');
+    });
+}
+
+function handleDragOver(e) {
+    if (e.preventDefault) {
+        e.preventDefault();
+    }
+    e.dataTransfer.dropEffect = 'move';
+    
+    var target = e.currentTarget;
+    if (target !== draggedElement) {
+        target.classList.add('drag-over');
+    }
+    return false;
+}
+
+function handleDragLeave(e) {
+    e.currentTarget.classList.remove('drag-over');
+}
+
+function handleDrop(e) {
+    if (e.stopPropagation) {
+        e.stopPropagation();
+    }
+    
+    var target = e.currentTarget;
+    target.classList.remove('drag-over');
+    
+    if (draggedElement !== target) {
+        // 순서 변경
+        var parent = target.parentNode;
+        var draggedIndex = Array.from(parent.children).indexOf(draggedElement);
+        var targetIndex = Array.from(parent.children).indexOf(target);
+        
+        if (draggedIndex < targetIndex) {
+            parent.insertBefore(draggedElement, target.nextSibling);
+        } else {
+            parent.insertBefore(draggedElement, target);
+        }
+        
+        // 순위 업데이트
+        updateRanks();
+    }
+    
+    return false;
+}
+
+function updateRanks() {
+    var items = document.querySelectorAll('.iv-summary-item');
+    items.forEach(function(item, index) {
+        var rankSpan = item.querySelector('.iv-summary-rank');
+        if (rankSpan) {
+            rankSpan.textContent = (index + 1);
+        }
+    });
+}
+
+// 원본 순위 저장 (원상복구용)
+var originalRanking = [];
+
+function saveOriginalRanking() {
+    originalRanking = [];
+    var items = document.querySelectorAll('.iv-summary-item');
+    items.forEach(function(item) {
+        originalRanking.push(item.getAttribute('data-name'));
+    });
+}
+
+// 원상복구
+function resetRanking() {
+    if (originalRanking.length === 0) {
+        alert('복구할 순위가 없습니다. 새로고침 후 다시 시도하세요.');
+        return;
+    }
+    
+    var list = document.getElementById('iv-summary-list');
+    var items = Array.from(document.querySelectorAll('.iv-summary-item'));
+    
+    // 원래 순서대로 재정렬
+    originalRanking.forEach(function(name) {
+        var item = items.find(function(el) {
+            return el.getAttribute('data-name') === name;
+        });
+        if (item) {
+            list.appendChild(item);
+        }
+    });
+    
+    updateRanks();
+    alert('순위가 원래대로 복구되었습니다.');
+}
+
+// 드래프트에 저장
+async function saveToDraft() {
+    var items = document.querySelectorAll('.iv-summary-item');
+    var ranking = [];
+    
+    items.forEach(function(item, index) {
+        ranking.push({
+            rank: index + 1,
+            name: item.getAttribute('data-name')
+        });
+    });
+    
+    if (ranking.length === 0) {
+        alert('저장할 순위가 없습니다.');
+        return;
+    }
+    
+    try {
+        var res = await fetch('/api/interview/save-to-draft', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ ranking: ranking })
+        });
+        
+        var data = await res.json();
+        if (data.success) {
+            alert('드래프트에 ' + ranking.length + '명 저장 완료!');
+        } else {
+            alert('저장 실패: ' + (data.message || '오류'));
+        }
+    } catch (e) {
+        console.error('Draft save error:', e);
+        alert('저장 중 오류가 발생했습니다.');
+    }
+}
+
+// 상세 탭 전환
+function showCandidateTab(nameId, tabType) {
+    // 탭 버튼 상태
+    var detail = document.getElementById('detail-' + nameId);
+    if (!detail) return;
+    
+    var tabs = detail.querySelectorAll('.iv-detail-tab');
+    tabs.forEach(function(tab, idx) {
+        tab.classList.remove('active');
+        if ((tabType === 'info' && idx === 0) || (tabType === 'pdf' && idx === 1)) {
+            tab.classList.add('active');
+        }
+    });
+    
+    // 섹션 표시
+    var evalDetails = document.getElementById('eval-details-' + nameId);
+    var pdfSection = document.getElementById('pdf-section-' + nameId);
+    
+    if (evalDetails) evalDetails.style.display = tabType === 'info' ? 'block' : 'none';
+    if (pdfSection) pdfSection.style.display = tabType === 'pdf' ? 'block' : 'none';
+    
+    // PDF 탭이면 로드
+    if (tabType === 'pdf') {
+        loadPdfInSection(nameId);
+    }
+}
+
+// 종합탭 내 PDF 로드
+async function loadPdfInSection(nameId) {
+    var pdfSection = document.getElementById('pdf-section-' + nameId);
+    if (!pdfSection) return;
+    
+    // 이미 로드됨
+    if (pdfSection.querySelector('img')) return;
+    
+    var name = null;
+    var items = document.querySelectorAll('.iv-summary-item');
+    items.forEach(function(item) {
+        if (item.getAttribute('data-name') && item.getAttribute('data-name').replace(/[()]/g, '') === nameId) {
+            name = item.getAttribute('data-name');
+        }
+    });
+    
+    if (!name) {
+        // nameId에서 이름 추출 시도
+        name = nameId;
+    }
+    
+    try {
+        pdfSection.innerHTML = '<div class="iv-pdf-loading">로딩 중...</div>';
+        var res = await fetch('/api/interview/pdf/' + encodeURIComponent(name));
+        if (!res.ok) {
+            pdfSection.innerHTML = '<div class="iv-pdf-loading">지원서를 찾을 수 없습니다. (HTTP ' + res.status + ')</div>';
+            return;
+        }
+        
+        var data = await res.json();
+        
+        if (data.images && data.images.length > 0) {
+            var html = '';
+            data.images.forEach(function(img) {
+                // img.data는 이미 "data:image/png;base64,..." 형식
+                html += '<img src="' + img.data + '" alt="지원서 페이지 ' + img.page + '" style="width:100%; margin-bottom:10px;">';
+            });
+            pdfSection.innerHTML = html;
+        } else {
+            pdfSection.innerHTML = '<div class="iv-pdf-loading">지원서가 없습니다.</div>';
+        }
+    } catch (e) {
+        console.error('[PDF] 로딩 오류:', name, e);
+        pdfSection.innerHTML = '<div class="iv-pdf-loading">로딩 오류: ' + e.message + '</div>';
+    }
+}
+
+// 전역 변수: 현재 종합 데이터 캐시
+var ivSummaryCache = [];
+var ivExtraDataCache = {};
+
+// 생년월일에서 연도 마지막 두자리 추출 (다양한 형식 지원)
+function extractBirthYear(birthDate) {
+    if (!birthDate) return '';
+    
+    var str = String(birthDate).trim();
+    
+    // 2002.01.07, 2002/01/07, 2002-01-07 형식
+    var match1 = str.match(/^(\d{4})[-./]?\d{1,2}[-./]?\d{1,2}/);
+    if (match1) {
+        return match1[1].substring(2, 4);  // 마지막 두자리
+    }
+    
+    // 20020107 형식 (8자리)
+    var match2 = str.match(/^(\d{4})(\d{2})(\d{2})$/);
+    if (match2) {
+        return match2[1].substring(2, 4);
+    }
+    
+    // 020107 형식 (6자리) - 앞 두자리가 연도
+    var match3 = str.match(/^(\d{2})(\d{2})(\d{2})$/);
+    if (match3) {
+        return match3[1];
+    }
+    
+    // 그냥 연도만 있는 경우 (2002)
+    var match4 = str.match(/^(\d{4})$/);
+    if (match4) {
+        return match4[1].substring(2, 4);
+    }
+    
+    return '';
+}
+
+// 재지원 여부 토글
+async function toggleReapply(name) {
+    console.log('[Reapply] 토글 시도:', name);
+    
+    var current = ivExtraDataCache[name]?.reapply || 'x';
+    var newValue = current === 'o' ? 'x' : 'o';
+    
+    // UI 먼저 업데이트
+    var btn = document.querySelector('.iv-reapply-btn[data-name="' + name + '"]');
+    if (btn) {
+        if (newValue === 'o') {
+            btn.classList.add('active');
+        } else {
+            btn.classList.remove('active');
+        }
+    }
+    
+    // 캐시 업데이트
+    if (!ivExtraDataCache[name]) ivExtraDataCache[name] = {};
+    ivExtraDataCache[name].reapply = newValue;
+    
+    // 서버에 저장
+    try {
+        var res = await fetch('/api/interview/summary/update', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ name: name, reapply: newValue })
+        });
+        var result = await res.json();
+        console.log('[Reapply] 서버 저장:', result);
+    } catch (e) {
+        console.error('[Reapply] 저장 오류:', e);
+    }
+}
+
+// 미디어 부원 여부 토글
+async function toggleMedia(name) {
+    console.log('[Media] 토글 시도:', name);
+    
+    var current = ivExtraDataCache[name]?.media || 'x';
+    var newValue = current === 'o' ? 'x' : 'o';
+    
+    // UI 먼저 업데이트
+    var btn = document.querySelector('.iv-media-btn[data-name="' + name + '"]');
+    if (btn) {
+        if (newValue === 'o') {
+            btn.classList.add('active');
+        } else {
+            btn.classList.remove('active');
+        }
+    }
+    
+    // 캐시 업데이트
+    if (!ivExtraDataCache[name]) ivExtraDataCache[name] = {};
+    ivExtraDataCache[name].media = newValue;
+    
+    // 서버에 저장
+    try {
+        var res = await fetch('/api/interview/summary/update', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ name: name, media: newValue })
+        });
+        var result = await res.json();
+        console.log('[Media] 서버 저장:', result);
+    } catch (e) {
+        console.error('[Media] 저장 오류:', e);
+    }
+}
+
+// 등급 업데이트
+async function updateGrade(name, grade) {
+    // 캐시 업데이트
+    if (!ivExtraDataCache[name]) ivExtraDataCache[name] = {};
+    ivExtraDataCache[name].grade = grade;
+    
+    // ivSummaryCache에도 반영
+    var candidate = ivSummaryCache.find(function(c) { return c.name === name; });
+    if (candidate) {
+        candidate.grade = grade;
+    }
+    
+    // 서버에 저장
+    try {
+        var res = await fetch('/api/interview/summary/update', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ name: name, grade: grade })
+        });
+        var result = await res.json();
+        
+        // 등급 변경 시 해당 셀렉트 UI만 업데이트 (페이지 유지)
+        var gradeSelect = document.querySelector('.iv-grade-select[data-name="' + name + '"]');
+        if (gradeSelect && gradeSelect.value !== grade) {
+            gradeSelect.value = grade;
+        }
+        console.log('[Grade] 저장 완료:', name, grade);
+    } catch (e) {
+        console.error('[Grade] 저장 오류:', e);
+    }
+}
+
+// 순위 수동 입력 (Enter 시 같은 등급 내에서 이동)
+function handleRankInput(event, name, grade) {
+    if (event.key !== 'Enter') return;
+    event.preventDefault();
+    var newRank = parseInt(event.target.value);
+    if (isNaN(newRank) || newRank < 1) return;
+    
+    // 같은 등급 내에서 순위 재배치
+    var sameGrade = ivSummaryCache.filter(function(c) { return (c.grade || '') === grade; });
+    var candidate = ivSummaryCache.find(function(c) { return c.name === name; });
+    if (!candidate) return;
+    
+    // 같은 등급 내에서 해당 아이템 제거 후 새 위치에 삽입
+    sameGrade = sameGrade.filter(function(c) { return c.name !== name; });
+    var insertIdx = Math.min(newRank - 1, sameGrade.length);
+    sameGrade.splice(insertIdx, 0, candidate);
+    
+    // 순위 번호 할당 & 서버 저장
+    var rankings = [];
+    sameGrade.forEach(function(c, idx) {
+        c.rank = idx + 1;
+        rankings.push({ name: c.name, rank: idx + 1 });
+    });
+    
+    // 서버에 순위 일괄 저장
+    fetch('/api/interview/summary/update-ranks', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ rankings: rankings })
+    }).catch(function(e) { console.error('Rank save error:', e); });
+    
+    // 화면 재렌더링하지 않음 - 페이지 유지 (순위는 시각적으로 변경 안 됨)
+    console.log('[Rank] 순위 업데이트 완료 (새로고침 시 반영)');
+}
+
+// 종합 탭에서 성별 설정 (남/여 버튼 클릭) - 서버 저장
+async function setGender(name, gender) {
+    console.log('[Gender] 설정 시도:', name, gender);
+    
+    // 현재 값 확인
+    var currentGender = ivExtraDataCache[name]?.gender || '';
+    var newGender = (currentGender === gender) ? '' : gender;
+    
+    // UI 먼저 업데이트
+    var buttons = document.querySelectorAll('.iv-gender-btn[data-name="' + name + '"]');
+    buttons.forEach(function(btn) {
+        btn.classList.remove('active', 'male', 'female');
+        if (newGender === '남' && btn.textContent === '남') {
+            btn.classList.add('active', 'male');
+        } else if (newGender === '여' && btn.textContent === '여') {
+            btn.classList.add('active', 'female');
+        }
+    });
+    
+    // 캐시 업데이트
+    if (!ivExtraDataCache[name]) ivExtraDataCache[name] = {};
+    ivExtraDataCache[name].gender = newGender;
+    
+    // 서버에 저장
+    try {
+        var res = await fetch('/api/interview/summary/update', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ name: name, gender: newGender })
+        });
+        var result = await res.json();
+        console.log('[Gender] 서버 저장:', result);
+    } catch (e) {
+        console.error('[Gender] 저장 오류:', e);
+    }
+}
+
+// 순위 엔터키 처리
+function handleRankKeydown(event, name) {
+    if (event.key === 'Enter') {
+        event.preventDefault();
+        event.target.blur();
+        var newRank = parseInt(event.target.value);
+        if (!isNaN(newRank) && newRank >= 1) {
+            updateRank(name, newRank);
+        }
+    }
+}
+
+// 순위 직접 수정 - 서버 저장
+async function updateRank(name, newRank) {
+    newRank = parseInt(newRank);
+    if (isNaN(newRank) || newRank < 1) {
+        alert('올바른 순위를 입력하세요');
+        loadSummary();
+        return;
+    }
+    
+    console.log('[Rank] 순위 변경:', name, '->', newRank);
+    
+    // 현재 캐시에서 순위 정보 가져오기
+    var currentList = [...ivSummaryCache];
+    var person = currentList.find(function(p) { return p.name === name; });
+    if (!person) {
+        console.error('[Rank] 사용자를 찾을 수 없음:', name);
+        return;
+    }
+    
+    var oldRank = person.rank;
+    if (oldRank === newRank) return;  // 변경 없음
+    
+    // 순위 재정렬
+    var rankings = [];
+    currentList.forEach(function(p) {
+        var pRank = p.rank;
+        if (p.name === name) {
+            pRank = newRank;
+        } else if (oldRank < newRank && p.rank > oldRank && p.rank <= newRank) {
+            pRank = p.rank - 1;
+        } else if (oldRank > newRank && p.rank >= newRank && p.rank < oldRank) {
+            pRank = p.rank + 1;
+        }
+        rankings.push({ name: p.name, rank: pRank });
+    });
+    
+    // 서버에 일괄 저장
+    try {
+        var res = await fetch('/api/interview/summary/update-ranks', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ rankings: rankings })
+        });
+        var result = await res.json();
+        console.log('[Rank] 서버 저장:', result);
+        
+        // 화면 갱신
+        loadSummary();
+    } catch (e) {
+        console.error('[Rank] 저장 오류:', e);
+    }
+}
+
+// 종합탭 실시간 동기화 (5초마다)
+var ivSummaryPollingInterval = null;
+
+function startSummaryPolling() {
+    if (ivSummaryPollingInterval) return;
+    ivSummaryPollingInterval = setInterval(function() {
+        if (document.getElementById('iv-summary-view')?.style.display !== 'none') {
+            loadSummaryQuiet();  // 조용히 업데이트
+        }
+    }, 5000);
+}
+
+function stopSummaryPolling() {
+    if (ivSummaryPollingInterval) {
+        clearInterval(ivSummaryPollingInterval);
+        ivSummaryPollingInterval = null;
+    }
+}
+
+// 조용한 새로고침 (스크롤 유지, DOM 변경 최소화)
+async function loadSummaryQuiet() {
+    try {
+        var [summaryRes, extraRes] = await Promise.all([
+            fetch('/api/interview/summary'),
+            fetch('/api/interview/summary/extra-data')
+        ]);
+        
+        if (!summaryRes.ok) return;
+        
+        var data = await summaryRes.json();
+        var extraData = await extraRes.json();
+        
+        var summary = data.summary || [];
+        ivExtraDataCache = extraData.candidates || {};
+        
+        // 추가 데이터 병합 및 순위 적용
+        summary.forEach(function(item) {
+            var extra = ivExtraDataCache[item.name] || {};
+            if (extra.gender) item.gender = extra.gender;
+            if (extra.rank !== undefined) item.rank = extra.rank;
+            if (extra.student_id) item.student_id = extra.student_id;
+            if (extra.major) item.major = extra.major;
+            if (extra.birth_date) item.birth_date = extra.birth_date;
+            item.reapply = extra.reapply || 'x';
+            item.media = extra.media || 'x';
+            item.grade = extra.grade || '';
+            item.memo = extra.memo || '';
+        });
+        
+        // 순위로 재정렬
+        summary.sort(function(a, b) { return (a.rank || 999) - (b.rank || 999); });
+        ivSummaryCache = summary;
+        
+        // === UI 업데이트: 값이 달라진 것만 DOM 수정 (최소 reflow) ===
+        summary.forEach(function(item) {
+            var gender = item.gender || '';
+            var buttons = document.querySelectorAll('.iv-gender-btn[data-name="' + item.name + '"]');
+            buttons.forEach(function(btn) {
+                var shouldBeActive = false, shouldBeMale = false, shouldBeFemale = false;
+                if (gender === '남' && btn.textContent === '남') { shouldBeActive = true; shouldBeMale = true; }
+                else if (gender === '여' && btn.textContent === '여') { shouldBeActive = true; shouldBeFemale = true; }
+                // 변경 필요한 경우만 classList 수정
+                if (btn.classList.contains('active') !== shouldBeActive) {
+                    shouldBeActive ? btn.classList.add('active') : btn.classList.remove('active');
+                }
+                if (btn.classList.contains('male') !== shouldBeMale) {
+                    shouldBeMale ? btn.classList.add('male') : btn.classList.remove('male');
+                }
+                if (btn.classList.contains('female') !== shouldBeFemale) {
+                    shouldBeFemale ? btn.classList.add('female') : btn.classList.remove('female');
+                }
+            });
+            // 등급 동기화 (현재 선택 중이 아닐 때만, 값 다를때만)
+            var gradeSelect = document.querySelector('.iv-grade-select[data-name="' + item.name + '"]');
+            if (gradeSelect && gradeSelect !== document.activeElement && gradeSelect.value !== (item.grade || '')) {
+                gradeSelect.value = item.grade || '';
+            }
+            // 재지원 동기화 (변경 필요한 경우만)
+            var reapplyBtn = document.querySelector('.iv-reapply-btn[data-name="' + item.name + '"]');
+            if (reapplyBtn) {
+                var shouldBeReapply = item.reapply === 'o';
+                if (reapplyBtn.classList.contains('active') !== shouldBeReapply) {
+                    shouldBeReapply ? reapplyBtn.classList.add('active') : reapplyBtn.classList.remove('active');
+                }
+            }
+            // 메모 동기화 (포커스 아닐때만, 값 다를때만)
+            var memoInput = document.querySelector('.iv-memo-input[data-name="' + item.name + '"]');
+            if (memoInput && document.activeElement !== memoInput && memoInput.value !== (item.memo || '')) {
+                memoInput.value = item.memo || '';
+            }
+        });
+        
+        // 희망 조원 리스트: 데이터 변경 시에만 렌더링
+        var wlInput = document.getElementById('iv-wl-input');
+        if (!wlInput || wlInput !== document.activeElement) {
+            // 위시리스트 서버 데이터 로드 (변경 감지용)
+            try {
+                var wlRes = await fetch('/api/interview/wishlist');
+                if (wlRes.ok) {
+                    var wlData = await wlRes.json();
+                    var serverWl = wlData.wishlist || [];
+                    // 배열 비교 - 변경된 경우에만 렌더링
+                    if (JSON.stringify(serverWl) !== JSON.stringify(wishlistNames)) {
+                        wishlistNames = serverWl;
+                        renderWishlist(summary);
+                    }
+                }
+            } catch(e) {}
+        }
+    } catch (e) {
+        console.error('[Summary Quiet] 오류:', e);
+    }
+}
+
+// 증명사진 캐시 및 로드
+var portraitCache = {};
+
+async function loadAllPortraits(summary) {
+    if (!summary || !summary.length) return;
+    for (var i = 0; i < summary.length; i++) {
+        var item = summary[i];
+        var nameId = item.name.replace(/[()]/g, '');
+        var el = document.getElementById('portrait-' + nameId);
+        if (!el) continue;
+        
+        if (portraitCache[item.name]) {
+            el.innerHTML = '<img src="' + portraitCache[item.name] + '">';
+            continue;
+        }
+        
+        try {
+            var res = await fetch('/api/interview/portrait/' + encodeURIComponent(item.name));
+            var data = await res.json();
+            if (data.success && data.portrait) {
+                portraitCache[item.name] = data.portrait;
+                el.innerHTML = '<img src="' + data.portrait + '">';
+            }
+        } catch (e) {
+            // 실패 시 placeholder 유지
+        }
+    }
+}
+
+async function updateMemo(name, value) {
+    try {
+        await fetch('/api/interview/summary/update', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ name: name, memo: value })
+        });
+    } catch (e) {
+        console.error('Memo update error:', e);
+    }
+}
+
+</script>

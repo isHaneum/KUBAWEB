@@ -1,0 +1,443 @@
+<!-- 활동인증 컴포넌트 -->
+<div class="activities-section">
+    <div class="section-title" data-kr="활동 인증하기" data-en="Submit Activity">활동 인증하기</div>
+    
+    <!-- 활동 제출 폼 -->
+    <form id="activity-form" class="activity-form">
+        <div class="form-group">
+            <label data-kr="활동 유형" data-en="Activity Type">활동 유형</label>
+            <div class="type-selector">
+                <label class="type-option">
+                    <input type="radio" name="activity_type" value="밥조" checked>
+                    <span data-kr="밥조" data-en="Meals">밥조</span>
+                </label>
+                <label class="type-option">
+                    <input type="radio" name="activity_type" value="주말 조모임">
+                    <span data-kr="조모임" data-en="Group Meetup">조모임</span>
+                </label>
+            </div>
+            <!-- 필수 행사 버튼 (아래에 길게) -->
+            <label class="type-option type-option-full" style="margin-top:var(--space-sm);">
+                <input type="radio" name="activity_type" value="필수행사" onchange="toggleRequiredEventDropdown(true)">
+                <span data-kr="필수 행사" data-en="Required Event">필수 행사</span>
+            </label>
+        </div>
+        
+        <!-- 필수 행사 선택 (필수행사 선택시만 표시) -->
+        <div class="form-group" id="required-event-group" style="display:none;">
+            <label data-kr="필수 행사 선택" data-en="Select Required Event">필수 행사 선택</label>
+            <select id="required-event-select" class="form-control" onchange="onRequiredEventSelect()">
+                <option value="" data-kr="행사를 선택하세요" data-en="Select an event">행사를 선택하세요</option>
+                <option value="조원 OT|2026-02-20">02.20 조원 OT (필수)</option>
+                <option value="전체 OT|2026-02-26">02.26 전체 OT (필수)</option>
+                <option value="City Tour|2026-02-27">02.27 City Tour (선택)</option>
+                <option value="응원 OT|2026-03-07">03.07 응원 OT (필수)</option>
+                <option value="Field Day|2026-04-05">04.05 Field Day (필수)</option>
+                <option value="ISF|2026-05-16">05.16 ISF (필수)</option>
+                <option value="입실렌티|2026-05-29">05.29 입실렌티 (필수)</option>
+            </select>
+            <input type="hidden" id="required-event-name" name="required_event">
+        </div>
+        
+        <div class="form-group">
+            <label data-kr="날짜 선택" data-en="Select Date">날짜 선택</label>
+            <div class="date-picker-wrapper">
+                <input type="text" id="act-date-display" class="form-control" readonly placeholder="날짜를 선택하세요" data-kr-ph="날짜를 선택하세요" data-en-ph="Select a date" onclick="toggleActivityCalendar()">
+                <input type="hidden" id="act-date" name="date" required>
+            </div>
+            <div id="activity-calendar" class="inline-calendar hidden">
+                <div class="mini-calendar-header">
+                    <button type="button" class="nav-btn" onclick="changeActivityMonth(-1)">◀</button>
+                    <span id="act-cal-title">2026.01</span>
+                    <button type="button" class="nav-btn" onclick="changeActivityMonth(1)">▶</button>
+                </div>
+                <div class="mini-calendar-grid" id="act-cal-grid"></div>
+            </div>
+        </div>
+        
+        <div class="form-group">
+            <label for="act-members" data-kr="함께한 멤버" data-en="With Members">함께한 멤버 <span style="color:var(--text-muted);font-size:11px;" data-kr="(선택)" data-en="(optional)">(선택)</span></label>
+            <input type="text" id="act-members" name="members" placeholder="예: 1조 샘, 6조 다나카" data-kr-ph="예: 1조 샘, 6조 다나카" data-en-ph="e.g. Group 1 Sam, Group 6 Tanaka">
+        </div>
+        
+        <div class="form-group">
+            <label for="act-place" data-kr="장소" data-en="Place">장소 <span style="color:var(--text-muted);font-size:11px;" data-kr="(선택)" data-en="(optional)">(선택)</span></label>
+            <input type="text" id="act-place" name="place" placeholder="예: 안암, 학생식당" data-kr-ph="예: 안암, 학생식당" data-en-ph="e.g. Anam, Cafeteria">
+        </div>
+        
+        <div class="form-group">
+            <label for="act-photo" data-kr="인증 사진" data-en="Proof Photo">인증 사진 <span class="required" data-kr="*필수" data-en="*Required">*필수</span></label>
+            <input type="file" id="act-photo" name="photo" accept="image/*,.heic,.heif,.webp,.bmp,.gif,.tiff,.tif,.svg" required>
+        </div>
+        
+        <button type="submit" class="btn btn-primary btn-full" data-kr="인증 제출" data-en="Submit Proof">인증 제출</button>
+    </form>
+    
+    <!-- 대기중인 내 활동 -->
+    <div class="section-title" style="margin-top: 24px;" data-kr="대기중인 활동" data-en="Pending Activities">대기중인 활동</div>
+    <div class="activities-list" id="pending-list">
+        <div class="loading">로딩 중...</div>
+    </div>
+</div>
+
+<style>
+.date-picker-wrapper {
+    position: relative;
+}
+
+.inline-calendar {
+    background: var(--bg-card);
+    border-radius: var(--radius-md);
+    padding: var(--space-sm);
+    margin-top: var(--space-sm);
+    border: 1px solid var(--border-color);
+}
+
+.inline-calendar.hidden {
+    display: none;
+}
+
+.mini-calendar-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: var(--space-sm);
+    font-weight: 600;
+}
+
+.mini-calendar-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 2px;
+}
+
+.mini-cal-day {
+    aspect-ratio: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+.mini-cal-day:hover {
+    background: var(--primary-light);
+}
+
+.mini-cal-day.selected {
+    background: var(--primary);
+    color: white;
+}
+
+.mini-cal-day.today {
+    font-weight: 700;
+    color: var(--primary);
+}
+
+.mini-cal-day.empty {
+    pointer-events: none;
+}
+
+.mini-cal-header {
+    font-size: 11px;
+    color: var(--text-muted);
+    font-weight: 500;
+}
+
+.mini-cal-header.sun { color: #DC3545; }
+.mini-cal-header.sat { color: #0D6EFD; }
+
+.type-selector {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: var(--space-sm);
+}
+
+.type-option {
+    display: block;
+    cursor: pointer;
+}
+
+.type-option input {
+    display: none;
+}
+
+.type-option span {
+    display: block;
+    padding: var(--space-md);
+    text-align: center;
+    background: var(--bg-main);
+    border: 2px solid var(--border-color);
+    border-radius: var(--radius-md);
+    font-size: 13px;
+    font-weight: 500;
+    transition: all 0.2s;
+}
+
+.type-option input:checked + span {
+    background: var(--primary-light);
+    border-color: var(--primary);
+    color: var(--primary);
+}
+
+.type-option-full {
+    display: block;
+    width: 100%;
+}
+
+.type-option-full span {
+    display: block;
+    padding: var(--space-md);
+    text-align: center;
+    background: var(--bg-main);
+    border: 2px solid var(--border-color);
+    border-radius: var(--radius-md);
+    font-size: 13px;
+    font-weight: 500;
+    transition: all 0.2s;
+}
+
+.type-option-full input:checked + span {
+    background: var(--primary-light);
+    border-color: var(--primary);
+    color: var(--primary);
+}
+
+.required {
+    color: #DC3545;
+    font-size: 11px;
+    font-weight: 600;
+}
+</style>
+
+<script>
+let actCalYear = 2026;
+let actCalMonth = new Date().getMonth() + 1;
+let selectedActDate = null;
+
+// 필수행사 드롭다운 토글
+function toggleRequiredEventDropdown(show) {
+    var group = document.getElementById('required-event-group');
+    if (group) group.style.display = show ? 'block' : 'none';
+}
+
+// 일반 활동 유형 선택시 필수행사 드롭다운 숨기기
+document.querySelectorAll('.type-selector input[name="activity_type"]').forEach(function(radio) {
+    radio.addEventListener('change', function() {
+        toggleRequiredEventDropdown(false);
+        document.getElementById('required-event-select').value = '';
+        document.getElementById('required-event-name').value = '';
+    });
+});
+
+// 필수 행사 선택 시
+function onRequiredEventSelect() {
+    const select = document.getElementById('required-event-select');
+    const value = select.value;
+    
+    if (value) {
+        const [name, date] = value.split('|');
+        document.getElementById('required-event-name').value = name;
+        document.getElementById('act-date').value = date;
+        document.getElementById('act-date-display').value = date;
+        selectedActDate = date;
+    } else {
+        document.getElementById('required-event-name').value = '';
+    }
+}
+
+function toggleActivityCalendar() {
+    const cal = document.getElementById('activity-calendar');
+    cal.classList.toggle('hidden');
+    if (!cal.classList.contains('hidden')) {
+        renderActivityCalendar();
+    }
+}
+
+function changeActivityMonth(delta) {
+    actCalMonth += delta;
+    if (actCalMonth < 1) { actCalMonth = 12; actCalYear--; }
+    if (actCalMonth > 12) { actCalMonth = 1; actCalYear++; }
+    renderActivityCalendar();
+}
+
+function renderActivityCalendar() {
+    document.getElementById('act-cal-title').textContent = `${actCalYear}.${String(actCalMonth).padStart(2, '0')}`;
+    
+    const grid = document.getElementById('act-cal-grid');
+    let html = '';
+    
+    // 요일 헤더
+    ['일', '월', '화', '수', '목', '금', '토'].forEach((d, i) => {
+        const cls = i === 0 ? 'sun' : (i === 6 ? 'sat' : '');
+        html += `<div class="mini-cal-day mini-cal-header ${cls}">${d}</div>`;
+    });
+    
+    // 날짜
+    const firstDay = new Date(actCalYear, actCalMonth - 1, 1).getDay();
+    const lastDate = new Date(actCalYear, actCalMonth, 0).getDate();
+    const today = new Date().toISOString().split('T')[0];
+    
+    for (let i = 0; i < firstDay; i++) {
+        html += '<div class="mini-cal-day empty"></div>';
+    }
+    
+    for (let d = 1; d <= lastDate; d++) {
+        const dateStr = `${actCalYear}-${String(actCalMonth).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+        const isToday = dateStr === today;
+        const isSelected = dateStr === selectedActDate;
+        const classes = ['mini-cal-day'];
+        if (isToday) classes.push('today');
+        if (isSelected) classes.push('selected');
+        
+        html += `<div class="${classes.join(' ')}" onclick="selectActivityDate('${dateStr}')">${d}</div>`;
+    }
+    
+    grid.innerHTML = html;
+}
+
+function selectActivityDate(dateStr) {
+    selectedActDate = dateStr;
+    document.getElementById('act-date').value = dateStr;
+    document.getElementById('act-date-display').value = dateStr;
+    document.getElementById('activity-calendar').classList.add('hidden');
+    renderActivityCalendar();
+}
+
+// 활동 목록 로드
+async function loadPendingActivities() {
+    try {
+        const res = await fetch('/api/activities/');
+        const data = await res.json();
+        
+        const list = document.getElementById('pending-list');
+        const pending = (data.activities || []).filter(a => a.status === '대기');
+        
+        if (pending.length === 0) {
+            list.innerHTML = '<div class="empty-state">대기중인 활동이 없습니다.</div>';
+            return;
+        }
+        
+        list.innerHTML = pending.map(act => {
+            return `
+                <div class="activity-item">
+                    <div class="activity-header">
+                        <span class="activity-type">${act.type}</span>
+                        <span class="activity-date">${act.date}</span>
+                        <span class="activity-status status-pending">대기중</span>
+                    </div>
+                    <div class="activity-content">${act.content}</div>
+                    <button class="btn btn-small btn-danger" onclick="deleteActivity(${act.id})">삭제</button>
+                </div>
+            `;
+        }).join('');
+    } catch(e) {
+        console.error('Failed to load activities:', e);
+    }
+}
+
+// 활동 상태 변경 감지를 위한 자동 폴링 (5초)
+let _actPollTimer = null;
+let _lastActHash = '';
+
+async function pollActivityUpdates() {
+    try {
+        const res = await fetch('/api/activities/');
+        const data = await res.json();
+        const hash = JSON.stringify(data.activities || []);
+        if (_lastActHash && hash !== _lastActHash) {
+            // 상태 변경 감지 → UI 업데이트
+            loadPendingActivities();
+        }
+        _lastActHash = hash;
+    } catch(e) { /* ignore */ }
+}
+
+function startActivityPolling() {
+    if (_actPollTimer) clearInterval(_actPollTimer);
+    _actPollTimer = setInterval(pollActivityUpdates, 5000);
+}
+
+function stopActivityPolling() {
+    if (_actPollTimer) { clearInterval(_actPollTimer); _actPollTimer = null; }
+}
+
+// 활동 제출
+document.getElementById('activity-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const form = e.target;
+    const formData = new FormData(form);
+    
+    if (!formData.get('date')) {
+        alert('날짜를 선택하세요.');
+        return;
+    }
+    
+    // members, place가 비어있어도 빈 문자열로 보내기 (선택사항)
+    if (!formData.get('members')) formData.set('members', '');
+    if (!formData.get('place')) formData.set('place', '');
+    
+    const res = await fetch('/api/activities/', {
+        method: 'POST',
+        body: formData
+    });
+    
+    const data = await res.json();
+    
+    if (res.ok && data.success) {
+        alert(data.message);
+        form.reset();
+        selectedActDate = null;
+        document.getElementById('act-date-display').value = '';
+        // 필수행사 드롭다운 초기화
+        toggleRequiredEventDropdown(false);
+        loadPendingActivities();
+    } else {
+        // 422 Validation Error 등 상세 에러 처리
+        let errMsg = '오류가 발생했습니다.';
+        if (data.detail) {
+            if (typeof data.detail === 'string') {
+                errMsg = data.detail;
+            } else if (Array.isArray(data.detail)) {
+                errMsg = data.detail.map(d => d.msg || d).join('\n');
+            }
+        } else if (data.message) {
+            errMsg = data.message;
+        } else if (data.error) {
+            errMsg = data.error;
+        }
+        alert(errMsg);
+    }
+});
+
+// 활동 삭제
+async function deleteActivity(id) {
+    if (!confirm('정말 삭제하시겠습니까?')) return;
+    
+    const res = await fetch(`/api/activities/${id}`, { method: 'DELETE' });
+    const data = await res.json();
+    
+    if (data.success) {
+        loadPendingActivities();
+    }
+}
+
+// 페이지 로드 시
+document.addEventListener('DOMContentLoaded', function() {
+    loadPendingActivities();
+    startActivityPolling();
+});
+
+// 탭 전환 시 폴링 제어 (활동인증 탭이 보이면 시작, 숨기면 정지)
+var _actTabObserver = new MutationObserver(function() {
+    var actSection = document.querySelector('.activities-section');
+    if (actSection && actSection.offsetParent !== null) {
+        startActivityPolling();
+    } else {
+        stopActivityPolling();
+    }
+});
+var _tabContent = document.getElementById('tab-content');
+if (_tabContent) _actTabObserver.observe(_tabContent, {childList: true, subtree: true});
+</script>

@@ -1,0 +1,140 @@
+<!-- 조일정 컴포넌트 -->
+<div class="schedules-section">
+    <div class="section-title">조일정 투표</div>
+    
+    <!-- 조장용: 투표 생성 -->
+    {% if user.is_leader %}
+    <details class="schedule-form-container">
+        <summary class="btn btn-outline">+ 새 투표 만들기</summary>
+        <form id="schedule-form" class="schedule-form">
+            <div class="form-group">
+                <label>제목</label>
+                <input type="text" name="title" placeholder="예: 3월 조모임" required>
+            </div>
+            <div class="form-group">
+                <label>설명 (선택)</label>
+                <textarea name="description" placeholder="추가 설명" rows="2"></textarea>
+            </div>
+            <div class="form-group">
+                <label>날짜 옵션 (쉼표로 구분)</label>
+                <input type="text" name="options" placeholder="예: 2026-03-07, 2026-03-08, 2026-03-14" required>
+            </div>
+            <div class="form-group">
+                <label>마감일</label>
+                <input type="date" name="deadline" required>
+            </div>
+            <div class="form-group">
+                <label class="checkbox-label">
+                    <input type="checkbox" name="multiple">
+                    <span>복수 선택 허용</span>
+                </label>
+            </div>
+            <button type="submit" class="btn btn-primary btn-full">투표 생성</button>
+        </form>
+    </details>
+    {% endif %}
+    
+    <!-- 투표 목록 -->
+    <div class="schedules-list" id="schedules-list">
+        <div class="loading">로딩 중...</div>
+    </div>
+</div>
+
+<script>
+// 투표 목록 로드
+async function loadSchedules() {
+    const res = await fetch('/api/schedules/');
+    const data = await res.json();
+    
+    const list = document.getElementById('schedules-list');
+    
+    if (!data.schedules || data.schedules.length === 0) {
+        list.innerHTML = '<div class="empty-state">등록된 투표가 없습니다.</div>';
+        return;
+    }
+    
+    list.innerHTML = data.schedules.map(sch => {
+        const isConfirmed = sch.status === '확정';
+        
+        return `
+            <div class="schedule-card ${isConfirmed ? 'schedule-confirmed' : ''}">
+                <div class="schedule-header">
+                    <span class="schedule-title">${sch.title}</span>
+                    <span class="schedule-status">${sch.status}</span>
+                </div>
+                ${sch.description ? `<div class="schedule-desc">${sch.description}</div>` : ''}
+                <div class="schedule-meta">
+                    마감: ${sch.deadline} · 참여: ${sch.response_count}명
+                </div>
+                ${isConfirmed ? `
+                    <div class="schedule-confirmed-date">
+                        확정일: ${sch.confirmed_date}
+                    </div>
+                ` : `
+                    <div class="schedule-options">
+                        ${sch.options.map(opt => `
+                            <label class="option-item">
+                                <input type="${sch.multiple ? 'checkbox' : 'radio'}" 
+                                       name="vote-${sch.id}" 
+                                       value="${opt}">
+                                <span>${opt}</span>
+                            </label>
+                        `).join('')}
+                    </div>
+                    <button class="btn btn-primary btn-full" onclick="submitVote('${sch.id}', ${sch.multiple})">
+                        투표하기
+                    </button>
+                `}
+            </div>
+        `;
+    }).join('');
+}
+
+// 투표 제출
+async function submitVote(voteId, isMultiple) {
+    const inputs = document.querySelectorAll(`input[name="vote-${voteId}"]:checked`);
+    const selected = Array.from(inputs).map(i => i.value);
+    
+    if (selected.length === 0) {
+        alert('날짜를 선택해주세요.');
+        return;
+    }
+    
+    const formData = new FormData();
+    formData.append('selected_dates', selected.join(','));
+    
+    const res = await fetch(`/api/schedules/${voteId}/respond`, {
+        method: 'POST',
+        body: formData
+    });
+    
+    const data = await res.json();
+    
+    if (data.success) {
+        alert('투표 완료!');
+        loadSchedules();
+    }
+}
+
+// 투표 생성
+document.getElementById('schedule-form')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const form = e.target;
+    const formData = new FormData(form);
+    
+    const res = await fetch('/api/schedules/', {
+        method: 'POST',
+        body: formData
+    });
+    
+    const data = await res.json();
+    
+    if (data.success) {
+        form.reset();
+        loadSchedules();
+    }
+});
+
+// 페이지 로드 시
+document.addEventListener('DOMContentLoaded', loadSchedules);
+</script>

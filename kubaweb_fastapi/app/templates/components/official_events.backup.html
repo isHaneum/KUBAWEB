@@ -1,0 +1,1400 @@
+<!-- ===== 공식행사 관리 시스템 ===== -->
+<style>
+.oe-wrap { padding: 0; }
+
+/* 행사 선택 탭 (가로 스크롤) */
+.oe-event-tabs {
+    display: flex;
+    gap: 4px;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding: 4px 0 10px;
+    flex-wrap: nowrap;
+}
+.oe-event-tabs::-webkit-scrollbar { display: none; }
+.oe-event-tab {
+    flex: 0 0 auto;
+    padding: 9px 14px;
+    border: none;
+    background: var(--bg-card);
+    color: var(--text-muted);
+    font-size: 12px;
+    font-weight: 700;
+    border-radius: 8px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.2s;
+}
+.oe-event-tab.active { background: var(--primary); color: white; }
+.oe-event-tab:active { transform: scale(0.95); }
+
+/* 세부 탭 */
+.oe-section-tabs {
+    display: flex;
+    gap: 4px;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding: 0 0 10px;
+    flex-wrap: nowrap;
+}
+.oe-section-tabs::-webkit-scrollbar { display: none; }
+.oe-section-tab {
+    flex: 0 0 auto;
+    padding: 7px 12px;
+    border: none;
+    background: var(--bg-card);
+    color: var(--text-muted);
+    font-size: 11px;
+    font-weight: 600;
+    border-radius: 8px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.2s;
+}
+.oe-section-tab.active { background: var(--primary); color: white; }
+.oe-section-tab:active { transform: scale(0.95); }
+
+.oe-section { display: none; }
+.oe-section.active { display: block; }
+
+/* 카드 */
+.oe-card {
+    background: var(--bg-card);
+    border-radius: var(--radius-md, 12px);
+    padding: 14px;
+    margin-bottom: 10px;
+}
+.oe-card-title {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+/* 폼 */
+.oe-input, .oe-textarea, .oe-select {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 10px 12px;
+    border: 1.5px solid var(--border-color);
+    border-radius: 8px;
+    background: var(--bg-card);
+    color: var(--text-primary);
+    font-size: 13px;
+    outline: none;
+    margin-bottom: 8px;
+}
+.oe-textarea { min-height: 80px; resize: vertical; }
+.oe-input:focus, .oe-textarea:focus, .oe-select:focus { border-color: var(--primary); }
+
+.oe-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    margin-bottom: 4px;
+    display: block;
+}
+
+/* 버튼 */
+.oe-btn {
+    padding: 8px 16px;
+    border: none;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+.oe-btn:active { transform: scale(0.95); }
+.oe-btn-primary { background: var(--primary); color: white; }
+.oe-btn-danger { background: #e74c3c; color: white; }
+.oe-btn-success { background: #27ae60; color: white; }
+.oe-btn-outline { background: transparent; color: var(--primary); border: 1.5px solid var(--primary); }
+.oe-btn-sm { padding: 5px 10px; font-size: 11px; }
+.oe-btn-group { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+
+/* 리스트 */
+.oe-list-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    background: var(--bg-card);
+    border-radius: 8px;
+    margin-bottom: 6px;
+    border: 1px solid var(--border-color);
+}
+.oe-list-item .oe-item-info { flex: 1; }
+.oe-list-item .oe-item-name { font-size: 13px; font-weight: 600; color: var(--text-primary); }
+.oe-list-item .oe-item-desc { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+
+/* 체크 */
+.oe-check {
+    width: 20px; height: 20px;
+    border-radius: 50%;
+    border: 2px solid var(--border-color);
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; flex-shrink: 0;
+    transition: all 0.2s;
+}
+.oe-check.done { background: var(--primary); border-color: var(--primary); }
+.oe-check.done::after { content: '\2713'; color: white; font-size: 12px; font-weight: bold; }
+
+/* 배지 */
+.oe-badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 12px;
+    font-size: 10px;
+    font-weight: 600;
+}
+.oe-badge-green { background: #e8f5e9; color: #2e7d32; }
+.oe-badge-red { background: #ffebee; color: #c62828; }
+.oe-badge-blue { background: #e3f2fd; color: #1565c0; }
+.oe-badge-orange { background: #fff3e0; color: #e65100; }
+.oe-badge-gray { background: var(--bg-card); color: var(--text-muted); }
+
+/* 타임라인 */
+.oe-timeline { position: relative; padding-left: 20px; }
+.oe-timeline::before {
+    content: '';
+    position: absolute;
+    left: 6px; top: 0; bottom: 0;
+    width: 2px;
+    background: var(--border-color);
+}
+.oe-timeline-item { position: relative; padding: 8px 0 16px 16px; }
+.oe-timeline-item::before {
+    content: '';
+    position: absolute;
+    left: -17px; top: 12px;
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    background: var(--primary);
+    border: 2px solid var(--bg-main, #fff);
+}
+.oe-timeline-time { font-size: 11px; font-weight: 700; color: var(--primary); margin-bottom: 2px; }
+.oe-timeline-text { font-size: 13px; color: var(--text-primary); }
+
+/* 구역 */
+.oe-zone-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+.oe-zone-card {
+    background: var(--bg-card);
+    border: 1.5px solid var(--border-color);
+    border-radius: 10px;
+    padding: 12px;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+.oe-zone-card:active { transform: scale(0.97); }
+.oe-zone-name { font-size: 13px; font-weight: 700; color: var(--text-primary); margin-bottom: 4px; }
+.oe-zone-desc { font-size: 11px; color: var(--text-muted); }
+.oe-zone-staff { font-size: 11px; color: var(--primary); margin-top: 4px; font-weight: 600; }
+.oe-zone-items { font-size: 11px; color: var(--text-secondary); margin-top: 2px; }
+
+/* 예산 */
+.oe-budget-summary {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-bottom: 12px;
+}
+.oe-budget-stat {
+    background: var(--bg-card);
+    border-radius: 8px;
+    padding: 10px;
+    text-align: center;
+}
+.oe-budget-stat-value { font-size: 16px; font-weight: 800; color: var(--text-primary); }
+.oe-budget-stat-label { font-size: 10px; color: var(--text-muted); margin-top: 2px; }
+
+/* 갤러리 */
+.oe-gallery-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.oe-gallery-item {
+    aspect-ratio: 1;
+    border-radius: 8px;
+    overflow: hidden;
+    position: relative;
+    cursor: pointer;
+}
+.oe-gallery-item img { width: 100%; height: 100%; object-fit: cover; }
+.oe-gallery-item .oe-gallery-overlay {
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    padding: 4px 6px;
+    background: linear-gradient(transparent, rgba(0,0,0,0.6));
+    color: white;
+    font-size: 9px;
+}
+
+/* 스태프 상태 */
+.oe-staff-status { display: flex; gap: 8px; margin-bottom: 12px; }
+.oe-staff-stat-card { flex: 1; text-align: center; padding: 10px; border-radius: 8px; background: var(--bg-card); }
+.oe-staff-stat-num { font-size: 20px; font-weight: 800; }
+.oe-staff-stat-label { font-size: 10px; color: var(--text-muted); }
+
+/* QR */
+.oe-qr-code {
+    font-size: 32px;
+    font-weight: 900;
+    letter-spacing: 4px;
+    color: var(--primary);
+    background: var(--bg-main, #f5f5f5);
+    padding: 16px 24px;
+    border-radius: 12px;
+    display: inline-block;
+    margin: 12px 0;
+    font-family: monospace;
+}
+
+/* 차트 */
+.oe-chart-bar { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+.oe-chart-label { font-size: 11px; min-width: 60px; color: var(--text-secondary); }
+.oe-chart-track { flex: 1; height: 18px; background: var(--bg-card); border-radius: 9px; overflow: hidden; }
+.oe-chart-fill {
+    height: 100%;
+    border-radius: 9px;
+    background: var(--primary);
+    transition: width 0.5s ease;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    padding-right: 6px;
+    font-size: 9px;
+    color: white;
+    font-weight: 700;
+}
+
+/* 모달 */
+.oe-modal-overlay {
+    display: none;
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(0,0,0,0.5);
+    z-index: 9999;
+    align-items: center;
+    justify-content: center;
+}
+.oe-modal-overlay.active { display: flex; }
+.oe-modal {
+    background: var(--bg-main, #fff);
+    border-radius: 16px;
+    padding: 20px;
+    width: 90%;
+    max-width: 440px;
+    max-height: 80vh;
+    overflow-y: auto;
+}
+.oe-modal-title {
+    font-size: 16px;
+    font-weight: 700;
+    margin-bottom: 14px;
+    color: var(--text-primary);
+}
+
+.oe-empty {
+    text-align: center;
+    padding: 30px;
+    color: var(--text-muted);
+    font-size: 13px;
+}
+
+/* 설문 */
+.oe-survey-option {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 10px;
+    margin-bottom: 4px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+.oe-survey-option:hover { background: rgba(0,0,0,0.04); }
+.oe-survey-option.selected { background: rgba(74,144,226,0.1); }
+.oe-survey-radio {
+    width: 16px; height: 16px;
+    border-radius: 50%;
+    border: 2px solid var(--border-color);
+    flex-shrink: 0;
+}
+.oe-survey-option.selected .oe-survey-radio {
+    border-color: var(--primary);
+    background: var(--primary);
+    box-shadow: inset 0 0 0 3px var(--bg-card);
+}
+
+@media (max-width: 400px) {
+    .oe-budget-summary { grid-template-columns: repeat(2, 1fr); }
+}
+</style>
+
+<div class="oe-wrap">
+    <!-- 행사 선택 (가로 탭) -->
+    <div class="oe-event-tabs" id="oe-event-tabs"></div>
+
+    <!-- 행사 미선택 시 -->
+    <div id="oe-no-event" class="oe-empty" style="display:none;">행사를 선택하세요</div>
+
+    <!-- 선택된 행사 상세 영역 -->
+    <div id="oe-main-area" style="display:none;">
+        <!-- 세부 탭: 일정/업무, 스태프, 물품/구역, 예산, 피드백 -->
+        <div class="oe-section-tabs" id="oe-section-tabs">
+            <button class="oe-section-tab active" data-sec="schedule" onclick="oeShowSection('schedule', this)">일정/업무</button>
+            <button class="oe-section-tab" data-sec="staff" onclick="oeShowSection('staff', this)">스태프</button>
+            <button class="oe-section-tab" data-sec="inventory" onclick="oeShowSection('inventory', this)">물품/구역</button>
+            <button class="oe-section-tab" data-sec="budget" onclick="oeShowSection('budget', this)">예산</button>
+            <button class="oe-section-tab" data-sec="feedback" onclick="oeShowSection('feedback', this)">피드백</button>
+        </div>
+
+        <!-- ===== 일정/업무 섹션 (타임라인 + 체크리스트 통합) ===== -->
+        <div id="oe-sec-schedule" class="oe-section active">
+            <!-- 행사 정보 요약 -->
+            <div class="oe-card" id="oe-info-card">
+                <div class="oe-card-title">행사 정보</div>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+                    <div>
+                        <label class="oe-label">날짜</label>
+                        <input type="date" class="oe-input" id="oe-info-date">
+                    </div>
+                    <div>
+                        <label class="oe-label">시간</label>
+                        <input type="text" class="oe-input" id="oe-info-time" placeholder="14:00~18:00">
+                    </div>
+                </div>
+                <label class="oe-label">장소</label>
+                <input type="text" class="oe-input" id="oe-info-location" placeholder="장소 입력">
+                <label class="oe-label">메모</label>
+                <textarea class="oe-textarea" id="oe-info-notes" placeholder="전달사항, 주의사항" style="min-height:50px;"></textarea>
+                <button class="oe-btn oe-btn-primary oe-btn-sm" onclick="oeSaveInfo()">저장</button>
+            </div>
+
+            <!-- 타임라인 -->
+            <div class="oe-card">
+                <div class="oe-card-title">타임라인</div>
+                <div id="oe-timeline-list" class="oe-timeline"></div>
+                <div class="oe-empty" id="oe-timeline-empty" style="display:none;">타임라인이 없습니다</div>
+                <div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--border-color);">
+                    <div style="display:flex;gap:6px;margin-bottom:6px;">
+                        <input type="time" class="oe-input" id="oe-tl-time" style="flex:0 0 100px;margin:0;">
+                        <input type="text" class="oe-input" id="oe-tl-task" placeholder="할 일" style="flex:1;margin:0;">
+                    </div>
+                    <div style="display:flex;gap:6px;">
+                        <input type="text" class="oe-input" id="oe-tl-person" placeholder="담당자" style="flex:1;margin:0;">
+                        <button class="oe-btn oe-btn-primary oe-btn-sm" onclick="oeAddTimeline()">추가</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 체크리스트 -->
+            <div class="oe-card">
+                <div class="oe-card-title">업무 체크리스트
+                    <button class="oe-btn oe-btn-primary oe-btn-sm" style="margin-left:auto;" onclick="oeShowAddChecklist()">추가</button>
+                </div>
+                <div id="oe-checklist-list"></div>
+                <div class="oe-empty" id="oe-checklist-empty" style="display:none;">체크리스트가 없습니다</div>
+            </div>
+        </div>
+
+        <!-- ===== 스태프 섹션 (스태프목록 + QR 통합) ===== -->
+        <div id="oe-sec-staff" class="oe-section">
+            <div class="oe-staff-status">
+                <div class="oe-staff-stat-card">
+                    <div class="oe-staff-stat-num" id="oe-staff-total">0</div>
+                    <div class="oe-staff-stat-label">전체</div>
+                </div>
+                <div class="oe-staff-stat-card">
+                    <div class="oe-staff-stat-num" id="oe-staff-checkin" style="color:#27ae60;">0</div>
+                    <div class="oe-staff-stat-label">출근</div>
+                </div>
+                <div class="oe-staff-stat-card">
+                    <div class="oe-staff-stat-num" id="oe-staff-checkout" style="color:#e74c3c;">0</div>
+                    <div class="oe-staff-stat-label">퇴근</div>
+                </div>
+            </div>
+
+            <!-- QR 출퇴근 -->
+            <div class="oe-card">
+                <div class="oe-card-title">QR 출퇴근 인증</div>
+                <div style="text-align:center;">
+                    <div style="font-size:12px;color:var(--text-muted);margin-bottom:8px;">운영진: QR 생성 / 스태프: 코드 입력</div>
+                    <div class="oe-btn-group" style="justify-content:center;">
+                        <button class="oe-btn oe-btn-success oe-btn-sm" onclick="oeGenerateQR('check_in')">출근 QR 생성</button>
+                        <button class="oe-btn oe-btn-danger oe-btn-sm" onclick="oeGenerateQR('check_out')">퇴근 QR 생성</button>
+                    </div>
+                    <div id="oe-qr-display" style="display:none;margin-top:12px;">
+                        <div class="oe-qr-code" id="oe-qr-code-text"></div>
+                        <div style="font-size:11px;color:var(--text-muted);">5분간 유효</div>
+                    </div>
+                    <div style="margin-top:12px;">
+                        <input type="text" class="oe-input" id="oe-qr-input" placeholder="QR 코드 입력" style="text-align:center;letter-spacing:2px;font-size:16px;">
+                        <div class="oe-btn-group" style="justify-content:center;">
+                            <button class="oe-btn oe-btn-primary oe-btn-sm" onclick="oeVerifyQR('check_in')">출근 인증</button>
+                            <button class="oe-btn oe-btn-outline oe-btn-sm" onclick="oeVerifyQR('check_out')">퇴근 인증</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 스태프 목록 -->
+            <div class="oe-card">
+                <div class="oe-card-title">스태프 목록
+                    <button class="oe-btn oe-btn-primary oe-btn-sm" style="margin-left:auto;" onclick="oeShowAddStaff()">추가</button>
+                </div>
+                <div id="oe-staff-list"></div>
+                <div class="oe-empty" id="oe-staff-empty" style="display:none;">등록된 스태프가 없습니다</div>
+            </div>
+        </div>
+
+        <!-- ===== 물품/구역 섹션 (물품 + 구역 통합) ===== -->
+        <div id="oe-sec-inventory" class="oe-section">
+            <!-- 물품 -->
+            <div class="oe-card">
+                <div class="oe-card-title">물품 관리
+                    <button class="oe-btn oe-btn-primary oe-btn-sm" style="margin-left:auto;" onclick="oeShowAddInventory()">추가</button>
+                </div>
+                <div id="oe-inventory-list"></div>
+                <div class="oe-empty" id="oe-inventory-empty" style="display:none;">등록된 물품이 없습니다</div>
+            </div>
+
+            <!-- 구역 배치 -->
+            <div class="oe-card">
+                <div class="oe-card-title">구역 배치
+                    <button class="oe-btn oe-btn-primary oe-btn-sm" style="margin-left:auto;" onclick="oeShowAddZone()">추가</button>
+                </div>
+                <div class="oe-zone-grid" id="oe-zone-grid"></div>
+                <div class="oe-empty" id="oe-zone-empty" style="display:none;">등록된 구역이 없습니다</div>
+            </div>
+            <div class="oe-card" id="oe-zone-detail-card" style="display:none;">
+                <div class="oe-card-title" id="oe-zone-detail-title">구역 상세</div>
+                <div id="oe-zone-detail-content"></div>
+            </div>
+        </div>
+
+        <!-- ===== 예산 섹션 ===== -->
+        <div id="oe-sec-budget" class="oe-section">
+            <div class="oe-budget-summary">
+                <div class="oe-budget-stat">
+                    <div class="oe-budget-stat-value" id="oe-budget-total">0원</div>
+                    <div class="oe-budget-stat-label">총 지출</div>
+                </div>
+                <div class="oe-budget-stat">
+                    <div class="oe-budget-stat-value" id="oe-budget-approved" style="color:#27ae60;">0원</div>
+                    <div class="oe-budget-stat-label">승인 완료</div>
+                </div>
+                <div class="oe-budget-stat">
+                    <div class="oe-budget-stat-value" id="oe-budget-pending" style="color:#e67e22;">0원</div>
+                    <div class="oe-budget-stat-label">승인 대기</div>
+                </div>
+            </div>
+            <div class="oe-card">
+                <div class="oe-card-title">지출 내역
+                    <button class="oe-btn oe-btn-primary oe-btn-sm" style="margin-left:auto;" onclick="oeShowAddBudget()">등록</button>
+                </div>
+                <div id="oe-budget-list"></div>
+                <div class="oe-empty" id="oe-budget-empty" style="display:none;">등록된 지출이 없습니다</div>
+            </div>
+        </div>
+
+        <!-- ===== 피드백 섹션 (설문 + 갤러리 통합) ===== -->
+        <div id="oe-sec-feedback" class="oe-section">
+            <!-- 설문 -->
+            <div class="oe-card">
+                <div class="oe-card-title">만족도 설문
+                    <button class="oe-btn oe-btn-primary oe-btn-sm" style="margin-left:auto;" onclick="oeShowCreateSurvey()">설문 만들기</button>
+                </div>
+                <div id="oe-survey-list"></div>
+                <div class="oe-empty" id="oe-survey-empty" style="display:none;">등록된 설문이 없습니다</div>
+            </div>
+            <!-- 갤러리 -->
+            <div class="oe-card">
+                <div class="oe-card-title">활동 사진
+                    <label class="oe-btn oe-btn-primary oe-btn-sm" style="margin-left:auto;cursor:pointer;">
+                        업로드
+                        <input type="file" accept="image/*" multiple style="display:none;" onchange="oeUploadGallery(this.files)">
+                    </label>
+                </div>
+                <div class="oe-gallery-grid" id="oe-gallery-grid"></div>
+                <div class="oe-empty" id="oe-gallery-empty" style="display:none;">등록된 사진이 없습니다</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 모달 -->
+<div class="oe-modal-overlay" id="oe-modal-overlay" onclick="if(event.target===this)oeCloseModal()">
+    <div class="oe-modal" id="oe-modal-content"></div>
+</div>
+
+<script>
+(function() {
+    'use strict';
+
+    var oeCurrentEvent = null;
+    var oeEventData = {};
+    var oeIsAdmin = false;
+
+    var OE_EVENTS = [
+        {id: 'crew-ot', name: '조원OT'},
+        {id: 'total-ot', name: '전체OT'},
+        {id: 'cheer-ot', name: '응원OT'},
+        {id: 'field-day', name: 'Field Day'},
+        {id: 'isf', name: 'ISF'},
+        {id: 'ipsilenti', name: '입실렌티'}
+    ];
+
+    function oeCheckAdmin() {
+        var role = window.USER_ROLE || '';
+        var pos = window.USER_POSITION || '';
+        oeIsAdmin = (role === 'admin' || role === 'leader' || role === 'deputy' || pos.indexOf('부장') >= 0);
+    }
+
+    // ========== 초기화 ==========
+    window.initOfficialEvents = function() {
+        oeCheckAdmin();
+        var tabs = document.getElementById('oe-event-tabs');
+        if (!tabs) return;
+        tabs.innerHTML = OE_EVENTS.map(function(e) {
+            return '<button class="oe-event-tab' + (oeCurrentEvent === e.id ? ' active' : '') + '" data-eid="' + e.id + '" onclick="oeSelectEvent(\'' + e.id + '\', this)">' + e.name + '</button>';
+        }).join('');
+
+        // 자동 선택: 이전 선택 유지 또는 첫 번째 행사 로드
+        if (oeCurrentEvent) {
+            var activeBtn = tabs.querySelector('[data-eid="' + oeCurrentEvent + '"]');
+            if (activeBtn) oeSelectEvent(oeCurrentEvent, activeBtn);
+        } else {
+            var firstBtn = tabs.querySelector('.oe-event-tab');
+            if (firstBtn) oeSelectEvent(OE_EVENTS[0].id, firstBtn);
+        }
+    };
+
+    // ========== 행사 선택 ==========
+    window.oeSelectEvent = async function(eventId, btnEl) {
+        oeCurrentEvent = eventId;
+        // 탭 활성화
+        document.querySelectorAll('.oe-event-tab').forEach(function(b) { b.classList.remove('active'); });
+        if (btnEl) btnEl.classList.add('active');
+
+        try {
+            var res = await fetch('/api/official-events/' + eventId);
+            if (!res.ok) throw new Error('fail');
+            oeEventData = await res.json();
+        } catch (e) {
+            oeEventData = {info:{}, timeline:[], staff:[], staff_checklist:[], zones:[], inventory:[], budget:[], surveys:[], gallery:[]};
+        }
+
+        document.getElementById('oe-no-event').style.display = 'none';
+        document.getElementById('oe-main-area').style.display = 'block';
+
+        // 현재 활성 섹션 다시 렌더링
+        var activeSecBtn = document.querySelector('.oe-section-tab.active');
+        var secName = activeSecBtn ? activeSecBtn.getAttribute('data-sec') : 'schedule';
+        oeShowSection(secName, activeSecBtn);
+    };
+
+    // ========== 섹션 전환 ==========
+    window.oeShowSection = function(name, btnEl) {
+        document.querySelectorAll('.oe-section').forEach(function(el) { el.classList.remove('active'); });
+        document.querySelectorAll('.oe-section-tab').forEach(function(b) { b.classList.remove('active'); });
+        var sec = document.getElementById('oe-sec-' + name);
+        if (sec) sec.classList.add('active');
+        if (btnEl) btnEl.classList.add('active');
+
+        switch(name) {
+            case 'schedule': oeLoadInfo(); oeRenderTimeline(); oeRenderChecklist(); break;
+            case 'staff': oeRenderStaff(); break;
+            case 'inventory': oeRenderInventory(); oeRenderZones(); break;
+            case 'budget': oeRenderBudget(); break;
+            case 'feedback': oeRenderSurveys(); oeRenderGallery(); break;
+        }
+    };
+
+    // ========== 기본정보 ==========
+    function oeLoadInfo() {
+        var info = oeEventData.info || {};
+        document.getElementById('oe-info-date').value = info.date || '';
+        document.getElementById('oe-info-time').value = info.time || '';
+        document.getElementById('oe-info-location').value = info.location || '';
+        document.getElementById('oe-info-notes').value = info.notes || '';
+    }
+
+    window.oeSaveInfo = async function() {
+        var body = {
+            date: document.getElementById('oe-info-date').value,
+            time: document.getElementById('oe-info-time').value,
+            location: document.getElementById('oe-info-location').value,
+            description: '',
+            notes: document.getElementById('oe-info-notes').value
+        };
+        try {
+            var res = await fetch('/api/official-events/' + oeCurrentEvent + '/info', {
+                method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)
+            });
+            if (res.ok) { oeEventData.info = body; oeToast('저장 완료'); }
+        } catch (e) { oeToast('저장 실패', true); }
+    };
+
+    // ========== 타임라인 ==========
+    function oeRenderTimeline() {
+        var list = document.getElementById('oe-timeline-list');
+        var empty = document.getElementById('oe-timeline-empty');
+        var tl = oeEventData.timeline || [];
+        if (tl.length === 0) { list.innerHTML = ''; empty.style.display = 'block'; return; }
+        empty.style.display = 'none';
+        list.innerHTML = tl.map(function(item, i) {
+            return '<div class="oe-timeline-item">' +
+                '<div class="oe-timeline-time">' + oeEsc(item.time || '') + '</div>' +
+                '<div class="oe-timeline-text">' + oeEsc(item.task || '') +
+                (item.person ? ' <span class="oe-badge oe-badge-blue">' + oeEsc(item.person) + '</span>' : '') + '</div>' +
+                (oeIsAdmin ? '<button class="oe-btn oe-btn-danger oe-btn-sm" style="margin-top:4px;" onclick="oeRemoveTimeline(' + i + ')">삭제</button>' : '') +
+            '</div>';
+        }).join('');
+    }
+
+    window.oeAddTimeline = async function() {
+        var time = document.getElementById('oe-tl-time').value;
+        var task = document.getElementById('oe-tl-task').value;
+        var person = document.getElementById('oe-tl-person').value;
+        if (!task) return oeToast('할 일을 입력하세요', true);
+        var tl = oeEventData.timeline || [];
+        tl.push({time: time, task: task, person: person});
+        tl.sort(function(a, b) { return (a.time || '').localeCompare(b.time || ''); });
+        try {
+            await fetch('/api/official-events/' + oeCurrentEvent + '/timeline', {
+                method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({timeline: tl})
+            });
+            oeEventData.timeline = tl;
+            oeRenderTimeline();
+            document.getElementById('oe-tl-time').value = '';
+            document.getElementById('oe-tl-task').value = '';
+            document.getElementById('oe-tl-person').value = '';
+            oeToast('추가 완료');
+        } catch (e) { oeToast('추가 실패', true); }
+    };
+
+    window.oeRemoveTimeline = async function(idx) {
+        var tl = oeEventData.timeline || [];
+        tl.splice(idx, 1);
+        try {
+            await fetch('/api/official-events/' + oeCurrentEvent + '/timeline', {
+                method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({timeline: tl})
+            });
+            oeEventData.timeline = tl;
+            oeRenderTimeline();
+        } catch (e) { oeToast('삭제 실패', true); }
+    };
+
+    // ========== 체크리스트 ==========
+    function oeRenderChecklist() {
+        var list = document.getElementById('oe-checklist-list');
+        var empty = document.getElementById('oe-checklist-empty');
+        var cl = oeEventData.staff_checklist || [];
+        if (cl.length === 0) { list.innerHTML = ''; empty.style.display = 'block'; return; }
+        empty.style.display = 'none';
+        list.innerHTML = cl.map(function(item) {
+            return '<div class="oe-list-item">' +
+                '<div class="oe-check ' + (item.completed ? 'done' : '') + '" onclick="oeToggleChecklist(\'' + item.id + '\')"></div>' +
+                '<div class="oe-item-info">' +
+                    '<div class="oe-item-name">' + oeEsc(item.task || '') + '</div>' +
+                    '<div class="oe-item-desc">' +
+                        (item.assigned_to ? '담당: ' + oeEsc(item.assigned_to) : '전체') +
+                        (item.time ? ' / ' + oeEsc(item.time) : '') +
+                        (item.completed ? ' / 완료: ' + oeEsc(item.completed_by || '') + ' (' + oeEsc(item.completed_at || '') + ')' : '') +
+                    '</div>' +
+                '</div>' +
+                (oeIsAdmin ? '<button class="oe-btn oe-btn-danger oe-btn-sm" onclick="oeRemoveChecklist(\'' + item.id + '\')">삭제</button>' : '') +
+            '</div>';
+        }).join('');
+    }
+
+    window.oeShowAddChecklist = function() {
+        oeShowModal('체크리스트 추가', '<label class="oe-label">업무 내용</label>' +
+            '<input type="text" class="oe-input" id="oe-add-cl-task" placeholder="업무 내용">' +
+            '<label class="oe-label">담당자 (비우면 전체)</label>' +
+            '<input type="text" class="oe-input" id="oe-add-cl-person" placeholder="이름">' +
+            '<label class="oe-label">시간</label>' +
+            '<input type="time" class="oe-input" id="oe-add-cl-time">' +
+            '<div class="oe-btn-group">' +
+                '<button class="oe-btn oe-btn-primary" onclick="oeAddChecklist()">추가</button>' +
+                '<button class="oe-btn oe-btn-outline" onclick="oeCloseModal()">취소</button>' +
+            '</div>'
+        );
+    };
+
+    window.oeAddChecklist = async function() {
+        var task = document.getElementById('oe-add-cl-task').value;
+        if (!task) return oeToast('업무를 입력하세요', true);
+        var cl = oeEventData.staff_checklist || [];
+        cl.push({
+            id: Math.random().toString(36).substr(2, 8),
+            task: task,
+            assigned_to: document.getElementById('oe-add-cl-person').value || '전체',
+            time: document.getElementById('oe-add-cl-time').value,
+            completed: false, completed_by: '', completed_at: ''
+        });
+        try {
+            await fetch('/api/official-events/' + oeCurrentEvent + '/checklist', {
+                method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({checklist: cl})
+            });
+            oeEventData.staff_checklist = cl;
+            oeRenderChecklist();
+            oeCloseModal();
+            oeToast('추가 완료');
+        } catch (e) { oeToast('추가 실패', true); }
+    };
+
+    window.oeToggleChecklist = async function(itemId) {
+        try {
+            var res = await fetch('/api/official-events/' + oeCurrentEvent + '/checklist/toggle', {
+                method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({item_id: itemId})
+            });
+            if (res.ok) {
+                var cl = oeEventData.staff_checklist || [];
+                for (var i = 0; i < cl.length; i++) {
+                    if (cl[i].id === itemId) {
+                        cl[i].completed = !cl[i].completed;
+                        cl[i].completed_by = cl[i].completed ? (window.USER_NAME || '') : '';
+                        cl[i].completed_at = cl[i].completed ? new Date().toLocaleString('ko') : '';
+                        break;
+                    }
+                }
+                oeRenderChecklist();
+            }
+        } catch (e) { oeToast('실패', true); }
+    };
+
+    window.oeRemoveChecklist = async function(itemId) {
+        var cl = (oeEventData.staff_checklist || []).filter(function(c) { return c.id !== itemId; });
+        try {
+            await fetch('/api/official-events/' + oeCurrentEvent + '/checklist', {
+                method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({checklist: cl})
+            });
+            oeEventData.staff_checklist = cl;
+            oeRenderChecklist();
+        } catch (e) { oeToast('삭제 실패', true); }
+    };
+
+    // ========== 스태프 ==========
+    function oeRenderStaff() {
+        var list = document.getElementById('oe-staff-list');
+        var empty = document.getElementById('oe-staff-empty');
+        var staff = oeEventData.staff || [];
+
+        document.getElementById('oe-staff-total').textContent = staff.length;
+        document.getElementById('oe-staff-checkin').textContent = staff.filter(function(s) { return s.checked_in; }).length;
+        document.getElementById('oe-staff-checkout').textContent = staff.filter(function(s) { return s.checked_out; }).length;
+
+        if (staff.length === 0) { list.innerHTML = ''; empty.style.display = 'block'; return; }
+        empty.style.display = 'none';
+        list.innerHTML = staff.map(function(s) {
+            return '<div class="oe-list-item">' +
+                '<div class="oe-item-info">' +
+                    '<div class="oe-item-name">' + oeEsc(s.name) + ' <span class="oe-badge oe-badge-gray">' + oeEsc(s.group || '') + '</span></div>' +
+                    '<div class="oe-item-desc">' +
+                        (s.role ? '역할: ' + oeEsc(s.role) : '') + (s.zone ? ' / 구역: ' + oeEsc(s.zone) : '') +
+                    '</div>' +
+                    '<div style="margin-top:3px;">' +
+                        (s.checked_in ? '<span class="oe-badge oe-badge-green">출근 ' + oeEsc(s.check_in_time || '') + '</span>' : '<span class="oe-badge oe-badge-red">미출근</span>') +
+                        (s.checked_out ? ' <span class="oe-badge oe-badge-orange">퇴근 ' + oeEsc(s.check_out_time || '') + '</span>' : '') +
+                    '</div>' +
+                '</div>' +
+                (oeIsAdmin ? '<button class="oe-btn oe-btn-danger oe-btn-sm" onclick="oeRemoveStaff(\'' + s.id + '\')">삭제</button>' : '') +
+            '</div>';
+        }).join('');
+    }
+
+    window.oeShowAddStaff = function() {
+        oeShowModal('스태프 추가',
+            '<label class="oe-label">이름</label><input type="text" class="oe-input" id="oe-add-staff-name" placeholder="이름">' +
+            '<label class="oe-label">조</label><select class="oe-select" id="oe-add-staff-group"><option value="">선택</option>' +
+            [1,2,3,4,5,6,7].map(function(n) { return '<option value="' + n + '조">' + n + '조</option>'; }).join('') +
+            '<option value="운영진">운영진</option></select>' +
+            '<label class="oe-label">역할</label><input type="text" class="oe-input" id="oe-add-staff-role" placeholder="역할/임무">' +
+            '<label class="oe-label">구역</label><input type="text" class="oe-input" id="oe-add-staff-zone" placeholder="배치 구역">' +
+            '<label class="oe-label">연락처</label><input type="text" class="oe-input" id="oe-add-staff-phone" placeholder="010-xxxx-xxxx">' +
+            '<label class="oe-label">가점</label><input type="number" class="oe-input" id="oe-add-staff-bonus" value="0.5" step="0.1">' +
+            '<div class="oe-btn-group"><button class="oe-btn oe-btn-primary" onclick="oeAddStaff()">추가</button><button class="oe-btn oe-btn-outline" onclick="oeCloseModal()">취소</button></div>'
+        );
+    };
+
+    window.oeAddStaff = async function() {
+        var body = {
+            name: document.getElementById('oe-add-staff-name').value,
+            group: document.getElementById('oe-add-staff-group').value,
+            role: document.getElementById('oe-add-staff-role').value,
+            zone: document.getElementById('oe-add-staff-zone').value,
+            phone: document.getElementById('oe-add-staff-phone').value,
+            bonus_points: parseFloat(document.getElementById('oe-add-staff-bonus').value) || 0.5
+        };
+        if (!body.name) return oeToast('이름 입력', true);
+        try {
+            var res = await fetch('/api/official-events/' + oeCurrentEvent + '/staff/add', {
+                method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)
+            });
+            if (res.ok) {
+                var data = await res.json();
+                oeEventData.staff = oeEventData.staff || [];
+                oeEventData.staff.push(data.staff);
+                oeRenderStaff();
+                oeCloseModal();
+                oeToast('추가 완료');
+            }
+        } catch (e) { oeToast('실패', true); }
+    };
+
+    window.oeRemoveStaff = async function(staffId) {
+        if (!confirm('삭제하시겠습니까?')) return;
+        try {
+            await fetch('/api/official-events/' + oeCurrentEvent + '/staff/' + staffId, {method: 'DELETE'});
+            oeEventData.staff = (oeEventData.staff || []).filter(function(s) { return s.id !== staffId; });
+            oeRenderStaff();
+        } catch (e) { oeToast('실패', true); }
+    };
+
+    // ========== QR ==========
+    window.oeGenerateQR = async function(qrType) {
+        try {
+            var res = await fetch('/api/official-events/' + oeCurrentEvent + '/qr/generate?qr_type=' + qrType);
+            if (res.ok) {
+                var data = await res.json();
+                document.getElementById('oe-qr-code-text').textContent = data.code;
+                document.getElementById('oe-qr-display').style.display = 'block';
+                oeToast((qrType === 'check_in' ? '출근' : '퇴근') + ' QR 생성 완료');
+            }
+        } catch (e) { oeToast('QR 생성 실패', true); }
+    };
+
+    window.oeVerifyQR = async function(qrType) {
+        var code = document.getElementById('oe-qr-input').value.trim();
+        if (!code) return oeToast('코드 입력', true);
+        try {
+            var res = await fetch('/api/official-events/' + oeCurrentEvent + '/qr/verify', {
+                method: 'POST', headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({code: code, type: qrType})
+            });
+            var data = await res.json();
+            if (res.ok) {
+                oeToast(data.message || '인증 완료');
+                document.getElementById('oe-qr-input').value = '';
+                var evRes = await fetch('/api/official-events/' + oeCurrentEvent);
+                if (evRes.ok) { oeEventData = await evRes.json(); oeRenderStaff(); }
+            } else { oeToast(data.detail || '인증 실패', true); }
+        } catch (e) { oeToast('인증 실패', true); }
+    };
+
+    // ========== 물품 ==========
+    function oeRenderInventory() {
+        var list = document.getElementById('oe-inventory-list');
+        var empty = document.getElementById('oe-inventory-empty');
+        var inv = oeEventData.inventory || [];
+        if (inv.length === 0) { list.innerHTML = ''; empty.style.display = 'block'; return; }
+        empty.style.display = 'none';
+        list.innerHTML = inv.map(function(item) {
+            var badgeMap = {'보유':'oe-badge-green','불출':'oe-badge-orange','반납완료':'oe-badge-blue','분실':'oe-badge-red'};
+            var badge = badgeMap[item.status] || 'oe-badge-gray';
+            return '<div class="oe-list-item">' +
+                '<div class="oe-item-info">' +
+                    '<div class="oe-item-name">' + oeEsc(item.name) + ' <span class="oe-badge ' + badge + '">' + oeEsc(item.status) + '</span></div>' +
+                    '<div class="oe-item-desc">' + oeEsc(item.category||'기타') + ' / 수량: ' + item.total_qty + '개 (가용: ' + item.available_qty + '개)' +
+                        (item.location ? ' / 위치: ' + oeEsc(item.location) : '') + '</div>' +
+                    (item.notes ? '<div class="oe-item-desc">' + oeEsc(item.notes) + '</div>' : '') +
+                '</div>' +
+                (oeIsAdmin ? '<button class="oe-btn oe-btn-danger oe-btn-sm" onclick="oeRemoveInventory(\'' + item.id + '\')">삭제</button>' : '') +
+            '</div>';
+        }).join('');
+    }
+
+    window.oeShowAddInventory = function() {
+        oeShowModal('물품 추가',
+            '<label class="oe-label">물품명</label><input type="text" class="oe-input" id="oe-add-inv-name" placeholder="물품명">' +
+            '<label class="oe-label">분류</label><select class="oe-select" id="oe-add-inv-category">' +
+                '<option value="설비">설비</option><option value="게임도구">게임도구</option><option value="식재료">식재료</option>' +
+                '<option value="음향">음향</option><option value="데코">데코</option><option value="기타">기타</option></select>' +
+            '<label class="oe-label">수량</label><input type="number" class="oe-input" id="oe-add-inv-total" value="1">' +
+            '<label class="oe-label">가용 수량</label><input type="number" class="oe-input" id="oe-add-inv-avail" value="1">' +
+            '<label class="oe-label">보관 위치</label><input type="text" class="oe-input" id="oe-add-inv-location" placeholder="위치">' +
+            '<label class="oe-label">상태</label><select class="oe-select" id="oe-add-inv-status">' +
+                '<option value="보유">보유</option><option value="불출">불출</option><option value="반납완료">반납완료</option><option value="분실">분실</option></select>' +
+            '<label class="oe-label">비고</label><input type="text" class="oe-input" id="oe-add-inv-notes" placeholder="메모">' +
+            '<div class="oe-btn-group"><button class="oe-btn oe-btn-primary" onclick="oeAddInventoryItem()">추가</button><button class="oe-btn oe-btn-outline" onclick="oeCloseModal()">취소</button></div>'
+        );
+    };
+
+    window.oeAddInventoryItem = async function() {
+        var body = {
+            name: document.getElementById('oe-add-inv-name').value,
+            category: document.getElementById('oe-add-inv-category').value,
+            total_qty: parseInt(document.getElementById('oe-add-inv-total').value) || 0,
+            available_qty: parseInt(document.getElementById('oe-add-inv-avail').value) || 0,
+            location: document.getElementById('oe-add-inv-location').value,
+            status: document.getElementById('oe-add-inv-status').value,
+            notes: document.getElementById('oe-add-inv-notes').value
+        };
+        if (!body.name) return oeToast('물품명 입력', true);
+        try {
+            var res = await fetch('/api/official-events/' + oeCurrentEvent + '/inventory/add', {
+                method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)
+            });
+            if (res.ok) {
+                var data = await res.json();
+                oeEventData.inventory = oeEventData.inventory || [];
+                oeEventData.inventory.push(data.item);
+                oeRenderInventory();
+                oeCloseModal();
+                oeToast('추가 완료');
+            }
+        } catch (e) { oeToast('실패', true); }
+    };
+
+    window.oeRemoveInventory = async function(itemId) {
+        if (!confirm('삭제하시겠습니까?')) return;
+        try {
+            await fetch('/api/official-events/' + oeCurrentEvent + '/inventory/' + itemId, {method: 'DELETE'});
+            oeEventData.inventory = (oeEventData.inventory || []).filter(function(i) { return i.id !== itemId; });
+            oeRenderInventory();
+        } catch (e) { oeToast('실패', true); }
+    };
+
+    // ========== 구역 ==========
+    function oeRenderZones() {
+        var grid = document.getElementById('oe-zone-grid');
+        var empty = document.getElementById('oe-zone-empty');
+        var zones = oeEventData.zones || [];
+        if (zones.length === 0) { grid.innerHTML = ''; empty.style.display = 'block'; return; }
+        empty.style.display = 'none';
+        var staff = oeEventData.staff || [];
+        grid.innerHTML = zones.map(function(z, i) {
+            var zStaff = staff.filter(function(s) { return s.zone === z.name; });
+            return '<div class="oe-zone-card" onclick="oeShowZoneDetail(' + i + ')">' +
+                '<div class="oe-zone-name">' + oeEsc(z.name) + '</div>' +
+                '<div class="oe-zone-desc">' + oeEsc(z.description || '') + '</div>' +
+                '<div class="oe-zone-staff">스태프 ' + zStaff.length + '명</div>' +
+                (z.equipment ? '<div class="oe-zone-items">' + oeEsc(z.equipment) + '</div>' : '') +
+            '</div>';
+        }).join('');
+    }
+
+    window.oeShowAddZone = function() {
+        oeShowModal('구역 추가',
+            '<label class="oe-label">구역 이름</label><input type="text" class="oe-input" id="oe-add-zone-name" placeholder="예: A구역">' +
+            '<label class="oe-label">설명</label><textarea class="oe-textarea" id="oe-add-zone-desc" placeholder="구역 설명"></textarea>' +
+            '<label class="oe-label">장비/비품</label><input type="text" class="oe-input" id="oe-add-zone-equip" placeholder="예: 의자 50개">' +
+            '<div class="oe-btn-group"><button class="oe-btn oe-btn-primary" onclick="oeAddZone()">추가</button><button class="oe-btn oe-btn-outline" onclick="oeCloseModal()">취소</button></div>'
+        );
+    };
+
+    window.oeAddZone = async function() {
+        var name = document.getElementById('oe-add-zone-name').value;
+        if (!name) return oeToast('이름 입력', true);
+        var zones = oeEventData.zones || [];
+        zones.push({
+            id: Math.random().toString(36).substr(2, 8),
+            name: name,
+            description: document.getElementById('oe-add-zone-desc').value,
+            equipment: document.getElementById('oe-add-zone-equip').value
+        });
+        try {
+            await fetch('/api/official-events/' + oeCurrentEvent + '/zones', {
+                method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({zones: zones})
+            });
+            oeEventData.zones = zones;
+            oeRenderZones();
+            oeCloseModal();
+            oeToast('추가 완료');
+        } catch (e) { oeToast('실패', true); }
+    };
+
+    window.oeShowZoneDetail = function(idx) {
+        var zone = (oeEventData.zones || [])[idx];
+        if (!zone) return;
+        var staff = (oeEventData.staff || []).filter(function(s) { return s.zone === zone.name; });
+        var card = document.getElementById('oe-zone-detail-card');
+        card.style.display = 'block';
+        document.getElementById('oe-zone-detail-title').textContent = zone.name + ' 상세';
+        var html = '<div style="margin-bottom:10px;"><div class="oe-label">설명</div><div style="font-size:13px;">' + oeEsc(zone.description || '없음') + '</div></div>' +
+            '<div style="margin-bottom:10px;"><div class="oe-label">장비/비품</div><div style="font-size:13px;">' + oeEsc(zone.equipment || '없음') + '</div></div>' +
+            '<div><div class="oe-label">배치 스태프 (' + staff.length + '명)</div>';
+        if (staff.length > 0) {
+            html += staff.map(function(s) {
+                return '<div class="oe-list-item" style="padding:6px 10px;margin-bottom:4px;"><div class="oe-item-info"><div class="oe-item-name" style="font-size:12px;">' + oeEsc(s.name) + '</div><div class="oe-item-desc">' + oeEsc(s.role || '미지정') + '</div></div>' +
+                    (s.checked_in ? '<span class="oe-badge oe-badge-green">출근</span>' : '<span class="oe-badge oe-badge-red">미출근</span>') + '</div>';
+            }).join('');
+        } else { html += '<div style="font-size:12px;color:var(--text-muted);padding:8px;">없음</div>'; }
+        html += '</div>';
+        if (oeIsAdmin) html += '<div class="oe-btn-group"><button class="oe-btn oe-btn-danger oe-btn-sm" onclick="oeRemoveZone(' + idx + ')">구역 삭제</button></div>';
+        document.getElementById('oe-zone-detail-content').innerHTML = html;
+    };
+
+    window.oeRemoveZone = async function(idx) {
+        if (!confirm('삭제하시겠습니까?')) return;
+        var zones = oeEventData.zones || [];
+        zones.splice(idx, 1);
+        try {
+            await fetch('/api/official-events/' + oeCurrentEvent + '/zones', {
+                method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({zones: zones})
+            });
+            oeEventData.zones = zones;
+            oeRenderZones();
+            document.getElementById('oe-zone-detail-card').style.display = 'none';
+        } catch (e) { oeToast('실패', true); }
+    };
+
+    // ========== 예산 ==========
+    function oeRenderBudget() {
+        var list = document.getElementById('oe-budget-list');
+        var empty = document.getElementById('oe-budget-empty');
+        var budget = oeEventData.budget || [];
+        var total = budget.reduce(function(s, b) { return s + (parseFloat(b.amount) || 0); }, 0);
+        var approved = budget.filter(function(b) { return b.approved; }).reduce(function(s, b) { return s + (parseFloat(b.amount) || 0); }, 0);
+        document.getElementById('oe-budget-total').textContent = total.toLocaleString() + '원';
+        document.getElementById('oe-budget-approved').textContent = approved.toLocaleString() + '원';
+        document.getElementById('oe-budget-pending').textContent = (total - approved).toLocaleString() + '원';
+
+        if (budget.length === 0) { list.innerHTML = ''; empty.style.display = 'block'; return; }
+        empty.style.display = 'none';
+        list.innerHTML = budget.map(function(b) {
+            return '<div class="oe-list-item" style="flex-wrap:wrap;">' +
+                '<div class="oe-item-info">' +
+                    '<div class="oe-item-name">' + oeEsc(b.description) + ' <span class="oe-badge ' + (b.approved ? 'oe-badge-green' : 'oe-badge-orange') + '">' + (b.approved ? '승인' : '대기') + '</span></div>' +
+                    '<div class="oe-item-desc">' + oeEsc(b.category||'기타') + ' / ' + (parseFloat(b.amount)||0).toLocaleString() + '원 / ' + oeEsc(b.paid_by||'') + ' / ' + oeEsc(b.date||'') + '</div>' +
+                    (b.approved ? '<div class="oe-item-desc">승인: ' + oeEsc(b.approved_by||'') + ' (' + oeEsc(b.approved_at||'') + ')</div>' : '') +
+                    (b.notes ? '<div class="oe-item-desc">메모: ' + oeEsc(b.notes) + '</div>' : '') +
+                    (b.receipt_url ? '<a href="' + b.receipt_url + '" target="_blank" style="font-size:11px;color:var(--primary);">영수증 보기</a>' : '') +
+                '</div>' +
+                '<div style="display:flex;gap:4px;">' +
+                    (oeIsAdmin && !b.approved ? '<button class="oe-btn oe-btn-success oe-btn-sm" onclick="oeApproveBudget(\'' + b.id + '\')">승인</button>' : '') +
+                    (oeIsAdmin ? '<button class="oe-btn oe-btn-danger oe-btn-sm" onclick="oeRemoveBudget(\'' + b.id + '\')">삭제</button>' : '') +
+                '</div></div>';
+        }).join('');
+    }
+
+    window.oeShowAddBudget = function() {
+        oeShowModal('지출 등록',
+            '<label class="oe-label">항목</label><input type="text" class="oe-input" id="oe-add-bud-desc" placeholder="항목 설명">' +
+            '<label class="oe-label">금액 (원)</label><input type="number" class="oe-input" id="oe-add-bud-amount" placeholder="50000">' +
+            '<label class="oe-label">분류</label><select class="oe-select" id="oe-add-bud-category">' +
+                '<option value="인쇄/제작">인쇄/제작</option><option value="식비">식비</option><option value="장비대여">장비대여</option>' +
+                '<option value="교통비">교통비</option><option value="물품구매">물품구매</option><option value="기타">기타</option></select>' +
+            '<label class="oe-label">지출자</label><input type="text" class="oe-input" id="oe-add-bud-paid" value="' + (window.USER_NAME || '') + '">' +
+            '<label class="oe-label">날짜</label><input type="date" class="oe-input" id="oe-add-bud-date" value="' + new Date().toISOString().slice(0,10) + '">' +
+            '<label class="oe-label">메모</label><input type="text" class="oe-input" id="oe-add-bud-notes" placeholder="추가 설명">' +
+            '<label class="oe-label">영수증</label><input type="file" accept="image/*" class="oe-input" id="oe-add-bud-receipt" style="padding:6px;">' +
+            '<div class="oe-btn-group"><button class="oe-btn oe-btn-primary" onclick="oeAddBudgetItem()">등록</button><button class="oe-btn oe-btn-outline" onclick="oeCloseModal()">취소</button></div>'
+        );
+    };
+
+    window.oeAddBudgetItem = async function() {
+        var desc = document.getElementById('oe-add-bud-desc').value;
+        if (!desc) return oeToast('항목 입력', true);
+        var amount = document.getElementById('oe-add-bud-amount').value;
+        if (!amount) return oeToast('금액 입력', true);
+        var receiptUrl = '';
+        var fileInput = document.getElementById('oe-add-bud-receipt');
+        if (fileInput.files.length > 0) {
+            var formData = new FormData();
+            formData.append('file', fileInput.files[0]);
+            try {
+                var upRes = await fetch('/api/official-events/' + oeCurrentEvent + '/budget/upload-receipt', { method: 'POST', body: formData });
+                if (upRes.ok) { var upData = await upRes.json(); receiptUrl = upData.url; }
+            } catch (e) {}
+        }
+        var body = {
+            description: desc, amount: parseFloat(amount),
+            category: document.getElementById('oe-add-bud-category').value,
+            paid_by: document.getElementById('oe-add-bud-paid').value,
+            date: document.getElementById('oe-add-bud-date').value,
+            notes: document.getElementById('oe-add-bud-notes').value,
+            receipt_url: receiptUrl
+        };
+        try {
+            var res = await fetch('/api/official-events/' + oeCurrentEvent + '/budget/add', {
+                method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)
+            });
+            if (res.ok) {
+                var data = await res.json();
+                oeEventData.budget = oeEventData.budget || [];
+                oeEventData.budget.push(data.item);
+                oeRenderBudget();
+                oeCloseModal();
+                oeToast('등록 완료');
+            }
+        } catch (e) { oeToast('실패', true); }
+    };
+
+    window.oeApproveBudget = async function(itemId) {
+        try {
+            await fetch('/api/official-events/' + oeCurrentEvent + '/budget/' + itemId + '/approve', {method: 'POST'});
+            var budget = oeEventData.budget || [];
+            for (var i = 0; i < budget.length; i++) {
+                if (budget[i].id === itemId) {
+                    budget[i].approved = true;
+                    budget[i].approved_by = window.USER_NAME || '';
+                    budget[i].approved_at = new Date().toLocaleString('ko');
+                    break;
+                }
+            }
+            oeRenderBudget();
+            oeToast('승인 완료');
+        } catch (e) { oeToast('실패', true); }
+    };
+
+    window.oeRemoveBudget = async function(itemId) {
+        if (!confirm('삭제하시겠습니까?')) return;
+        try {
+            await fetch('/api/official-events/' + oeCurrentEvent + '/budget/' + itemId, {method: 'DELETE'});
+            oeEventData.budget = (oeEventData.budget || []).filter(function(b) { return b.id !== itemId; });
+            oeRenderBudget();
+        } catch (e) { oeToast('실패', true); }
+    };
+
+    // ========== 설문 ==========
+    function oeRenderSurveys() {
+        var list = document.getElementById('oe-survey-list');
+        var empty = document.getElementById('oe-survey-empty');
+        var surveys = oeEventData.surveys || [];
+        if (surveys.length === 0) { list.innerHTML = ''; empty.style.display = 'block'; return; }
+        empty.style.display = 'none';
+        list.innerHTML = surveys.map(function(s) {
+            var rc = (s.responses || []).length;
+            return '<div class="oe-card" style="margin-bottom:8px;">' +
+                '<div class="oe-card-title" style="margin-bottom:6px;">' + oeEsc(s.title) +
+                    ' <span class="oe-badge ' + (s.active ? 'oe-badge-green' : 'oe-badge-red') + '">' + (s.active ? '진행중' : '마감') + '</span>' +
+                    ' <span class="oe-badge oe-badge-blue">' + rc + '명</span></div>' +
+                '<div style="font-size:11px;color:var(--text-muted);margin-bottom:8px;">생성: ' + oeEsc(s.created_by||'') + ' (' + oeEsc(s.created_at||'') + ')</div>' +
+                '<div class="oe-btn-group">' +
+                    (s.active ? '<button class="oe-btn oe-btn-primary oe-btn-sm" onclick="oeShowSurveyRespond(\'' + s.id + '\')">응답하기</button>' : '') +
+                    '<button class="oe-btn oe-btn-outline oe-btn-sm" onclick="oeShowSurveyResults(\'' + s.id + '\')">결과보기</button>' +
+                    (oeIsAdmin ? '<button class="oe-btn oe-btn-sm" style="background:var(--text-muted);color:white;" onclick="oeToggleSurvey(\'' + s.id + '\')">' + (s.active ? '마감' : '재개') + '</button>' : '') +
+                '</div></div>';
+        }).join('');
+    }
+
+    window.oeShowCreateSurvey = function() {
+        window._oeQIdx = 1;
+        oeShowModal('설문 만들기',
+            '<label class="oe-label">설문 제목</label><input type="text" class="oe-input" id="oe-survey-title" placeholder="제목">' +
+            '<div id="oe-survey-questions-edit"><div class="oe-survey-q-edit" data-idx="0">' +
+                '<label class="oe-label">질문 1</label><input type="text" class="oe-input oe-sq-text" placeholder="질문 내용">' +
+                '<label class="oe-label">유형</label><select class="oe-select oe-sq-type" onchange="oeSurveyTypeChange(this)">' +
+                    '<option value="rating">별점 (1-5)</option><option value="choice">객관식</option><option value="text">주관식</option></select>' +
+                '<div class="oe-sq-options-area" style="display:none;"><label class="oe-label">보기 (줄바꿈 구분)</label><textarea class="oe-textarea oe-sq-options" placeholder="보기1&#10;보기2"></textarea></div>' +
+            '</div></div>' +
+            '<button class="oe-btn oe-btn-outline oe-btn-sm" style="margin-top:8px;" onclick="oeAddSurveyQuestion()">+ 질문 추가</button>' +
+            '<div class="oe-btn-group" style="margin-top:12px;"><button class="oe-btn oe-btn-primary" onclick="oeCreateSurvey()">생성</button><button class="oe-btn oe-btn-outline" onclick="oeCloseModal()">취소</button></div>'
+        );
+    };
+
+    window.oeSurveyTypeChange = function(sel) {
+        var area = sel.closest('.oe-survey-q-edit').querySelector('.oe-sq-options-area');
+        area.style.display = sel.value === 'choice' ? 'block' : 'none';
+    };
+
+    window.oeAddSurveyQuestion = function() {
+        var idx = window._oeQIdx || 1;
+        var container = document.getElementById('oe-survey-questions-edit');
+        var div = document.createElement('div');
+        div.className = 'oe-survey-q-edit';
+        div.dataset.idx = idx;
+        div.innerHTML = '<label class="oe-label">질문 ' + (idx+1) + '</label><input type="text" class="oe-input oe-sq-text" placeholder="질문 내용">' +
+            '<label class="oe-label">유형</label><select class="oe-select oe-sq-type" onchange="oeSurveyTypeChange(this)">' +
+                '<option value="rating">별점 (1-5)</option><option value="choice">객관식</option><option value="text">주관식</option></select>' +
+            '<div class="oe-sq-options-area" style="display:none;"><label class="oe-label">보기 (줄바꿈 구분)</label><textarea class="oe-textarea oe-sq-options" placeholder="보기1&#10;보기2"></textarea></div>';
+        container.appendChild(div);
+        window._oeQIdx = idx + 1;
+    };
+
+    window.oeCreateSurvey = async function() {
+        var title = document.getElementById('oe-survey-title').value;
+        if (!title) return oeToast('제목 입력', true);
+        var qEdits = document.querySelectorAll('.oe-survey-q-edit');
+        var questions = [];
+        qEdits.forEach(function(qe) {
+            var text = qe.querySelector('.oe-sq-text').value;
+            var type = qe.querySelector('.oe-sq-type').value;
+            var opts = (qe.querySelector('.oe-sq-options') || {}).value || '';
+            if (text) questions.push({text: text, type: type, options: type === 'choice' ? opts.split('\n').filter(function(o){return o.trim();}) : []});
+        });
+        if (questions.length === 0) return oeToast('질문 입력', true);
+        try {
+            var res = await fetch('/api/official-events/' + oeCurrentEvent + '/surveys/create', {
+                method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({title: title, questions: questions})
+            });
+            if (res.ok) {
+                var data = await res.json();
+                oeEventData.surveys = oeEventData.surveys || [];
+                oeEventData.surveys.push(data.survey);
+                oeRenderSurveys();
+                oeCloseModal();
+                oeToast('생성 완료');
+            }
+        } catch (e) { oeToast('실패', true); }
+    };
+
+    var oeSurveyAnswers = {};
+    window.oeShowSurveyRespond = function(surveyId) {
+        var survey = (oeEventData.surveys || []).find(function(s) { return s.id === surveyId; });
+        if (!survey) return;
+        oeSurveyAnswers = {};
+        var html = '<div class="oe-modal-title">' + oeEsc(survey.title) + '</div>';
+        survey.questions.forEach(function(q, qi) {
+            html += '<div class="oe-card" style="margin-bottom:8px;"><div class="oe-card-title" style="font-size:13px;">' + (qi+1) + '. ' + oeEsc(q.text) + '</div>';
+            if (q.type === 'rating') {
+                html += '<div style="display:flex;gap:6px;justify-content:center;" id="oe-rating-' + qi + '">';
+                for (var n = 1; n <= 5; n++) {
+                    html += '<button class="oe-btn oe-btn-outline oe-btn-sm oe-rating-btn" data-q="' + qi + '" data-val="' + n + '" onclick="oeSelectRating(' + qi + ',' + n + ')" style="width:36px;height:36px;font-size:14px;">' + n + '</button>';
+                }
+                html += '</div>';
+            } else if (q.type === 'choice') {
+                (q.options || []).forEach(function(opt, oi) {
+                    html += '<div class="oe-survey-option" onclick="oeSelectChoice(' + qi + ',' + oi + ')"><div class="oe-survey-radio" id="oe-choice-' + qi + '-' + oi + '"></div><span style="font-size:13px;">' + oeEsc(opt) + '</span></div>';
+                });
+            } else {
+                html += '<textarea class="oe-textarea" id="oe-text-' + qi + '" placeholder="답변 입력"></textarea>';
+            }
+            html += '</div>';
+        });
+        html += '<div class="oe-btn-group"><button class="oe-btn oe-btn-primary" onclick="oeSubmitSurvey(\'' + surveyId + '\')">제출</button><button class="oe-btn oe-btn-outline" onclick="oeCloseModal()">취소</button></div>';
+        oeShowModal(null, html);
+    };
+
+    window.oeSelectRating = function(qi, val) {
+        oeSurveyAnswers[qi] = val;
+        var btns = document.querySelectorAll('#oe-rating-' + qi + ' .oe-rating-btn');
+        btns.forEach(function(btn) { btn.className = 'oe-btn oe-btn-sm oe-rating-btn ' + (parseInt(btn.dataset.val) <= val ? 'oe-btn-primary' : 'oe-btn-outline'); });
+    };
+
+    window.oeSelectChoice = function(qi, oi) {
+        oeSurveyAnswers[qi] = oi;
+        document.querySelectorAll('[id^="oe-choice-' + qi + '-"]').forEach(function(el) { el.closest('.oe-survey-option').classList.remove('selected'); });
+        document.getElementById('oe-choice-' + qi + '-' + oi).closest('.oe-survey-option').classList.add('selected');
+    };
+
+    window.oeSubmitSurvey = async function(surveyId) {
+        var survey = (oeEventData.surveys || []).find(function(s) { return s.id === surveyId; });
+        if (!survey) return;
+        var answers = [];
+        survey.questions.forEach(function(q, qi) {
+            if (q.type === 'text') { var el = document.getElementById('oe-text-' + qi); answers.push(el ? el.value : ''); }
+            else { answers.push(oeSurveyAnswers[qi] !== undefined ? oeSurveyAnswers[qi] : null); }
+        });
+        try {
+            var res = await fetch('/api/official-events/' + oeCurrentEvent + '/surveys/' + surveyId + '/respond', {
+                method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({answers: answers})
+            });
+            if (res.ok) {
+                oeCloseModal(); oeToast('제출 완료');
+                var evRes = await fetch('/api/official-events/' + oeCurrentEvent);
+                if (evRes.ok) { oeEventData = await evRes.json(); oeRenderSurveys(); }
+            } else { var err = await res.json(); oeToast(err.detail || '실패', true); }
+        } catch (e) { oeToast('실패', true); }
+    };
+
+    window.oeShowSurveyResults = function(surveyId) {
+        var survey = (oeEventData.surveys || []).find(function(s) { return s.id === surveyId; });
+        if (!survey) return;
+        var html = '<div class="oe-modal-title">' + oeEsc(survey.title) + ' 결과 (' + (survey.responses || []).length + '명)</div>';
+        survey.questions.forEach(function(q, qi) {
+            html += '<div class="oe-card" style="margin-bottom:10px;"><div class="oe-card-title" style="font-size:13px;">' + (qi+1) + '. ' + oeEsc(q.text) + '</div>';
+            if (q.type === 'rating') {
+                var ratings = (survey.responses || []).map(function(r){return r.answers[qi];}).filter(function(v){return v!==null&&v!==undefined;});
+                var avg = ratings.length > 0 ? (ratings.reduce(function(a,b){return a+b;},0)/ratings.length).toFixed(1) : '-';
+                var dist = [0,0,0,0,0];
+                ratings.forEach(function(r) { if(r>=1&&r<=5) dist[r-1]++; });
+                html += '<div style="text-align:center;margin:8px 0;"><span style="font-size:28px;font-weight:800;color:var(--primary);">' + avg + '</span><span style="font-size:13px;color:var(--text-muted);">/5.0</span></div>';
+                var mx = Math.max.apply(null, dist.concat([1]));
+                for (var i = 4; i >= 0; i--) {
+                    html += '<div class="oe-chart-bar"><div class="oe-chart-label">' + (i+1) + '점</div><div class="oe-chart-track"><div class="oe-chart-fill" style="width:' + (dist[i]/mx*100) + '%;">' + dist[i] + '</div></div></div>';
+                }
+            } else if (q.type === 'choice') {
+                var choices = (survey.responses||[]).map(function(r){return r.answers[qi];}).filter(function(v){return v!==null&&v!==undefined;});
+                var d = {};
+                choices.forEach(function(c) { var l = (q.options||[])[c]||'?'; d[l] = (d[l]||0)+1; });
+                var mx2 = Math.max.apply(null, Object.values(d).concat([1]));
+                for (var label in d) { html += '<div class="oe-chart-bar"><div class="oe-chart-label">' + oeEsc(label) + '</div><div class="oe-chart-track"><div class="oe-chart-fill" style="width:' + (d[label]/mx2*100) + '%;">' + d[label] + '</div></div></div>'; }
+            } else {
+                var texts = (survey.responses||[]).map(function(r){return r.answers[qi];}).filter(function(v){return v;});
+                html += texts.map(function(t){return '<div style="font-size:12px;padding:4px 8px;margin-bottom:3px;background:var(--bg-card);border-radius:6px;">"' + oeEsc(t) + '"</div>';}).join('');
+                if (!texts.length) html += '<div style="font-size:12px;color:var(--text-muted);">응답 없음</div>';
+            }
+            html += '</div>';
+        });
+        html += '<button class="oe-btn oe-btn-outline" onclick="oeCloseModal()" style="width:100%;margin-top:8px;">닫기</button>';
+        oeShowModal(null, html);
+    };
+
+    window.oeToggleSurvey = async function(surveyId) {
+        try {
+            await fetch('/api/official-events/' + oeCurrentEvent + '/surveys/' + surveyId + '/toggle', {method: 'POST'});
+            var surveys = oeEventData.surveys || [];
+            for (var i = 0; i < surveys.length; i++) {
+                if (surveys[i].id === surveyId) { surveys[i].active = !surveys[i].active; break; }
+            }
+            oeRenderSurveys();
+        } catch (e) { oeToast('실패', true); }
+    };
+
+    // ========== 갤러리 ==========
+    function oeRenderGallery() {
+        var grid = document.getElementById('oe-gallery-grid');
+        var empty = document.getElementById('oe-gallery-empty');
+        var photos = oeEventData.gallery || [];
+        if (photos.length === 0) { grid.innerHTML = ''; empty.style.display = 'block'; return; }
+        empty.style.display = 'none';
+        grid.innerHTML = photos.map(function(p) {
+            return '<div class="oe-gallery-item" onclick="oeShowPhoto(\'' + p.url + '\',\'' + oeEsc(p.uploaded_by||'') + '\',\'' + oeEsc(p.uploaded_at||'') + '\')">' +
+                '<img src="' + p.url + '" alt="" loading="lazy"><div class="oe-gallery-overlay">' + oeEsc(p.uploaded_by||'') + '</div></div>';
+        }).join('');
+    }
+
+    window.oeUploadGallery = async function(files) {
+        for (var i = 0; i < files.length; i++) {
+            var formData = new FormData();
+            formData.append('file', files[i]);
+            try {
+                var res = await fetch('/api/official-events/' + oeCurrentEvent + '/gallery/upload', { method: 'POST', body: formData });
+                if (res.ok) { var data = await res.json(); oeEventData.gallery = oeEventData.gallery || []; oeEventData.gallery.push(data.photo); }
+            } catch (e) {}
+        }
+        oeRenderGallery();
+        oeToast(files.length + '장 업로드 완료');
+    };
+
+    window.oeShowPhoto = function(url, by, at) {
+        oeShowModal(null, '<img src="' + url + '" style="width:100%;border-radius:8px;margin-bottom:8px;">' +
+            '<div style="font-size:12px;color:var(--text-muted);">' + by + ' / ' + at + '</div>' +
+            '<button class="oe-btn oe-btn-outline" onclick="oeCloseModal()" style="width:100%;margin-top:8px;">닫기</button>');
+    };
+
+    // ========== 모달 ==========
+    function oeShowModal(title, html) {
+        var overlay = document.getElementById('oe-modal-overlay');
+        var modal = document.getElementById('oe-modal-content');
+        modal.innerHTML = (title ? '<div class="oe-modal-title">' + title + '</div>' : '') + html;
+        overlay.classList.add('active');
+    }
+    window.oeCloseModal = function() { document.getElementById('oe-modal-overlay').classList.remove('active'); };
+
+    // ========== 유틸 ==========
+    function oeEsc(str) {
+        if (!str) return '';
+        var div = document.createElement('div');
+        div.textContent = str;
+        return div.innerHTML;
+    }
+
+    function oeToast(msg, isError) {
+        if (typeof showToast === 'function') { showToast(msg, isError ? 'error' : 'success'); return; }
+        var t = document.createElement('div');
+        t.style.cssText = 'position:fixed;bottom:80px;left:50%;transform:translateX(-50%);padding:10px 20px;border-radius:8px;font-size:13px;font-weight:600;z-index:99999;color:white;background:' + (isError ? '#e74c3c' : '#27ae60') + ';';
+        t.textContent = msg;
+        document.body.appendChild(t);
+        setTimeout(function() { t.remove(); }, 2000);
+    }
+
+})();
+</script>

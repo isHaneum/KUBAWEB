@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>KUBA - 오프라인</title>
+    <style>
+        @import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css');
+        
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        
+        body {
+            font-family: 'Pretendard Variable', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: #F8F6F7;
+            color: #1A1A1A;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+        }
+        
+        .offline-container {
+            text-align: center;
+            max-width: 360px;
+        }
+        
+        .offline-icon {
+            font-size: 80px;
+            margin-bottom: 24px;
+            animation: float 3s ease-in-out infinite;
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+        
+        .offline-title {
+            font-size: 22px;
+            font-weight: 700;
+            color: #8B2635;
+            margin-bottom: 12px;
+        }
+        
+        .offline-desc {
+            font-size: 15px;
+            color: #7A7A7A;
+            line-height: 1.6;
+            margin-bottom: 32px;
+        }
+        
+        .retry-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 14px 32px;
+            background: #8B2635;
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-family: inherit;
+        }
+        
+        .retry-btn:hover {
+            background: #A02D3C;
+            transform: scale(1.02);
+        }
+        
+        .retry-btn:active {
+            transform: scale(0.98);
+        }
+        
+        .status-indicator {
+            margin-top: 24px;
+            padding: 10px 16px;
+            background: rgba(139, 38, 53, 0.08);
+            border-radius: 8px;
+            font-size: 13px;
+            color: #7A7A7A;
+        }
+        
+        .status-dot {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #DC3545;
+            margin-right: 6px;
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.4; }
+        }
+        
+        /* 다크모드 지원 */
+        @media (prefers-color-scheme: dark) {
+            body {
+                background: #1A1A1A;
+                color: #F5F5F5;
+            }
+            .offline-desc {
+                color: #9A9A9A;
+            }
+            .status-indicator {
+                background: rgba(139, 38, 53, 0.2);
+                color: #9A9A9A;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="offline-container">
+        <div class="offline-icon">📡</div>
+        <h1 class="offline-title">오프라인 상태입니다</h1>
+        <p class="offline-desc">
+            인터넷 연결이 끊어졌어요.<br>
+            Wi-Fi 또는 모바일 데이터를<br>
+            확인한 뒤 다시 시도해주세요.
+        </p>
+        <button class="retry-btn" onclick="location.reload()">
+            🔄 다시 시도
+        </button>
+        <div class="status-indicator">
+            <span class="status-dot"></span>
+            연결 대기 중...
+        </div>
+    </div>
+    
+    <script>
+        // 자동 재연결 감지
+        window.addEventListener('online', () => {
+            location.reload();
+        });
+    </script>
+</body>
+</html>

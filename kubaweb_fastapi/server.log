@@ -1,0 +1,959 @@
+INFO:     Will watch for changes in these directories: ['/home/gksdm/kubaweb_fastapi']
+INFO:     Uvicorn running on http://0.0.0.0:8502 (Press CTRL+C to quit)
+INFO:     Started reloader process [1608106] using WatchFiles
+INFO:     Started server process [1608117]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     2a06:98c0:3600::103:0 - "GET /wordpress/wp-admin/setup-config.php HTTP/1.1" 404 Not Found
+INFO:     2a06:98c0:3600::103:0 - "GET /wordpress/wp-admin/setup-config.php HTTP/1.1" 404 Not Found
+INFO:     2a06:98c0:3600::103:0 - "GET /wp-admin/setup-config.php HTTP/1.1" 404 Not Found
+INFO:     2a06:98c0:3600::103:0 - "GET /wp-admin/setup-config.php HTTP/1.1" 404 Not Found
+INFO:     2400:8d60:2::1:38d1:d83b:0 - "POST / HTTP/1.1" 405 Method Not Allowed
+INFO:     2400:8d60:2::1:38d1:d83b:0 - "POST /index.php HTTP/1.1" 404 Not Found
+INFO:     2400:8d60:2::1:38d1:d83b:0 - "POST /admin HTTP/1.1" 404 Not Found
+INFO:     2400:8d60:2::1:38d1:d83b:0 - "POST /api HTTP/1.1" 404 Not Found
+INFO:     34.174.163.33:0 - "GET / HTTP/1.1" 303 See Other
+INFO:     34.174.163.33:0 - "GET /login HTTP/1.1" 200 OK
+INFO:     34.174.163.33:0 - "GET /robots.txt HTTP/1.1" 404 Not Found
+INFO:     34.174.163.33:0 - "GET / HTTP/1.1" 303 See Other
+INFO:     34.174.163.33:0 - "GET /login HTTP/1.1" 200 OK
+INFO:     34.174.163.33:0 - "HEAD / HTTP/1.1" 405 Method Not Allowed
+INFO:     147.182.150.141:0 - "GET / HTTP/1.1" 303 See Other
+INFO:     147.182.150.141:0 - "GET /login HTTP/1.1" 200 OK
+INFO:     147.182.150.141:0 - "GET /favicon.ico HTTP/1.1" 404 Not Found
+INFO:     147.182.150.141:0 - "GET / HTTP/1.1" 303 See Other
+INFO:     147.182.150.141:0 - "GET /login HTTP/1.1" 200 OK
+INFO:     147.182.150.141:0 - "GET /favicon.ico HTTP/1.1" 404 Not Found
+INFO:     2a06:98c0:3600::103:0 - "GET /wordpress/wp-admin/setup-config.php HTTP/1.1" 404 Not Found
+INFO:     2a06:98c0:3600::103:0 - "GET /wordpress/wp-admin/setup-config.php HTTP/1.1" 404 Not Found
+INFO:     2a06:98c0:3600::103:0 - "GET /wp-admin/setup-config.php HTTP/1.1" 404 Not Found
+INFO:     2a06:98c0:3600::103:0 - "GET /wp-admin/setup-config.php HTTP/1.1" 404 Not Found
+INFO:     2a06:98c0:3600::103:0 - "GET /wordpress/wp-admin/setup-config.php HTTP/1.1" 404 Not Found
+INFO:     101.33.35.156:0 - "POST / HTTP/1.1" 405 Method Not Allowed
+INFO:     101.33.35.156:0 - "POST /index.php HTTP/1.1" 404 Not Found
+INFO:     101.33.35.156:0 - "POST /admin HTTP/1.1" 404 Not Found
+INFO:     101.33.35.156:0 - "POST /api HTTP/1.1" 404 Not Found
+INFO:     43.157.46.118:0 - "GET / HTTP/1.1" 303 See Other
+INFO:     43.157.46.118:0 - "GET /login HTTP/1.1" 200 OK
+INFO:     89.104.111.165:0 - "GET / HTTP/1.1" 303 See Other
+INFO:     89.104.111.165:0 - "GET / HTTP/1.1" 303 See Other
+INFO:     176.53.218.201:0 - "GET / HTTP/1.1" 303 See Other
+INFO:     2a06:98c0:3600::103:0 - "GET /wordpress/wp-admin/setup-config.php HTTP/1.1" 404 Not Found
+INFO:     2a06:98c0:3600::103:0 - "GET /wp-admin/setup-config.php HTTP/1.1" 404 Not Found
+INFO:     2a09:bac1:b60:10::1c5:12c:0 - "GET /wp-login.php HTTP/1.1" 404 Not Found
+INFO:     2a06:98c0:3600::103:0 - "GET /wordpress/wp-admin/setup-config.php HTTP/1.1" 404 Not Found
+INFO:     2a06:98c0:3600::103:0 - "GET /wp-admin/setup-config.php HTTP/1.1" 404 Not Found
+INFO:     2001:df5:8300:8001::11:0 - "POST / HTTP/1.1" 405 Method Not Allowed
+INFO:     2001:df5:8300:8001::11:0 - "POST /index.php HTTP/1.1" 404 Not Found
+INFO:     2001:df5:8300:8001::11:0 - "POST /admin HTTP/1.1" 404 Not Found
+INFO:     2001:df5:8300:8001::11:0 - "POST /api HTTP/1.1" 404 Not Found
+INFO:     103.49.63.117:0 - "POST / HTTP/1.1" 405 Method Not Allowed
+INFO:     103.49.63.117:0 - "POST /index.php HTTP/1.1" 404 Not Found
+INFO:     103.49.63.117:0 - "POST /admin HTTP/1.1" 404 Not Found
+INFO:     103.49.63.117:0 - "POST /api HTTP/1.1" 404 Not Found
+INFO:     2402:1f00:8000:800::3c88:0 - "POST / HTTP/1.1" 405 Method Not Allowed
+INFO:     2402:1f00:8000:800::3c88:0 - "POST /index.php HTTP/1.1" 404 Not Found
+INFO:     2402:1f00:8000:800::3c88:0 - "POST /admin HTTP/1.1" 404 Not Found
+INFO:     2402:1f00:8000:800::3c88:0 - "POST /api HTTP/1.1" 404 Not Found
+INFO:     2a06:98c0:3600::103:0 - "GET /wordpress/wp-admin/setup-config.php HTTP/1.1" 404 Not Found
+INFO:     2a06:98c0:3600::103:0 - "GET /wp-admin/setup-config.php HTTP/1.1" 404 Not Found
+INFO:     2a09:bac1:b00:518::3c5:4:0 - "GET /wp-login.php HTTP/1.1" 404 Not Found
+INFO:     2a06:98c0:3600::103:0 - "GET /wp-admin/setup-config.php HTTP/1.1" 404 Not Found
+INFO:     2a06:98c0:3600::103:0 - "GET /wordpress/wp-admin/setup-config.php HTTP/1.1" 404 Not Found
+INFO:     3.8.226.156:0 - "POST / HTTP/1.1" 405 Method Not Allowed
+INFO:     3.8.226.156:0 - "POST /index.php HTTP/1.1" 404 Not Found
+INFO:     3.8.226.156:0 - "POST /admin HTTP/1.1" 404 Not Found
+INFO:     3.8.226.156:0 - "POST /api HTTP/1.1" 404 Not Found
+INFO:     2a06:98c0:3600::103:0 - "GET /wp-admin/setup-config.php HTTP/1.1" 404 Not Found
+INFO:     2a06:98c0:3600::103:0 - "GET /wp-admin/setup-config.php HTTP/1.1" 404 Not Found
+INFO:     2a06:98c0:3600::103:0 - "GET /wordpress/wp-admin/setup-config.php HTTP/1.1" 404 Not Found
+INFO:     2a06:98c0:3600::103:0 - "GET /wordpress/wp-admin/setup-config.php HTTP/1.1" 404 Not Found
+INFO:     103.215.83.223:0 - "POST / HTTP/1.1" 405 Method Not Allowed
+INFO:     103.215.83.223:0 - "POST /index.php HTTP/1.1" 404 Not Found
+INFO:     103.215.83.223:0 - "POST /admin HTTP/1.1" 404 Not Found
+INFO:     103.215.83.223:0 - "POST /api HTTP/1.1" 404 Not Found
+INFO:     2a06:98c0:3600::103:0 - "GET /wordpress/wp-admin/setup-config.php HTTP/1.1" 404 Not Found
+INFO:     2a06:98c0:3600::103:0 - "GET /wp-admin/setup-config.php HTTP/1.1" 404 Not Found
+INFO:     2a06:98c0:3600::103:0 - "GET /wordpress/wp-admin/setup-config.php HTTP/1.1" 404 Not Found
+INFO:     2a06:98c0:3600::103:0 - "GET /wp-admin/setup-config.php HTTP/1.1" 404 Not Found
+INFO:     2a06:98c0:3600::103:0 - "GET /wp-admin/setup-config.php HTTP/1.1" 404 Not Found
+INFO:     2a06:98c0:3600::103:0 - "GET /wp-admin/setup-config.php HTTP/1.1" 404 Not Found
+INFO:     2a06:98c0:3600::103:0 - "GET /wordpress/wp-admin/setup-config.php HTTP/1.1" 404 Not Found
+INFO:     2a06:98c0:3600::103:0 - "GET /wordpress/wp-admin/setup-config.php HTTP/1.1" 404 Not Found
+INFO:     2a06:98c0:3600::103:0 - "GET /wordpress/wp-admin/setup-config.php HTTP/1.1" 404 Not Found
+INFO:     2a06:98c0:3600::103:0 - "GET /wp-admin/setup-config.php HTTP/1.1" 404 Not Found
+INFO:     2a06:98c0:3600::103:0 - "GET /wordpress/wp-admin/setup-config.php HTTP/1.1" 404 Not Found
+INFO:     2a06:98c0:3600::103:0 - "GET /wp-admin/setup-config.php HTTP/1.1" 404 Not Found
+INFO:     2a06:98c0:3600::103:0 - "GET /wp-admin/setup-config.php HTTP/1.1" 404 Not Found
+INFO:     2a06:98c0:3600::103:0 - "GET /wordpress/wp-admin/setup-config.php HTTP/1.1" 404 Not Found
+INFO:     2a06:98c0:3600::103:0 - "GET /wp-admin/setup-config.php HTTP/1.1" 404 Not Found
+INFO:     2a06:98c0:3600::103:0 - "GET /wordpress/wp-admin/setup-config.php HTTP/1.1" 404 Not Found
+INFO:     2a06:98c0:3600::103:0 - "GET /wp-admin/setup-config.php HTTP/1.1" 404 Not Found
+INFO:     2a06:98c0:3600::103:0 - "GET /wordpress/wp-admin/setup-config.php HTTP/1.1" 404 Not Found
+INFO:     2a06:98c0:3600::103:0 - "GET /wp-admin/setup-config.php HTTP/1.1" 404 Not Found
+INFO:     2a06:98c0:3600::103:0 - "GET /wordpress/wp-admin/setup-config.php HTTP/1.1" 404 Not Found
+INFO:     2404:8c80:85:1112::95:0 - "POST / HTTP/1.1" 405 Method Not Allowed
+INFO:     2404:8c80:85:1112::95:0 - "POST /index.php HTTP/1.1" 404 Not Found
+INFO:     2404:8c80:85:1112::95:0 - "POST /admin HTTP/1.1" 404 Not Found
+INFO:     2404:8c80:85:1112::95:0 - "POST /api HTTP/1.1" 404 Not Found
+INFO:     154.219.116.181:0 - "POST / HTTP/1.1" 405 Method Not Allowed
+INFO:     154.219.116.181:0 - "POST /index.php HTTP/1.1" 404 Not Found
+INFO:     154.219.116.181:0 - "POST /admin HTTP/1.1" 404 Not Found
+INFO:     154.219.116.181:0 - "POST /api HTTP/1.1" 404 Not Found
+INFO:     2a06:98c0:3600::103:0 - "GET /wordpress/wp-admin/setup-config.php HTTP/1.1" 404 Not Found
+INFO:     2001:df1:7880:100::bc5:0 - "POST / HTTP/1.1" 405 Method Not Allowed
+INFO:     2001:df1:7880:100::bc5:0 - "POST /index.php HTTP/1.1" 404 Not Found
+INFO:     2001:df1:7880:100::bc5:0 - "POST /admin HTTP/1.1" 404 Not Found
+INFO:     2001:df1:7880:100::bc5:0 - "POST /api HTTP/1.1" 404 Not Found
+INFO:     2a06:98c0:3600::103:0 - "GET /wordpress/wp-admin/setup-config.php HTTP/1.1" 404 Not Found
+INFO:     2a06:98c0:3600::103:0 - "GET /wp-admin/setup-config.php HTTP/1.1" 404 Not Found
+INFO:     2a06:98c0:3600::103:0 - "GET /wp-admin/setup-config.php HTTP/1.1" 404 Not Found
+INFO:     103.146.158.109:0 - "POST / HTTP/1.1" 405 Method Not Allowed
+INFO:     103.146.158.109:0 - "POST /index.php HTTP/1.1" 404 Not Found
+INFO:     103.146.158.109:0 - "POST /admin HTTP/1.1" 404 Not Found
+INFO:     103.146.158.109:0 - "POST /api HTTP/1.1" 404 Not Found
+INFO:     2a06:98c0:3600::103:0 - "GET /wordpress/wp-admin/setup-config.php HTTP/1.1" 404 Not Found
+INFO:     2a06:98c0:3600::103:0 - "GET /wordpress/wp-admin/setup-config.php HTTP/1.1" 404 Not Found
+INFO:     2a06:98c0:3600::103:0 - "GET /wp-admin/setup-config.php HTTP/1.1" 404 Not Found
+INFO:     2a06:98c0:3600::103:0 - "GET /wp-admin/setup-config.php HTTP/1.1" 404 Not Found
+INFO:     43.153.85.46:0 - "GET / HTTP/1.1" 303 See Other
+INFO:     43.153.85.46:0 - "GET /login HTTP/1.1" 200 OK
+INFO:     103.100.208.252:0 - "POST / HTTP/1.1" 405 Method Not Allowed
+INFO:     103.100.208.252:0 - "POST /index.php HTTP/1.1" 404 Not Found
+INFO:     103.100.208.252:0 - "POST /admin HTTP/1.1" 404 Not Found
+INFO:     103.100.208.252:0 - "POST /api HTTP/1.1" 404 Not Found
+INFO:     223.119.20.215:0 - "GET / HTTP/1.1" 303 See Other
+INFO:     223.119.20.215:0 - "GET /favicon.ico HTTP/1.1" 404 Not Found
+INFO:     223.119.20.215:0 - "GET /login HTTP/1.1" 200 OK
+INFO:     223.119.20.215:0 - "GET /static/js/api.js?v=20260128a HTTP/1.1" 304 Not Modified
+INFO:     223.119.20.215:0 - "GET /static/js/app.js?v=20260128a HTTP/1.1" 304 Not Modified
+INFO:     223.119.20.215:0 - "GET /static/js/calendar.js?v=20260128a HTTP/1.1" 200 OK
+INFO:     223.119.20.215:0 - "GET /static/css/main.css?v=20260128c HTTP/1.1" 200 OK
+INFO:     223.119.20.215:0 - "POST /auth/login HTTP/1.1" 303 See Other
+INFO:     223.119.20.215:0 - "GET /login?error=password&name=%EC%9C%A0%ED%95%9C%EC%9D%8C&group=%EC%9A%B4%EC%98%81%EC%A7%84 HTTP/1.1" 200 OK
+INFO:     223.119.20.215:0 - "POST /auth/login HTTP/1.1" 303 See Other
+INFO:     223.119.20.215:0 - "GET / HTTP/1.1" 200 OK
+INFO:     223.119.20.215:0 - "GET /api/notices/ HTTP/1.1" 200 OK
+INFO:     223.119.20.215:0 - "GET /api/calendar/2026/1 HTTP/1.1" 200 OK
+INFO:     223.119.20.215:0 - "GET /api/draft/data HTTP/1.1" 404 Not Found
+INFO:     223.119.20.215:0 - "GET /api/langex/meetings?limit=20&status=open HTTP/1.1" 200 OK
+INFO:     223.119.20.215:0 - "GET /api/activities/ HTTP/1.1" 200 OK
+INFO:     223.119.20.215:0 - "GET /api/calendar/stats/2026/1 HTTP/1.1" 200 OK
+INFO:     223.119.20.215:0 - "GET /api/score/my HTTP/1.1" 200 OK
+INFO:     223.119.20.215:0 - "GET /api/admin/group-members HTTP/1.1" 200 OK
+INFO:     223.119.20.215:0 - "GET /api/activities/records/2026/1 HTTP/1.1" 500 Internal Server Error
+ERROR:    Exception in ASGI application
+Traceback (most recent call last):
+  File "/home/gksdm/kubaweb_fastapi/venv/lib/python3.12/site-packages/uvicorn/protocols/http/httptools_impl.py", line 416, in run_asgi
+    result = await app(  # type: ignore[func-returns-value]
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/gksdm/kubaweb_fastapi/venv/lib/python3.12/site-packages/uvicorn/middleware/proxy_headers.py", line 60, in __call__
+    return await self.app(scope, receive, send)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/gksdm/kubaweb_fastapi/venv/lib/python3.12/site-packages/fastapi/applications.py", line 1135, in __call__
+    await super().__call__(scope, receive, send)
+  File "/home/gksdm/kubaweb_fastapi/venv/lib/python3.12/site-packages/starlette/applications.py", line 107, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "/home/gksdm/kubaweb_fastapi/venv/lib/python3.12/site-packages/starlette/middleware/errors.py", line 186, in __call__
+    raise exc
+  File "/home/gksdm/kubaweb_fastapi/venv/lib/python3.12/site-packages/starlette/middleware/errors.py", line 164, in __call__
+    await self.app(scope, receive, _send)
+  File "/home/gksdm/kubaweb_fastapi/venv/lib/python3.12/site-packages/starlette/middleware/exceptions.py", line 63, in __call__
+    await wrap_app_handling_exceptions(self.app, conn)(scope, receive, send)
+  File "/home/gksdm/kubaweb_fastapi/venv/lib/python3.12/site-packages/starlette/_exception_handler.py", line 53, in wrapped_app
+    raise exc
+  File "/home/gksdm/kubaweb_fastapi/venv/lib/python3.12/site-packages/starlette/_exception_handler.py", line 42, in wrapped_app
+    await app(scope, receive, sender)
+  File "/home/gksdm/kubaweb_fastapi/venv/lib/python3.12/site-packages/fastapi/middleware/asyncexitstack.py", line 18, in __call__
+    await self.app(scope, receive, send)
+  File "/home/gksdm/kubaweb_fastapi/venv/lib/python3.12/site-packages/starlette/routing.py", line 716, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "/home/gksdm/kubaweb_fastapi/venv/lib/python3.12/site-packages/starlette/routing.py", line 736, in app
+    await route.handle(scope, receive, send)
+  File "/home/gksdm/kubaweb_fastapi/venv/lib/python3.12/site-packages/starlette/routing.py", line 290, in handle
+    await self.app(scope, receive, send)
+  File "/home/gksdm/kubaweb_fastapi/venv/lib/python3.12/site-packages/fastapi/routing.py", line 115, in app
+    await wrap_app_handling_exceptions(app, request)(scope, receive, send)
+  File "/home/gksdm/kubaweb_fastapi/venv/lib/python3.12/site-packages/starlette/_exception_handler.py", line 53, in wrapped_app
+    raise exc
+  File "/home/gksdm/kubaweb_fastapi/venv/lib/python3.12/site-packages/starlette/_exception_handler.py", line 42, in wrapped_app
+    await app(scope, receive, sender)
+  File "/home/gksdm/kubaweb_fastapi/venv/lib/python3.12/site-packages/fastapi/routing.py", line 101, in app
+    response = await f(request)
+               ^^^^^^^^^^^^^^^^
+  File "/home/gksdm/kubaweb_fastapi/venv/lib/python3.12/site-packages/fastapi/routing.py", line 389, in app
+    response = actual_response_class(content, **response_args)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/gksdm/kubaweb_fastapi/venv/lib/python3.12/site-packages/starlette/responses.py", line 189, in __init__
+    super().__init__(content, status_code, headers, media_type, background)
+  File "/home/gksdm/kubaweb_fastapi/venv/lib/python3.12/site-packages/starlette/responses.py", line 46, in __init__
+    self.body = self.render(content)
+                ^^^^^^^^^^^^^^^^^^^^
+  File "/home/gksdm/kubaweb_fastapi/venv/lib/python3.12/site-packages/starlette/responses.py", line 192, in render
+    return json.dumps(
+           ^^^^^^^^^^^
+  File "/usr/lib/python3.12/json/__init__.py", line 238, in dumps
+    **kw).encode(obj)
+          ^^^^^^^^^^^
+  File "/usr/lib/python3.12/json/encoder.py", line 200, in encode
+    chunks = self.iterencode(o, _one_shot=True)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/json/encoder.py", line 258, in iterencode
+    return _iterencode(o, 0)
+           ^^^^^^^^^^^^^^^^^
+ValueError: Out of range float values are not JSON compliant: nan
+INFO:     2a06:98c0:3600::103:0 - "GET /wordpress/wp-admin/setup-config.php HTTP/1.1" 404 Not Found
+INFO:     2a06:98c0:3600::103:0 - "GET /wp-admin/setup-config.php HTTP/1.1" 404 Not Found
+INFO:     2a06:98c0:3600::103:0 - "GET /wp-admin/setup-config.php HTTP/1.1" 404 Not Found
+INFO:     223.119.20.215:0 - "GET /api/calendar/2026/2 HTTP/1.1" 200 OK
+INFO:     223.119.20.215:0 - "GET /api/calendar/stats/2026/2 HTTP/1.1" 200 OK
+INFO:     2a06:98c0:3600::103:0 - "GET /wordpress/wp-admin/setup-config.php HTTP/1.1" 404 Not Found
+INFO:     223.119.20.215:0 - "GET /api/calendar/stats/2026/3 HTTP/1.1" 200 OK
+INFO:     223.119.20.215:0 - "GET /api/calendar/2026/3 HTTP/1.1" 200 OK
+INFO:     223.119.20.215:0 - "GET /api/calendar/stats/2026/2 HTTP/1.1" 200 OK
+INFO:     223.119.20.215:0 - "GET /api/calendar/2026/2 HTTP/1.1" 200 OK
+INFO:     223.119.20.215:0 - "GET /api/calendar/2026/3 HTTP/1.1" 200 OK
+INFO:     223.119.20.215:0 - "GET /api/calendar/stats/2026/3 HTTP/1.1" 200 OK
+INFO:     223.119.20.215:0 - "GET /api/calendar/day/2026-03-06 HTTP/1.1" 422 Unprocessable Entity
+INFO:     223.119.20.215:0 - "GET /api/calendar/day/2026-03-03 HTTP/1.1" 422 Unprocessable Entity
+INFO:     223.119.20.215:0 - "GET /api/calendar/day/2026-03-03 HTTP/1.1" 422 Unprocessable Entity
+INFO:     223.119.20.215:0 - "GET /api/calendar/day/2026-03-09 HTTP/1.1" 422 Unprocessable Entity
+INFO:     223.119.20.215:0 - "GET /api/calendar/day/2026-03-07 HTTP/1.1" 422 Unprocessable Entity
+INFO:     223.119.20.215:0 - "GET /api/calendar/stats/2026/2 HTTP/1.1" 200 OK
+INFO:     223.119.20.215:0 - "GET /api/calendar/2026/2 HTTP/1.1" 200 OK
+INFO:     223.119.20.215:0 - "GET /api/calendar/2026/1 HTTP/1.1" 200 OK
+INFO:     223.119.20.215:0 - "GET /api/calendar/stats/2026/1 HTTP/1.1" 200 OK
+INFO:     223.119.20.215:0 - "GET /api/calendar/2025/12 HTTP/1.1" 200 OK
+INFO:     223.119.20.215:0 - "GET /api/calendar/stats/2025/12 HTTP/1.1" 200 OK
+INFO:     223.119.20.215:0 - "GET /api/calendar/2025/11 HTTP/1.1" 200 OK
+INFO:     223.119.20.215:0 - "GET /api/calendar/stats/2025/11 HTTP/1.1" 200 OK
+INFO:     223.119.20.215:0 - "GET /api/calendar/2025/10 HTTP/1.1" 200 OK
+INFO:     223.119.20.215:0 - "GET /api/calendar/stats/2025/10 HTTP/1.1" 200 OK
+INFO:     223.119.20.215:0 - "GET /api/calendar/2025/9 HTTP/1.1" 200 OK
+INFO:     223.119.20.215:0 - "GET /api/calendar/stats/2025/9 HTTP/1.1" 200 OK
+INFO:     223.119.20.215:0 - "GET /api/notices/group/ HTTP/1.1" 200 OK
+INFO:     223.119.20.215:0 - "GET /api/votes/ HTTP/1.1" 404 Not Found
+INFO:     223.119.20.215:0 - "GET /api/notices/group/ HTTP/1.1" 200 OK
+INFO:     223.119.20.215:0 - "GET /api/votes/ HTTP/1.1" 404 Not Found
+INFO:     223.119.20.215:0 - "GET /api/notices/group/ HTTP/1.1" 200 OK
+INFO:     223.119.20.215:0 - "GET /api/notices/group/ HTTP/1.1" 200 OK
+INFO:     223.119.20.215:0 - "GET /api/votes/ HTTP/1.1" 404 Not Found
+INFO:     223.119.20.215:0 - "GET /api/activities/records/2026/1 HTTP/1.1" 500 Internal Server Error
+ERROR:    Exception in ASGI application
+Traceback (most recent call last):
+  File "/home/gksdm/kubaweb_fastapi/venv/lib/python3.12/site-packages/uvicorn/protocols/http/httptools_impl.py", line 416, in run_asgi
+    result = await app(  # type: ignore[func-returns-value]
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/gksdm/kubaweb_fastapi/venv/lib/python3.12/site-packages/uvicorn/middleware/proxy_headers.py", line 60, in __call__
+    return await self.app(scope, receive, send)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/gksdm/kubaweb_fastapi/venv/lib/python3.12/site-packages/fastapi/applications.py", line 1135, in __call__
+    await super().__call__(scope, receive, send)
+  File "/home/gksdm/kubaweb_fastapi/venv/lib/python3.12/site-packages/starlette/applications.py", line 107, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "/home/gksdm/kubaweb_fastapi/venv/lib/python3.12/site-packages/starlette/middleware/errors.py", line 186, in __call__
+    raise exc
+  File "/home/gksdm/kubaweb_fastapi/venv/lib/python3.12/site-packages/starlette/middleware/errors.py", line 164, in __call__
+    await self.app(scope, receive, _send)
+  File "/home/gksdm/kubaweb_fastapi/venv/lib/python3.12/site-packages/starlette/middleware/exceptions.py", line 63, in __call__
+    await wrap_app_handling_exceptions(self.app, conn)(scope, receive, send)
+  File "/home/gksdm/kubaweb_fastapi/venv/lib/python3.12/site-packages/starlette/_exception_handler.py", line 53, in wrapped_app
+    raise exc
+  File "/home/gksdm/kubaweb_fastapi/venv/lib/python3.12/site-packages/starlette/_exception_handler.py", line 42, in wrapped_app
+    await app(scope, receive, sender)
+  File "/home/gksdm/kubaweb_fastapi/venv/lib/python3.12/site-packages/fastapi/middleware/asyncexitstack.py", line 18, in __call__
+    await self.app(scope, receive, send)
+  File "/home/gksdm/kubaweb_fastapi/venv/lib/python3.12/site-packages/starlette/routing.py", line 716, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "/home/gksdm/kubaweb_fastapi/venv/lib/python3.12/site-packages/starlette/routing.py", line 736, in app
+    await route.handle(scope, receive, send)
+  File "/home/gksdm/kubaweb_fastapi/venv/lib/python3.12/site-packages/starlette/routing.py", line 290, in handle
+    await self.app(scope, receive, send)
+  File "/home/gksdm/kubaweb_fastapi/venv/lib/python3.12/site-packages/fastapi/routing.py", line 115, in app
+    await wrap_app_handling_exceptions(app, request)(scope, receive, send)
+  File "/home/gksdm/kubaweb_fastapi/venv/lib/python3.12/site-packages/starlette/_exception_handler.py", line 53, in wrapped_app
+    raise exc
+  File "/home/gksdm/kubaweb_fastapi/venv/lib/python3.12/site-packages/starlette/_exception_handler.py", line 42, in wrapped_app
+    await app(scope, receive, sender)
+  File "/home/gksdm/kubaweb_fastapi/venv/lib/python3.12/site-packages/fastapi/routing.py", line 101, in app
+    response = await f(request)
+               ^^^^^^^^^^^^^^^^
+  File "/home/gksdm/kubaweb_fastapi/venv/lib/python3.12/site-packages/fastapi/routing.py", line 389, in app
+    response = actual_response_class(content, **response_args)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/gksdm/kubaweb_fastapi/venv/lib/python3.12/site-packages/starlette/responses.py", line 189, in __init__
+    super().__init__(content, status_code, headers, media_type, background)
+  File "/home/gksdm/kubaweb_fastapi/venv/lib/python3.12/site-packages/starlette/responses.py", line 46, in __init__
+    self.body = self.render(content)
+                ^^^^^^^^^^^^^^^^^^^^
+  File "/home/gksdm/kubaweb_fastapi/venv/lib/python3.12/site-packages/starlette/responses.py", line 192, in render
+    return json.dumps(
+           ^^^^^^^^^^^
+  File "/usr/lib/python3.12/json/__init__.py", line 238, in dumps
+    **kw).encode(obj)
+          ^^^^^^^^^^^
+  File "/usr/lib/python3.12/json/encoder.py", line 200, in encode
+    chunks = self.iterencode(o, _one_shot=True)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/json/encoder.py", line 258, in iterencode
+    return _iterencode(o, 0)
+           ^^^^^^^^^^^^^^^^^
+ValueError: Out of range float values are not JSON compliant: nan
+INFO:     223.119.20.215:0 - "GET /api/activities/records/2026/1 HTTP/1.1" 500 Internal Server Error
+ERROR:    Exception in ASGI application
+Traceback (most recent call last):
+  File "/home/gksdm/kubaweb_fastapi/venv/lib/python3.12/site-packages/uvicorn/protocols/http/httptools_impl.py", line 416, in run_asgi
+    result = await app(  # type: ignore[func-returns-value]
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/gksdm/kubaweb_fastapi/venv/lib/python3.12/site-packages/uvicorn/middleware/proxy_headers.py", line 60, in __call__
+    return await self.app(scope, receive, send)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/gksdm/kubaweb_fastapi/venv/lib/python3.12/site-packages/fastapi/applications.py", line 1135, in __call__
+    await super().__call__(scope, receive, send)
+  File "/home/gksdm/kubaweb_fastapi/venv/lib/python3.12/site-packages/starlette/applications.py", line 107, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "/home/gksdm/kubaweb_fastapi/venv/lib/python3.12/site-packages/starlette/middleware/errors.py", line 186, in __call__
+    raise exc
+  File "/home/gksdm/kubaweb_fastapi/venv/lib/python3.12/site-packages/starlette/middleware/errors.py", line 164, in __call__
+    await self.app(scope, receive, _send)
+  File "/home/gksdm/kubaweb_fastapi/venv/lib/python3.12/site-packages/starlette/middleware/exceptions.py", line 63, in __call__
+    await wrap_app_handling_exceptions(self.app, conn)(scope, receive, send)
+  File "/home/gksdm/kubaweb_fastapi/venv/lib/python3.12/site-packages/starlette/_exception_handler.py", line 53, in wrapped_app
+    raise exc
+  File "/home/gksdm/kubaweb_fastapi/venv/lib/python3.12/site-packages/starlette/_exception_handler.py", line 42, in wrapped_app
+    await app(scope, receive, sender)
+  File "/home/gksdm/kubaweb_fastapi/venv/lib/python3.12/site-packages/fastapi/middleware/asyncexitstack.py", line 18, in __call__
+    await self.app(scope, receive, send)
+  File "/home/gksdm/kubaweb_fastapi/venv/lib/python3.12/site-packages/starlette/routing.py", line 716, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "/home/gksdm/kubaweb_fastapi/venv/lib/python3.12/site-packages/starlette/routing.py", line 736, in app
+    await route.handle(scope, receive, send)
+  File "/home/gksdm/kubaweb_fastapi/venv/lib/python3.12/site-packages/starlette/routing.py", line 290, in handle
+    await self.app(scope, receive, send)
+  File "/home/gksdm/kubaweb_fastapi/venv/lib/python3.12/site-packages/fastapi/routing.py", line 115, in app
+    await wrap_app_handling_exceptions(app, request)(scope, receive, send)
+  File "/home/gksdm/kubaweb_fastapi/venv/lib/python3.12/site-packages/starlette/_exception_handler.py", line 53, in wrapped_app
+    raise exc
+  File "/home/gksdm/kubaweb_fastapi/venv/lib/python3.12/site-packages/starlette/_exception_handler.py", line 42, in wrapped_app
+    await app(scope, receive, sender)
+  File "/home/gksdm/kubaweb_fastapi/venv/lib/python3.12/site-packages/fastapi/routing.py", line 101, in app
+    response = await f(request)
+               ^^^^^^^^^^^^^^^^
+  File "/home/gksdm/kubaweb_fastapi/venv/lib/python3.12/site-packages/fastapi/routing.py", line 389, in app
+    response = actual_response_class(content, **response_args)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/gksdm/kubaweb_fastapi/venv/lib/python3.12/site-packages/starlette/responses.py", line 189, in __init__
+    super().__init__(content, status_code, headers, media_type, background)
+  File "/home/gksdm/kubaweb_fastapi/venv/lib/python3.12/site-packages/starlette/responses.py", line 46, in __init__
+    self.body = self.render(content)
+                ^^^^^^^^^^^^^^^^^^^^
+  File "/home/gksdm/kubaweb_fastapi/venv/lib/python3.12/site-packages/starlette/responses.py", line 192, in render
+    return json.dumps(
+           ^^^^^^^^^^^
+  File "/usr/lib/python3.12/json/__init__.py", line 238, in dumps
+    **kw).encode(obj)
+          ^^^^^^^^^^^
+  File "/usr/lib/python3.12/json/encoder.py", line 200, in encode
+    chunks = self.iterencode(o, _one_shot=True)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/json/encoder.py", line 258, in iterencode
+    return _iterencode(o, 0)
+           ^^^^^^^^^^^^^^^^^
+ValueError: Out of range float values are not JSON compliant: nan
+INFO:     223.119.20.215:0 - "GET /api/activities/records/2026/1 HTTP/1.1" 500 Internal Server Error
+ERROR:    Exception in ASGI application
+Traceback (most recent call last):
+  File "/home/gksdm/kubaweb_fastapi/venv/lib/python3.12/site-packages/uvicorn/protocols/http/httptools_impl.py", line 416, in run_asgi
+    result = await app(  # type: ignore[func-returns-value]
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/gksdm/kubaweb_fastapi/venv/lib/python3.12/site-packages/uvicorn/middleware/proxy_headers.py", line 60, in __call__
+    return await self.app(scope, receive, send)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/gksdm/kubaweb_fastapi/venv/lib/python3.12/site-packages/fastapi/applications.py", line 1135, in __call__
+    await super().__call__(scope, receive, send)
+  File "/home/gksdm/kubaweb_fastapi/venv/lib/python3.12/site-packages/starlette/applications.py", line 107, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "/home/gksdm/kubaweb_fastapi/venv/lib/python3.12/site-packages/starlette/middleware/errors.py", line 186, in __call__
+    raise exc
+  File "/home/gksdm/kubaweb_fastapi/venv/lib/python3.12/site-packages/starlette/middleware/errors.py", line 164, in __call__
+    await self.app(scope, receive, _send)
+  File "/home/gksdm/kubaweb_fastapi/venv/lib/python3.12/site-packages/starlette/middleware/exceptions.py", line 63, in __call__
+    await wrap_app_handling_exceptions(self.app, conn)(scope, receive, send)
+  File "/home/gksdm/kubaweb_fastapi/venv/lib/python3.12/site-packages/starlette/_exception_handler.py", line 53, in wrapped_app
+    raise exc
+  File "/home/gksdm/kubaweb_fastapi/venv/lib/python3.12/site-packages/starlette/_exception_handler.py", line 42, in wrapped_app
+    await app(scope, receive, sender)
+  File "/home/gksdm/kubaweb_fastapi/venv/lib/python3.12/site-packages/fastapi/middleware/asyncexitstack.py", line 18, in __call__
+    await self.app(scope, receive, send)
+  File "/home/gksdm/kubaweb_fastapi/venv/lib/python3.12/site-packages/starlette/routing.py", line 716, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "/home/gksdm/kubaweb_fastapi/venv/lib/python3.12/site-packages/starlette/routing.py", line 736, in app
+    await route.handle(scope, receive, send)
+  File "/home/gksdm/kubaweb_fastapi/venv/lib/python3.12/site-packages/starlette/routing.py", line 290, in handle
+    await self.app(scope, receive, send)
+  File "/home/gksdm/kubaweb_fastapi/venv/lib/python3.12/site-packages/fastapi/routing.py", line 115, in app
+    await wrap_app_handling_exceptions(app, request)(scope, receive, send)
+  File "/home/gksdm/kubaweb_fastapi/venv/lib/python3.12/site-packages/starlette/_exception_handler.py", line 53, in wrapped_app
+    raise exc
+  File "/home/gksdm/kubaweb_fastapi/venv/lib/python3.12/site-packages/starlette/_exception_handler.py", line 42, in wrapped_app
+    await app(scope, receive, sender)
+  File "/home/gksdm/kubaweb_fastapi/venv/lib/python3.12/site-packages/fastapi/routing.py", line 101, in app
+    response = await f(request)
+               ^^^^^^^^^^^^^^^^
+  File "/home/gksdm/kubaweb_fastapi/venv/lib/python3.12/site-packages/fastapi/routing.py", line 389, in app
+    response = actual_response_class(content, **response_args)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/gksdm/kubaweb_fastapi/venv/lib/python3.12/site-packages/starlette/responses.py", line 189, in __init__
+    super().__init__(content, status_code, headers, media_type, background)
+  File "/home/gksdm/kubaweb_fastapi/venv/lib/python3.12/site-packages/starlette/responses.py", line 46, in __init__
+    self.body = self.render(content)
+                ^^^^^^^^^^^^^^^^^^^^
+  File "/home/gksdm/kubaweb_fastapi/venv/lib/python3.12/site-packages/starlette/responses.py", line 192, in render
+    return json.dumps(
+           ^^^^^^^^^^^
+  File "/usr/lib/python3.12/json/__init__.py", line 238, in dumps
+    **kw).encode(obj)
+          ^^^^^^^^^^^
+  File "/usr/lib/python3.12/json/encoder.py", line 200, in encode
+    chunks = self.iterencode(o, _one_shot=True)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/json/encoder.py", line 258, in iterencode
+    return _iterencode(o, 0)
+           ^^^^^^^^^^^^^^^^^
+ValueError: Out of range float values are not JSON compliant: nan
+INFO:     223.119.20.215:0 - "GET /api/activities/records/2026/1 HTTP/1.1" 500 Internal Server Error
+ERROR:    Exception in ASGI application
+Traceback (most recent call last):
+  File "/home/gksdm/kubaweb_fastapi/venv/lib/python3.12/site-packages/uvicorn/protocols/http/httptools_impl.py", line 416, in run_asgi
+    result = await app(  # type: ignore[func-returns-value]
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/gksdm/kubaweb_fastapi/venv/lib/python3.12/site-packages/uvicorn/middleware/proxy_headers.py", line 60, in __call__
+    return await self.app(scope, receive, send)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/gksdm/kubaweb_fastapi/venv/lib/python3.12/site-packages/fastapi/applications.py", line 1135, in __call__
+    await super().__call__(scope, receive, send)
+  File "/home/gksdm/kubaweb_fastapi/venv/lib/python3.12/site-packages/starlette/applications.py", line 107, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "/home/gksdm/kubaweb_fastapi/venv/lib/python3.12/site-packages/starlette/middleware/errors.py", line 186, in __call__
+    raise exc
+  File "/home/gksdm/kubaweb_fastapi/venv/lib/python3.12/site-packages/starlette/middleware/errors.py", line 164, in __call__
+    await self.app(scope, receive, _send)
+  File "/home/gksdm/kubaweb_fastapi/venv/lib/python3.12/site-packages/starlette/middleware/exceptions.py", line 63, in __call__
+    await wrap_app_handling_exceptions(self.app, conn)(scope, receive, send)
+  File "/home/gksdm/kubaweb_fastapi/venv/lib/python3.12/site-packages/starlette/_exception_handler.py", line 53, in wrapped_app
+    raise exc
+  File "/home/gksdm/kubaweb_fastapi/venv/lib/python3.12/site-packages/starlette/_exception_handler.py", line 42, in wrapped_app
+    await app(scope, receive, sender)
+  File "/home/gksdm/kubaweb_fastapi/venv/lib/python3.12/site-packages/fastapi/middleware/asyncexitstack.py", line 18, in __call__
+    await self.app(scope, receive, send)
+  File "/home/gksdm/kubaweb_fastapi/venv/lib/python3.12/site-packages/starlette/routing.py", line 716, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "/home/gksdm/kubaweb_fastapi/venv/lib/python3.12/site-packages/starlette/routing.py", line 736, in app
+    await route.handle(scope, receive, send)
+  File "/home/gksdm/kubaweb_fastapi/venv/lib/python3.12/site-packages/starlette/routing.py", line 290, in handle
+    await self.app(scope, receive, send)
+  File "/home/gksdm/kubaweb_fastapi/venv/lib/python3.12/site-packages/fastapi/routing.py", line 115, in app
+    await wrap_app_handling_exceptions(app, request)(scope, receive, send)
+  File "/home/gksdm/kubaweb_fastapi/venv/lib/python3.12/site-packages/starlette/_exception_handler.py", line 53, in wrapped_app
+    raise exc
+  File "/home/gksdm/kubaweb_fastapi/venv/lib/python3.12/site-packages/starlette/_exception_handler.py", line 42, in wrapped_app
+    await app(scope, receive, sender)
+  File "/home/gksdm/kubaweb_fastapi/venv/lib/python3.12/site-packages/fastapi/routing.py", line 101, in app
+    response = await f(request)
+               ^^^^^^^^^^^^^^^^
+  File "/home/gksdm/kubaweb_fastapi/venv/lib/python3.12/site-packages/fastapi/routing.py", line 389, in app
+    response = actual_response_class(content, **response_args)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/gksdm/kubaweb_fastapi/venv/lib/python3.12/site-packages/starlette/responses.py", line 189, in __init__
+    super().__init__(content, status_code, headers, media_type, background)
+  File "/home/gksdm/kubaweb_fastapi/venv/lib/python3.12/site-packages/starlette/responses.py", line 46, in __init__
+    self.body = self.render(content)
+                ^^^^^^^^^^^^^^^^^^^^
+  File "/home/gksdm/kubaweb_fastapi/venv/lib/python3.12/site-packages/starlette/responses.py", line 192, in render
+    return json.dumps(
+           ^^^^^^^^^^^
+  File "/usr/lib/python3.12/json/__init__.py", line 238, in dumps
+    **kw).encode(obj)
+          ^^^^^^^^^^^
+  File "/usr/lib/python3.12/json/encoder.py", line 200, in encode
+    chunks = self.iterencode(o, _one_shot=True)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/json/encoder.py", line 258, in iterencode
+    return _iterencode(o, 0)
+           ^^^^^^^^^^^^^^^^^
+ValueError: Out of range float values are not JSON compliant: nan
+INFO:     223.119.20.215:0 - "GET /api/activities/records/2026/1 HTTP/1.1" 500 Internal Server Error
+ERROR:    Exception in ASGI application
+Traceback (most recent call last):
+  File "/home/gksdm/kubaweb_fastapi/venv/lib/python3.12/site-packages/uvicorn/protocols/http/httptools_impl.py", line 416, in run_asgi
+    result = await app(  # type: ignore[func-returns-value]
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/gksdm/kubaweb_fastapi/venv/lib/python3.12/site-packages/uvicorn/middleware/proxy_headers.py", line 60, in __call__
+    return await self.app(scope, receive, send)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/gksdm/kubaweb_fastapi/venv/lib/python3.12/site-packages/fastapi/applications.py", line 1135, in __call__
+    await super().__call__(scope, receive, send)
+  File "/home/gksdm/kubaweb_fastapi/venv/lib/python3.12/site-packages/starlette/applications.py", line 107, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "/home/gksdm/kubaweb_fastapi/venv/lib/python3.12/site-packages/starlette/middleware/errors.py", line 186, in __call__
+    raise exc
+  File "/home/gksdm/kubaweb_fastapi/venv/lib/python3.12/site-packages/starlette/middleware/errors.py", line 164, in __call__
+    await self.app(scope, receive, _send)
+  File "/home/gksdm/kubaweb_fastapi/venv/lib/python3.12/site-packages/starlette/middleware/exceptions.py", line 63, in __call__
+    await wrap_app_handling_exceptions(self.app, conn)(scope, receive, send)
+  File "/home/gksdm/kubaweb_fastapi/venv/lib/python3.12/site-packages/starlette/_exception_handler.py", line 53, in wrapped_app
+    raise exc
+  File "/home/gksdm/kubaweb_fastapi/venv/lib/python3.12/site-packages/starlette/_exception_handler.py", line 42, in wrapped_app
+    await app(scope, receive, sender)
+  File "/home/gksdm/kubaweb_fastapi/venv/lib/python3.12/site-packages/fastapi/middleware/asyncexitstack.py", line 18, in __call__
+    await self.app(scope, receive, send)
+  File "/home/gksdm/kubaweb_fastapi/venv/lib/python3.12/site-packages/starlette/routing.py", line 716, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "/home/gksdm/kubaweb_fastapi/venv/lib/python3.12/site-packages/starlette/routing.py", line 736, in app
+    await route.handle(scope, receive, send)
+  File "/home/gksdm/kubaweb_fastapi/venv/lib/python3.12/site-packages/starlette/routing.py", line 290, in handle
+    await self.app(scope, receive, send)
+  File "/home/gksdm/kubaweb_fastapi/venv/lib/python3.12/site-packages/fastapi/routing.py", line 115, in app
+    await wrap_app_handling_exceptions(app, request)(scope, receive, send)
+  File "/home/gksdm/kubaweb_fastapi/venv/lib/python3.12/site-packages/starlette/_exception_handler.py", line 53, in wrapped_app
+    raise exc
+  File "/home/gksdm/kubaweb_fastapi/venv/lib/python3.12/site-packages/starlette/_exception_handler.py", line 42, in wrapped_app
+    await app(scope, receive, sender)
+  File "/home/gksdm/kubaweb_fastapi/venv/lib/python3.12/site-packages/fastapi/routing.py", line 101, in app
+    response = await f(request)
+               ^^^^^^^^^^^^^^^^
+  File "/home/gksdm/kubaweb_fastapi/venv/lib/python3.12/site-packages/fastapi/routing.py", line 389, in app
+    response = actual_response_class(content, **response_args)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/gksdm/kubaweb_fastapi/venv/lib/python3.12/site-packages/starlette/responses.py", line 189, in __init__
+    super().__init__(content, status_code, headers, media_type, background)
+  File "/home/gksdm/kubaweb_fastapi/venv/lib/python3.12/site-packages/starlette/responses.py", line 46, in __init__
+    self.body = self.render(content)
+                ^^^^^^^^^^^^^^^^^^^^
+  File "/home/gksdm/kubaweb_fastapi/venv/lib/python3.12/site-packages/starlette/responses.py", line 192, in render
+    return json.dumps(
+           ^^^^^^^^^^^
+  File "/usr/lib/python3.12/json/__init__.py", line 238, in dumps
+    **kw).encode(obj)
+          ^^^^^^^^^^^
+  File "/usr/lib/python3.12/json/encoder.py", line 200, in encode
+    chunks = self.iterencode(o, _one_shot=True)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/json/encoder.py", line 258, in iterencode
+    return _iterencode(o, 0)
+           ^^^^^^^^^^^^^^^^^
+ValueError: Out of range float values are not JSON compliant: nan
+INFO:     116.204.170.197:0 - "POST / HTTP/1.1" 405 Method Not Allowed
+INFO:     116.204.170.197:0 - "POST /index.php HTTP/1.1" 404 Not Found
+INFO:     116.204.170.197:0 - "POST /admin HTTP/1.1" 404 Not Found
+INFO:     116.204.170.197:0 - "POST /api HTTP/1.1" 404 Not Found
+INFO:     2a06:98c0:3600::103:0 - "GET /wordpress/wp-admin/setup-config.php HTTP/1.1" 404 Not Found
+WARNING:  WatchFiles detected changes in 'app/api/profile.py', 'app/api/score.py', 'app/auth/routes.py', 'app/main.py', 'app/api/admin.py', 'app/config.py', 'app/api/langex.py', 'app/api/activities.py'. Reloading...
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [1608117]
+INFO:     Started server process [1694862]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     2a06:98c0:3600::103:0 - "GET /wordpress/wp-admin/setup-config.php HTTP/1.1" 404 Not Found
+INFO:     2a06:98c0:3600::103:0 - "GET /wp-admin/setup-config.php HTTP/1.1" 404 Not Found
+INFO:     163.152.192.118:0 - "GET / HTTP/1.1" 200 OK
+INFO:     163.152.192.118:0 - "GET /static/css/main.css?v=20260128c HTTP/1.1" 200 OK
+INFO:     163.152.192.118:0 - "GET /static/js/calendar.js?v=20260128a HTTP/1.1" 200 OK
+INFO:     163.152.192.118:0 - "GET /static/js/api.js?v=20260128a HTTP/1.1" 304 Not Modified
+INFO:     163.152.192.118:0 - "GET /static/js/app.js?v=20260128a HTTP/1.1" 200 OK
+INFO:     163.152.192.118:0 - "GET /api/calendar/stats/2026/1 HTTP/1.1" 200 OK
+INFO:     163.152.192.118:0 - "GET /api/notices/ HTTP/1.1" 200 OK
+INFO:     163.152.192.118:0 - "GET /api/calendar/2026/1 HTTP/1.1" 200 OK
+INFO:     163.152.192.118:0 - "GET /api/langex/meetings?limit=20&status=open HTTP/1.1" 200 OK
+INFO:     163.152.192.118:0 - "GET /api/admin/group-members HTTP/1.1" 200 OK
+INFO:     163.152.192.118:0 - "GET /api/draft/data HTTP/1.1" 404 Not Found
+INFO:     163.152.192.118:0 - "GET /api/activities/ HTTP/1.1" 200 OK
+INFO:     163.152.192.118:0 - "GET /api/score/my HTTP/1.1" 200 OK
+INFO:     163.152.192.118:0 - "GET /api/calendar/2026/1 HTTP/1.1" 200 OK
+INFO:     163.152.192.118:0 - "GET /api/activities/records/2026/1 HTTP/1.1" 500 Internal Server Error
+ERROR:    Exception in ASGI application
+Traceback (most recent call last):
+  File "/home/gksdm/kubaweb_fastapi/venv/lib/python3.12/site-packages/uvicorn/protocols/http/httptools_impl.py", line 416, in run_asgi
+    result = await app(  # type: ignore[func-returns-value]
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/gksdm/kubaweb_fastapi/venv/lib/python3.12/site-packages/uvicorn/middleware/proxy_headers.py", line 60, in __call__
+    return await self.app(scope, receive, send)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/gksdm/kubaweb_fastapi/venv/lib/python3.12/site-packages/fastapi/applications.py", line 1135, in __call__
+    await super().__call__(scope, receive, send)
+  File "/home/gksdm/kubaweb_fastapi/venv/lib/python3.12/site-packages/starlette/applications.py", line 107, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "/home/gksdm/kubaweb_fastapi/venv/lib/python3.12/site-packages/starlette/middleware/errors.py", line 186, in __call__
+    raise exc
+  File "/home/gksdm/kubaweb_fastapi/venv/lib/python3.12/site-packages/starlette/middleware/errors.py", line 164, in __call__
+    await self.app(scope, receive, _send)
+  File "/home/gksdm/kubaweb_fastapi/venv/lib/python3.12/site-packages/starlette/middleware/exceptions.py", line 63, in __call__
+    await wrap_app_handling_exceptions(self.app, conn)(scope, receive, send)
+  File "/home/gksdm/kubaweb_fastapi/venv/lib/python3.12/site-packages/starlette/_exception_handler.py", line 53, in wrapped_app
+    raise exc
+  File "/home/gksdm/kubaweb_fastapi/venv/lib/python3.12/site-packages/starlette/_exception_handler.py", line 42, in wrapped_app
+    await app(scope, receive, sender)
+  File "/home/gksdm/kubaweb_fastapi/venv/lib/python3.12/site-packages/fastapi/middleware/asyncexitstack.py", line 18, in __call__
+    await self.app(scope, receive, send)
+  File "/home/gksdm/kubaweb_fastapi/venv/lib/python3.12/site-packages/starlette/routing.py", line 716, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "/home/gksdm/kubaweb_fastapi/venv/lib/python3.12/site-packages/starlette/routing.py", line 736, in app
+    await route.handle(scope, receive, send)
+  File "/home/gksdm/kubaweb_fastapi/venv/lib/python3.12/site-packages/starlette/routing.py", line 290, in handle
+    await self.app(scope, receive, send)
+  File "/home/gksdm/kubaweb_fastapi/venv/lib/python3.12/site-packages/fastapi/routing.py", line 115, in app
+    await wrap_app_handling_exceptions(app, request)(scope, receive, send)
+  File "/home/gksdm/kubaweb_fastapi/venv/lib/python3.12/site-packages/starlette/_exception_handler.py", line 53, in wrapped_app
+    raise exc
+  File "/home/gksdm/kubaweb_fastapi/venv/lib/python3.12/site-packages/starlette/_exception_handler.py", line 42, in wrapped_app
+    await app(scope, receive, sender)
+  File "/home/gksdm/kubaweb_fastapi/venv/lib/python3.12/site-packages/fastapi/routing.py", line 101, in app
+    response = await f(request)
+               ^^^^^^^^^^^^^^^^
+  File "/home/gksdm/kubaweb_fastapi/venv/lib/python3.12/site-packages/fastapi/routing.py", line 389, in app
+    response = actual_response_class(content, **response_args)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/gksdm/kubaweb_fastapi/venv/lib/python3.12/site-packages/starlette/responses.py", line 189, in __init__
+    super().__init__(content, status_code, headers, media_type, background)
+  File "/home/gksdm/kubaweb_fastapi/venv/lib/python3.12/site-packages/starlette/responses.py", line 46, in __init__
+    self.body = self.render(content)
+                ^^^^^^^^^^^^^^^^^^^^
+  File "/home/gksdm/kubaweb_fastapi/venv/lib/python3.12/site-packages/starlette/responses.py", line 192, in render
+    return json.dumps(
+           ^^^^^^^^^^^
+  File "/usr/lib/python3.12/json/__init__.py", line 238, in dumps
+    **kw).encode(obj)
+          ^^^^^^^^^^^
+  File "/usr/lib/python3.12/json/encoder.py", line 200, in encode
+    chunks = self.iterencode(o, _one_shot=True)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/json/encoder.py", line 258, in iterencode
+    return _iterencode(o, 0)
+           ^^^^^^^^^^^^^^^^^
+ValueError: Out of range float values are not JSON compliant: nan
+INFO:     163.152.192.118:0 - "GET /api/calendar/2026/2 HTTP/1.1" 200 OK
+INFO:     163.152.192.118:0 - "GET /api/calendar/stats/2026/2 HTTP/1.1" 200 OK
+INFO:     163.152.192.118:0 - "GET /api/calendar/day/2026-02-10 HTTP/1.1" 422 Unprocessable Entity
+INFO:     163.152.192.118:0 - "GET /api/calendar/day/2026-02-11 HTTP/1.1" 422 Unprocessable Entity
+INFO:     163.152.192.118:0 - "GET /api/calendar/day/2026-02-12 HTTP/1.1" 422 Unprocessable Entity
+INFO:     163.152.192.118:0 - "GET /api/calendar/day/2026-02-12 HTTP/1.1" 422 Unprocessable Entity
+INFO:     163.152.192.118:0 - "GET /api/calendar/day/2026-02-12 HTTP/1.1" 422 Unprocessable Entity
+INFO:     163.152.192.118:0 - "GET /api/calendar/day/2026-02-12 HTTP/1.1" 422 Unprocessable Entity
+INFO:     163.152.192.118:0 - "GET /api/calendar/day/2026-02-10 HTTP/1.1" 422 Unprocessable Entity
+INFO:     163.152.192.118:0 - "GET /api/calendar/day/2026-02-09 HTTP/1.1" 422 Unprocessable Entity
+INFO:     163.152.192.118:0 - "GET /api/calendar/day/2026-02-09 HTTP/1.1" 422 Unprocessable Entity
+INFO:     163.152.192.118:0 - "GET /api/calendar/day/2026-02-09 HTTP/1.1" 422 Unprocessable Entity
+INFO:     163.152.192.118:0 - "GET /api/calendar/day/2026-02-09 HTTP/1.1" 422 Unprocessable Entity
+INFO:     163.152.192.118:0 - "GET /api/calendar/day/2026-02-09 HTTP/1.1" 422 Unprocessable Entity
+INFO:     163.152.192.118:0 - "GET /api/calendar/day/2026-02-10 HTTP/1.1" 422 Unprocessable Entity
+INFO:     163.152.192.118:0 - "GET /api/calendar/day/2026-02-18 HTTP/1.1" 422 Unprocessable Entity
+INFO:     163.152.192.118:0 - "GET /api/calendar/stats/2026/3 HTTP/1.1" 200 OK
+INFO:     163.152.192.118:0 - "GET /api/calendar/2026/3 HTTP/1.1" 200 OK
+INFO:     163.152.192.118:0 - "GET /api/calendar/2026/2 HTTP/1.1" 200 OK
+INFO:     163.152.192.118:0 - "GET /api/calendar/stats/2026/2 HTTP/1.1" 200 OK
+INFO:     163.152.192.118:0 - "GET /api/calendar/day/2026-02-27 HTTP/1.1" 422 Unprocessable Entity
+INFO:     163.152.192.118:0 - "GET /api/calendar/day/2026-02-27 HTTP/1.1" 422 Unprocessable Entity
+INFO:     2a06:98c0:3600::103:0 - "GET /wp-admin/setup-config.php HTTP/1.1" 404 Not Found
+INFO:     163.152.192.118:0 - "GET /api/calendar/2026/3 HTTP/1.1" 200 OK
+INFO:     163.152.192.118:0 - "GET /api/calendar/stats/2026/3 HTTP/1.1" 200 OK
+INFO:     163.152.192.118:0 - "GET /api/calendar/stats/2026/4 HTTP/1.1" 200 OK
+INFO:     163.152.192.118:0 - "GET /api/calendar/2026/4 HTTP/1.1" 200 OK
+INFO:     163.152.192.118:0 - "GET /api/calendar/stats/2026/3 HTTP/1.1" 200 OK
+INFO:     163.152.192.118:0 - "GET /api/calendar/2026/3 HTTP/1.1" 200 OK
+INFO:     163.152.192.118:0 - "GET /api/calendar/2026/2 HTTP/1.1" 200 OK
+INFO:     163.152.192.118:0 - "GET /api/calendar/stats/2026/2 HTTP/1.1" 200 OK
+INFO:     163.152.192.118:0 - "GET /api/calendar/2026/2 HTTP/1.1" 200 OK
+INFO:     163.152.192.118:0 - "GET /api/activities/records/2026/2 HTTP/1.1" 200 OK
+INFO:     163.152.192.118:0 - "GET /api/admin/group-members HTTP/1.1" 200 OK
+INFO:     163.152.192.118:0 - "GET /api/activities/pending HTTP/1.1" 200 OK
+INFO:     163.152.192.118:0 - "GET /api/admin/members HTTP/1.1" 200 OK
+INFO:     163.152.192.118:0 - "GET /api/profile/attendance HTTP/1.1" 404 Not Found
+INFO:     163.152.192.118:0 - "GET /api/profile/photo HTTP/1.1" 200 OK
+INFO:     163.152.192.118:0 - "GET /api/score/my HTTP/1.1" 200 OK
+INFO:     163.152.192.118:0 - "GET /api/profile/attendance HTTP/1.1" 404 Not Found
+INFO:     163.152.192.118:0 - "GET /api/score/my HTTP/1.1" 200 OK
+INFO:     163.152.192.118:0 - "GET /api/profile/photo HTTP/1.1" 200 OK
+INFO:     163.152.192.118:0 - "GET /api/calendar/2026/3 HTTP/1.1" 200 OK
+INFO:     163.152.192.118:0 - "GET /api/calendar/stats/2026/3 HTTP/1.1" 200 OK
+INFO:     163.152.192.118:0 - "GET /api/calendar/stats/2026/2 HTTP/1.1" 200 OK
+INFO:     163.152.192.118:0 - "GET /api/calendar/2026/2 HTTP/1.1" 200 OK
+INFO:     163.152.192.118:0 - "GET / HTTP/1.1" 200 OK
+INFO:     163.152.192.118:0 - "GET /api/score/my HTTP/1.1" 200 OK
+INFO:     163.152.192.118:0 - "GET /api/activities/ HTTP/1.1" 200 OK
+INFO:     163.152.192.118:0 - "GET /api/calendar/2026/1 HTTP/1.1" 200 OK
+INFO:     163.152.192.118:0 - "GET /api/notices/ HTTP/1.1" 200 OK
+INFO:     163.152.192.118:0 - "GET /api/langex/meetings?limit=20&status=open HTTP/1.1" 200 OK
+INFO:     163.152.192.118:0 - "GET /api/calendar/stats/2026/1 HTTP/1.1" 200 OK
+INFO:     163.152.192.118:0 - "GET /api/draft/data HTTP/1.1" 404 Not Found
+INFO:     163.152.192.118:0 - "GET /api/admin/group-members HTTP/1.1" 200 OK
+INFO:     163.152.192.118:0 - "GET /api/calendar/2026/1 HTTP/1.1" 200 OK
+INFO:     163.152.192.118:0 - "GET /api/activities/records/2026/1 HTTP/1.1" 500 Internal Server Error
+ERROR:    Exception in ASGI application
+Traceback (most recent call last):
+  File "/home/gksdm/kubaweb_fastapi/venv/lib/python3.12/site-packages/uvicorn/protocols/http/httptools_impl.py", line 416, in run_asgi
+    result = await app(  # type: ignore[func-returns-value]
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/gksdm/kubaweb_fastapi/venv/lib/python3.12/site-packages/uvicorn/middleware/proxy_headers.py", line 60, in __call__
+    return await self.app(scope, receive, send)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/gksdm/kubaweb_fastapi/venv/lib/python3.12/site-packages/fastapi/applications.py", line 1135, in __call__
+    await super().__call__(scope, receive, send)
+  File "/home/gksdm/kubaweb_fastapi/venv/lib/python3.12/site-packages/starlette/applications.py", line 107, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "/home/gksdm/kubaweb_fastapi/venv/lib/python3.12/site-packages/starlette/middleware/errors.py", line 186, in __call__
+    raise exc
+  File "/home/gksdm/kubaweb_fastapi/venv/lib/python3.12/site-packages/starlette/middleware/errors.py", line 164, in __call__
+    await self.app(scope, receive, _send)
+  File "/home/gksdm/kubaweb_fastapi/venv/lib/python3.12/site-packages/starlette/middleware/exceptions.py", line 63, in __call__
+    await wrap_app_handling_exceptions(self.app, conn)(scope, receive, send)
+  File "/home/gksdm/kubaweb_fastapi/venv/lib/python3.12/site-packages/starlette/_exception_handler.py", line 53, in wrapped_app
+    raise exc
+  File "/home/gksdm/kubaweb_fastapi/venv/lib/python3.12/site-packages/starlette/_exception_handler.py", line 42, in wrapped_app
+    await app(scope, receive, sender)
+  File "/home/gksdm/kubaweb_fastapi/venv/lib/python3.12/site-packages/fastapi/middleware/asyncexitstack.py", line 18, in __call__
+    await self.app(scope, receive, send)
+  File "/home/gksdm/kubaweb_fastapi/venv/lib/python3.12/site-packages/starlette/routing.py", line 716, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "/home/gksdm/kubaweb_fastapi/venv/lib/python3.12/site-packages/starlette/routing.py", line 736, in app
+    await route.handle(scope, receive, send)
+  File "/home/gksdm/kubaweb_fastapi/venv/lib/python3.12/site-packages/starlette/routing.py", line 290, in handle
+    await self.app(scope, receive, send)
+  File "/home/gksdm/kubaweb_fastapi/venv/lib/python3.12/site-packages/fastapi/routing.py", line 115, in app
+    await wrap_app_handling_exceptions(app, request)(scope, receive, send)
+  File "/home/gksdm/kubaweb_fastapi/venv/lib/python3.12/site-packages/starlette/_exception_handler.py", line 53, in wrapped_app
+    raise exc
+  File "/home/gksdm/kubaweb_fastapi/venv/lib/python3.12/site-packages/starlette/_exception_handler.py", line 42, in wrapped_app
+    await app(scope, receive, sender)
+  File "/home/gksdm/kubaweb_fastapi/venv/lib/python3.12/site-packages/fastapi/routing.py", line 101, in app
+    response = await f(request)
+               ^^^^^^^^^^^^^^^^
+  File "/home/gksdm/kubaweb_fastapi/venv/lib/python3.12/site-packages/fastapi/routing.py", line 389, in app
+    response = actual_response_class(content, **response_args)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/gksdm/kubaweb_fastapi/venv/lib/python3.12/site-packages/starlette/responses.py", line 189, in __init__
+    super().__init__(content, status_code, headers, media_type, background)
+  File "/home/gksdm/kubaweb_fastapi/venv/lib/python3.12/site-packages/starlette/responses.py", line 46, in __init__
+    self.body = self.render(content)
+                ^^^^^^^^^^^^^^^^^^^^
+  File "/home/gksdm/kubaweb_fastapi/venv/lib/python3.12/site-packages/starlette/responses.py", line 192, in render
+    return json.dumps(
+           ^^^^^^^^^^^
+  File "/usr/lib/python3.12/json/__init__.py", line 238, in dumps
+    **kw).encode(obj)
+          ^^^^^^^^^^^
+  File "/usr/lib/python3.12/json/encoder.py", line 200, in encode
+    chunks = self.iterencode(o, _one_shot=True)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/json/encoder.py", line 258, in iterencode
+    return _iterencode(o, 0)
+           ^^^^^^^^^^^^^^^^^
+ValueError: Out of range float values are not JSON compliant: nan
+INFO:     2a06:98c0:3600::103:0 - "GET /wordpress/wp-admin/setup-config.php HTTP/1.1" 404 Not Found
+INFO:     2a06:98c0:3600::103:0 - "GET /wp-admin/setup-config.php HTTP/1.1" 404 Not Found
+INFO:     2a06:98c0:3600::103:0 - "GET /wp-admin/setup-config.php HTTP/1.1" 404 Not Found
+INFO:     2a06:98c0:3600::103:0 - "GET /wordpress/wp-admin/setup-config.php HTTP/1.1" 404 Not Found
+INFO:     223.119.20.215:0 - "GET / HTTP/1.1" 200 OK
+INFO:     223.119.20.215:0 - "GET /api/calendar/2026/1 HTTP/1.1" 200 OK
+INFO:     223.119.20.215:0 - "GET /api/notices/ HTTP/1.1" 200 OK
+INFO:     223.119.20.215:0 - "GET /api/activities/ HTTP/1.1" 200 OK
+INFO:     223.119.20.215:0 - "GET /api/draft/data HTTP/1.1" 404 Not Found
+INFO:     223.119.20.215:0 - "GET /api/admin/group-members HTTP/1.1" 200 OK
+INFO:     223.119.20.215:0 - "GET /api/calendar/stats/2026/1 HTTP/1.1" 200 OK
+INFO:     223.119.20.215:0 - "GET /api/activities/records/2026/1 HTTP/1.1" 500 Internal Server Error
+ERROR:    Exception in ASGI application
+Traceback (most recent call last):
+  File "/home/gksdm/kubaweb_fastapi/venv/lib/python3.12/site-packages/uvicorn/protocols/http/httptools_impl.py", line 416, in run_asgi
+    result = await app(  # type: ignore[func-returns-value]
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/gksdm/kubaweb_fastapi/venv/lib/python3.12/site-packages/uvicorn/middleware/proxy_headers.py", line 60, in __call__
+    return await self.app(scope, receive, send)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/gksdm/kubaweb_fastapi/venv/lib/python3.12/site-packages/fastapi/applications.py", line 1135, in __call__
+    await super().__call__(scope, receive, send)
+  File "/home/gksdm/kubaweb_fastapi/venv/lib/python3.12/site-packages/starlette/applications.py", line 107, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "/home/gksdm/kubaweb_fastapi/venv/lib/python3.12/site-packages/starlette/middleware/errors.py", line 186, in __call__
+    raise exc
+  File "/home/gksdm/kubaweb_fastapi/venv/lib/python3.12/site-packages/starlette/middleware/errors.py", line 164, in __call__
+    await self.app(scope, receive, _send)
+  File "/home/gksdm/kubaweb_fastapi/venv/lib/python3.12/site-packages/starlette/middleware/exceptions.py", line 63, in __call__
+    await wrap_app_handling_exceptions(self.app, conn)(scope, receive, send)
+  File "/home/gksdm/kubaweb_fastapi/venv/lib/python3.12/site-packages/starlette/_exception_handler.py", line 53, in wrapped_app
+    raise exc
+  File "/home/gksdm/kubaweb_fastapi/venv/lib/python3.12/site-packages/starlette/_exception_handler.py", line 42, in wrapped_app
+    await app(scope, receive, sender)
+  File "/home/gksdm/kubaweb_fastapi/venv/lib/python3.12/site-packages/fastapi/middleware/asyncexitstack.py", line 18, in __call__
+    await self.app(scope, receive, send)
+  File "/home/gksdm/kubaweb_fastapi/venv/lib/python3.12/site-packages/starlette/routing.py", line 716, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "/home/gksdm/kubaweb_fastapi/venv/lib/python3.12/site-packages/starlette/routing.py", line 736, in app
+    await route.handle(scope, receive, send)
+  File "/home/gksdm/kubaweb_fastapi/venv/lib/python3.12/site-packages/starlette/routing.py", line 290, in handle
+    await self.app(scope, receive, send)
+  File "/home/gksdm/kubaweb_fastapi/venv/lib/python3.12/site-packages/fastapi/routing.py", line 115, in app
+    await wrap_app_handling_exceptions(app, request)(scope, receive, send)
+  File "/home/gksdm/kubaweb_fastapi/venv/lib/python3.12/site-packages/starlette/_exception_handler.py", line 53, in wrapped_app
+    raise exc
+  File "/home/gksdm/kubaweb_fastapi/venv/lib/python3.12/site-packages/starlette/_exception_handler.py", line 42, in wrapped_app
+    await app(scope, receive, sender)
+  File "/home/gksdm/kubaweb_fastapi/venv/lib/python3.12/site-packages/fastapi/routing.py", line 101, in app
+    response = await f(request)
+               ^^^^^^^^^^^^^^^^
+  File "/home/gksdm/kubaweb_fastapi/venv/lib/python3.12/site-packages/fastapi/routing.py", line 389, in app
+    response = actual_response_class(content, **response_args)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/gksdm/kubaweb_fastapi/venv/lib/python3.12/site-packages/starlette/responses.py", line 189, in __init__
+    super().__init__(content, status_code, headers, media_type, background)
+  File "/home/gksdm/kubaweb_fastapi/venv/lib/python3.12/site-packages/starlette/responses.py", line 46, in __init__
+    self.body = self.render(content)
+                ^^^^^^^^^^^^^^^^^^^^
+  File "/home/gksdm/kubaweb_fastapi/venv/lib/python3.12/site-packages/starlette/responses.py", line 192, in render
+    return json.dumps(
+           ^^^^^^^^^^^
+  File "/usr/lib/python3.12/json/__init__.py", line 238, in dumps
+    **kw).encode(obj)
+          ^^^^^^^^^^^
+  File "/usr/lib/python3.12/json/encoder.py", line 200, in encode
+    chunks = self.iterencode(o, _one_shot=True)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/json/encoder.py", line 258, in iterencode
+    return _iterencode(o, 0)
+           ^^^^^^^^^^^^^^^^^
+ValueError: Out of range float values are not JSON compliant: nan
+INFO:     223.119.20.215:0 - "GET /api/langex/meetings?limit=20&status=open HTTP/1.1" 200 OK
+INFO:     223.119.20.215:0 - "GET /api/score/my HTTP/1.1" 200 OK
+INFO:     163.152.192.118:0 - "GET /api/calendar/stats/2026/3 HTTP/1.1" 200 OK
+INFO:     163.152.192.118:0 - "GET /api/calendar/2026/3 HTTP/1.1" 200 OK
+INFO:     163.152.192.118:0 - "GET /api/calendar/stats/2026/2 HTTP/1.1" 200 OK
+INFO:     163.152.192.118:0 - "GET /api/calendar/2026/2 HTTP/1.1" 200 OK
+INFO:     223.119.20.215:0 - "GET /api/calendar/stats/2026/2 HTTP/1.1" 200 OK
+INFO:     223.119.20.215:0 - "GET /api/calendar/2026/2 HTTP/1.1" 200 OK
+INFO:     223.119.20.215:0 - "GET /api/calendar/2026/3 HTTP/1.1" 200 OK
+INFO:     223.119.20.215:0 - "GET /api/calendar/stats/2026/3 HTTP/1.1" 200 OK
+INFO:     223.119.20.215:0 - "GET /api/notices/group/ HTTP/1.1" 200 OK
+INFO:     223.119.20.215:0 - "GET /api/notices/group/ HTTP/1.1" 200 OK
+INFO:     223.119.20.215:0 - "GET /api/notices/group/ HTTP/1.1" 200 OK
+INFO:     223.119.20.215:0 - "GET /api/admin/members HTTP/1.1" 200 OK
+INFO:     223.119.20.215:0 - "GET /api/admin/groups/stats HTTP/1.1" 404 Not Found
+INFO:     223.119.20.215:0 - "GET /api/admin/stats HTTP/1.1" 200 OK
+INFO:     2a06:98c0:3600::103:0 - "GET /wordpress/wp-admin/setup-config.php HTTP/1.1" 404 Not Found
+INFO:     2a06:98c0:3600::103:0 - "GET /wp-admin/setup-config.php HTTP/1.1" 404 Not Found
+INFO:     2a06:98c0:3600::103:0 - "GET /wordpress/wp-admin/setup-config.php HTTP/1.1" 404 Not Found
+WARNING:  WatchFiles detected changes in 'app/config.py'. Reloading...
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [1694862]
+INFO:     Started server process [1708133]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+WARNING:  WatchFiles detected changes in 'app/api/calendar.py'. Reloading...
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [1708133]
+INFO:     Started server process [1708306]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     2a06:98c0:3600::103:0 - "GET /wp-admin/setup-config.php HTTP/1.1" 404 Not Found
+WARNING:  WatchFiles detected changes in 'app/config.py'. Reloading...
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [1708306]
+INFO:     Started server process [1709172]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+WARNING:  WatchFiles detected changes in 'app/api/group_schedule.py'. Reloading...
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [1709172]
+INFO:     Started server process [1709404]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+WARNING:  WatchFiles detected changes in 'app/api/group_schedule.py'. Reloading...
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [1709404]
+INFO:     Started server process [1709427]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+WARNING:  WatchFiles detected changes in 'app/api/staff.py'. Reloading...
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [1709427]
+INFO:     Started server process [1709631]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+WARNING:  WatchFiles detected changes in 'app/api/staff.py'. Reloading...
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [1709631]
+INFO:     Started server process [1709656]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+WARNING:  WatchFiles detected changes in 'app/api/admin_tasks.py'. Reloading...
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [1709656]
+INFO:     Started server process [1709913]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+WARNING:  WatchFiles detected changes in 'app/api/admin_tasks.py'. Reloading...
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [1709913]
+INFO:     Started server process [1709938]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     206.119.68.134:0 - "POST / HTTP/1.1" 405 Method Not Allowed
+INFO:     206.119.68.134:0 - "POST /index.php HTTP/1.1" 404 Not Found
+INFO:     206.119.68.134:0 - "POST /admin HTTP/1.1" 404 Not Found
+INFO:     206.119.68.134:0 - "POST /api HTTP/1.1" 404 Not Found
+INFO:     8.222.190.90:0 - "POST / HTTP/1.1" 405 Method Not Allowed
+INFO:     8.222.190.90:0 - "POST /index.php HTTP/1.1" 404 Not Found
+INFO:     8.222.190.90:0 - "POST /admin HTTP/1.1" 404 Not Found
+INFO:     8.222.190.90:0 - "POST /api HTTP/1.1" 404 Not Found
+WARNING:  WatchFiles detected changes in 'app/main.py'. Reloading...
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [1709938]
+INFO:     Started server process [1710490]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+WARNING:  WatchFiles detected changes in 'app/main.py'. Reloading...
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [1710490]
+INFO:     Started server process [1710576]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     204.152.200.104:0 - "POST / HTTP/1.1" 405 Method Not Allowed
+INFO:     204.152.200.104:0 - "POST /index.php HTTP/1.1" 404 Not Found
+INFO:     204.152.200.104:0 - "POST /admin HTTP/1.1" 404 Not Found
+INFO:     204.152.200.104:0 - "POST /api HTTP/1.1" 404 Not Found
+WARNING:  WatchFiles detected changes in 'app/api/staff.py'. Reloading...
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [1710576]
+INFO:     Started server process [1713447]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     2a06:98c0:3600::103:0 - "GET /wp-admin/setup-config.php HTTP/1.1" 404 Not Found
+INFO:     2a06:98c0:3600::103:0 - "GET /wordpress/wp-admin/setup-config.php HTTP/1.1" 404 Not Found
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [1713447]
+INFO:     Stopping reloader process [1608106]

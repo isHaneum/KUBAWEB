@@ -1,0 +1,575 @@
+<!-- 출석점수 확인 -->
+<div class="score-container">
+    <!-- 현재 점수 -->
+    <div class="score-card total-score">
+        <div class="score-label" data-kr="나의 출석 점수" data-en="My Attendance Score">나의 출석 점수</div>
+        <div class="score-value" id="my-score">1.0점</div>
+        <div class="score-status" id="my-status" data-kr="예상: 수료" data-en="Expected: Pass">예상: 수료</div>
+    </div>
+    
+    <!-- 업적 배지 -->
+    <div class="badges-section" id="badges-container">
+        <!-- 동적으로 로드됨 -->
+    </div>
+    
+    <!-- 활동 현황 요약 -->
+    <div class="section-title" data-kr="활동 현황" data-en="Activity Status">활동 현황</div>
+    <div class="activity-summary-grid">
+        <div class="summary-card">
+            <div class="summary-info">
+                <div class="summary-label" data-kr="밥조" data-en="Meals">밥조</div>
+                <div class="summary-value" id="sum-bobjo">0/16회</div>
+                <div class="summary-score" id="sum-bobjo-score">+0점</div>
+            </div>
+        </div>
+        <div class="summary-card">
+            <div class="summary-info">
+                <div class="summary-label" data-kr="랭익" data-en="LangEx">랭익</div>
+                <div class="summary-value" id="sum-langex">0회</div>
+                <div class="summary-score" id="sum-langex-score">+0점</div>
+            </div>
+        </div>
+        <div class="summary-card">
+            <div class="summary-info">
+                <div class="summary-label" data-kr="미션" data-en="Mission">미션</div>
+                <div class="summary-value" id="sum-mission">0/3회</div>
+                <div class="summary-score" id="sum-mission-score">+0점</div>
+            </div>
+        </div>
+        <div class="summary-card">
+            <div class="summary-info">
+                <div class="summary-label" data-kr="주말조모임" data-en="Weekend Meetup">주말조모임</div>
+                <div class="summary-value" id="sum-weekend">0/4회</div>
+                <div class="summary-score" id="sum-weekend-score">+0점</div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 활동 점수 총합 -->
+    <div class="activity-total-score">
+        <span class="total-label" data-kr="활동 점수 합계" data-en="Activity Score Total">활동 점수 합계</span>
+        <span class="total-value" id="activity-total">+0점</span>
+    </div>
+    
+    <!-- 공식 일정 출결 -->
+    <div class="section-title" style="margin-top: var(--space-lg);" data-kr="공식 일정" data-en="Official Schedule">공식 일정</div>
+    <div class="score-info-box">
+        <small data-kr="기본 점수 1.0점에서 시작합니다. 0.5점 이상 수료." data-en="Starting from 1.0 pts. Pass with 0.5+ pts.">기본 점수 1.0점에서 시작합니다. 0.5점 이상 수료.</small>
+    </div>
+    
+    <div class="activity-schedule-list">
+        <div class="activity-item header">
+            <span class="col-date" data-kr="날짜" data-en="Date">날짜</span>
+            <span class="col-name" data-kr="일정" data-en="Schedule">일정</span>
+            <span class="col-status" data-kr="상태" data-en="Status">상태</span>
+            <span class="col-point" data-kr="점수" data-en="Score">점수</span>
+        </div>
+        <!-- 공식 일정 -->
+        <div class="activity-item">
+            <span class="col-date">02.20</span>
+            <span class="col-name" data-kr="조원 OT" data-en="Member OT">조원 OT</span>
+            <span class="col-status status-pending" data-kr="예정" data-en="Scheduled">예정</span>
+            <span class="col-point zero">-</span>
+        </div>
+        <div class="activity-item">
+            <span class="col-date">02.26</span>
+            <span class="col-name" data-kr="전체 OT" data-en="General OT">전체 OT</span>
+            <span class="col-status status-pending" data-kr="예정" data-en="Scheduled">예정</span>
+            <span class="col-point zero">-</span>
+        </div>
+        <div class="activity-item">
+            <span class="col-date">02.27</span>
+            <span class="col-name">City Tour</span>
+            <span class="col-status status-pending" data-kr="선택" data-en="Optional">선택</span>
+            <span class="col-point zero">-</span>
+        </div>
+        <div class="activity-item">
+            <span class="col-date">03.07</span>
+            <span class="col-name" data-kr="응원 OT" data-en="Cheer OT">응원 OT</span>
+            <span class="col-status status-pending">예정</span>
+            <span class="col-point zero">-</span>
+        </div>
+        <div class="activity-item">
+            <span class="col-date">04.05</span>
+            <span class="col-name">Field Day</span>
+            <span class="col-status status-pending">예정</span>
+            <span class="col-point zero">-</span>
+        </div>
+        <div class="activity-item">
+            <span class="col-date">05.16</span>
+            <span class="col-name">ISF</span>
+            <span class="col-status status-pending">예정</span>
+            <span class="col-point zero">-</span>
+        </div>
+        <div class="activity-item">
+            <span class="col-date">05.29</span>
+            <span class="col-name" data-kr="입실렌티" data-en="Insilenti">입실렌티</span>
+            <span class="col-status status-pending">예정</span>
+            <span class="col-point zero">-</span>
+        </div>
+    </div>
+    
+    <!-- 추가 점수 항목 -->
+    <div class="section-title" style="margin-top: var(--space-lg);" data-kr="추가 점수 항목" data-en="Additional Score Items">추가 점수 항목</div>
+    
+    <!-- 밥조 가점 기준표 -->
+    <div class="bobjo-info-box">
+        <div class="bobjo-info-title" data-kr="밥조 가점 기준 (16회 만점)" data-en="Meal Bonus Criteria (16 max)">밥조 가점 기준 (16회 만점)</div>
+        <div class="bobjo-table">
+            <div class="bobjo-row">
+                <span class="bobjo-count">16회</span><span class="bobjo-score">+3.0점</span>
+                <span class="bobjo-count">15회</span><span class="bobjo-score">+2.5점</span>
+            </div>
+            <div class="bobjo-row">
+                <span class="bobjo-count">14회</span><span class="bobjo-score">+2.0점</span>
+                <span class="bobjo-count">13회</span><span class="bobjo-score">+2.0점</span>
+            </div>
+            <div class="bobjo-row">
+                <span class="bobjo-count">12회</span><span class="bobjo-score">+1.5점</span>
+                <span class="bobjo-count">11회</span><span class="bobjo-score">+1.0점</span>
+            </div>
+            <div class="bobjo-row">
+                <span class="bobjo-count">10회</span><span class="bobjo-score">+1.0점</span>
+                <span class="bobjo-count">9회</span><span class="bobjo-score">+0.5점</span>
+            </div>
+            <div class="bobjo-row">
+                <span class="bobjo-count">8회</span><span class="bobjo-score">+0.5점</span>
+                <span class="bobjo-count">7회 이하</span><span class="bobjo-score">0점</span>
+            </div>
+        </div>
+    </div>
+    
+    <div class="score-table">
+        <div class="score-row header">
+            <span class="col-type" data-kr="항목" data-en="Item">항목</span>
+            <span class="col-status" data-kr="상태" data-en="Status">상태</span>
+            <span class="col-point" data-kr="점수" data-en="Score">점수</span>
+        </div>
+        <div class="score-row">
+            <span class="col-type" data-kr="밥조 가점" data-en="Meal Bonus">밥조 가점</span>
+            <span class="col-status status-pending" id="bobjo-status">0/16회</span>
+            <span class="col-point zero" id="bobjo-point">0</span>
+        </div>
+        <div class="score-row">
+            <span class="col-type" data-kr="랭익 가점" data-en="LangEx Bonus">랭익 가점</span>
+            <span class="col-status status-pending" id="langex-status">0회</span>
+            <span class="col-point zero" id="langex-point">0</span>
+        </div>
+        <div class="score-row">
+            <span class="col-type">랑쿠인/미션우수자</span>
+            <span class="col-status status-pending" id="award-status">-</span>
+            <span class="col-point zero" id="award-point">0</span>
+        </div>
+        <div class="score-row">
+            <span class="col-type" data-kr="3월 미션" data-en="March Mission">3월 미션</span>
+            <span class="col-status status-pending" id="mission3-status" data-kr="미제출" data-en="Not Submitted">미제출</span>
+            <span class="col-point zero">-</span>
+        </div>
+        <div class="score-row">
+            <span class="col-type" data-kr="4월 미션" data-en="April Mission">4월 미션</span>
+            <span class="col-status status-pending" id="mission4-status" data-kr="미제출" data-en="Not Submitted">미제출</span>
+            <span class="col-point zero">-</span>
+        </div>
+        <div class="score-row">
+            <span class="col-type" data-kr="5월 미션" data-en="May Mission">5월 미션</span>
+            <span class="col-status status-pending" id="mission5-status" data-kr="미제출" data-en="Not Submitted">미제출</span>
+            <span class="col-point zero">-</span>
+        </div>
+        <div class="score-row">
+            <span class="col-type" data-kr="주말 조모임 1" data-en="Weekend Meetup 1">주말 조모임 1</span>
+            <span class="col-status status-pending" data-kr="예정" data-en="Scheduled">예정</span>
+            <span class="col-point zero">-</span>
+        </div>
+        <div class="score-row">
+            <span class="col-type" data-kr="주말 조모임 2" data-en="Weekend Meetup 2">주말 조모임 2</span>
+            <span class="col-status status-pending" data-kr="예정" data-en="Scheduled">예정</span>
+            <span class="col-point zero">-</span>
+        </div>
+        <div class="score-row">
+            <span class="col-type" data-kr="주말 조모임 3" data-en="Weekend Meetup 3">주말 조모임 3</span>
+            <span class="col-status status-pending" data-kr="예정" data-en="Scheduled">예정</span>
+            <span class="col-point zero">-</span>
+        </div>
+        <div class="score-row">
+            <span class="col-type" data-kr="주말 조모임 4" data-en="Weekend Meetup 4">주말 조모임 4</span>
+            <span class="col-status status-pending" data-kr="예정" data-en="Scheduled">예정</span>
+            <span class="col-point zero">-</span>
+        </div>
+        <div class="score-row">
+            <span class="col-type" data-kr="버디쉽 회의" data-en="Buddyship Meeting">버디쉽 회의</span>
+            <span class="col-status status-pending" data-kr="예정" data-en="Scheduled">예정</span>
+            <span class="col-point zero">-</span>
+        </div>
+    </div>
+    
+    <!-- 조원 현황 (조장용) -->
+    {% if user.is_leader or user.is_admin %}
+    <div class="section-title" data-kr="조원 현황" data-en="Member Status">조원 현황</div>
+    <div class="ranking-list" id="group-ranking-list">
+        <!-- 동적으로 로드됨 -->
+    </div>
+    {% endif %}
+</div>
+
+<style>
+.score-container {
+    padding: var(--space-md);
+}
+
+/* 밥조 가점 기준표 */
+.bobjo-info-box {
+    background: var(--bg-card);
+    border-radius: var(--radius-md);
+    padding: var(--space-md);
+    margin-bottom: var(--space-md);
+    border-left: 4px solid var(--primary);
+}
+
+.bobjo-info-title {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: var(--space-sm);
+}
+
+.bobjo-table {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.bobjo-row {
+    display: flex;
+    gap: var(--space-md);
+    font-size: 12px;
+}
+
+.bobjo-count {
+    min-width: 55px;
+    color: var(--text-muted);
+}
+
+.bobjo-score {
+    color: #198754;
+    font-weight: 600;
+    min-width: 55px;
+}
+
+/* 활동 요약 그리드 */
+.activity-summary-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: var(--space-sm);
+    margin-bottom: var(--space-lg);
+}
+
+.summary-card {
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+    background: var(--bg-card);
+    padding: var(--space-md);
+    border-radius: var(--radius-md);
+}
+
+.summary-label {
+    font-size: 11px;
+    color: var(--text-muted);
+}
+
+.summary-value {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--primary);
+}
+
+.summary-score {
+    font-size: 12px;
+    color: #198754;
+    font-weight: 500;
+}
+
+.activity-total-score {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: var(--primary);
+    color: white;
+    padding: var(--space-md);
+    border-radius: var(--radius-md);
+    margin-top: var(--space-sm);
+    margin-bottom: var(--space-lg);
+}
+
+.total-label {
+    font-weight: 500;
+}
+
+.total-value {
+    font-size: 18px;
+    font-weight: 700;
+}
+
+.score-card {
+    background: linear-gradient(135deg, var(--primary) 0%, #4A90D9 100%);
+    color: white;
+    border-radius: var(--radius-lg);
+    padding: var(--space-xl);
+    text-align: center;
+    margin-bottom: var(--space-lg);
+}
+
+.score-label {
+    font-size: 14px;
+    opacity: 0.9;
+    margin-bottom: var(--space-sm);
+}
+
+.score-value {
+    font-size: 42px;
+    font-weight: 700;
+}
+
+.score-rank {
+    font-size: 14px;
+    margin-top: var(--space-sm);
+    opacity: 0.8;
+}
+
+.score-status {
+    font-size: 13px;
+    margin-top: var(--space-xs);
+    padding: 4px 12px;
+    background: rgba(255,255,255,0.2);
+    border-radius: 20px;
+    display: inline-block;
+}
+
+.score-info-box {
+    background: #E3F2FD;
+    color: #1565C0;
+    padding: var(--space-sm) var(--space-md);
+    border-radius: var(--radius-sm);
+    margin-bottom: var(--space-md);
+    font-size: 12px;
+}
+
+.badges-section {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-sm);
+    margin-bottom: var(--space-lg);
+}
+
+.badge-item {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-xs);
+    padding: var(--space-sm) var(--space-md);
+    background: var(--bg-card);
+    border-radius: var(--radius-full);
+    font-size: 13px;
+    font-weight: 500;
+}
+
+.badge-item.gold { background: #FFD700; color: #333; }
+.badge-item.silver { background: #C0C0C0; color: #333; }
+.badge-item.bronze { background: #CD7F32; color: white; }
+.badge-item.langcuine { background: #198754; color: white; }
+.badge-item.mission { background: #0D6EFD; color: white; }
+
+/* 일정 목록 */
+.activity-schedule-list {
+    background: var(--bg-card);
+    border-radius: var(--radius-md);
+    margin-bottom: var(--space-lg);
+    overflow: hidden;
+}
+
+.activity-item {
+    display: grid;
+    grid-template-columns: 50px 1fr 50px 40px;
+    padding: var(--space-sm) var(--space-md);
+    border-bottom: 1px solid var(--border-color);
+    align-items: center;
+    font-size: 13px;
+}
+
+.activity-item.header {
+    background: var(--bg-main);
+    font-weight: 600;
+    font-size: 11px;
+    color: var(--text-muted);
+}
+
+.activity-item:last-child {
+    border-bottom: none;
+}
+
+.col-date {
+    font-size: 12px;
+    color: var(--text-muted);
+}
+
+.col-name {
+    font-size: 13px;
+}
+
+.score-table {
+    background: var(--bg-card);
+    border-radius: var(--radius-md);
+    margin-bottom: var(--space-lg);
+    overflow: hidden;
+}
+
+.score-row {
+    display: grid;
+    grid-template-columns: 1fr 70px 50px;
+    padding: var(--space-sm) var(--space-md);
+    border-bottom: 1px solid var(--border-color);
+    align-items: center;
+    font-size: 13px;
+}
+
+.score-row.header {
+    background: var(--bg-main);
+    font-weight: 600;
+    font-size: 11px;
+    color: var(--text-muted);
+}
+
+.score-row:last-child {
+    border-bottom: none;
+}
+
+.col-type {
+    font-size: 13px;
+}
+
+.col-status {
+    text-align: center;
+    font-size: 11px;
+    padding: 2px 6px;
+    border-radius: 4px;
+}
+
+.status-attended { background: #D4EDDA; color: #155724; }
+.status-absent { background: #F8D7DA; color: #721C24; }
+.status-pending { background: #E2E3E5; color: #6C757D; }
+
+.col-point {
+    text-align: right;
+    font-weight: 600;
+    font-size: 12px;
+}
+
+.col-point.positive { color: #198754; }
+.col-point.negative { color: #DC3545; }
+.col-point.zero { color: var(--text-muted); }
+
+.ranking-list {
+    background: var(--bg-card);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+}
+
+.rank-item {
+    display: grid;
+    grid-template-columns: 36px 1fr 50px;
+    padding: var(--space-sm) var(--space-md);
+    border-bottom: 1px solid var(--border-color);
+    align-items: center;
+    font-size: 13px;
+}
+
+.rank-item:last-child {
+    border-bottom: none;
+}
+
+.rank-item.my-rank {
+    background: var(--primary-light);
+}
+
+.rank-number {
+    font-weight: 700;
+    font-size: 14px;
+    color: var(--text-muted);
+}
+
+.rank-item:nth-child(1) .rank-number { color: #FFD700; }
+.rank-item:nth-child(2) .rank-number { color: #C0C0C0; }
+.rank-item:nth-child(3) .rank-number { color: #CD7F32; }
+
+.rank-name {
+    font-size: 13px;
+}
+
+.rank-score {
+    text-align: right;
+    font-weight: 600;
+    font-size: 13px;
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', async function() {
+    await loadScoreData();
+});
+
+async function loadScoreData() {
+    try {
+        const res = await fetch('/api/score/my');
+        if (!res.ok) throw new Error('Failed to load');
+        const data = await res.json();
+        
+        // 내 점수 표시 (소수점 1자리)
+        const scoreValue = parseFloat(data.total_score).toFixed(1);
+        document.getElementById('my-score').textContent = scoreValue + '점';
+        document.getElementById('my-status').textContent = '예상: ' + data.status;
+        
+        // 배지 표시
+        const badgesContainer = document.getElementById('badges-container');
+        if (data.badges && data.badges.length > 0) {
+            badgesContainer.innerHTML = data.badges.map(badge => 
+                `<span class="badge-item ${badge.class}">${badge.icon} ${badge.name}</span>`
+            ).join('');
+        } else {
+            badgesContainer.innerHTML = '';
+        }
+        
+        // 점수 내역 표시
+        const detailsContainer = document.getElementById('score-details');
+        if (detailsContainer) {
+            const headerHtml = detailsContainer.querySelector('.header')?.outerHTML || '';
+            detailsContainer.innerHTML = headerHtml + (data.details || []).map(item => {
+                const pointClass = item.point > 0 ? 'positive' : (item.point < 0 ? 'negative' : 'zero');
+                const pointText = item.point > 0 ? '+' + parseFloat(item.point).toFixed(1) : (item.point < 0 ? parseFloat(item.point).toFixed(1) : '-');
+                return `
+                    <div class="score-row">
+                        <span class="col-type">${item.type}</span>
+                        <span class="col-status status-${item.status_class}">${item.status}</span>
+                        <span class="col-point ${pointClass}">${pointText}</span>
+                    </div>
+                `;
+            }).join('');
+        }
+        
+        // 조원 현황 표시 (조장용)
+        const groupRankingContainer = document.getElementById('group-ranking-list');
+        if (groupRankingContainer && data.group_members) {
+            groupRankingContainer.innerHTML = data.group_members.map(user => `
+                <div class="rank-item ${user.is_me ? 'my-rank' : ''}">
+                    <span class="rank-number">-</span>
+                    <span class="rank-name">${user.name}</span>
+                    <span class="rank-score">${parseFloat(user.score).toFixed(1)}점</span>
+                </div>
+            `).join('');
+        }
+        
+    } catch (err) {
+        console.error('점수 로드 실패:', err);
+        document.getElementById('my-score').textContent = '-';
+        document.getElementById('my-status').textContent = '로딩 실패';
+    }
+}
+</script>

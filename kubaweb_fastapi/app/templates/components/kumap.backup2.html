@@ -1,0 +1,478 @@
+<!-- KUMAP - Korea University Campus Map -->
+<div class="kumap-container">
+    <div class="section-title" style="font-size:18px;font-weight:700;text-align:center;margin-bottom:4px;">
+        KU<span style="color:var(--primary)">MAP</span>
+    </div>
+    <p style="text-align:center;color:var(--text-muted);font-size:12px;margin-bottom:var(--space-md);">Korea University Campus Guide</p>
+    
+    <!-- 검색 -->
+    <div class="kumap-search">
+        <input type="text" id="kumap-search-input" placeholder="Search buildings... (e.g. Library, CJ Law)" oninput="filterKuBuildings()" class="kumap-search-input">
+    </div>
+    
+    <!-- 카테고리 필터 -->
+    <div class="kumap-cats">
+        <button class="kumap-cat active" data-cat="all" onclick="filterKuCat('all',this)">All</button>
+        <button class="kumap-cat" data-cat="academic" onclick="filterKuCat('academic',this)">Academic</button>
+        <button class="kumap-cat" data-cat="library" onclick="filterKuCat('library',this)">Library</button>
+        <button class="kumap-cat" data-cat="food" onclick="filterKuCat('food',this)">Food</button>
+        <button class="kumap-cat" data-cat="cafe" onclick="filterKuCat('cafe',this)">Cafe</button>
+        <button class="kumap-cat" data-cat="store" onclick="filterKuCat('store',this)">Store</button>
+        <button class="kumap-cat" data-cat="facility" onclick="filterKuCat('facility',this)">Facility</button>
+        <button class="kumap-cat" data-cat="landmark" onclick="filterKuCat('landmark',this)">Landmark</button>
+        <button class="kumap-cat" data-cat="sports" onclick="filterKuCat('sports',this)">Sports</button>
+        <button class="kumap-cat" data-cat="medical" onclick="filterKuCat('medical',this)">Medical</button>
+        <button class="kumap-cat" data-cat="dormitory" onclick="filterKuCat('dormitory',this)">Dormitory</button>
+        <button class="kumap-cat" data-cat="research" onclick="filterKuCat('research',this)">Research</button>
+    </div>
+    
+    <!-- 건물 목록 -->
+    <div class="kumap-list" id="kumap-list"></div>
+</div>
+
+<!-- 건물 상세 모달 -->
+<div class="modal" id="kumap-modal" style="display:none;">
+    <div class="modal-overlay" onclick="closeKuModal()"></div>
+    <div class="modal-content" style="max-width:520px;" onclick="event.stopPropagation()">
+        <div class="modal-header">
+            <h3 class="modal-title" id="kumap-modal-title"></h3>
+            <button class="modal-close" onclick="closeKuModal()">&times;</button>
+        </div>
+        <div class="modal-body" id="kumap-modal-body"></div>
+    </div>
+</div>
+
+<style>
+.kumap-container { padding-bottom: var(--space-lg); }
+.kumap-search { margin-bottom: var(--space-sm); }
+.kumap-search-input {
+    width: 100%; padding: 10px 14px; border: 1px solid var(--border-color);
+    border-radius: var(--radius-md); background: var(--bg-input); color: var(--text-primary);
+    font-size: 14px; box-sizing: border-box; font-family: var(--font-family);
+}
+.kumap-cats {
+    display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: var(--space-md);
+}
+.kumap-cat {
+    padding: 5px 12px; border: 1px solid var(--border-color); border-radius: var(--radius-full);
+    background: var(--bg-card); color: var(--text-muted); font-size: 12px; cursor: pointer;
+    transition: all .2s; white-space: nowrap;
+}
+.kumap-cat.active { background: var(--primary); color: white; border-color: var(--primary); }
+
+/* Building cards */
+.kumap-card {
+    background: var(--bg-card); border-radius: var(--radius-md); padding: 14px;
+    margin-bottom: 8px; border: 1px solid var(--border-light); cursor: pointer;
+    transition: transform .15s, box-shadow .15s;
+}
+.kumap-card:active { transform: scale(0.98); }
+.kumap-card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+.kumap-card-name { font-size: 15px; font-weight: 700; color: var(--text-primary); }
+.kumap-card-name-kr { font-size: 11px; color: var(--text-muted); margin-top: 1px; }
+.kumap-card-cat {
+    font-size: 10px; padding: 2px 8px; border-radius: var(--radius-full);
+    background: rgba(139,38,53,0.1); color: var(--primary); font-weight: 600;
+}
+.kumap-card-desc { font-size: 12px; color: var(--text-secondary); line-height: 1.5; }
+.kumap-card-walk { font-size: 11px; color: var(--primary); font-weight: 500; margin-top: 4px; }
+
+/* Modal detail */
+.kumap-detail-section { margin-bottom: var(--space-md); }
+.kumap-detail-label { font-size: 12px; font-weight: 600; color: var(--primary); margin-bottom: 4px; }
+.kumap-detail-text { font-size: 13px; color: var(--text-secondary); line-height: 1.6; }
+.kumap-directions-step {
+    display: flex; align-items: flex-start; gap: 8px; padding: 6px 0;
+    border-bottom: 1px solid var(--border-light); font-size: 12px; line-height: 1.5;
+}
+.kumap-directions-step:last-child { border-bottom: none; }
+.kumap-step-num {
+    min-width: 22px; height: 22px; border-radius: 50%; background: var(--primary); color: white;
+    display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 700; flex-shrink: 0;
+}
+.kumap-map-btn {
+    display: block; width: 100%; padding: 12px; background: var(--primary); color: white;
+    border: none; border-radius: var(--radius-md); font-size: 14px; font-weight: 600;
+    cursor: pointer; text-align: center; margin-top: var(--space-sm); transition: opacity .2s;
+    font-family: var(--font-family);
+}
+.kumap-map-btn:hover { opacity: 0.9; }
+.kumap-nearby { display: flex; flex-wrap: wrap; gap: 6px; }
+.kumap-nearby-tag {
+    font-size: 11px; padding: 3px 8px; border-radius: var(--radius-full);
+    background: var(--bg-main); color: var(--text-secondary); border: 1px solid var(--border-light);
+}
+.kumap-empty { text-align: center; padding: 40px 20px; color: var(--text-muted); font-size: 14px; }
+</style>
+
+<script>
+var KU_BUILDINGS = [
+    // ===== Landmark =====
+    {name:"Main Gate (정문)", nameKr:"정문", cat:"landmark", desc:"The iconic main entrance of Korea University. A major meeting point and photo spot. Anam Station (Line 6) Exit 2 is a 3-min walk away.", walkTime:"3 min from Anam Stn. Exit 2", lat:37.5893, lng:127.0323, kakao:"https://map.kakao.com/link/map/고려대학교 정문,37.5893,127.0323"},
+    {name:"Main Building (본관)", nameKr:"본관", cat:"landmark", desc:"The main administrative building with the iconic clock tower. Handles enrollment, transcripts, and other university admin services.", walkTime:"8 min from Anam Stn.", lat:37.5900, lng:127.0313, kakao:"https://map.kakao.com/link/map/고려대학교 본관,37.5900,127.0313"},
+    {name:"Inchon Memorial Hall (인촌기념관)", nameKr:"인촌기념관", cat:"landmark", desc:"Named after founder Kim Sung-su (Inchon). Houses a large auditorium for concerts, commencement, and major campus events.", walkTime:"11 min from Anam Stn.", lat:37.5908, lng:127.0318, kakao:"https://map.kakao.com/link/map/인촌기념관,37.5908,127.0318"},
+    {name:"Central Plaza (중앙광장)", nameKr:"중앙광장", cat:"landmark", desc:"The heart of campus. Home to the International Student Festival (ISF), club exhibitions, and various events throughout the year.", walkTime:"10 min from Anam Stn.", lat:37.5905, lng:127.0320, kakao:"https://map.kakao.com/link/map/고려대학교 중앙광장,37.5905,127.0320"},
+    {name:"4.18 Memorial Hall (4.18기념관)", nameKr:"4.18기념관", cat:"facility", desc:"Commemorates the April 18, 1960 student uprising that sparked the April Revolution. Now used for seminars and small events.", walkTime:"8 min from Anam Stn.", lat:37.5905, lng:127.0330, kakao:"https://map.kakao.com/link/map/4.18기념관,37.5905,127.0330"},
+    {name:"4.18 Memorial Tower (4.18기념탑)", nameKr:"4.18기념탑", cat:"landmark", desc:"A tower symbolizing the democratic spirit of Korea University's April 18 student protest.", walkTime:"8 min from Anam Stn.", lat:37.5903, lng:127.0327, kakao:"https://map.kakao.com/link/map/4.18기념탑,37.5903,127.0327"},
+    {name:"Centennial Samsung Hall (백주년기념삼성관)", nameKr:"백주년기념삼성관/박물관", cat:"landmark", desc:"Built for KU's 100th anniversary. Houses a museum, exhibition halls, and international conference facilities.", walkTime:"9 min from Anam Stn.", lat:37.5897, lng:127.0325, kakao:"https://map.kakao.com/link/map/백주년기념삼성관,37.5897,127.0325"},
+    {name:"Hoseong House (호상)", nameKr:"호상", cat:"landmark", desc:"A historic residence on campus, located near the central area. Part of KU's cultural heritage.", walkTime:"10 min from Anam Stn.", lat:37.5895, lng:127.0320, kakao:"https://map.kakao.com/link/map/호상,37.5895,127.0320"},
+
+    // ===== Academic =====
+    {name:"CJ Law Hall (CJ법학관)", nameKr:"CJ법학관", cat:"academic", desc:"Home to the Law School. Features modern lecture halls, a moot court, and study lounges.", walkTime:"10 min from Anam Stn.", lat:37.5907, lng:127.0283, kakao:"https://map.kakao.com/link/map/CJ법학관,37.5907,127.0283"},
+    {name:"LG-POSCO Business Hall (LG-POSCO경영관)", nameKr:"LG-POSCO경영관", cat:"academic", desc:"Business School building. State-of-the-art classrooms, seminar rooms, and a large auditorium. Connected to the Business Main Building.", walkTime:"10 min from Anam Stn.", lat:37.5899, lng:127.0295, kakao:"https://map.kakao.com/link/map/LG-POSCO경영관,37.5899,127.0295"},
+    {name:"Business School Main (경영본관)", nameKr:"경영본관", cat:"academic", desc:"Main building for KUBS (Korea University Business School). Houses career center, Bloomberg terminals, and modern facilities.", walkTime:"9 min from Anam Stn.", lat:37.5896, lng:127.0299, kakao:"https://map.kakao.com/link/map/경영본관,37.5896,127.0299"},
+    {name:"Hyundai Motor Business Hall (현대자동차경영관)", nameKr:"현대자동차경영관", cat:"academic", desc:"Part of the Business School complex. Modern classrooms and seminar spaces.", walkTime:"10 min from Anam Stn.", lat:37.5897, lng:127.0293, kakao:"https://map.kakao.com/link/map/현대자동차경영관,37.5897,127.0293"},
+    {name:"SK Future Hall (SK미래관)", nameKr:"SK미래관", cat:"academic", desc:"College of Informatics building. Houses tech labs and a convenience store. Located in the upper part of campus.", walkTime:"18 min from Anam Stn. / 10 min from Korea Univ. Stn.", lat:37.5922, lng:127.0357, kakao:"https://map.kakao.com/link/map/SK미래관,37.5922,127.0357"},
+    {name:"Sangnam Political Science Hall (상남정경관)", nameKr:"상남정경관", cat:"academic", desc:"College of Political Science & Economics. Home to Political Science, Economics, and Public Administration departments.", walkTime:"13 min from Anam Stn.", lat:37.5920, lng:127.0301, kakao:"https://map.kakao.com/link/map/상남정경관,37.5920,127.0301"},
+    {name:"International Studies Hall (국제관)", nameKr:"국제관", cat:"academic", desc:"Division of International Studies (DIS). Also houses the Office of International Affairs for exchange students and visa support.", walkTime:"11 min from Anam Stn.", lat:37.5910, lng:127.0310, kakao:"https://map.kakao.com/link/map/국제관,37.5910,127.0310"},
+    {name:"Engineering Hall (공학관)", nameKr:"공학관", cat:"academic", desc:"College of Engineering (Mechanical, Chemical, Electrical & Electronic). Located at the top of campus; campus shuttle available.", walkTime:"20 min from Anam Stn. / 12 min from Korea Univ. Stn.", lat:37.5937, lng:127.0361, kakao:"https://map.kakao.com/link/map/공학관,37.5937,127.0361"},
+    {name:"New Engineering Hall (신공학관)", nameKr:"신공학관", cat:"academic", desc:"New building for the College of Engineering. Advanced labs and research facilities.", walkTime:"20 min from Anam Stn. / 12 min from Korea Univ. Stn.", lat:37.5940, lng:127.0358, kakao:"https://map.kakao.com/link/map/신공학관,37.5940,127.0358"},
+    {name:"Humanities Building West (문과대학 서관)", nameKr:"문과대학(서관)", cat:"academic", desc:"College of Liberal Arts (Korean, English, History, Philosophy, etc.). A blend of traditional and modern architecture.", walkTime:"13 min from Anam Stn.", lat:37.5912, lng:127.0308, kakao:"https://map.kakao.com/link/map/문과대학,37.5912,127.0308"},
+    {name:"Dongwon Global Leadership Hall (동원글로벌리더십홀)", nameKr:"동원글로벌리더십홀", cat:"academic", desc:"Global leadership education space. Hosts international seminars and special lectures.", walkTime:"11 min from Anam Stn.", lat:37.5915, lng:127.0295, kakao:"https://map.kakao.com/link/map/동원글로벌리더십홀,37.5915,127.0295"},
+    {name:"College of Education Main (사범대학 본관)", nameKr:"사범대학 본관", cat:"academic", desc:"Main building for the College of Education. Home to Education, Physical Education, and other teaching departments.", walkTime:"15 min from Anam Stn.", lat:37.5918, lng:127.0340, kakao:"https://map.kakao.com/link/map/사범대학 본관,37.5918,127.0340"},
+    {name:"College of Education New (사범대학 신관)", nameKr:"사범대학 신관", cat:"academic", desc:"New building for the College of Education with modern classrooms and labs.", walkTime:"16 min from Anam Stn.", lat:37.5920, lng:127.0345, kakao:"https://map.kakao.com/link/map/사범대학 신관,37.5920,127.0345"},
+    {name:"Frontier Hall (프런티어관)", nameKr:"프런티어관", cat:"academic", desc:"Multi-purpose academic building with classrooms and seminar rooms from various departments.", walkTime:"11 min from Anam Stn.", lat:37.5910, lng:127.0300, kakao:"https://map.kakao.com/link/map/프런티어관,37.5910,127.0300"},
+    {name:"Wudang Liberal Arts Hall (우당교양관)", nameKr:"우당교양관", cat:"academic", desc:"Dedicated to general education courses. Various liberal arts classes are held here.", walkTime:"13 min from Anam Stn.", lat:37.5910, lng:127.0335, kakao:"https://map.kakao.com/link/map/우당교양관,37.5910,127.0335"},
+    {name:"Woojung Information Hall (우정정보관)", nameKr:"우정정보관", cat:"academic", desc:"Information & communication departments. Computer labs for practical courses.", walkTime:"13 min from Anam Stn.", lat:37.5908, lng:127.0342, kakao:"https://map.kakao.com/link/map/우정정보관,37.5908,127.0342"},
+    {name:"Uncho Wooseon Education Hall (운초우선교육관)", nameKr:"운초우선교육관", cat:"academic", desc:"Education-related facilities and lecture rooms.", walkTime:"13 min from Anam Stn.", lat:37.5916, lng:127.0328, kakao:"https://map.kakao.com/link/map/운초우선교육관,37.5916,127.0328"},
+    {name:"Jung Woon-oh IT Liberal Arts Hall (정운오IT교양관)", nameKr:"정운오 IT·교양관", cat:"academic", desc:"IT general education courses and computer labs.", walkTime:"15 min from Anam Stn.", lat:37.5918, lng:127.0348, kakao:"https://map.kakao.com/link/map/정운오IT교양관,37.5918,127.0348"},
+    {name:"Woojung Nursing Hall (우정간호학관)", nameKr:"우정간호학관", cat:"academic", desc:"College of Nursing. Features practice rooms and a simulation center for nursing students.", walkTime:"15 min from Anam Stn.", lat:37.5872, lng:127.0275, kakao:"https://map.kakao.com/link/map/우정간호학관,37.5872,127.0275"},
+    {name:"Lyceum (라이시움/평생교육원)", nameKr:"라이시움(평생교육원)", cat:"academic", desc:"Lifelong Education Center. Offers continuing education programs for the general public.", walkTime:"8 min from Anam Stn.", lat:37.5895, lng:127.0338, kakao:"https://map.kakao.com/link/map/라이시움,37.5895,127.0338"},
+    {name:"Media Hall (미디어관)", nameKr:"미디어관", cat:"academic", desc:"School of Media & Communication. Has broadcasting studios, editing rooms, and media production facilities.", walkTime:"13 min from Anam Stn.", lat:37.5915, lng:127.0315, kakao:"https://map.kakao.com/link/map/미디어관,37.5915,127.0315"},
+    {name:"Minjok Culture Hall (민족문화관)", nameKr:"민족문화관", cat:"academic", desc:"Institute of Korean Culture. Hosts research and seminars on Korean studies and cultural heritage.", walkTime:"12 min from Anam Stn.", lat:37.5914, lng:127.0318, kakao:"https://map.kakao.com/link/map/민족문화관,37.5914,127.0318"},
+    {name:"Korean Language Education Hall (한국어교육관)", nameKr:"한국어교육관", cat:"academic", desc:"Korean Language Center. Provides Korean language courses for international students and exchange buddies.", walkTime:"8 min from Anam Stn.", lat:37.5895, lng:127.0340, kakao:"https://map.kakao.com/link/map/한국어교육관,37.5895,127.0340"},
+    {name:"Cheongsam MK Culture Hall (청산MK문화관)", nameKr:"청산MK문화관", cat:"academic", desc:"Culture-related lecture rooms and seminar spaces.", walkTime:"12 min from Anam Stn.", lat:37.5907, lng:127.0337, kakao:"https://map.kakao.com/link/map/청산MK문화관,37.5907,127.0337"},
+    {name:"Law Building Old (법학관 구관)", nameKr:"법학관(구관)", cat:"academic", desc:"Old Law School building. Law classrooms and faculty offices.", walkTime:"10 min from Anam Stn.", lat:37.5905, lng:127.0280, kakao:"https://map.kakao.com/link/map/법학관 구관,37.5905,127.0280"},
+    {name:"Law Building New (법학관 신관)", nameKr:"법학관(신관)", cat:"academic", desc:"New Law School building. Modern classrooms adjacent to the law library.", walkTime:"11 min from Anam Stn.", lat:37.5909, lng:127.0286, kakao:"https://map.kakao.com/link/map/법학관 신관,37.5909,127.0286"},
+    {name:"Hana Science Hall (하나과학관)", nameKr:"하나과학관", cat:"academic", desc:"Natural sciences departments. Cutting-edge labs and research facilities.", walkTime:"19 min from Anam Stn. / 10 min from Korea Univ. Stn.", lat:37.5925, lng:127.0359, kakao:"https://map.kakao.com/link/map/하나과학관,37.5925,127.0359"},
+    {name:"Asan Science Hall (아산이학관)", nameKr:"아산이학관", cat:"academic", desc:"College of Science. Physics, Chemistry, Mathematics classrooms and labs.", walkTime:"18 min from Anam Stn. / 10 min from Korea Univ. Stn.", lat:37.5930, lng:127.0355, kakao:"https://map.kakao.com/link/map/아산이학관,37.5930,127.0355"},
+    {name:"Basic Science Hall (기초과학관)", nameKr:"기초과학관", cat:"academic", desc:"Basic sciences research and education building.", walkTime:"18 min from Anam Stn. / 10 min from Korea Univ. Stn.", lat:37.5932, lng:127.0348, kakao:"https://map.kakao.com/link/map/기초과학관,37.5932,127.0348"},
+    {name:"Robot Convergence Hall (로봇융합관)", nameKr:"로봇융합관", cat:"academic", desc:"Robotics engineering and convergence technology research building.", walkTime:"20 min from Anam Stn. / 12 min from Korea Univ. Stn.", lat:37.5935, lng:127.0355, kakao:"https://map.kakao.com/link/map/로봇융합관,37.5935,127.0355"},
+    {name:"Mediheal Geoscience Hall (메디힐지구환경관)", nameKr:"메디힐지구환경관", cat:"academic", desc:"Earth & Environmental Sciences. Geology and environmental research.", walkTime:"18 min from Anam Stn. / 10 min from Korea Univ. Stn.", lat:37.5930, lng:127.0340, kakao:"https://map.kakao.com/link/map/메디힐지구환경관,37.5930,127.0340"},
+    {name:"Life Science East (생명과학관 동관)", nameKr:"생명과학관(동관)", cat:"academic", desc:"College of Life Sciences East wing. Biology and biotechnology labs.", walkTime:"17 min from Anam Stn.", lat:37.5925, lng:127.0335, kakao:"https://map.kakao.com/link/map/생명과학관 동관,37.5925,127.0335"},
+    {name:"Life Science West (생명과학관 서관)", nameKr:"생명과학관(서관)", cat:"academic", desc:"College of Life Sciences West wing. Research labs and lecture rooms.", walkTime:"17 min from Anam Stn.", lat:37.5923, lng:127.0330, kakao:"https://map.kakao.com/link/map/생명과학관 서관,37.5923,127.0330"},
+    {name:"Future Convergence Technology Hall (미래융합기술관)", nameKr:"미래융합기술관", cat:"academic", desc:"Convergence technology research and education facility.", walkTime:"19 min from Anam Stn. / 10 min from Korea Univ. Stn.", lat:37.5933, lng:127.0358, kakao:"https://map.kakao.com/link/map/미래융합기술관,37.5933,127.0358"},
+    {name:"Chang-eui Hall (창의관)", nameKr:"창의관", cat:"academic", desc:"Creative education spaces. Project-based learning rooms.", walkTime:"20 min from Anam Stn. / 12 min from Korea Univ. Stn.", lat:37.5938, lng:127.0363, kakao:"https://map.kakao.com/link/map/창의관,37.5938,127.0363"},
+    {name:"Information Hall (정보관/정릉)", nameKr:"정보관(정릉)", cat:"academic", desc:"Information-related departments. Located in the upper campus area.", walkTime:"17 min from Anam Stn.", lat:37.5920, lng:127.0350, kakao:"https://map.kakao.com/link/map/정보관,37.5920,127.0350"},
+    {name:"Science Library Annex (이학관별관)", nameKr:"이학관별관", cat:"academic", desc:"Annex to the science hall. Labs and research spaces.", walkTime:"18 min from Anam Stn. / 10 min from Korea Univ. Stn.", lat:37.5927, lng:127.0352, kakao:"https://map.kakao.com/link/map/이학관별관,37.5927,127.0352"},
+    {name:"Lab Building 2 (제2실험관)", nameKr:"제2실험관", cat:"academic", desc:"Dedicated laboratory building for various science experiments.", walkTime:"18 min from Anam Stn. / 10 min from Korea Univ. Stn.", lat:37.5933, lng:127.0352, kakao:"https://map.kakao.com/link/map/제2실험관,37.5933,127.0352"},
+    {name:"CJ Food Safety Hall (CJ식품안전관)", nameKr:"CJ식품안전관", cat:"academic", desc:"Food engineering and food safety research & education facility.", walkTime:"18 min from Anam Stn. / 10 min from Korea Univ. Stn.", lat:37.5930, lng:127.0345, kakao:"https://map.kakao.com/link/map/CJ식품안전관,37.5930,127.0345"},
+    {name:"Humanities & Social Sciences (건립예정)", nameKr:"인문사회관(건립예정)", cat:"academic", desc:"Planned humanities & social sciences complex. Under construction.", walkTime:"-", lat:37.5913, lng:127.0303, kakao:""},
+
+    // ===== Library =====
+    {name:"Central Library New (중앙도서관 신관)", nameKr:"중앙도서관(신관)", cat:"library", desc:"The main library. 6 floors with reading rooms, group study rooms, digital commons, and a 1F cafe. Open until 22:00 on weekdays.", walkTime:"13 min from Anam Stn.", lat:37.5912, lng:127.0322, kakao:"https://map.kakao.com/link/map/중앙도서관,37.5912,127.0322"},
+    {name:"Central Library Graduate (중앙도서관 대학원)", nameKr:"중앙도서관(대학원)", cat:"library", desc:"Graduate-only library. Quiet study space with research materials and academic databases.", walkTime:"13 min from Anam Stn.", lat:37.5913, lng:127.0325, kakao:"https://map.kakao.com/link/map/중앙도서관 대학원,37.5913,127.0325"},
+    {name:"Science Library (과학도서관)", nameKr:"과학도서관", cat:"library", desc:"Science & engineering library. Quieter than the Central Library, great for focused studying.", walkTime:"18 min from Anam Stn. / 10 min from Korea Univ. Stn.", lat:37.5928, lng:127.0350, kakao:"https://map.kakao.com/link/map/과학도서관,37.5928,127.0350"},
+    {name:"Haesong Law Library (해송법학도서관)", nameKr:"해송법학도서관", cat:"library", desc:"Law-specialized library with legal databases and case law resources.", walkTime:"11 min from Anam Stn.", lat:37.5908, lng:127.0288, kakao:"https://map.kakao.com/link/map/해송법학도서관,37.5908,127.0288"},
+    {name:"Medical Library (의학도서관)", nameKr:"의학도서관", cat:"library", desc:"Medical school library. Medical journals, papers, and electronic resources.", walkTime:"18 min from Anam Stn.", lat:37.5870, lng:127.0286, kakao:"https://map.kakao.com/link/map/의학도서관,37.5870,127.0286"},
+
+    // ===== Food =====
+    {name:"Hana Square (하나스퀘어)", nameKr:"하나스퀘어", cat:"food", desc:"Major campus hub with cafes, restaurants, and convenience stores. Popular spot for meals and breaks.", walkTime:"9 min from Anam Stn.", lat:37.5898, lng:127.0318, kakao:"https://map.kakao.com/link/map/하나스퀘어,37.5898,127.0318"},
+    {name:"Hantu Square (학생회관)", nameKr:"한투스퀘어(학생회관)", cat:"food", desc:"Student Union building. Cafeteria (₩4,000-5,000), convenience store, and club rooms. Very crowded at lunch (12-13:00).", walkTime:"10 min from Anam Stn.", lat:37.5902, lng:127.0330, kakao:"https://map.kakao.com/link/map/한투스퀘어,37.5902,127.0330"},
+    {name:"Jayumaru (자유마루)", nameKr:"자유마루", cat:"food", desc:"A relaxed dining and rest area. Various food options and cafes available.", walkTime:"10 min from Anam Stn.", lat:37.5905, lng:127.0325, kakao:"https://map.kakao.com/link/map/자유마루,37.5905,127.0325"},
+    {name:"Songhyun Square (송현스퀘어)", nameKr:"송현스퀘어(애기능학생회관)", cat:"food", desc:"Aegineung area student center. Restaurants, convenience store, and cafe.", walkTime:"18 min from Anam Stn.", lat:37.5860, lng:127.0260, kakao:"https://map.kakao.com/link/map/송현스퀘어,37.5860,127.0260"},
+    {name:"Tiger Plaza (타이거플라자)", nameKr:"타이거플라자", cat:"food", desc:"A small plaza with cafes and snack shops. Good for a quick bite between classes.", walkTime:"11 min from Anam Stn.", lat:37.5882, lng:127.0285, kakao:"https://map.kakao.com/link/map/타이거플라자,37.5882,127.0285"},
+    {name:"Mom's Touch (하나스퀘어)", nameKr:"맘스터치 (하나스퀘어)", cat:"food", desc:"Korean fast food chain. Burgers, fried chicken, and combo meals.", walkTime:"9 min from Anam Stn.", lat:37.5898, lng:127.0317, kakao:"https://map.kakao.com/link/map/맘스터치 하나스퀘어,37.5898,127.0317"},
+    {name:"Mom's Touch (타이거플라자)", nameKr:"맘스터치 (타이거프라자)", cat:"food", desc:"Another Mom's Touch location at Tiger Plaza.", walkTime:"11 min from Anam Stn.", lat:37.5882, lng:127.0286, kakao:"https://map.kakao.com/link/map/맘스터치 타이거플라자,37.5882,127.0286"},
+    {name:"Deli F&S (산학관)", nameKr:"델리에프에스 (산학관)", cat:"food", desc:"Deli-style restaurant in Industry-Academy Hall.", walkTime:"20 min from Anam Stn.", lat:37.5936, lng:127.0368, kakao:"https://map.kakao.com/link/map/델리에프에스,37.5936,127.0368"},
+    {name:"Student Cafeteria 2F (학생회관)", nameKr:"학생식당 (학생회관2층)", cat:"food", desc:"Student cafeteria on 2nd floor. Affordable Korean meals (₩4,000~5,000).", walkTime:"10 min from Anam Stn.", lat:37.5902, lng:127.0331, kakao:"https://map.kakao.com/link/map/학생식당,37.5902,127.0331"},
+    {name:"Student Cafeteria 1F (학생회관)", nameKr:"학생식당(카페테리아) (학생회관1층)", cat:"food", desc:"Cafeteria on 1st floor. Variety of meal options.", walkTime:"10 min from Anam Stn.", lat:37.5902, lng:127.0329, kakao:"https://map.kakao.com/link/map/학생식당 카페테리아,37.5902,127.0329"},
+    {name:"Student Cafeteria (교우회관)", nameKr:"학생식당 (교우회관)", cat:"food", desc:"Dining hall in Alumni Association building.", walkTime:"9 min from Anam Stn.", lat:37.5895, lng:127.0311, kakao:"https://map.kakao.com/link/map/학생식당 교우회관,37.5895,127.0311"},
+    {name:"KU-dae Bread #1 (고대빵)", nameKr:"고대빵 1호점", cat:"food", desc:"Famous KU bakery! Must-try campus bread. A beloved tradition among students.", walkTime:"10 min from Anam Stn.", lat:37.5901, lng:127.0319, kakao:"https://map.kakao.com/link/map/고대빵 1호점,37.5901,127.0319"},
+    {name:"KU-dae Bread #2 (고대빵)", nameKr:"고대빵 2호점", cat:"food", desc:"Second location of the famous KU bakery.", walkTime:"10 min from Anam Stn.", lat:37.5903, lng:127.0323, kakao:"https://map.kakao.com/link/map/고대빵 2호점,37.5903,127.0323"},
+    {name:"Kkiniiwa Saecham (끼니와새참)", nameKr:"끼니와 새참", cat:"food", desc:"Korean restaurant. Home-style Korean meals.", walkTime:"10 min from Anam Stn.", lat:37.5904, lng:127.0320, kakao:"https://map.kakao.com/link/map/끼니와 새참,37.5904,127.0320"},
+    {name:"Bomi-on Soban (봄이온소반)", nameKr:"봄이온소반", cat:"food", desc:"Korean restaurant. Seasonal dishes and set meals.", walkTime:"10 min from Anam Stn.", lat:37.5900, lng:127.0323, kakao:"https://map.kakao.com/link/map/봄이온소반,37.5900,127.0323"},
+    {name:"Yeson (예손)", nameKr:"예손", cat:"food", desc:"Korean restaurant on campus.", walkTime:"10 min from Anam Stn.", lat:37.5902, lng:127.0320, kakao:"https://map.kakao.com/link/map/예손,37.5902,127.0320"},
+    {name:"Wellstory (애기능생활관)", nameKr:"웰스토리 (애기능생활관)", cat:"food", desc:"Samsung Wellstory cafeteria in Aegineung Living Hall.", walkTime:"18 min from Anam Stn.", lat:37.5855, lng:127.0249, kakao:"https://map.kakao.com/link/map/웰스토리,37.5855,127.0249"},
+    {name:"Wellstory (의대본관)", nameKr:"웰스토리 (의대본관)", cat:"food", desc:"Samsung Wellstory cafeteria in Medical School.", walkTime:"18 min from Anam Stn.", lat:37.5873, lng:127.0281, kakao:"https://map.kakao.com/link/map/웰스토리 의대,37.5873,127.0281"},
+    {name:"Tiger Rice Bowl (호랑이덮밥)", nameKr:"호랑이덮밥", cat:"food", desc:"Popular rice bowl restaurant. Quick and filling meals.", walkTime:"10 min from Anam Stn.", lat:37.5901, lng:127.0327, kakao:"https://map.kakao.com/link/map/호랑이덮밥,37.5901,127.0327"},
+    {name:"Menya Seven (멘야세븐)", nameKr:"멘야세븐", cat:"food", desc:"Japanese ramen restaurant. Rich broth and tasty noodles.", walkTime:"10 min from Anam Stn.", lat:37.5900, lng:127.0328, kakao:"https://map.kakao.com/link/map/멘야세븐,37.5900,127.0328"},
+    {name:"Donggyeong Gyudon (동경규동)", nameKr:"동경규동", cat:"food", desc:"Japanese-style beef bowl (gyudon) restaurant.", walkTime:"10 min from Anam Stn.", lat:37.5901, lng:127.0329, kakao:"https://map.kakao.com/link/map/동경규동,37.5901,127.0329"},
+    {name:"Papa John's Pizza", nameKr:"파파존스피자", cat:"food", desc:"Pizza chain. Great for group orders and late-night study fuel.", walkTime:"10 min from Anam Stn.", lat:37.5899, lng:127.0325, kakao:"https://map.kakao.com/link/map/파파존스피자,37.5899,127.0325"},
+    {name:"Mama Chicken (마마치킨)", nameKr:"마마치킨", cat:"food", desc:"Fried chicken restaurant. Perfect for group gatherings.", walkTime:"10 min from Anam Stn.", lat:37.5899, lng:127.0326, kakao:"https://map.kakao.com/link/map/마마치킨,37.5899,127.0326"},
+    {name:"Crimson Table (크림슨테이블)", nameKr:"크림슨테이블", cat:"food", desc:"Korean snack bar. Tteokbokki, kimbap, and other Korean street food.", walkTime:"10 min from Anam Stn.", lat:37.5900, lng:127.0321, kakao:"https://map.kakao.com/link/map/크림슨테이블,37.5900,127.0321"},
+
+    // ===== Sports =====
+    {name:"Hwajung Gymnasium (화정체육관)", nameKr:"화정체육관", cat:"sports", desc:"Indoor gymnasium for basketball, volleyball, badminton, etc. Also hosts concerts and large indoor events.", walkTime:"13 min from Anam Stn.", lat:37.5868, lng:127.0254, kakao:"https://map.kakao.com/link/map/화정체육관,37.5868,127.0254"},
+    {name:"Ice Rink (아이스링크)", nameKr:"아이스링크", cat:"sports", desc:"On-campus ice rink! Students can skate here. Great for KUBA group activities.", walkTime:"15 min from Anam Stn.", lat:37.5858, lng:127.0258, kakao:"https://map.kakao.com/link/map/아이스링크,37.5858,127.0258"},
+    {name:"Sports Life Hall (체육생활관)", nameKr:"체육생활관", cat:"sports", desc:"Sports facility with a fitness center and exercise classes.", walkTime:"15 min from Anam Stn.", lat:37.5863, lng:127.0255, kakao:"https://map.kakao.com/link/map/체육생활관,37.5863,127.0255"},
+    {name:"Sports Committee Center (체육위원회연수관)", nameKr:"체육위원회연수관", cat:"sports", desc:"Athletics committee training facilities.", walkTime:"16 min from Anam Stn.", lat:37.5860, lng:127.0252, kakao:"https://map.kakao.com/link/map/체육위원회연수관,37.5860,127.0252"},
+    {name:"Onfit Cross Gym (하나스퀘어)", nameKr:"온핏 크로스 짐", cat:"sports", desc:"Fitness gym inside Hana Square. Workout equipment and exercise classes.", walkTime:"9 min from Anam Stn.", lat:37.5897, lng:127.0316, kakao:"https://map.kakao.com/link/map/온핏크로스짐,37.5897,127.0316"},
+
+    // ===== Medical =====
+    {name:"Korea University Anam Hospital (안암병원)", nameKr:"의료원(안암병원)", cat:"medical", desc:"KU Anam Hospital. Full medical services available. Students can get health checkups here.", walkTime:"18 min from Anam Stn.", lat:37.5869, lng:127.0278, kakao:"https://map.kakao.com/link/map/고려대학교 안암병원,37.5869,127.0278"},
+    {name:"Medical School Main (의과대학 본관)", nameKr:"의과대학 본관", cat:"medical", desc:"Main building of the College of Medicine.", walkTime:"18 min from Anam Stn.", lat:37.5873, lng:127.0280, kakao:"https://map.kakao.com/link/map/의과대학 본관,37.5873,127.0280"},
+    {name:"Medical School Munsuk Hall (문숙의학관)", nameKr:"의과대학 문숙의학관", cat:"medical", desc:"Munsuk Medical Hall. Medical classrooms and training facilities.", walkTime:"18 min from Anam Stn.", lat:37.5875, lng:127.0285, kakao:"https://map.kakao.com/link/map/문숙의학관,37.5875,127.0285"},
+    {name:"Medical School First Hall (제1의학관)", nameKr:"의과대학 제1의학관", cat:"medical", desc:"First Medical Building. Basic medical science education.", walkTime:"18 min from Anam Stn.", lat:37.5871, lng:127.0283, kakao:"https://map.kakao.com/link/map/제1의학관,37.5871,127.0283"},
+    {name:"Anam Hospital Funeral Hall", nameKr:"안암병원 장례식장", cat:"medical", desc:"Funeral hall at Anam Hospital.", walkTime:"-", lat:37.5865, lng:127.0275, kakao:""},
+    {name:"Advanced Medical Center (건립중)", nameKr:"최첨단융복합의학센터(건립중)", cat:"medical", desc:"State-of-the-art convergence medical center. Currently under construction.", walkTime:"-", lat:37.5867, lng:127.0272, kakao:""},
+    {name:"Health Center (하나스퀘어)", nameKr:"건강센터 (하나스퀘어)", cat:"medical", desc:"Student health center in Hana Square. Basic medical services and consultations.", walkTime:"9 min from Anam Stn.", lat:37.5898, lng:127.0315, kakao:"https://map.kakao.com/link/map/건강센터,37.5898,127.0315"},
+    {name:"Health Center (중앙광장)", nameKr:"건강센터 (중앙광장)", cat:"medical", desc:"Student health center at Central Plaza.", walkTime:"10 min from Anam Stn.", lat:37.5905, lng:127.0322, kakao:"https://map.kakao.com/link/map/건강센터 중앙광장,37.5905,127.0322"},
+    {name:"Medical Mutual Aid Center (의료공제센터)", nameKr:"의료공제센터", cat:"medical", desc:"Medical aid and insurance center for students.", walkTime:"10 min from Anam Stn.", lat:37.5902, lng:127.0321, kakao:"https://map.kakao.com/link/map/의료공제센터,37.5902,127.0321"},
+
+    // ===== Dormitory =====
+    {name:"CJ International House", nameKr:"CJ인터내셔널하우스", cat:"dormitory", desc:"International student dormitory. Hosts exchange programs and cultural activities.", walkTime:"15 min from Anam Stn.", lat:37.5860, lng:127.0332, kakao:"https://map.kakao.com/link/map/CJ인터내셔널하우스,37.5860,127.0332"},
+    {name:"Male Dormitory 1 (남학생동 1동)", nameKr:"남학생동(1동)", cat:"dormitory", desc:"Men's dormitory building 1.", walkTime:"18 min from Anam Stn.", lat:37.5854, lng:127.0320, kakao:"https://map.kakao.com/link/map/남학생동,37.5854,127.0320"},
+    {name:"Male Dormitory 2 (남학생동 2동)", nameKr:"남학생동(2동)", cat:"dormitory", desc:"Men's dormitory building 2.", walkTime:"18 min from Anam Stn.", lat:37.5852, lng:127.0325, kakao:"https://map.kakao.com/link/map/남학생동,37.5852,127.0325"},
+    {name:"Female Dormitory (여학생동)", nameKr:"여학생동", cat:"dormitory", desc:"Women's dormitory.", walkTime:"18 min from Anam Stn.", lat:37.5850, lng:127.0318, kakao:"https://map.kakao.com/link/map/여학생동,37.5850,127.0318"},
+    {name:"Anam Global House", nameKr:"안암글로벌하우스", cat:"dormitory", desc:"Global dormitory where international and Korean students live together.", walkTime:"15 min from Anam Stn.", lat:37.5858, lng:127.0335, kakao:"https://map.kakao.com/link/map/안암글로벌하우스,37.5858,127.0335"},
+    {name:"Anam International House", nameKr:"안암인터내셔널하우스", cat:"dormitory", desc:"Dormitory dedicated to international students.", walkTime:"16 min from Anam Stn.", lat:37.5855, lng:127.0340, kakao:"https://map.kakao.com/link/map/안암인터내셔널하우스,37.5855,127.0340"},
+    {name:"Anam Study Hall (고시동)", nameKr:"안암학사 고시동", cat:"dormitory", desc:"Study-focused dormitory for students preparing for professional exams.", walkTime:"17 min from Anam Stn.", lat:37.5853, lng:127.0322, kakao:"https://map.kakao.com/link/map/안암학사 고시동,37.5853,127.0322"},
+    {name:"Aegineung Living Hall (애기능생활관)", nameKr:"애기능생활관", cat:"dormitory", desc:"Dormitory in the Aegineung area. Close to sports facilities.", walkTime:"18 min from Anam Stn.", lat:37.5855, lng:127.0250, kakao:"https://map.kakao.com/link/map/애기능생활관,37.5855,127.0250"},
+
+    // ===== Research =====
+    {name:"R&D Center (R&D센터)", nameKr:"R&D센터", cat:"research", desc:"Research & Development center. Industry-academia collaborative research projects.", walkTime:"19 min from Anam Stn. / 10 min from Korea Univ. Stn.", lat:37.5928, lng:127.0365, kakao:"https://map.kakao.com/link/map/R&D센터,37.5928,127.0365"},
+    {name:"Science π-Park (건립예정)", nameKr:"Science π-Park(건립예정)", cat:"research", desc:"Planned science research park. Under construction.", walkTime:"-", lat:37.5935, lng:127.0372, kakao:""},
+    {name:"Asiatic Research Institute (아세아문제연구원)", nameKr:"아세아문제연구원", cat:"research", desc:"Asia-focused research institute. Founded in 1957, the first regional studies center in Korea.", walkTime:"12 min from Anam Stn.", lat:37.5916, lng:127.0305, kakao:"https://map.kakao.com/link/map/아세아문제연구원,37.5916,127.0305"},
+    {name:"Industry-Academy Hall (산학관)", nameKr:"산학관", cat:"research", desc:"Industry-academia cooperation and corporate-linked research facility.", walkTime:"20 min from Anam Stn. / 12 min from Korea Univ. Stn.", lat:37.5936, lng:127.0367, kakao:"https://map.kakao.com/link/map/산학관,37.5936,127.0367"},
+    {name:"Environmental Lab (환경실험관)", nameKr:"환경실험관", cat:"research", desc:"Environmental science experiment and research facility.", walkTime:"18 min from Anam Stn. / 10 min from Korea Univ. Stn.", lat:37.5932, lng:127.0343, kakao:"https://map.kakao.com/link/map/환경실험관,37.5932,127.0343"},
+    {name:"Convergence Research (건립예정)", nameKr:"융합연구동(건립예정)", cat:"research", desc:"Planned convergence research building. Under construction.", walkTime:"-", lat:37.5938, lng:127.0370, kakao:""},
+
+    // ===== Facility =====
+    {name:"Sudang Samyang Faculty House", nameKr:"수당삼양패컬티하우스", cat:"facility", desc:"Faculty office and guest house. Supports academic events.", walkTime:"12 min from Anam Stn.", lat:37.5918, lng:127.0310, kakao:"https://map.kakao.com/link/map/수당삼양패컬티하우스,37.5918,127.0310"},
+    {name:"Main Bldg. Annex Office", nameKr:"본관부속사무실", cat:"facility", desc:"Administrative annex to the Main Building.", walkTime:"8 min from Anam Stn.", lat:37.5901, lng:127.0310, kakao:"https://map.kakao.com/link/map/본관부속사무실,37.5901,127.0310"},
+    {name:"Alumni Association Hall (교우회관)", nameKr:"교우회관", cat:"facility", desc:"Alumni association office and meeting spaces.", walkTime:"9 min from Anam Stn.", lat:37.5895, lng:127.0310, kakao:"https://map.kakao.com/link/map/교우회관,37.5895,127.0310"},
+    {name:"Management Building (관리동)", nameKr:"관리동", cat:"facility", desc:"Facility management and operations support building.", walkTime:"15 min from Anam Stn.", lat:37.5865, lng:127.0262, kakao:"https://map.kakao.com/link/map/관리동,37.5865,127.0262"},
+    {name:"Auditorium (강당)", nameKr:"강당", cat:"facility", desc:"University auditorium for events, lectures, and performances.", walkTime:"10 min from Anam Stn.", lat:37.5906, lng:127.0315, kakao:"https://map.kakao.com/link/map/강당,37.5906,127.0315"},
+    {name:"Grand Auditorium (대강당)", nameKr:"대강당(화정체육관)", cat:"facility", desc:"Korea University's Grand Auditorium, located within Hwajeong Gymnasium (화정체육관). Used for major university ceremonies, concerts, large-scale lectures, and cultural events. One of the largest indoor venues on campus.", walkTime:"15 min from Anam Stn.", lat:37.5867, lng:127.0282, kakao:"https://map.kakao.com/link/map/고려대학교 화정체육관,37.5867,127.0282"},
+    {name:"Old Exchange Office (구 교환실)", nameKr:"구)교환실", cat:"facility", desc:"Former telephone exchange building. Now used as a support facility.", walkTime:"10 min from Anam Stn.", lat:37.5898, lng:127.0308, kakao:"https://map.kakao.com/link/map/구교환실,37.5898,127.0308"},
+    {name:"Old Print Office (구 인쇄실)", nameKr:"구)인쇄실", cat:"facility", desc:"Former print office. Now used as a support facility.", walkTime:"10 min from Anam Stn.", lat:37.5897, lng:127.0306, kakao:"https://map.kakao.com/link/map/구인쇄실,37.5897,127.0306"},
+    {name:"ROTC (학군단)", nameKr:"학군단", cat:"facility", desc:"ROTC (Reserve Officers' Training Corps) building. Military training and education.", walkTime:"15 min from Anam Stn.", lat:37.5862, lng:127.0268, kakao:"https://map.kakao.com/link/map/학군단,37.5862,127.0268"},
+    {name:"Daycare Center (어린이집)", nameKr:"어린이집(차고·창고)", cat:"facility", desc:"On-campus daycare center and storage garage.", walkTime:"16 min from Anam Stn.", lat:37.5862, lng:127.0266, kakao:"https://map.kakao.com/link/map/어린이집,37.5862,127.0266"},
+    {name:"Pi-Ville 99 (파이빌99)", nameKr:"파이빌99", cat:"facility", desc:"Student convenience facility and rest area for science & engineering students.", walkTime:"18 min from Anam Stn. / 10 min from Korea Univ. Stn.", lat:37.5926, lng:127.0362, kakao:"https://map.kakao.com/link/map/파이빌99,37.5926,127.0362"},
+    {name:"KU Road Building (고려대로빌딩)", nameKr:"고려대로빌딩", cat:"facility", desc:"University-affiliated building on Korea University Road.", walkTime:"5 min from Anam Stn.", lat:37.5890, lng:127.0330, kakao:"https://map.kakao.com/link/map/고려대로빌딩,37.5890,127.0330"},
+    {name:"Post Office (우체국)", nameKr:"우체국", cat:"facility", desc:"On-campus post office. Mail, packages, and postal services.", walkTime:"10 min from Anam Stn.", lat:37.5903, lng:127.0319, kakao:"https://map.kakao.com/link/map/우체국,37.5903,127.0319"},
+    {name:"Hana Bank (하나은행)", nameKr:"하나은행", cat:"facility", desc:"Hana Bank branch on campus. ATM and full banking services.", walkTime:"10 min from Anam Stn.", lat:37.5900, lng:127.0317, kakao:"https://map.kakao.com/link/map/하나은행,37.5900,127.0317"},
+    {name:"Hana Bank Smart Branch", nameKr:"하나은행 스마트브랜치", cat:"facility", desc:"Hana Bank smart banking kiosk.", walkTime:"10 min from Anam Stn.", lat:37.5899, lng:127.0318, kakao:"https://map.kakao.com/link/map/하나은행 스마트브랜치,37.5899,127.0318"},
+    {name:"Hana Bank Branch Office", nameKr:"하나은행 출장소", cat:"facility", desc:"Hana Bank satellite office.", walkTime:"10 min from Anam Stn.", lat:37.5899, lng:127.0320, kakao:"https://map.kakao.com/link/map/하나은행 출장소,37.5899,127.0320"},
+    {name:"One-Stop Service Center", nameKr:"원스탑 서비스센터", cat:"facility", desc:"University one-stop service center. Enrollment, ID cards, certificates, and admin inquiries all in one place.", walkTime:"10 min from Anam Stn.", lat:37.5901, lng:127.0316, kakao:"https://map.kakao.com/link/map/원스탑서비스센터,37.5901,127.0316"},
+
+    // ===== Cafe =====
+    {name:"A Twosome Place (CJ법학관)", nameKr:"투썸플레이스", cat:"cafe", desc:"Popular Korean cafe chain inside CJ Law Hall. Coffee, tea, cakes, and pastries.", walkTime:"10 min from Anam Stn.", lat:37.5907, lng:127.0284, kakao:"https://map.kakao.com/link/map/투썸플레이스 CJ법학관,37.5907,127.0284"},
+    {name:"Ari Cafe (미디어관)", nameKr:"아리카페 (미디어관)", cat:"cafe", desc:"Campus cafe inside the Media Hall. Quick coffee between classes.", walkTime:"13 min from Anam Stn.", lat:37.5915, lng:127.0316, kakao:"https://map.kakao.com/link/map/아리카페 미디어관,37.5915,127.0316"},
+    {name:"Ari Cafe (R&D센터)", nameKr:"아리카페 (R&D센터)", cat:"cafe", desc:"Campus cafe inside the R&D Center.", walkTime:"19 min from Anam Stn.", lat:37.5928, lng:127.0366, kakao:"https://map.kakao.com/link/map/아리카페 R&D센터,37.5928,127.0366"},
+    {name:"Ari Cafe (한국어교육관)", nameKr:"아리카페 (한국어교육관)", cat:"cafe", desc:"Campus cafe inside the Korean Language Education Hall.", walkTime:"8 min from Anam Stn.", lat:37.5895, lng:127.0341, kakao:"https://map.kakao.com/link/map/아리카페 한국어교육관,37.5895,127.0341"},
+    {name:"Blue Port (현차관)", nameKr:"블루포트 (현차관)", cat:"cafe", desc:"Cafe in Hyundai Motor Business Hall. A cozy spot near the Business School.", walkTime:"10 min from Anam Stn.", lat:37.5897, lng:127.0294, kakao:"https://map.kakao.com/link/map/블루포트 현차관,37.5897,127.0294"},
+    {name:"Blue Port (SK미래관)", nameKr:"블루포트 (SK미래관)", cat:"cafe", desc:"Cafe inside SK Future Hall. Great rest spot in the upper campus.", walkTime:"18 min from Anam Stn.", lat:37.5922, lng:127.0358, kakao:"https://map.kakao.com/link/map/블루포트 SK미래관,37.5922,127.0358"},
+    {name:"The Bake (카페&베이커리)", nameKr:"더베이크", cat:"cafe", desc:"Cafe & bakery. Fresh bread and pastries with coffee.", walkTime:"10 min from Anam Stn.", lat:37.5900, lng:127.0315, kakao:"https://map.kakao.com/link/map/더베이크,37.5900,127.0315"},
+    {name:"Deudieo Coffee (드디어커피)", nameKr:"드디어커피", cat:"cafe", desc:"Indie coffee shop on campus. Known for quality brews.", walkTime:"10 min from Anam Stn.", lat:37.5902, lng:127.0318, kakao:"https://map.kakao.com/link/map/드디어커피,37.5902,127.0318"},
+    {name:"SingSing Juice (싱싱주스)", nameKr:"싱싱주스", cat:"cafe", desc:"Fresh juice and smoothie cafe. Great for healthy drinks on the go.", walkTime:"10 min from Anam Stn.", lat:37.5900, lng:127.0320, kakao:"https://map.kakao.com/link/map/싱싱주스,37.5900,127.0320"},
+    {name:"Pound Coffee (중앙광장)", nameKr:"파운드커피 (중앙광장)", cat:"cafe", desc:"Coffee shop at Central Plaza. Popular meeting spot.", walkTime:"10 min from Anam Stn.", lat:37.5905, lng:127.0321, kakao:"https://map.kakao.com/link/map/파운드커피 중앙광장,37.5905,127.0321"},
+    {name:"Ediya Coffee (이디야커피)", nameKr:"이디야커피", cat:"cafe", desc:"Affordable Korean coffee chain. Budget-friendly drinks.", walkTime:"10 min from Anam Stn.", lat:37.5901, lng:127.0322, kakao:"https://map.kakao.com/link/map/이디야커피,37.5901,127.0322"},
+    {name:"Pound Coffee (하나스퀘어)", nameKr:"파운드커피 (하나스퀘어)", cat:"cafe", desc:"Another Pound Coffee location inside Hana Square.", walkTime:"9 min from Anam Stn.", lat:37.5898, lng:127.0319, kakao:"https://map.kakao.com/link/map/파운드커피 하나스퀘어,37.5898,127.0319"},
+    {name:"CafeMoly", nameKr:"cafeMoly", cat:"cafe", desc:"Trendy campus cafe with creative drinks.", walkTime:"10 min from Anam Stn.", lat:37.5904, lng:127.0326, kakao:"https://map.kakao.com/link/map/cafeMoly,37.5904,127.0326"},
+    {name:"Gong Cha (공차)", nameKr:"공차", cat:"cafe", desc:"Popular bubble tea chain. Milk tea, fruit tea, and smoothies.", walkTime:"10 min from Anam Stn.", lat:37.5903, lng:127.0328, kakao:"https://map.kakao.com/link/map/공차,37.5903,127.0328"},
+    {name:"Coffee Square (커피스퀘어)", nameKr:"커피스퀘어", cat:"cafe", desc:"Campus coffee shop. Spacious seating area.", walkTime:"10 min from Anam Stn.", lat:37.5901, lng:127.0325, kakao:"https://map.kakao.com/link/map/커피스퀘어,37.5901,127.0325"},
+    {name:"Coffee& (애기능생활관)", nameKr:"커피앤 (애기능생활관)", cat:"cafe", desc:"Coffee& cafe in Aegineung Living Hall area.", walkTime:"18 min from Anam Stn.", lat:37.5855, lng:127.0251, kakao:"https://map.kakao.com/link/map/커피앤,37.5855,127.0251"},
+    {name:"Coffee& (카페)", nameKr:"커피앤", cat:"cafe", desc:"Coffee& campus cafe.", walkTime:"10 min from Anam Stn.", lat:37.5903, lng:127.0322, kakao:"https://map.kakao.com/link/map/커피앤,37.5903,127.0322"},
+    {name:"ChaChaCoffeeCo (차차커피코)", nameKr:"차차커피코", cat:"cafe", desc:"Specialty coffee drinks.", walkTime:"10 min from Anam Stn.", lat:37.5902, lng:127.0324, kakao:"https://map.kakao.com/link/map/차차커피코,37.5902,127.0324"},
+    {name:"Routine Coffee (루틴커피)", nameKr:"루틴커피", cat:"cafe", desc:"Specialty coffee shop on campus.", walkTime:"10 min from Anam Stn.", lat:37.5901, lng:127.0326, kakao:"https://map.kakao.com/link/map/루틴커피,37.5901,127.0326"},
+    {name:"Club 1847 (카페)", nameKr:"클럽 1847", cat:"cafe", desc:"Named after KU's founding year. Premium campus cafe with a historic vibe.", walkTime:"8 min from Anam Stn.", lat:37.5896, lng:127.0316, kakao:"https://map.kakao.com/link/map/클럽1847,37.5896,127.0316"},
+
+    // ===== Store =====
+    {name:"CU (산학관)", nameKr:"CU (산학관)", cat:"store", desc:"CU convenience store in Industry-Academy Hall.", walkTime:"20 min from Anam Stn.", lat:37.5936, lng:127.0366, kakao:"https://map.kakao.com/link/map/CU 산학관,37.5936,127.0366"},
+    {name:"GS25 (중앙광장)", nameKr:"GS25 (중앙광장)", cat:"store", desc:"GS25 convenience store at Central Plaza. Open late for study snacks.", walkTime:"10 min from Anam Stn.", lat:37.5905, lng:127.0319, kakao:"https://map.kakao.com/link/map/GS25 중앙광장,37.5905,127.0319"},
+    {name:"Uni Store (하나스퀘어)", nameKr:"유니스토어 (하나스퀘어)", cat:"store", desc:"University store. School supplies, snacks, and essentials.", walkTime:"9 min from Anam Stn.", lat:37.5898, lng:127.0316, kakao:"https://map.kakao.com/link/map/유니스토어 하나스퀘어,37.5898,127.0316"},
+    {name:"Uni Store (중앙광장)", nameKr:"유니스토어 (중앙광장)", cat:"store", desc:"University store at Central Plaza.", walkTime:"10 min from Anam Stn.", lat:37.5905, lng:127.0318, kakao:"https://map.kakao.com/link/map/유니스토어 중앙광장,37.5905,127.0318"},
+    {name:"E-Mart 24 (하나스퀘어)", nameKr:"이마트24 (하나스퀘어)", cat:"store", desc:"E-Mart 24 convenience store in Hana Square.", walkTime:"9 min from Anam Stn.", lat:37.5897, lng:127.0317, kakao:"https://map.kakao.com/link/map/이마트24 하나스퀘어,37.5897,127.0317"},
+    {name:"E-Mart 24 (현차관)", nameKr:"이마트24 (현차관)", cat:"store", desc:"E-Mart 24 inside Hyundai Motor Business Hall.", walkTime:"10 min from Anam Stn.", lat:37.5897, lng:127.0292, kakao:"https://map.kakao.com/link/map/이마트24 현차관,37.5897,127.0292"},
+    {name:"E-Mart 24 (타이거플라자)", nameKr:"이마트24 (타이거프라자)", cat:"store", desc:"E-Mart 24 at Tiger Plaza.", walkTime:"11 min from Anam Stn.", lat:37.5882, lng:127.0284, kakao:"https://map.kakao.com/link/map/이마트24 타이거플라자,37.5882,127.0284"},
+    {name:"E-Mart 24 (중앙도서관)", nameKr:"이마트24 (중앙도서관)", cat:"store", desc:"E-Mart 24 in the Central Library area.", walkTime:"13 min from Anam Stn.", lat:37.5912, lng:127.0323, kakao:"https://map.kakao.com/link/map/이마트24 중앙도서관,37.5912,127.0323"},
+    {name:"E-Mart 24 (교육관)", nameKr:"이마트24 (교육관)", cat:"store", desc:"E-Mart 24 in the Education Hall area.", walkTime:"13 min from Anam Stn.", lat:37.5910, lng:127.0336, kakao:"https://map.kakao.com/link/map/이마트24 교육관,37.5910,127.0336"},
+    {name:"7-Eleven (세븐일레븐)", nameKr:"세븐일레븐", cat:"store", desc:"7-Eleven convenience store on campus.", walkTime:"10 min from Anam Stn.", lat:37.5903, lng:127.0325, kakao:"https://map.kakao.com/link/map/세븐일레븐,37.5903,127.0325"},
+    {name:"Ddorang (또랑/매점)", nameKr:"또랑", cat:"store", desc:"Small campus shop for snacks and daily necessities.", walkTime:"10 min from Anam Stn.", lat:37.5901, lng:127.0323, kakao:"https://map.kakao.com/link/map/또랑,37.5901,127.0323"},
+    {name:"Crimson Store (기념품)", nameKr:"크림슨 스토어", cat:"store", desc:"Official KU merchandise store. Crimson gear, hoodies, and souvenirs!", walkTime:"10 min from Anam Stn.", lat:37.5902, lng:127.0325, kakao:"https://map.kakao.com/link/map/크림슨스토어,37.5902,127.0325"},
+    {name:"Morning Glory (문구점)", nameKr:"모닝글로리", cat:"store", desc:"Stationery store. Notebooks, pens, and school supplies.", walkTime:"10 min from Anam Stn.", lat:37.5901, lng:127.0324, kakao:"https://map.kakao.com/link/map/모닝글로리,37.5901,127.0324"},
+    {name:"Copy Center (과학도서관)", nameKr:"복사부 (과학도서관)", cat:"store", desc:"Print and copy service at the Science Library.", walkTime:"18 min from Anam Stn.", lat:37.5928, lng:127.0351, kakao:"https://map.kakao.com/link/map/복사부,37.5928,127.0351"},
+    {name:"Copy Center (중앙도서관)", nameKr:"복사부 (중앙도서관)", cat:"store", desc:"Print and copy service at the Central Library.", walkTime:"13 min from Anam Stn.", lat:37.5912, lng:127.0321, kakao:"https://map.kakao.com/link/map/복사부 중앙도서관,37.5912,127.0321"},
+    {name:"FutureINet (퓨처아이넷)", nameKr:"퓨처아이넷", cat:"store", desc:"IT service and printing shop on campus.", walkTime:"10 min from Anam Stn.", lat:37.5901, lng:127.0321, kakao:"https://map.kakao.com/link/map/퓨처아이넷,37.5901,127.0321"},
+    {name:"KU Optician (안경원)", nameKr:"고려대학교 안경콘택트", cat:"store", desc:"Optical shop on campus. Glasses and contact lenses.", walkTime:"10 min from Anam Stn.", lat:37.5901, lng:127.0320, kakao:"https://map.kakao.com/link/map/안경원,37.5901,127.0320"},
+    {name:"Tiger Optician (타이거안경원)", nameKr:"타이거안경원", cat:"store", desc:"Another optical shop on campus.", walkTime:"11 min from Anam Stn.", lat:37.5882, lng:127.0283, kakao:"https://map.kakao.com/link/map/타이거안경원,37.5882,127.0283"},
+];
+
+var kumapCurrentCat = 'all';
+
+function renderKuBuildings() {
+    var list = document.getElementById('kumap-list');
+    var search = (document.getElementById('kumap-search-input').value || '').toLowerCase();
+    var cat = kumapCurrentCat;
+    
+    var filtered = KU_BUILDINGS.filter(function(b) {
+        if (cat !== 'all' && b.cat !== cat) return false;
+        if (search) {
+            var searchStr = (b.name + ' ' + b.nameKr + ' ' + b.desc).toLowerCase();
+            return searchStr.indexOf(search) !== -1;
+        }
+        return true;
+    });
+    
+    if (filtered.length === 0) {
+        list.innerHTML = '<div class="kumap-empty">No buildings found. Try a different search.</div>';
+        return;
+    }
+    
+    var catLabels = {
+        academic: 'Academic', library: 'Library', food: 'Food', cafe: 'Cafe', store: 'Store',
+        facility: 'Facility', landmark: 'Landmark', sports: 'Sports',
+        medical: 'Medical', dormitory: 'Dormitory', research: 'Research'
+    };
+    
+    var html = '';
+    filtered.forEach(function(b, idx) {
+        html += '<div class="kumap-card" onclick="showKuDetail(' + KU_BUILDINGS.indexOf(b) + ')">';
+        html += '<div class="kumap-card-header">';
+        html += '<div><div class="kumap-card-name">' + b.name.split('(')[0].trim() + '</div>';
+        html += '<div class="kumap-card-name-kr">' + b.nameKr + '</div></div>';
+        html += '<span class="kumap-card-cat">' + (catLabels[b.cat] || b.cat) + '</span>';
+        html += '</div>';
+        html += '<div class="kumap-card-desc">' + b.desc.substring(0, 100) + (b.desc.length > 100 ? '...' : '') + '</div>';
+        if (b.walkTime && b.walkTime !== '-') {
+            html += '<div class="kumap-card-walk">' + b.walkTime + '</div>';
+        }
+        html += '</div>';
+    });
+    
+    list.innerHTML = html;
+}
+
+function filterKuCat(cat, btn) {
+    kumapCurrentCat = cat;
+    document.querySelectorAll('.kumap-cat').forEach(function(b) { b.classList.remove('active'); });
+    btn.classList.add('active');
+    renderKuBuildings();
+}
+
+function filterKuBuildings() {
+    renderKuBuildings();
+}
+
+function showKuDetail(idx) {
+    var b = KU_BUILDINGS[idx];
+    document.getElementById('kumap-modal-title').textContent = b.name;
+    
+    var html = '';
+    
+    // Description
+    html += '<div class="kumap-detail-section">';
+    html += '<div class="kumap-detail-label">About</div>';
+    html += '<div class="kumap-detail-text">' + b.desc + '</div>';
+    if (b.walkTime && b.walkTime !== '-') {
+        html += '<div style="margin-top:6px;font-size:12px;color:var(--primary);font-weight:500;">' + b.walkTime + '</div>';
+    }
+    html += '</div>';
+    
+    // Directions
+    if (b.directions && b.directions.length > 0) {
+        html += '<div class="kumap-detail-section">';
+        html += '<div class="kumap-detail-label">How to Get There</div>';
+        b.directions.forEach(function(step, i) {
+            html += '<div class="kumap-directions-step">';
+            html += '<span class="kumap-step-num">' + (i + 1) + '</span>';
+            html += '<span>' + step + '</span>';
+            html += '</div>';
+        });
+        html += '</div>';
+    }
+    
+    // Nearby
+    if (b.nearby && b.nearby.length > 0) {
+        html += '<div class="kumap-detail-section">';
+        html += '<div class="kumap-detail-label">Nearby</div>';
+        html += '<div class="kumap-nearby">';
+        b.nearby.forEach(function(n) {
+            html += '<span class="kumap-nearby-tag">' + n + '</span>';
+        });
+        html += '</div></div>';
+    }
+    
+    // Kakao Map button - always provide via lat/lng
+    if (b.lat && b.lng) {
+        var kakaoUrl = b.kakao || ('https://map.kakao.com/link/map/' + encodeURIComponent(b.nameKr) + ',' + b.lat + ',' + b.lng);
+        html += '<a href="' + kakaoUrl + '" target="_blank" class="kumap-map-btn" style="text-decoration:none;">Open in Kakao Map</a>';
+    }
+    
+    // Edit button - all members can edit
+    html += '<button class="kumap-map-btn" style="background:var(--text-muted);margin-top:6px;" onclick="event.preventDefault();openKuEditModal(' + idx + ')">Edit</button>';
+    
+    document.getElementById('kumap-modal-body').innerHTML = html;
+    document.getElementById('kumap-modal').style.display = 'flex';
+}
+
+function openKuEditModal(idx) {
+    closeKuModal();
+    var b = KU_BUILDINGS[idx];
+    var old = document.getElementById('kumap-edit-modal');
+    if (old) old.remove();
+    
+    var m = document.createElement('div');
+    m.id = 'kumap-edit-modal';
+    m.className = 'modal';
+    m.style.display = 'flex';
+    m.innerHTML = '<div class="modal-overlay" onclick="closeKuEditModal()"></div>' +
+        '<div class="modal-content" style="max-width:500px;max-height:85vh;overflow-y:auto;" onclick="event.stopPropagation()">' +
+        '<div class="modal-header"><h3 class="modal-title">Edit: ' + b.name.split('(')[0].trim() + '</h3>' +
+        '<button class="modal-close" onclick="closeKuEditModal()">&times;</button></div>' +
+        '<div class="modal-body" style="padding:var(--space-md);">' +
+        '<form id="kumap-edit-form" onsubmit="saveKuBuilding(event,' + idx + ')">' +
+        '<div style="margin-bottom:10px;"><label style="font-size:12px;font-weight:700;color:var(--text-muted);display:block;margin-bottom:4px;">Name (English)</label>' +
+        '<input name="name" value="' + escKuAttr(b.name) + '" style="width:100%;box-sizing:border-box;padding:8px;border:1px solid var(--border-color);border-radius:var(--radius-sm);font-size:13px;background:var(--bg-card);color:var(--text-primary);font-family:var(--font-family);"></div>' +
+        '<div style="margin-bottom:10px;"><label style="font-size:12px;font-weight:700;color:var(--text-muted);display:block;margin-bottom:4px;">이름 (한국어)</label>' +
+        '<input name="nameKr" value="' + escKuAttr(b.nameKr) + '" style="width:100%;box-sizing:border-box;padding:8px;border:1px solid var(--border-color);border-radius:var(--radius-sm);font-size:13px;background:var(--bg-card);color:var(--text-primary);font-family:var(--font-family);"></div>' +
+        '<div style="margin-bottom:10px;"><label style="font-size:12px;font-weight:700;color:var(--text-muted);display:block;margin-bottom:4px;">Description</label>' +
+        '<textarea name="desc" rows="4" style="width:100%;box-sizing:border-box;padding:8px;border:1px solid var(--border-color);border-radius:var(--radius-sm);font-size:13px;background:var(--bg-card);color:var(--text-primary);resize:vertical;font-family:var(--font-family);">' + (b.desc || '') + '</textarea></div>' +
+        '<div style="margin-bottom:10px;"><label style="font-size:12px;font-weight:700;color:var(--text-muted);display:block;margin-bottom:4px;">Walk Time</label>' +
+        '<input name="walkTime" value="' + escKuAttr(b.walkTime) + '" style="width:100%;box-sizing:border-box;padding:8px;border:1px solid var(--border-color);border-radius:var(--radius-sm);font-size:13px;background:var(--bg-card);color:var(--text-primary);font-family:var(--font-family);"></div>' +
+        '<div style="margin-bottom:10px;"><label style="font-size:12px;font-weight:700;color:var(--text-muted);display:block;margin-bottom:4px;">Directions (one step per line)</label>' +
+        '<textarea name="directions" rows="4" style="width:100%;box-sizing:border-box;padding:8px;border:1px solid var(--border-color);border-radius:var(--radius-sm);font-size:13px;background:var(--bg-card);color:var(--text-primary);resize:vertical;font-family:var(--font-family);">' + (b.directions || []).join('\n') + '</textarea></div>' +
+        '<div style="margin-bottom:10px;"><label style="font-size:12px;font-weight:700;color:var(--text-muted);display:block;margin-bottom:4px;">Kakao Map URL</label>' +
+        '<input name="kakao" value="' + escKuAttr(b.kakao) + '" style="width:100%;box-sizing:border-box;padding:8px;border:1px solid var(--border-color);border-radius:var(--radius-sm);font-size:13px;background:var(--bg-card);color:var(--text-primary);font-family:var(--font-family);"></div>' +
+        '<button type="submit" class="btn btn-primary" style="width:100%;padding:10px;font-size:14px;font-weight:600;">Save</button>' +
+        '</form></div></div>';
+    
+    document.body.appendChild(m);
+    document.body.style.overflow = 'hidden';
+}
+
+function escKuAttr(s) { return s ? s.replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;') : ''; }
+
+function closeKuEditModal() {
+    var m = document.getElementById('kumap-edit-modal');
+    if (m) m.remove();
+    document.body.style.overflow = '';
+}
+
+async function saveKuBuilding(e, idx) {
+    e.preventDefault();
+    var f = e.target;
+    var b = KU_BUILDINGS[idx];
+    b.name = f.name.value;
+    b.nameKr = f.nameKr.value;
+    b.desc = f.desc.value;
+    b.walkTime = f.walkTime.value;
+    b.directions = f.directions.value.split('\n').filter(function(s){ return s.trim(); });
+    b.kakao = f.kakao.value;
+    
+    try {
+        var res = await fetch('/api/admin/kumap-building', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({idx: idx, building: b})
+        });
+        if (res.ok) {
+            closeKuEditModal();
+            renderKuBuildings();
+            alert('Saved successfully!');
+        } else {
+            var err = await res.json();
+            alert(err.error || 'Save failed');
+        }
+    } catch(ex) { alert('Error: ' + ex.message); }
+}
+
+function closeKuModal() {
+    document.getElementById('kumap-modal').style.display = 'none';
+}
+
+// Initial render
+renderKuBuildings();
+</script>

@@ -1,0 +1,159 @@
+{
+  "profiles": {
+    "유한음": {
+      "name": "유한음",
+      "group": "운영진",
+      "student_id": "25학번",
+      "department": "컴퓨터",
+      "phone": "010-9418-5739",
+      "instagram": "",
+      "mbti": "",
+      "updated_at": "2026-02-02T07:55:20.445405",
+      "birthday": "2002-01-07"
+    },
+    "이채영": {
+      "name": "이채영",
+      "group": "6조",
+      "student_id": "25",
+      "department": "식품자원경제학과",
+      "phone": "01052077183",
+      "instagram": "codud501",
+      "mbti": "ISTP",
+      "updated_at": "2026-01-29T23:21:55.059747",
+      "birthday": "2005-10-01",
+      "bio": ""
+    },
+    "test": {
+      "name": "test",
+      "group": "1조",
+      "student_id": "21학번",
+      "department": "컴퓨터학과",
+      "phone": "010-9418-5739",
+      "instagram": "haneum_u",
+      "mbti": "ISFJ",
+      "updated_at": "2026-01-29T23:30:52.106966",
+      "birthday": "2002-01-07"
+    },
+    "유": {
+      "name": "유",
+      "group": "6조",
+      "student_id": "21학번",
+      "department": "컴퓨터",
+      "phone": "010-9418-5739",
+      "instagram": "haneum_u",
+      "birthday": "2002-01-07",
+      "mbti": "ISFJ",
+      "updated_at": "2026-01-30T00:11:42.163987"
+    },
+    "박민주미디어부장": {
+      "name": "박민주미디어부장",
+      "group": "7조",
+      "student_id": "22학번",
+      "department": "미디어학부",
+      "phone": "010-8734-4612",
+      "instagram": "enzoey._",
+      "birthday": "2003-08-19",
+      "mbti": "ENTP",
+      "updated_at": "2026-02-02T08:54:44.761572"
+    },
+    "박민주 (7조, 미디어부장)": {
+      "name": "박민주 (7조, 미디어부장)",
+      "group": "운영진",
+      "student_id": "22학번",
+      "department": "미디어학부",
+      "phone": "010-8734-4612",
+      "instagram": "enzoey._",
+      "birthday": "2003-08-19",
+      "mbti": "ENTP",
+      "updated_at": "2026-02-02T08:58:27.860918"
+    },
+    "박민주": {
+      "name": "박민주",
+      "group": "7조",
+      "student_id": "22학번",
+      "department": "미디어학부",
+      "phone": "010-8734-4612",
+      "instagram": "enzoey._",
+      "birthday": "2003-08-19",
+      "mbti": "ENTP",
+      "updated_at": "2026-02-02T09:10:08.280944"
+    },
+    "테스트": {
+      "name": "테스트",
+      "group": "운영진",
+      "student_id": "25학번",
+      "department": "aa",
+      "phone": "aa",
+      "instagram": "aa",
+      "birthday": "1213-12-31",
+      "mbti": "",
+      "updated_at": "2026-02-02T14:45:06.502423"
+    },
+    "aa": {
+      "name": "aa",
+      "group": "1조",
+      "student_id": "25학번",
+      "department": "aa",
+      "phone": "asdf",
+      "instagram": "",
+      "birthday": "2002-01-23",
+      "mbti": "",
+      "updated_at": "2026-02-02T14:56:00.094639"
+    },
+    "a": {
+      "name": "a",
+      "group": "2조",
+      "student_id": "25학번",
+      "department": "as",
+      "phone": "as",
+      "instagram": "",
+      "birthday": "2000-01-01",
+      "mbti": "",
+      "updated_at": "2026-02-02T15:03:05.921925"
+    },
+    "조형진": {
+      "name": "조형진",
+      "group": "6조",
+      "student_id": "20학번",
+      "department": "전기전자공학부",
+      "phone": "01082290322",
+      "instagram": "",
+      "birthday": "2002-03-22",
+      "mbti": "",
+      "updated_at": "2026-02-02T15:26:28.078635"
+    },
+    "정동욱": {
+      "name": "정동욱",
+      "group": "1조",
+      "student_id": "24학번",
+      "department": "사국",
+      "phone": "01062381597",
+      "instagram": "",
+      "birthday": "2026-02-02",
+      "mbti": "ENFJ",
+      "updated_at": "2026-02-02T15:30:07.870821"
+    },
+    "정동훈": {
+      "name": "정동훈",
+      "group": "6조",
+      "student_id": "23학번",
+      "department": "한문학과",
+      "phone": "010-9391-3209",
+      "instagram": "",
+      "birthday": "2003-01-17",
+      "mbti": "",
+      "updated_at": "2026-02-02T15:56:50.769705"
+    },
+    "정택현": {
+      "name": "정택현",
+      "group": "5조",
+      "student_id": "23학번",
+      "department": "사회학과",
+      "phone": "010-4233-4139",
+      "instagram": "",
+      "birthday": "2004-12-06",
+      "mbti": "",
+      "updated_at": "2026-02-02T15:59:31.778778"
+    }
+  }
+}
