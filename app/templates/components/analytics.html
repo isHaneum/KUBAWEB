@@ -1,0 +1,349 @@
+<!-- 분석 대시보드 (유한음 전용) - 체류 시간 중심 -->
+<div class="analytics-container">
+    <div class="section-title" style="font-size:18px;font-weight:700;text-align:center;margin-bottom:var(--space-sm);">
+        <span style="color:var(--primary)">데이터 분석</span>
+    </div>
+    <p style="text-align:center;color:var(--text-muted);font-size:12px;margin-bottom:var(--space-md);">탭 체류 시간 및 사용자 활동 추적</p>
+    
+    <!-- 기간 선택 -->
+    <div style="display:flex;gap:6px;margin-bottom:var(--space-md);justify-content:center;">
+        <button class="an-period-btn active" onclick="loadAnalytics(7, this)">7일</button>
+        <button class="an-period-btn" onclick="loadAnalytics(14, this)">14일</button>
+        <button class="an-period-btn" onclick="loadAnalytics(30, this)">30일</button>
+        <button class="an-period-btn" onclick="loadAnalytics(0, this)">전체</button>
+    </div>
+    
+    <!-- 요약 카드 -->
+    <div class="an-summary" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:var(--space-md);">
+        <div class="an-stat-card">
+            <div class="an-stat-val" id="an-total-time">-</div>
+            <div class="an-stat-label">총 체류 시간</div>
+        </div>
+        <div class="an-stat-card">
+            <div class="an-stat-val" id="an-total-users">-</div>
+            <div class="an-stat-label">총 사용자</div>
+        </div>
+        <div class="an-stat-card">
+            <div class="an-stat-val" id="an-total-visits">-</div>
+            <div class="an-stat-label">총 페이지뷰</div>
+        </div>
+        <div class="an-stat-card">
+            <div class="an-stat-val" id="an-avg-time">-</div>
+            <div class="an-stat-label">평균 체류 시간/방문</div>
+        </div>
+    </div>
+    
+    <!-- 탭 체류 시간 순위 (핵심) -->
+    <div class="an-section">
+        <h3 style="font-size:15px;font-weight:700;margin-bottom:8px;">⏱ 탭별 체류 시간 순위</h3>
+        <div id="an-tab-ranking" class="an-list"><div class="loading">로딩 중...</div></div>
+    </div>
+    
+    <!-- 활성 사용자 순위 (체류 시간 기준) -->
+    <div class="an-section">
+        <h3 style="font-size:15px;font-weight:700;margin-bottom:8px;"> 활성 사용자 (체류 시간)</h3>
+        <div id="an-user-ranking" class="an-list"></div>
+    </div>
+    
+    <!-- 일별 트렌드 -->
+    <div class="an-section">
+        <h3 style="font-size:15px;font-weight:700;margin-bottom:8px;"> 일별 트렌드</h3>
+        <div id="an-daily-trend" class="an-list"></div>
+    </div>
+    
+    <!-- 시간대 접속 인원 분석 -->
+    <div class="an-section">
+        <h3 style="font-size:15px;font-weight:700;margin-bottom:8px;">⏰ 시간대별 접속 인원 (최근)</h3>
+        <div id="an-hourly" class="an-list"></div>
+    </div>
+    
+    <!-- 사용자 상세 조회 -->
+    <div class="an-section">
+        <h3 style="font-size:15px;font-weight:700;margin-bottom:8px;"> 사용자 상세</h3>
+        <div style="display:flex;gap:6px;margin-bottom:8px;">
+            <input type="text" id="an-user-search" placeholder="이름 검색..." style="flex:1;padding:8px 10px;border:1px solid var(--border-color);border-radius:var(--radius-md);background:var(--bg-input);color:var(--text-primary);font-size:12px;">
+            <button class="btn btn-primary btn-small" onclick="searchUserDetail()">조회</button>
+        </div>
+        <div id="an-user-detail"></div>
+    </div>
+    
+    <!-- 데이터 관리 -->
+    <div style="text-align:center;margin-top:var(--space-md);display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
+        <button class="btn" style="background:#E67E22;color:white;border:none;font-size:11px;padding:6px 16px;" onclick="if(confirm('유한음, john, 테스트의 기존 데이터를 영구 삭제합니다.\n(앞으로도 자동 제외됩니다)\n진행하시겠습니까?')){purgeExcluded()}">테스트 데이터 정리</button>
+        <button class="btn" style="background:#DC3545;color:white;border:none;font-size:11px;padding:6px 16px;" onclick="if(confirm('모든 분석 데이터를 초기화하시겠습니까?')){resetAnalytics()}">데이터 초기화</button>
+    </div>
+</div>
+
+<style>
+.analytics-container{padding-bottom:var(--space-lg)}
+.an-period-btn{padding:6px 14px;font-size:12px;font-weight:600;background:var(--bg-card);border:1px solid var(--border-color);border-radius:var(--radius-full);cursor:pointer;color:var(--text-muted);transition:all .2s}
+.an-period-btn.active{background:var(--primary);color:white;border-color:var(--primary)}
+.an-stat-card{background:var(--bg-card);border-radius:var(--radius-md);padding:var(--space-md);text-align:center;border:1px solid var(--border-light)}
+.an-stat-val{font-size:20px;font-weight:700;color:var(--primary)}
+.an-stat-label{font-size:11px;color:var(--text-muted);margin-top:4px}
+.an-section{background:var(--bg-card);border-radius:var(--radius-md);padding:var(--space-md);margin-bottom:var(--space-sm);border:1px solid var(--border-light)}
+.an-list{max-height:350px;overflow-y:auto}
+.an-rank-item{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--border-light);font-size:13px}
+.an-rank-item:last-child{border-bottom:none}
+.an-rank-num{width:24px;height:24px;border-radius:50%;background:var(--primary);color:white;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0}
+.an-rank-num.n1{background:#FFD700}
+.an-rank-num.n2{background:#C0C0C0}
+.an-rank-num.n3{background:#CD7F32}
+.an-rank-name{font-weight:600;color:var(--text-primary);font-size:13px}
+.an-rank-sub{font-size:10px;color:var(--text-muted);margin-top:1px}
+.an-rank-val{color:var(--primary);font-size:13px;font-weight:700;white-space:nowrap}
+.an-rank-val-sub{color:var(--text-muted);font-size:10px}
+.an-bar{height:6px;border-radius:3px;background:var(--primary);opacity:0.7;margin-top:2px;transition:width .3s}
+.an-daily-row{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--border-light);font-size:12px;gap:8px}
+.an-daily-row:last-child{border-bottom:none}
+.an-hour-bar{display:flex;align-items:flex-end;gap:2px;height:60px;margin-top:8px}
+.an-hour-col{flex:1;background:var(--primary);border-radius:2px 2px 0 0;min-width:0;opacity:0.8;transition:height .3s;position:relative}
+.an-hour-col:hover{opacity:1}
+.an-hour-labels{display:flex;gap:2px;margin-top:2px}
+.an-hour-label{flex:1;text-align:center;font-size:8px;color:var(--text-muted)}
+</style>
+
+<script>
+var analyticsData = null;
+
+function anFormatTime(seconds) {
+    if (!seconds || seconds <= 0) return '0초';
+    if (seconds < 60) return seconds + '초';
+    if (seconds < 3600) {
+        var m = Math.floor(seconds / 60);
+        var s = seconds % 60;
+        return m + '분' + (s > 0 ? ' ' + s + '초' : '');
+    }
+    var h = Math.floor(seconds / 3600);
+    var m = Math.floor((seconds % 3600) / 60);
+    return h + '시간' + (m > 0 ? ' ' + m + '분' : '');
+}
+
+function anFormatTabName(tab) {
+    var names = {
+        'calendar': '캘린더', 'notices': '공지', 'activities': '활동인증',
+        'kubammunity': 'KUmmunity', 'activity-recommend': '추천활동',
+        'kumap': 'KUMAP', 'buddy': '버디', 'score': '점수',
+        'group': '조관리', 'admin': '운영진', 'korean': 'KOREAN',
+        'profile': '프로필/설정', 'games': '미니게임', 'analytics': '분석'
+    };
+    return names[tab] || tab;
+}
+
+async function loadAnalytics(days, btn) {
+    if (btn) {
+        document.querySelectorAll('.an-period-btn').forEach(function(b) { b.classList.remove('active'); });
+        btn.classList.add('active');
+    }
+    try {
+        var url = '/api/analytics/summary';
+        if (days > 0) url += '?days=' + days;
+        else url += '?days=365';
+        var res = await fetch(url);
+        if (!res.ok) throw new Error('Load failed');
+        analyticsData = await res.json();
+        renderAnalytics(analyticsData);
+    } catch(e) {
+        console.error('Analytics load error:', e);
+    }
+}
+
+function renderAnalytics(data) {
+    // 요약
+    document.getElementById('an-total-time').textContent = data.total_time_str || '0초';
+    document.getElementById('an-total-users').textContent = data.total_users || 0;
+    document.getElementById('an-total-visits').textContent = (data.total_visits || 0).toLocaleString();
+    
+    var avgSec = data.total_visits > 0 ? Math.round(data.total_time / data.total_visits) : 0;
+    document.getElementById('an-avg-time').textContent = anFormatTime(avgSec);
+    
+    // === 탭 체류 시간 순위 ===
+    var tabRank = document.getElementById('an-tab-ranking');
+    if (data.tab_ranking && data.tab_ranking.length) {
+        var maxVal = data.tab_ranking[0].total_time || 1;
+        var html = '';
+        data.tab_ranking.forEach(function(item, i) {
+            var cls = i < 3 ? ' n' + (i+1) : '';
+            var pct = Math.round((item.total_time / maxVal) * 100);
+            html += '<div class="an-rank-item">';
+            html += '<div class="an-rank-num' + cls + '">' + (i+1) + '</div>';
+            html += '<div style="flex:1;">';
+            html += '<div class="an-rank-name">' + anFormatTabName(item.tab) + '</div>';
+            html += '<div class="an-rank-sub">' + item.visits + '회 방문 · 평균 ' + item.avg_time_str + '</div>';
+            html += '<div class="an-bar" style="width:' + pct + '%"></div>';
+            html += '</div>';
+            html += '<div style="text-align:right;">';
+            html += '<div class="an-rank-val">' + item.total_time_str + '</div>';
+            html += '</div>';
+            html += '</div>';
+        });
+        tabRank.innerHTML = html;
+    } else {
+        tabRank.innerHTML = '<div style="text-align:center;padding:20px;color:var(--text-muted);font-size:12px;">데이터가 없습니다</div>';
+    }
+    
+    // === 사용자 체류 시간 순위 ===
+    var userRank = document.getElementById('an-user-ranking');
+    if (data.user_ranking && data.user_ranking.length) {
+        var maxUser = data.user_ranking[0].total_time || 1;
+        var html2 = '';
+        data.user_ranking.slice(0, 20).forEach(function(item, i) {
+            var cls = i < 3 ? ' n' + (i+1) : '';
+            var pct = Math.round((item.total_time / maxUser) * 100);
+            html2 += '<div class="an-rank-item" style="cursor:pointer" onclick="loadUserDetail(\'' + item.name.replace(/'/g, "\\'") + '\')">';
+            html2 += '<div class="an-rank-num' + cls + '">' + (i+1) + '</div>';
+            html2 += '<div style="flex:1;">';
+            html2 += '<div class="an-rank-name">' + item.name + '</div>';
+            html2 += '<div class="an-rank-sub">' + item.visits + '회 방문</div>';
+            html2 += '<div class="an-bar" style="width:' + pct + '%"></div>';
+            html2 += '</div>';
+            html2 += '<div class="an-rank-val">' + item.total_time_str + '</div>';
+            html2 += '</div>';
+        });
+        userRank.innerHTML = html2;
+    } else {
+        userRank.innerHTML = '<div style="text-align:center;padding:20px;color:var(--text-muted);font-size:12px;">데이터가 없습니다</div>';
+    }
+    
+    // === 일별 트렌드 ===
+    var dailyEl = document.getElementById('an-daily-trend');
+    if (data.recent_daily && data.recent_daily.length) {
+        var html3 = '';
+        data.recent_daily.forEach(function(d) {
+            html3 += '<div class="an-daily-row">';
+            html3 += '<span style="font-weight:600;min-width:85px;">' + d.date + '</span>';
+            html3 += '<span style="font-size:11px;color:var(--text-muted);">' + d.unique_users + '명</span>';
+            html3 += '<span style="font-size:11px;color:var(--text-muted);">' + d.total_visits + '뷰</span>';
+            html3 += '<span style="color:var(--primary);font-weight:700;">' + d.total_time_str + '</span>';
+            html3 += '</div>';
+        });
+        dailyEl.innerHTML = html3;
+    } else {
+        dailyEl.innerHTML = '<div style="text-align:center;padding:20px;color:var(--text-muted);font-size:12px;">데이터가 없습니다</div>';
+    }
+    
+    // === 시간대 체류 분석 ===
+    renderHourly(data);
+}
+
+function renderHourly(data) {
+    var hourlyEl = document.getElementById('an-hourly');
+    if (!hourlyEl) return;
+    if (data.recent_daily && data.recent_daily.length > 0) {
+        var latestDay = data.recent_daily[0];
+        var hourlyUsers = latestDay.hourly_users || {};
+        
+        // 각 시간대별 고유 접속 인원 수
+        var maxUsers = 0;
+        for (var hk in hourlyUsers) {
+            if (hourlyUsers[hk] > maxUsers) maxUsers = hourlyUsers[hk];
+        }
+        if (maxUsers < 1) maxUsers = 1;
+        
+        var barHeight = 80;
+        var barHtml = '<div style="font-size:11px;color:var(--text-muted);margin-bottom:4px;">' + latestDay.date + ' 시간대별 접속 인원 (명)</div>';
+        
+        // Y축 + 차트 영역
+        barHtml += '<div style="display:flex;align-items:stretch;">';
+        // Y축 라벨
+        barHtml += '<div style="display:flex;flex-direction:column;justify-content:space-between;align-items:flex-end;padding-right:4px;height:' + barHeight + 'px;min-width:22px;">';
+        barHtml += '<span style="font-size:9px;color:var(--text-muted);line-height:1;">' + maxUsers + '</span>';
+        var midVal = Math.round(maxUsers / 2);
+        barHtml += '<span style="font-size:9px;color:var(--text-muted);line-height:1;">' + midVal + '</span>';
+        barHtml += '<span style="font-size:9px;color:var(--text-muted);line-height:1;">0</span>';
+        barHtml += '</div>';
+        // 차트 바
+        barHtml += '<div style="flex:1;display:flex;flex-direction:column;">';
+        barHtml += '<div class="an-hour-bar" style="height:' + barHeight + 'px;">';
+        var labelHtml = '<div class="an-hour-labels">';
+        for (var h = 0; h < 24; h++) {
+            var hStr = h < 10 ? '0' + h : '' + h;
+            var cnt = hourlyUsers[hStr] || 0;
+            var height = cnt > 0 ? Math.max(4, Math.round((cnt / maxUsers) * (barHeight - 4))) : 0;
+            var tooltip = hStr + '시: ' + cnt + '명';
+            barHtml += '<div class="an-hour-col" style="height:' + height + 'px;" title="' + tooltip + '">';
+            if (cnt > 0) barHtml += '<span style="position:absolute;top:-14px;left:50%;transform:translateX(-50%);font-size:8px;color:var(--primary);font-weight:700;white-space:nowrap;">' + cnt + '</span>';
+            barHtml += '</div>';
+            if (h % 3 === 0) {
+                labelHtml += '<div class="an-hour-label" style="flex:3;">' + hStr + '</div>';
+            }
+        }
+        barHtml += '</div>';
+        labelHtml += '</div>';
+        barHtml += labelHtml;
+        barHtml += '</div></div>';
+        hourlyEl.innerHTML = barHtml;
+    } else {
+        hourlyEl.innerHTML = '<div style="text-align:center;padding:20px;color:var(--text-muted);font-size:12px;">데이터가 없습니다</div>';
+    }
+}
+
+function searchUserDetail() {
+    var name = document.getElementById('an-user-search').value.trim();
+    if (name) loadUserDetail(name);
+}
+
+async function loadUserDetail(name) {
+    document.getElementById('an-user-search').value = name;
+    var el = document.getElementById('an-user-detail');
+    el.innerHTML = '<div class="loading" style="font-size:12px;">로딩 중...</div>';
+    
+    try {
+        var res = await fetch('/api/analytics/user-detail?name=' + encodeURIComponent(name));
+        if (!res.ok) throw new Error('Load failed');
+        var data = await res.json();
+        
+        if (!data.tabs || data.tabs.length === 0) {
+            el.innerHTML = '<div style="text-align:center;padding:12px;color:var(--text-muted);font-size:12px;">"' + name + '" 데이터 없음</div>';
+            return;
+        }
+        
+        var html = '<div style="font-size:13px;font-weight:700;margin-bottom:8px;">' + data.name + ' · 총 ' + data.total_time_str + ' (' + data.total_visits + '회)</div>';
+        data.tabs.forEach(function(item) {
+            html += '<div class="an-rank-item">';
+            html += '<div style="flex:1;">';
+            html += '<div class="an-rank-name">' + anFormatTabName(item.tab) + '</div>';
+            html += '<div class="an-rank-sub">' + item.visits + '회 · 평균 ' + item.avg_time_str + '</div>';
+            html += '</div>';
+            html += '<div class="an-rank-val">' + item.time_str + '</div>';
+            html += '</div>';
+        });
+        el.innerHTML = html;
+    } catch(e) {
+        el.innerHTML = '<div style="color:#DC3545;font-size:12px;">조회 실패</div>';
+    }
+}
+
+async function resetAnalytics() {
+    try {
+        var res = await fetch('/api/analytics/reset', { method: 'POST' });
+        if (res.ok) {
+            alert('데이터가 초기화되었습니다.');
+            loadAnalytics(7, null);
+        }
+    } catch(e) { alert('초기화 실패'); }
+}
+
+async function purgeExcluded() {
+    try {
+        var res = await fetch('/api/analytics/purge-excluded', { method: 'POST' });
+        if (res.ok) {
+            var data = await res.json();
+            alert('정리 완료: ' + (data.purged && data.purged.length ? data.purged.join(', ') : '삭제할 데이터 없음'));
+            loadAnalytics(7, null);
+        } else {
+            alert('정리 실패');
+        }
+    } catch(e) { alert('정리 실패: ' + e.message); }
+}
+
+// 분석 탭 처음 열릴 때 로드
+document.addEventListener('DOMContentLoaded', function() {
+    var analyticsBtn = document.querySelector('.tab-btn[data-tab="analytics"]');
+    if (analyticsBtn) {
+        analyticsBtn.addEventListener('click', function() {
+            if (!analyticsData) loadAnalytics(7, null);
+        });
+    }
+});
+</script>

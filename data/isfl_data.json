@@ -1,0 +1,130 @@
+{
+  "self_participation": {
+    "유한음": {
+      "attend": true,
+      "afterparty": true,
+      "ticket": false,
+      "payment": true,
+      "group": "7조"
+    },
+    "한정현": {
+      "attend": false,
+      "afterparty": false,
+      "payment": false,
+      "group": "7조"
+    },
+    "최희원": {
+      "attend": true,
+      "afterparty": true,
+      "payment": true,
+      "group": "7조"
+    },
+    "이채영": {
+      "attend": true,
+      "afterparty": false,
+      "payment": false,
+      "group": "7조"
+    },
+    "하성원": {
+      "attend": true,
+      "afterparty": true,
+      "payment": false,
+      "group": "7조"
+    },
+    "윤자빈": {
+      "attend": false,
+      "afterparty": false,
+      "payment": false,
+      "group": "7조"
+    },
+    "박승아": {
+      "attend": true,
+      "afterparty": false,
+      "payment": false,
+      "group": "6조"
+    },
+    "박민주": {
+      "attend": true,
+      "afterparty": false,
+      "payment": false,
+      "group": "7조"
+    },
+    "임세연": {
+      "attend": false,
+      "afterparty": true,
+      "payment": false,
+      "group": "7조"
+    },
+    "임예원": {
+      "attend": false,
+      "afterparty": false,
+      "payment": false,
+      "group": "7조"
+    },
+    "박효준": {
+      "attend": false,
+      "afterparty": false,
+      "payment": false,
+      "group": "7조"
+    },
+    "이민재": {
+      "attend": true,
+      "afterparty": true,
+      "payment": true,
+      "group": "7조"
+    },
+    "김태오": {
+      "attend": false,
+      "afterparty": false,
+      "payment": false,
+      "group": "7조"
+    },
+    "하승민": {
+      "attend": false,
+      "afterparty": false,
+      "payment": false,
+      "group": "6조"
+    },
+    "곽승연": {
+      "attend": true,
+      "afterparty": false,
+      "payment": true,
+      "group": "7조"
+    }
+  },
+  "extra_members": {},
+  "member_notes": {
+    "하성원": [
+      {
+        "author": "하성원",
+        "text": "브라이언 여자친구 분 뒤풀이 참여 희망",
+        "timestamp": "2026-04-20T16:11:32"
+      },
+      {
+        "author": "하성원",
+        "text": "프랑스 니코 입실 뒤풀이 모두 참여",
+        "timestamp": "2026-04-22T11:11:04"
+      },
+      {
+        "author": "하성원",
+        "text": "Troy 입실 참여 희망",
+        "timestamp": "2026-04-24T08:20:12"
+      }
+    ],
+    "유한음": [
+      {
+        "author": "유한음",
+        "text": "여기에 댓글 달기",
+        "timestamp": "2026-04-30T14:15:15"
+      }
+    ],
+    "주현태": [],
+    "김규리": [
+      {
+        "author": "김규리",
+        "text": "없습니다",
+        "timestamp": "2026-05-01T18:08:37"
+      }
+    ]
+  }
+}

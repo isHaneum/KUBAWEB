@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>스캐너 접속 – KUBA</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;600;700&display=swap">
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Noto Sans KR', sans-serif;
+            background: linear-gradient(135deg, #1a1a1a, #2d2d2d);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px 16px;
+        }
+        .card {
+            background: #fff;
+            border-radius: 24px;
+            padding: 32px 28px;
+            width: 100%;
+            max-width: 340px;
+            text-align: center;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+        }
+        .icon { font-size: 48px; margin-bottom: 12px; }
+        .title { font-size: 20px; font-weight: 700; margin-bottom: 4px; }
+        .sub { font-size: 13px; color: #888; margin-bottom: 24px; }
+        .code-input {
+            width: 100%;
+            padding: 14px 16px;
+            border-radius: 12px;
+            border: 1.5px solid {% if error %}#e74c3c{% else %}#ddd{% endif %};
+            font-size: 18px;
+            letter-spacing: 4px;
+            text-align: center;
+            font-family: monospace;
+            background: #fafafa;
+            outline: none;
+            margin-bottom: 12px;
+            -webkit-appearance: none;
+        }
+        .code-input:focus { border-color: #8B2635; background: #fff; }
+        {% if error %}
+        .error-msg {
+            font-size: 13px;
+            color: #e74c3c;
+            margin-bottom: 12px;
+            padding: 10px;
+            background: #fff3f3;
+            border-radius: 8px;
+        }
+        {% endif %}
+        .submit-btn {
+            width: 100%;
+            padding: 14px;
+            border-radius: 12px;
+            border: none;
+            background: #8B2635;
+            color: #fff;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            font-family: inherit;
+            margin-bottom: 16px;
+        }
+        .submit-btn:hover { background: #c0392b; }
+        .divider { font-size: 12px; color: #ccc; margin-bottom: 14px; }
+        .login-link {
+            display: block;
+            padding: 12px;
+            border-radius: 12px;
+            border: 1.5px solid #ddd;
+            color: #666;
+            font-size: 13px;
+            text-decoration: none;
+            font-weight: 500;
+        }
+        .login-link:hover { background: #f9f9f9; }
+    </style>
+</head>
+<body>
+<div class="card">
+    <div class="icon">🔒</div>
+    <div class="title">스캐너 접속</div>
+    <div class="sub">운영진 코드를 입력하세요</div>
+
+    {% if error %}
+    <div class="error-msg">코드가 올바르지 않습니다</div>
+    {% endif %}
+
+    <form method="get" action="/ticket-scanner">
+        <input
+            class="code-input"
+            name="code"
+            type="password"
+            placeholder="••••••••"
+            autocomplete="current-password"
+            autofocus
+        >
+        <button class="submit-btn" type="submit">접속하기</button>
+    </form>
+
+    <div class="divider">또는</div>
+    <a class="login-link" href="/login?goto=ticket-scanner">KUBA 계정으로 로그인</a>
+</div>
+</body>
+</html>

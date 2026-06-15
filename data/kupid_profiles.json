@@ -1,0 +1,137 @@
+{
+  "이상엽": {
+    "name": "이상엽",
+    "group": "4조",
+    "gender": "남성/Male",
+    "height": 174,
+    "body_type": "마름/Slim",
+    "mbti": "INTP",
+    "personality_desc": "Im hondae king",
+    "hobbies": [
+      "댄스/Dance",
+      "등산/Hiking",
+      "맛집/Food"
+    ],
+    "ideal_keywords": "KAWAIII",
+    "preferred_nationalities": [
+      "Im open mind"
+    ],
+    "excluded_nationalities": [
+      "Im open mind"
+    ],
+    "contact_kakao": "sangyeopna",
+    "contact_instagram": "sangyeop_1202",
+    "nationality": "한국",
+    "university": "",
+    "is_buddy": false,
+    "photo_main": "uploads/kupid/이상엽_main.jpg",
+    "photo_sub": "uploads/kupid/이상엽_sub.jpg",
+    "registered_at": "2026-03-31T11:23:48.591765",
+    "active": true,
+    "banned": false,
+    "nickname": "KUBA King",
+    "birthday": "2001-03-31",
+    "excluded_groups": [],
+    "preferred_gender": [],
+    "preferred_traits": [],
+    "updated_at": "2026-03-31T14:09:28.622846"
+  },
+  "정택현": {
+    "name": "정택현",
+    "nickname": "정택현",
+    "group": "5조",
+    "gender": "남성/Male",
+    "birthday": "2004-12-06",
+    "height": null,
+    "body_type": "",
+    "mbti": "",
+    "personality_desc": "",
+    "hobbies": [],
+    "ideal_keywords": "",
+    "excluded_groups": [
+      "5조"
+    ],
+    "contact_kakao": "",
+    "contact_instagram": "@kamikazebumpercar",
+    "is_buddy": false,
+    "photo_main": "",
+    "photo_sub": "",
+    "registered_at": "2026-03-31T11:38:39.044735",
+    "active": false,
+    "banned": false,
+    "photo_warned": true
+  },
+  "유한음": {
+    "name": "유한음",
+    "nickname": "adsfsad",
+    "group": "7조",
+    "gender": "남성/Male",
+    "birthday": "2002-01-07",
+    "height": null,
+    "body_type": "",
+    "mbti": "ISFJ",
+    "personality_desc": "",
+    "hobbies": [
+      "음악/Music",
+      "요리/Cooking",
+      "패션/Fashion"
+    ],
+    "ideal_keywords": "",
+    "excluded_groups": [
+      "7조"
+    ],
+    "preferred_gender": [
+      "여성/Female"
+    ],
+    "preferred_traits": [
+      "다감한/Sensitive"
+    ],
+    "contact_kakao": "",
+    "contact_instagram": "haneum_u",
+    "is_buddy": false,
+    "photo_main": "uploads/kupid/유한음_main.jpg",
+    "photo_sub": "",
+    "registered_at": "2026-04-01T14:01:09.449658",
+    "active": false,
+    "banned": false
+  },
+  "Yaribeth Alfaro Ortiz": {
+    "name": "Yaribeth Alfaro Ortiz",
+    "nickname": "Yari",
+    "group": "3조",
+    "gender": "여성/Female",
+    "birthday": "2005-08-19",
+    "height": 160,
+    "body_type": "통통/Curvy",
+    "mbti": "INFP",
+    "personality_desc": "",
+    "hobbies": [
+      "음악/Music",
+      "카페/Cafe",
+      "사진/Photo"
+    ],
+    "ideal_keywords": "",
+    "excluded_groups": [],
+    "preferred_gender": [
+      "남성/Male"
+    ],
+    "preferred_traits": [
+      "다정한/Sweet",
+      "차분한/Calm",
+      "지적인/Smart",
+      "듬직한/Reliable",
+      "다감한/Sensitive",
+      "4차원/Quirky",
+      "활발한/Outgoing"
+    ],
+    "contact_kakao": "Dusky_Soul",
+    "contact_instagram": "yari2795",
+    "is_buddy": true,
+    "photo_main": "uploads/kupid/Yaribeth Alfaro Ortiz_main.jpg",
+    "photo_sub": "",
+    "registered_at": "2026-04-02T18:28:05.175928",
+    "active": true,
+    "banned": false,
+    "updated_at": "2026-04-02T23:27:07.612340"
+  }
+}

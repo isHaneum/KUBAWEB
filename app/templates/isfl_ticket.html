@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>KUBA 입실렌티 뒷풀이 티켓</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;600;700&display=swap">
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Noto Sans KR', sans-serif;
+            background: linear-gradient(135deg, #8B2635 0%, #c0392b 50%, #6d1d27 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 24px 16px;
+        }
+
+        .kuba-logo {
+            font-size: 13px;
+            font-weight: 600;
+            letter-spacing: 3px;
+            color: rgba(255,255,255,0.7);
+            text-transform: uppercase;
+            margin-bottom: 8px;
+        }
+        .event-title {
+            font-size: 20px;
+            font-weight: 700;
+            color: #fff;
+            margin-bottom: 28px;
+            letter-spacing: -0.3px;
+        }
+
+        .ticket-card {
+            background: #fff;
+            border-radius: 24px;
+            width: 100%;
+            max-width: 360px;
+            overflow: hidden;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            position: relative;
+        }
+
+        /* 티켓 상단 헤더 */
+        .ticket-header {
+            background: linear-gradient(135deg, #8B2635, #c0392b);
+            padding: 24px 24px 20px;
+            text-align: center;
+            color: #fff;
+        }
+        .ticket-header .event-name {
+            font-size: 11px;
+            letter-spacing: 2px;
+            opacity: 0.8;
+            text-transform: uppercase;
+            margin-bottom: 6px;
+        }
+        .ticket-header .ticket-label {
+            font-size: 22px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+        }
+
+        /* 점선 구분선 */
+        .ticket-divider {
+            display: flex;
+            align-items: center;
+            padding: 0 16px;
+            position: relative;
+        }
+        .ticket-divider::before,
+        .ticket-divider::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 24px;
+            height: 24px;
+            background: linear-gradient(135deg, #8B2635, #c0392b);
+            border-radius: 50%;
+        }
+        .ticket-divider::before { left: -12px; }
+        .ticket-divider::after { right: -12px; }
+        .ticket-divider .line {
+            flex: 1;
+            border-top: 2px dashed #e0e0e0;
+            margin: 12px 16px;
+        }
+
+        /* 티켓 본문 */
+        .ticket-body {
+            padding: 20px 28px 24px;
+        }
+
+        .person-name {
+            font-size: 28px;
+            font-weight: 700;
+            color: #1a1a1a;
+            letter-spacing: -1px;
+            margin-bottom: 4px;
+            word-break: keep-all;
+        }
+        .person-group {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 20px;
+        }
+        .person-type-badge {
+            display: inline-block;
+            font-size: 11px;
+            font-weight: 600;
+            padding: 3px 10px;
+            border-radius: 20px;
+            margin-left: 8px;
+            letter-spacing: 0.3px;
+        }
+        .type-member { background: #e8f4fd; color: #1a6fa6; }
+        .type-buddy  { background: #fdf0e8; color: #a6531a; }
+        .type-extra  { background: #f0e8fd; color: #6b1aa6; }
+
+        /* 결제 상태 배지 */
+        .payment-badge {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 14px 16px;
+            border-radius: 14px;
+            margin-bottom: 20px;
+            font-size: 15px;
+            font-weight: 600;
+        }
+        .payment-paid   { background: #e8faf0; color: #1a7a45; border: 1.5px solid #b8e8cc; }
+        .payment-unpaid { background: #fff3e8; color: #a64d1a; border: 1.5px solid #f0ccaa; }
+        .payment-badge .icon { font-size: 22px; }
+
+        /* QR 코드 */
+        .qr-container {
+            text-align: center;
+            margin-bottom: 4px;
+        }
+        .qr-container img {
+            width: 180px;
+            height: 180px;
+            border-radius: 12px;
+            border: 1.5px solid #e8e8e8;
+            display: block;
+            margin: 0 auto 10px;
+        }
+        .qr-hint {
+            font-size: 11px;
+            color: #aaa;
+            letter-spacing: 0.2px;
+        }
+
+        /* 체크인 상태 */
+        .checkin-status {
+            margin-top: 20px;
+            padding: 12px 16px;
+            border-radius: 12px;
+            text-align: center;
+            font-size: 13px;
+            font-weight: 500;
+        }
+        .checkin-done { background: #e8faf0; color: #1a7a45; }
+        .checkin-pending { background: #f5f5f5; color: #888; }
+
+        /* 토큰 표시 */
+        .token-display {
+            padding: 0 28px 20px;
+            text-align: center;
+        }
+        .token-display code {
+            font-size: 9px;
+            color: #ccc;
+            word-break: break-all;
+            letter-spacing: 0.3px;
+        }
+
+        /* 로딩 / 에러 */
+        .loading-wrap, .error-wrap {
+            text-align: center;
+            padding: 60px 20px;
+            color: rgba(255,255,255,0.9);
+        }
+        .loading-spinner {
+            width: 40px; height: 40px;
+            border: 4px solid rgba(255,255,255,0.3);
+            border-top-color: #fff;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            margin: 0 auto 16px;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .error-icon { font-size: 48px; margin-bottom: 16px; }
+        .error-msg { font-size: 16px; font-weight: 600; margin-bottom: 8px; }
+        .error-sub { font-size: 13px; opacity: 0.7; }
+
+        /* 내 티켓 버튼 (로그인 사용자) */
+        .action-btn {
+            display: block;
+            margin: 20px auto 0;
+            padding: 12px 28px;
+            border-radius: 100px;
+            border: none;
+            background: rgba(255,255,255,0.15);
+            color: #fff;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            font-family: inherit;
+            backdrop-filter: blur(4px);
+            text-decoration: none;
+            text-align: center;
+            width: fit-content;
+        }
+        .action-btn:hover { background: rgba(255,255,255,0.25); }
+    </style>
+</head>
+<body>
+    <div class="kuba-logo">KUBA 46기</div>
+    <div class="event-title">입실렌티 뒷풀이</div>
+
+    <div id="loading-view" class="loading-wrap">
+        <div class="loading-spinner"></div>
+        <div>티켓 불러오는 중…</div>
+    </div>
+
+    <div id="ticket-view" class="ticket-card" style="display:none">
+        <div class="ticket-header">
+            <div class="event-name">KUBA ISF Afterparty 2026</div>
+            <div class="ticket-label">입장 티켓</div>
+        </div>
+        <div class="ticket-divider"><div class="line"></div></div>
+        <div class="ticket-body">
+            <div class="person-name" id="t-name"></div>
+            <div class="person-group">
+                <span id="t-group"></span>
+                <span class="person-type-badge" id="t-type-badge"></span>
+            </div>
+            <div class="payment-badge" id="t-payment-badge">
+                <span class="icon" id="t-payment-icon"></span>
+                <span id="t-payment-text"></span>
+            </div>
+            <div class="qr-container">
+                <img id="t-qr" src="" alt="QR 코드" />
+                <div class="qr-hint">입장 시 이 QR을 보여주세요</div>
+            </div>
+            <div class="checkin-status" id="t-checkin-status"></div>
+        </div>
+        <div class="token-display">
+            <code id="t-token"></code>
+        </div>
+    </div>
+
+    <div id="error-view" class="error-wrap" style="display:none">
+        <div class="error-icon">🎫</div>
+        <div class="error-msg" id="err-msg">티켓을 찾을 수 없습니다</div>
+        <div class="error-sub" id="err-sub">뒷풀이 명단에 등록되지 않았거나 아직 티켓이 발급되지 않았습니다</div>
+    </div>
+
+    <!-- 로그인 사용자용: 내 티켓으로 이동 -->
+    <a id="my-ticket-btn" class="action-btn" href="/ticket-my" style="display:none">
+        내 티켓 보기
+    </a>
+
+    <script>
+        const TOKEN = "{{ token }}";
+        const IS_LOGGED_IN = {{ "true" if user else "false" }};
+
+        async function loadTicket() {
+            if (!TOKEN) {
+                showError("잘못된 티켓 URL입니다", "링크를 다시 확인해 주세요");
+                return;
+            }
+            try {
+                const res = await fetch(`/api/isfl-ticket/verify/${TOKEN}`);
+                const data = await res.json();
+                if (!res.ok || !data.valid) {
+                    showError(data.error || "유효하지 않은 티켓", "조장에게 문의해 주세요");
+                    return;
+                }
+                renderTicket(data);
+            } catch (e) {
+                showError("네트워크 오류", "인터넷 연결을 확인해 주세요");
+            }
+        }
+
+        function renderTicket(d) {
+            document.getElementById("loading-view").style.display = "none";
+            document.getElementById("ticket-view").style.display = "";
+
+            document.getElementById("t-name").textContent = d.name;
+            document.getElementById("t-group").textContent = d.group;
+            document.getElementById("t-token").textContent = TOKEN;
+
+            // 타입 배지
+            const typeBadge = document.getElementById("t-type-badge");
+            const typeMap = { member: { label: "조원", cls: "type-member" }, buddy: { label: "버디", cls: "type-buddy" }, extra: { label: "추가", cls: "type-extra" } };
+            const t = typeMap[d.type] || { label: d.type, cls: "type-extra" };
+            typeBadge.textContent = t.label;
+            typeBadge.className = `person-type-badge ${t.cls}`;
+
+            // 결제 배지
+            const badge = document.getElementById("t-payment-badge");
+            if (d.payment) {
+                badge.className = "payment-badge payment-paid";
+                document.getElementById("t-payment-icon").textContent = "✅";
+                document.getElementById("t-payment-text").textContent = "결제 완료";
+            } else {
+                badge.className = "payment-badge payment-unpaid";
+                document.getElementById("t-payment-icon").textContent = "⚠️";
+                document.getElementById("t-payment-text").textContent = "결제 미확인 – 입장 전 확인 필요";
+            }
+
+            // QR 코드
+            document.getElementById("t-qr").src = `/api/isfl-ticket/qr/${TOKEN}`;
+
+            // 체크인 상태
+            const ci = document.getElementById("t-checkin-status");
+            if (d.checked_in) {
+                const when = d.checked_in_at ? new Date(d.checked_in_at).toLocaleString("ko-KR") : "";
+                ci.className = "checkin-status checkin-done";
+                ci.textContent = `✅ 입장 완료 ${when ? `(${when})` : ""}`;
+            } else {
+                ci.className = "checkin-status checkin-pending";
+                ci.textContent = "아직 입장하지 않았습니다";
+            }
+        }
+
+        function showError(msg, sub) {
+            document.getElementById("loading-view").style.display = "none";
+            document.getElementById("error-view").style.display = "";
+            document.getElementById("err-msg").textContent = msg;
+            document.getElementById("err-sub").textContent = sub || "";
+            if (IS_LOGGED_IN) {
+                document.getElementById("my-ticket-btn").style.display = "block";
+            }
+        }
+
+        loadTicket();
+    </script>
+</body>
+</html>

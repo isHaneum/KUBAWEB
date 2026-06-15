@@ -1,0 +1,850 @@
+{% extends "base.html" %}
+{% block title %}KUBA MBTI | KUBA 46기{% endblock %}
+
+{% block head %}
+<style>
+.kubati-shell {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 18px 14px 64px;
+}
+
+.kubati-topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 14px;
+}
+
+.kubati-back,
+.kubati-btn,
+.kubati-option {
+    border: none;
+    font: inherit;
+}
+
+.kubati-back,
+.kubati-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 42px;
+    padding: 0 16px;
+    border-radius: 14px;
+    text-decoration: none;
+    cursor: pointer;
+    transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.kubati-back {
+    background: rgba(255, 248, 236, 0.95);
+    color: #602634;
+    box-shadow: 0 10px 22px rgba(82, 39, 31, 0.08);
+}
+
+.kubati-btn {
+    background: #8b2635;
+    color: #fff8f1;
+    box-shadow: 0 10px 20px rgba(139, 38, 53, 0.16);
+    cursor: pointer;
+}
+
+.kubati-back:hover,
+.kubati-btn:hover,
+.kubati-option:hover {
+    transform: translateY(-1px);
+}
+
+.kubati-card,
+.kubati-question-card,
+.kubati-result-card {
+    background: rgba(255, 255, 255, 0.94);
+    border: 1px solid rgba(139, 38, 53, 0.08);
+    box-shadow: 0 10px 24px rgba(83, 46, 37, 0.07);
+    backdrop-filter: blur(14px);
+}
+
+.kubati-card,
+.kubati-question-card,
+.kubati-result-card {
+    border-radius: 20px;
+}
+
+.kubati-hero {
+    padding: 28px 24px;
+    background: #fffaf4;
+}
+
+.kubati-badge {
+    display: inline-flex;
+    align-items: center;
+    min-height: 30px;
+    padding: 0 12px;
+    border-radius: 10px;
+    background: rgba(139, 38, 53, 0.08);
+    color: #7a2938;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    margin-bottom: 12px;
+}
+
+.kubati-title {
+    font-size: clamp(36px, 7vw, 54px);
+    line-height: 1;
+    color: #26171c;
+    margin-bottom: 16px;
+}
+
+.kubati-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 18px;
+}
+
+.kubati-chip {
+    display: inline-flex;
+    align-items: center;
+    min-height: 36px;
+    padding: 0 14px;
+    border-radius: 12px;
+    border: 1px solid rgba(139, 38, 53, 0.10);
+    background: #fff;
+    color: #4f3f44;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.kubati-intro-copy {
+    margin-bottom: 16px;
+    color: #5c5558;
+    font-size: 15px;
+    line-height: 1.6;
+    word-break: keep-all;
+}
+
+.kubati-guide-section {
+    margin: 14px 0 18px;
+}
+
+.kubati-guide-title {
+    font-size: 17px;
+    color: #26171c;
+    margin-bottom: 10px;
+}
+
+.kubati-guide-copy {
+    color: #5c5558;
+    font-size: 13px;
+    line-height: 1.55;
+    margin-bottom: 10px;
+    word-break: keep-all;
+}
+
+.kubati-guide-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+}
+
+.kubati-guide-card {
+    border-radius: 14px;
+    padding: 12px 13px;
+    background: #fff;
+    border: 1px solid rgba(139, 38, 53, 0.10);
+}
+
+.kubati-guide-card strong {
+    display: block;
+    color: #6c2736;
+    font-size: 13px;
+    margin-bottom: 4px;
+}
+
+.kubati-guide-card p {
+    color: #554c4f;
+    font-size: 12px;
+    line-height: 1.45;
+    word-break: keep-all;
+}
+
+.kubati-loading {
+    padding: 32px 24px;
+    text-align: center;
+    color: #5e5458;
+}
+
+.kubati-progress-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 12px;
+    color: #5e5458;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.kubati-progress-track {
+    width: 100%;
+    height: 10px;
+    border-radius: 8px;
+    overflow: hidden;
+    background: rgba(139, 38, 53, 0.08);
+    margin-bottom: 22px;
+}
+
+.kubati-progress-fill {
+    width: 0;
+    height: 100%;
+    border-radius: inherit;
+    background: #8b2635;
+    transition: width 0.22s ease;
+}
+
+.kubati-question-card {
+    padding: 24px;
+}
+
+.kubati-question-title {
+    font-size: clamp(26px, 4.8vw, 40px);
+    line-height: 1.25;
+    color: #241519;
+    margin-bottom: 8px;
+    word-break: keep-all;
+    white-space: pre-line;
+}
+
+.kubati-question-sub {
+    color: #6a6064;
+    font-size: 16px;
+    margin-bottom: 20px;
+}
+
+.kubati-options {
+    display: grid;
+    gap: 12px;
+}
+
+.kubati-option {
+    width: 100%;
+    text-align: left;
+    padding: 18px 18px 20px;
+    border-radius: 14px;
+    cursor: pointer;
+    background: #fff;
+    border: 1px solid rgba(139, 38, 53, 0.10);
+    box-shadow: 0 12px 24px rgba(83, 46, 37, 0.05);
+    transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+}
+
+.kubati-option:hover,
+.kubati-option.is-selected {
+    border-color: rgba(139, 38, 53, 0.26);
+    box-shadow: 0 18px 30px rgba(139, 38, 53, 0.08);
+}
+
+.kubati-option-tag {
+    display: block;
+    font-size: 12px;
+    font-weight: 800;
+    color: #8b2635;
+    margin-bottom: 8px;
+}
+
+.kubati-option-copy {
+    display: block;
+    font-size: 18px;
+    line-height: 1.45;
+    color: #2e2427;
+    word-break: keep-all;
+    white-space: pre-line;
+}
+
+.kubati-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 22px;
+}
+
+.kubati-actions .kubati-btn,
+.kubati-actions .kubati-back {
+    flex: 1 1 0;
+}
+
+.kubati-result-card {
+    padding: 24px;
+    background: #fffaf4;
+}
+
+.kubati-result-image {
+    width: 100%;
+    max-width: 260px;
+    margin: 0 auto 18px;
+    border-radius: 16px;
+    padding: 16px;
+    overflow: hidden;
+    background: rgba(255, 255, 255, 0.88);
+    border: 1px solid rgba(139, 38, 53, 0.08);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.7);
+}
+
+.kubati-result-image img {
+    width: 100%;
+    max-height: 260px;
+    display: block;
+    object-fit: contain;
+    clip-path: inset(10px 0 4px 0);
+}
+
+.kubati-result-code {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 36px;
+    padding: 0 14px;
+    border-radius: 12px;
+    background: #5f2230;
+    color: #fff8f1;
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: 0.10em;
+    margin-bottom: 12px;
+}
+
+.kubati-result-title {
+    font-size: clamp(28px, 5vw, 42px);
+    line-height: 1.16;
+    color: #231519;
+    margin-bottom: 10px;
+    word-break: keep-all;
+}
+
+.kubati-result-sub {
+    font-size: 18px;
+    line-height: 1.5;
+    color: #5d5558;
+    margin-bottom: 18px;
+    word-break: keep-all;
+}
+
+.kubati-result-role {
+    border-radius: 14px;
+    padding: 14px 16px;
+    background: #fff;
+    border: 1px solid rgba(139, 38, 53, 0.10);
+    color: #4b4245;
+    font-size: 15px;
+    line-height: 1.45;
+    margin-bottom: 18px;
+}
+
+.kubati-result-role strong {
+    display: block;
+    color: #6c2736;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    margin-bottom: 6px;
+}
+
+.kubati-result-grid {
+    display: grid;
+    gap: 12px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.kubati-detail-card {
+    border-radius: 14px;
+    padding: 15px 16px;
+    background: #fff;
+    border: 1px solid rgba(139, 38, 53, 0.10);
+    color: #4b4245;
+}
+
+.kubati-detail-card.wide {
+    grid-column: 1 / -1;
+}
+
+.kubati-detail-card strong {
+    display: block;
+    color: #6c2736;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    margin-bottom: 8px;
+}
+
+.kubati-detail-card p,
+.kubati-detail-card li {
+    font-size: 15px;
+    line-height: 1.6;
+    color: #4b4245;
+    word-break: keep-all;
+}
+
+.kubati-detail-card p {
+    margin: 0;
+}
+
+.kubati-detail-card p + p {
+    margin-top: 8px;
+}
+
+.kubati-detail-card ul {
+    margin: 0;
+    padding-left: 18px;
+}
+
+.kubati-detail-card li + li {
+    margin-top: 6px;
+}
+
+.kubati-chem-code {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 30px;
+    padding: 0 10px;
+    border-radius: 10px;
+    background: rgba(139, 38, 53, 0.08);
+    color: #7a2938;
+    font-size: 12px;
+    font-weight: 800;
+    margin-bottom: 8px;
+}
+
+.kubati-hidden {
+    display: none !important;
+}
+
+@media (max-width: 640px) {
+    .kubati-shell {
+        padding: 14px 10px 56px;
+    }
+
+    .kubati-card,
+    .kubati-question-card,
+    .kubati-result-card {
+        border-radius: 18px;
+    }
+
+    .kubati-hero,
+    .kubati-question-card,
+    .kubati-result-card {
+        padding: 20px 16px;
+    }
+
+    .kubati-title {
+        font-size: 42px;
+    }
+
+    .kubati-question-title {
+        font-size: 34px;
+    }
+
+    .kubati-option-copy {
+        font-size: 17px;
+    }
+
+    .kubati-guide-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .kubati-result-grid {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+{% endblock %}
+
+{% block body %}
+<div class="kubati-shell">
+    <div class="kubati-topbar">
+        <a class="kubati-back" href="/?goto=calendar">캘린더로 나가기</a>
+        <button id="kubati-reset-top" class="kubati-btn kubati-hidden" type="button">다시 하기</button>
+    </div>
+
+    <section id="kubati-loading" class="kubati-card kubati-loading">
+        <strong>KUBATI 준비 중</strong>
+    </section>
+
+    <section id="kubati-start" class="kubati-card kubati-hero kubati-hidden">
+        <div class="kubati-badge">KUBA MBTI</div>
+        <h1 class="kubati-title">KUBA MBTI</h1>
+        <p class="kubati-intro-copy">버디와 함께하는 나는 어떤 타입일까? 한국인 × 버디 상황으로 보는 MBTI 테스트!</p>
+        <div class="kubati-meta">
+            <span class="kubati-chip">24 questions</span>
+            <span class="kubati-chip">random order</span>
+            <span class="kubati-chip">16 types</span>
+        </div>
+        <div class="kubati-guide-section">
+            <h2 class="kubati-guide-title">알파벳은 이렇습니다</h2>
+            <p class="kubati-guide-copy">결과는 E/I, S/N, T/F, J/P 순서예요.</p>
+            <div class="kubati-guide-grid">
+                <div class="kubati-guide-card">
+                    <strong>E / I</strong>
+                    <p>E는 분위기를 먼저 타는 쪽, I는 차분하게 상황을 보는 쪽에 가깝습니다.</p>
+                </div>
+                <div class="kubati-guide-card">
+                    <strong>S / N</strong>
+                    <p>S는 현실적이고 바로 체감되는 경험, N은 새롭고 예상 밖인 경험을 더 끌립니다.</p>
+                </div>
+                <div class="kubati-guide-card">
+                    <strong>T / F</strong>
+                    <p>T는 해결과 판단이 먼저, F는 감정과 분위기 케어가 먼저 나오는 편입니다.</p>
+                </div>
+                <div class="kubati-guide-card">
+                    <strong>J / P</strong>
+                    <p>J는 계획과 루트를 먼저 잡고, P는 흐름 따라 즉흥적으로 움직이는 쪽에 가깝습니다.</p>
+                </div>
+            </div>
+        </div>
+        <button id="kubati-start-btn" class="kubati-btn" type="button">테스트 시작</button>
+    </section>
+
+    <section id="kubati-quiz" class="kubati-question-card kubati-hidden">
+        <div class="kubati-progress-row">
+            <strong id="kubati-progress-count">1 / 24</strong>
+            <span id="kubati-progress-text">질문에 답해 주세요.</span>
+        </div>
+        <div class="kubati-progress-track">
+            <div id="kubati-progress-fill" class="kubati-progress-fill"></div>
+        </div>
+
+        <h2 id="kubati-question-title" class="kubati-question-title"></h2>
+        <div class="kubati-question-sub">당신의 반응은?</div>
+
+        <div id="kubati-options" class="kubati-options"></div>
+
+        <div class="kubati-actions">
+            <button id="kubati-prev-btn" class="kubati-back" type="button">이전</button>
+            <a class="kubati-back" href="/?goto=calendar">나가기</a>
+        </div>
+    </section>
+
+    <section id="kubati-result" class="kubati-result-card kubati-hidden">
+        <div class="kubati-badge">KUBA MBTI RESULT</div>
+        <div class="kubati-result-image">
+            <img id="kubati-result-img" src="" alt="KUBATI 결과 캐릭터">
+        </div>
+        <div id="kubati-result-code" class="kubati-result-code"></div>
+        <h2 id="kubati-result-title" class="kubati-result-title"></h2>
+        <p id="kubati-result-sub" class="kubati-result-sub"></p>
+        <div id="kubati-result-role" class="kubati-result-role"></div>
+        <div class="kubati-result-grid">
+            <div id="kubati-scene" class="kubati-detail-card wide"></div>
+            <div id="kubati-strengths" class="kubati-detail-card"></div>
+            <div id="kubati-caution" class="kubati-detail-card"></div>
+            <div id="kubati-good" class="kubati-detail-card"></div>
+            <div id="kubati-bad" class="kubati-detail-card"></div>
+        </div>
+        <div class="kubati-actions">
+            <button id="kubati-share-btn" class="kubati-btn" type="button">Share Result</button>
+            <button id="kubati-restart-btn" class="kubati-back" type="button">Try Again</button>
+            <a class="kubati-back" href="/?goto=calendar">캘린더로 나가기</a>
+        </div>
+    </section>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    var RESULT_DATA_URL = '/static/data/kuba_mbti_results.json?v=20260421mbti3';
+    var IMAGE_VERSION = '20260421mbti4';
+    var QUESTIONS = [
+        { id: 1, axis: 'E', prompt: '홍대 술집에서 버디가 소주를 처음 마시더니\n갑자기 병샷을 해버렸다.', a: '같이 분위기를 타며 반응을 크게 해준다', b: '괜찮은지 먼저 확인하고 물부터 챙긴다', letters: ['E', 'I'] },
+        { id: 2, axis: 'E', prompt: '밤 9시, 다른 외국인 버디들이 합석하자고 손짓하는데\n네 버디가 같이 앉아도 되냐고 물어본다.', a: '당연하지 하고 바로 테이블을 합친다', b: '인사만 하고 지금 테이블에서 더 얘기하자고 한다', letters: ['E', 'I'] },
+        { id: 3, axis: 'E', prompt: '고려대 축제에서 민족의 아리아가 나오자\n버디가 사람 많은 쪽으로 더 가까이 가자고 한다.', a: '같이 앞으로 가서 목청껏 따라 해본다', b: '뒤쪽에서 분위기만 편하게 느끼자고 한다', letters: ['E', 'I'] },
+        { id: 4, axis: 'E', prompt: '홍대 거리에서 버디가 갑자기 길거리 댄서랑\n같이 춤춰도 되냐고 물어본다.', a: '같이 박수치고 옆에서 분위기를 더 키운다', b: '영상 찍어주며 너무 무리하지 않게 지켜본다', letters: ['E', 'I'] },
+        { id: 5, axis: 'E', prompt: '금요일 오후 5시, 성수에서 만나기로 했는데\n버디 답장이 두 시간째 없다.', a: '카톡 하나 더 보내고 전화도 해본다', b: '답이 올 때까지 차분히 기다린다', letters: ['E', 'I'] },
+        { id: 6, axis: 'E', prompt: '밤 12시, 버디가 인생네컷 줄을 보더니\n지금 찍고 가야 오늘이 완성된다고 한다.', a: '줄 서는 동안 포즈까지 같이 정한다', b: '내일 덜 붐빌 때 찍자고 말한다', letters: ['E', 'I'] },
+        { id: 7, axis: 'S', prompt: '광장시장 앞에서 버디가 진짜 한국다운 메뉴를\n제대로 먹어보고 싶다고 한다.', a: '빈대떡, 떡볶이, 순대처럼 바로 체감되는 메뉴로 간다', b: '퓨전 한식이나 요즘 뜨는 메뉴부터 맛보자고 한다', letters: ['S', 'N'] },
+        { id: 8, axis: 'S', prompt: '안암에서 버디가 와이라노 같은 말이 너무 웃기다며\n한국인이 진짜 쓰는 표현을 더 알려달라고 한다.', a: '실제로 많이 쓰는 짧은 표현을 골라 알려준다', b: '기억에 남을 밈 같은 표현을 알려준다', letters: ['S', 'N'] },
+        { id: 9, axis: 'S', prompt: '서울 마지막 날, 버디가 한 군데만 더 가자며\n한국에서만 기억날 장소를 추천해달라고 한다.', a: '경복궁, 북촌, 시장처럼 손에 잡히는 로컬 코스를 고른다', b: '미디어아트 전시나 독특한 컨셉 공간을 고른다', letters: ['S', 'N'] },
+        { id: 10, axis: 'S', prompt: '비 오는 오후, 버디가 실내에서도 한국 느낌을 느끼고 싶다며\n어디를 가면 좋겠냐고 묻는다.', a: '찜질방이나 만화카페처럼 생활형 체험부터 떠올린다', b: '전시나 테마형 공간처럼 색다른 실내 코스를 떠올린다', letters: ['S', 'N'] },
+        { id: 11, axis: 'S', prompt: '버디가 집에 가져갈 기념품을 사고 싶다는데\n그냥 뻔하지 않은 한국 느낌을 원한다고 한다.', a: '시장이나 전통 소품 가게에서 바로 쓸 수 있는 걸 고른다', b: '커스텀 향수나 독특한 디자인 굿즈를 보러 간다', letters: ['S', 'N'] },
+        { id: 12, axis: 'S', prompt: '버디가 김치를 먹고 너무 맵다고 하면서도\n한국 음식은 더 도전해보고 싶다고 한다.', a: '덜 매운 메뉴와 먹는 방법부터 현실적으로 알려준다', b: '그럼 다음엔 더 특이한 메뉴도 같이 도전해보자고 한다', letters: ['S', 'N'] },
+        { id: 13, axis: 'T', prompt: '밤 10시, 연남동 골목에서 길을 잃었는데\n버디 표정이 점점 불안해 보인다.', a: '지도부터 켜고 가장 빠른 경로를 다시 찾는다', b: '괜찮다고 먼저 말해주고 같이 숨을 고른다', letters: ['T', 'F'] },
+        { id: 14, axis: 'T', prompt: '버디가 인터넷에서 배운 한국 욕을\n고려대 굿즈 사진 캡션에 써보겠다고 한다.', a: '그 말이 왜 위험한지 바로 설명하고 막는다', b: '그 말 대신 귀엽고 안전한 표현을 다시 알려준다', letters: ['T', 'F'] },
+        { id: 15, axis: 'T', prompt: '숙소에 돌아왔는데 버디가 가족과 통화한 뒤\n갑자기 축 처져서 말을 줄였다.', a: '무슨 일인지 묻고 지금 필요한 걸 먼저 정리한다', b: '옆에 앉아 이야기를 들어주며 기분부터 살핀다', letters: ['T', 'F'] },
+        { id: 16, axis: 'T', prompt: '참살이길 포차에서 닭똥집인 줄 알고 시켰는데\n번데기가 나와서 버디가 얼어붙었다.', a: '메뉴판부터 다시 확인하고 바로 해결한다', b: '일단 웃기지 않게 분위기부터 풀어준다', letters: ['T', 'F'] },
+        { id: 17, axis: 'T', prompt: '버디가 김치를 먹다 눈물을 글썽이며\n이거 너무 맵다고 말한다.', a: '우유나 계란처럼 덜 맵게 먹는 방법부터 설명한다', b: '물이나 음료부터 챙기고 괜찮은지 먼저 본다', letters: ['T', 'F'] },
+        { id: 18, axis: 'T', prompt: '시장 상인이 영어를 못 알아듣고 대화가 꼬이자\n버디가 민망해하며 가만히 서 있다.', a: '핵심 단어만 다시 정리해서 빠르게 해결한다', b: '버디 표정을 먼저 보고 괜찮다고 분위기를 풀어준다', letters: ['T', 'F'] },
+        { id: 19, axis: 'J', prompt: '토요일 밤, 버디가 갑자기 제주도 가자며\n비행기표를 같이 보자고 한다.', a: '일정과 예산부터 맞는지 확인한 뒤 결정한다', b: '재밌겠다며 일단 항공권부터 찾아본다', letters: ['J', 'P'] },
+        { id: 20, axis: 'J', prompt: '저녁 8시, 성수 카페 예약까지 해놨는데\n버디가 잠실 야경 보러 가자고 한다.', a: '예약한 코스를 지키고 야경은 다음에 보자고 한다', b: '오늘은 야경으로 틀자며 바로 동선을 바꾼다', letters: ['J', 'P'] },
+        { id: 21, axis: 'J', prompt: '일요일 오후, 특별한 계획 없이 걷고 있는데\n버디가 눈에 끌리는 데만 들어가보자고 한다.', a: '최소한 카페와 저녁 정도는 먼저 정하자고 한다', b: '오늘은 그냥 발 닿는 대로 가보자고 한다', letters: ['J', 'P'] },
+        { id: 22, axis: 'J', prompt: '새벽 12시 20분, 안암에서 집 가다가 버디가\n편의점 앞 테이블 감성이 미쳤다며 멈춰 선다.', a: '내일 컨디션 생각해서 바로 들어가자고 한다', b: '이 시간도 추억이라며 편의점부터 간다', letters: ['J', 'P'] },
+        { id: 23, axis: 'J', prompt: '다음 주말 부산 1박 2일 계획을 네가 맡았는데\n버디가 그냥 믿고 따라가겠다고 한다.', a: '숙소, 식당, 이동 시간까지 먼저 다 정리한다', b: '큰 틀만 잡고 현장에서 같이 정하자고 한다', letters: ['J', 'P'] },
+        { id: 24, axis: 'J', prompt: '입실렌티 들어가는 길에 버디가 굿즈 부스에서\n20분만 더 구경하자고 붙잡는다.', a: '입장 타이밍 놓치기 전에 일단 들어가자고 한다', b: '지금 아니면 못 본다며 굿즈부터 같이 본다', letters: ['J', 'P'] }
+    ];
+
+    var screens = {
+        loading: document.getElementById('kubati-loading'),
+        start: document.getElementById('kubati-start'),
+        quiz: document.getElementById('kubati-quiz'),
+        result: document.getElementById('kubati-result')
+    };
+
+    var ui = {
+        startBtn: document.getElementById('kubati-start-btn'),
+        resetTopBtn: document.getElementById('kubati-reset-top'),
+        prevBtn: document.getElementById('kubati-prev-btn'),
+        restartBtn: document.getElementById('kubati-restart-btn'),
+        shareBtn: document.getElementById('kubati-share-btn'),
+        progressCount: document.getElementById('kubati-progress-count'),
+        progressText: document.getElementById('kubati-progress-text'),
+        progressFill: document.getElementById('kubati-progress-fill'),
+        questionTitle: document.getElementById('kubati-question-title'),
+        options: document.getElementById('kubati-options'),
+        resultImg: document.getElementById('kubati-result-img'),
+        resultCode: document.getElementById('kubati-result-code'),
+        resultTitle: document.getElementById('kubati-result-title'),
+        resultSub: document.getElementById('kubati-result-sub'),
+        resultRole: document.getElementById('kubati-result-role'),
+        scene: document.getElementById('kubati-scene'),
+        strengths: document.getElementById('kubati-strengths'),
+        caution: document.getElementById('kubati-caution'),
+        good: document.getElementById('kubati-good'),
+        bad: document.getElementById('kubati-bad')
+    };
+
+    var state = {
+        results: [],
+        order: [],
+        currentIndex: 0,
+        answers: []
+    };
+
+    function escHtml(value) {
+        return String(value == null ? '' : value)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+    }
+
+    function shuffle(array) {
+        var clone = array.slice();
+        for (var index = clone.length - 1; index > 0; index -= 1) {
+            var swapIndex = Math.floor(Math.random() * (index + 1));
+            var temp = clone[index];
+            clone[index] = clone[swapIndex];
+            clone[swapIndex] = temp;
+        }
+        return clone;
+    }
+
+    function showScreen(name) {
+        Object.keys(screens).forEach(function(key) {
+            screens[key].classList.toggle('kubati-hidden', key !== name);
+        });
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function getResultByCode(code) {
+        return state.results.find(function(item) { return item.type_code === code; }) || null;
+    }
+
+    function computeCounts() {
+        return state.answers.reduce(function(acc, answer) {
+            if (!answer) return acc;
+            acc[answer] = (acc[answer] || 0) + 1;
+            return acc;
+        }, { E: 0, I: 0, S: 0, N: 0, T: 0, F: 0, J: 0, P: 0 });
+    }
+
+    function computeTypeCode(counts) {
+        return [
+            (counts.E >= counts.I ? 'E' : 'I'),
+            (counts.S >= counts.N ? 'S' : 'N'),
+            (counts.T >= counts.F ? 'T' : 'F'),
+            (counts.J >= counts.P ? 'J' : 'P')
+        ].join('');
+    }
+
+    function readResultCode() {
+        var params = new URLSearchParams(window.location.search);
+        return (params.get('result') || '').toUpperCase();
+    }
+
+    function writeResultCode(code) {
+        var next = code ? '/kubati?result=' + encodeURIComponent(code) : '/kubati';
+        window.history.replaceState({}, '', next);
+    }
+
+    function startQuiz() {
+        state.order = shuffle(QUESTIONS);
+        state.currentIndex = 0;
+        state.answers = new Array(state.order.length);
+        writeResultCode('');
+        ui.resetTopBtn.classList.add('kubati-hidden');
+        showScreen('quiz');
+        renderQuestion();
+    }
+
+    function renderQuestion() {
+        var question = state.order[state.currentIndex];
+        var percent = Math.round(((state.currentIndex + 1) / state.order.length) * 100);
+        var saved = state.answers[state.currentIndex];
+
+        ui.progressCount.textContent = (state.currentIndex + 1) + ' / ' + state.order.length;
+        ui.progressText.textContent = '질문에 답해 주세요.';
+        ui.progressFill.style.width = percent + '%';
+        ui.questionTitle.textContent = question.prompt;
+        ui.prevBtn.style.visibility = state.currentIndex === 0 ? 'hidden' : 'visible';
+
+        ui.options.innerHTML = [
+            '<button class="kubati-option' + (saved === question.letters[0] ? ' is-selected' : '') + '" type="button" data-letter="' + escHtml(question.letters[0]) + '">',
+            '<span class="kubati-option-tag">선택 A</span>',
+            '<span class="kubati-option-copy">' + escHtml(question.a) + '</span>',
+            '</button>',
+            '<button class="kubati-option' + (saved === question.letters[1] ? ' is-selected' : '') + '" type="button" data-letter="' + escHtml(question.letters[1]) + '">',
+            '<span class="kubati-option-tag">선택 B</span>',
+            '<span class="kubati-option-copy">' + escHtml(question.b) + '</span>',
+            '</button>'
+        ].join('');
+
+        Array.prototype.forEach.call(ui.options.querySelectorAll('.kubati-option'), function(button) {
+            button.addEventListener('click', function() {
+                selectAnswer(button.getAttribute('data-letter'));
+            });
+        });
+    }
+
+    function selectAnswer(letter) {
+        state.answers[state.currentIndex] = letter;
+        if (state.currentIndex === state.order.length - 1) {
+            finishQuiz();
+            return;
+        }
+        state.currentIndex += 1;
+        renderQuestion();
+    }
+
+    function finishQuiz() {
+        var counts = computeCounts();
+        var typeCode = computeTypeCode(counts);
+        var result = getResultByCode(typeCode);
+        if (!result) return;
+        writeResultCode(typeCode);
+        renderResult(result);
+    }
+
+    function renderResult(result) {
+        ui.resultImg.src = result.image_path + '?v=' + IMAGE_VERSION;
+        ui.resultImg.alt = result.character_name || result.title;
+        ui.resultImg.onerror = function() {
+            this.onerror = null;
+            this.src = '/uploads/Hoi.png';
+        };
+        ui.resultCode.textContent = result.type_code;
+        ui.resultTitle.textContent = result.title;
+        ui.resultSub.textContent = result.sub_title || '버디와 함께 있으면 선명하게 드러나는 타입이에요.';
+        ui.resultRole.innerHTML = '<strong>버디 한줄 소개</strong>' + escHtml(result.kuba_role || '버디와 함께 있을 때 성향이 잘 드러나는 타입');
+        renderResultDetails(result);
+        ui.resetTopBtn.classList.remove('kubati-hidden');
+        showScreen('result');
+    }
+
+    function buildScene(result) {
+        if (Array.isArray(result.description) && result.description.length) {
+            return result.description;
+        }
+        return ['버디와 함께 있을 때 반응, 분위기, 선택 방식이 확실하게 드러나는 타입이에요.'];
+    }
+
+    function buildStrengths(typeCode) {
+        var strengths = [];
+        strengths.push(typeCode[0] === 'E' ? '처음 만나는 사람과도 텐션을 금방 맞춘다.' : '버디 상태를 세심하게 읽고 과열되지 않게 잡는다.');
+        strengths.push(typeCode[1] === 'S' ? '한국에서 바로 체감되는 현실적인 코스를 잘 고른다.' : '예상 밖의 새롭고 재미있는 경험을 잘 만든다.');
+        strengths.push(typeCode[2] === 'T' ? '문제가 생기면 해결책을 빠르게 꺼낸다.' : '민망한 순간에도 감정과 분위기를 먼저 챙긴다.');
+        strengths.push(typeCode[3] === 'J' ? '시간, 예약, 동선 관리가 탄탄하다.' : '갑작스러운 변수도 재미로 바꿔서 흐름을 살린다.');
+        return strengths;
+    }
+
+    function buildCaution(typeCode) {
+        var caution = [];
+        caution.push(typeCode[0] === 'E' ? '흥이 오르면 일정이 길어질 수 있다.' : '혼자 정리할 시간이 없으면 금방 지칠 수 있다.');
+        caution.push(typeCode[1] === 'S' ? '안정적인 선택을 고수해 새로움이 덜할 수 있다.' : '재미를 좇다가 현실 체크가 늦을 수 있다.');
+        caution.push(typeCode[2] === 'T' ? '정답부터 말해 차갑게 들릴 때가 있다.' : '분위기 챙기다 결정을 늦출 때가 있다.');
+        caution.push(typeCode[3] === 'J' ? '플랜이 깨지면 스트레스가 크게 올 수 있다.' : '정산과 예약, 시간 계산이 밀릴 수 있다.');
+        return caution;
+    }
+
+    function renderResultDetails(result) {
+        ui.scene.innerHTML = '<strong>이 타입은</strong>' + buildScene(result).map(function(item) {
+            return '<p>' + escHtml(item) + '</p>';
+        }).join('');
+        ui.strengths.innerHTML = '<strong>강점</strong><ul>' + buildStrengths(result.type_code).map(function(item) {
+            return '<li>' + escHtml(item) + '</li>';
+        }).join('') + '</ul>';
+        ui.caution.innerHTML = '<strong>보완점</strong><ul>' + buildCaution(result.type_code).map(function(item) {
+            return '<li>' + escHtml(item) + '</li>';
+        }).join('') + '</ul>';
+        ui.good.innerHTML = '<strong>잘 맞는 유형</strong><div class="kubati-chem-code">' + escHtml(result.good_chemistry.type_code) + '</div><p>' + escHtml(result.good_chemistry.reason) + '</p>';
+        ui.bad.innerHTML = '<strong>잘 안 맞는 유형</strong><div class="kubati-chem-code">' + escHtml(result.bad_chemistry.type_code) + '</div><p>' + escHtml(result.bad_chemistry.reason) + '</p>';
+    }
+
+    function showDirectResult(code) {
+        var result = getResultByCode(code);
+        if (!result) return false;
+        renderResult(result);
+        return true;
+    }
+
+    function bindEvents() {
+        ui.startBtn.addEventListener('click', startQuiz);
+        ui.restartBtn.addEventListener('click', startQuiz);
+        ui.resetTopBtn.addEventListener('click', startQuiz);
+        ui.shareBtn.addEventListener('click', async function() {
+            var shareUrl = window.location.href;
+            var shareText = '내 KUBA MBTI 결과는 ' + ui.resultCode.textContent + ' ' + ui.resultTitle.textContent;
+            if (navigator.share) {
+                try {
+                    await navigator.share({ title: 'KUBA MBTI', text: shareText, url: shareUrl });
+                    return;
+                } catch (error) {
+                }
+            }
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                try {
+                    await navigator.clipboard.writeText(shareText + ' ' + shareUrl);
+                    alert('결과 링크를 복사했어요.');
+                    return;
+                } catch (error) {
+                }
+            }
+            alert(shareText + ' ' + shareUrl);
+        });
+        ui.prevBtn.addEventListener('click', function() {
+            if (state.currentIndex === 0) return;
+            state.currentIndex -= 1;
+            renderQuestion();
+        });
+    }
+
+    async function init() {
+        bindEvents();
+
+        try {
+            var response = await fetch(RESULT_DATA_URL, { cache: 'no-store' });
+            state.results = await response.json();
+            var directCode = readResultCode();
+            if (directCode && showDirectResult(directCode)) {
+                showScreen('result');
+                return;
+            }
+            showScreen('start');
+        } catch (error) {
+            showScreen('start');
+        }
+    }
+
+    init();
+});
+</script>
+{% endblock %}

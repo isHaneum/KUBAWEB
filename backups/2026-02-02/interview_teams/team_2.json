@@ -1,0 +1,45 @@
+{
+  "team_id": 2,
+  "evaluations": {
+    "신동민_유한음": {
+      "candidate_name": "신동민",
+      "date": "2026-02-02",
+      "evaluator": "유한음",
+      "language": 5,
+      "time_availability": 4,
+      "team_fit": 3,
+      "kuba_passion": 3,
+      "sociability": 3,
+      "personality": "중립",
+      "drinking": "보통",
+      "total": 21,
+      "average": 3.5,
+      "recommendation_score": 5,
+      "opinion": "잘생김. 자기소개 준비도 잘함\n하지만 연애중 쿠바엔 7 투자 연애 1",
+      "must_hire": false,
+      "never_hire": false,
+      "skip_eval": false,
+      "updated_at": "2026-02-02T15:04:05.246137"
+    },
+    "신동민_조장": {
+      "candidate_name": "신동민",
+      "date": "2026-02-02",
+      "evaluator": "조장",
+      "language": 3,
+      "time_availability": 3,
+      "team_fit": 3,
+      "kuba_passion": 3,
+      "sociability": 3,
+      "personality": "중립",
+      "drinking": "보통",
+      "total": 18,
+      "average": 3.0,
+      "recommendation_score": 5,
+      "opinion": ".\n",
+      "must_hire": false,
+      "never_hire": false,
+      "skip_eval": false,
+      "updated_at": "2026-02-02T15:16:42.317986"
+    }
+  }
+}

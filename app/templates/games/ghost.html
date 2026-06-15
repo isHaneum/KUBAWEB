@@ -1,0 +1,1006 @@
+<!-- KUBA Ghosts v2 — 1v1 실시간 유령 전략 보드게임 -->
+<style>
+.gh{--cr:#E25555;--cb:#4A90D9;--ch:#9B8EC4;--ku:#8B2635;--gd:#D4A843;--txt:#eee;--txt2:#ccc;--muted:#aaa}
+.gh *{box-sizing:border-box}
+.gh button{cursor:pointer;border:none;font-family:inherit;transition:transform .12s,opacity .12s;color:#eee}
+.gh button:active{transform:scale(.96)}
+.gh button:disabled{opacity:.45;cursor:default;transform:none}
+.gh-wrap{max-width:430px;margin:0 auto;user-select:none;-webkit-user-select:none;padding:0 2px;background:linear-gradient(160deg,#0d0d1a 0%,#12091f 40%,#0a1a12 100%);border-radius:14px;padding:10px}
+.gh-lobby{text-align:center;padding:var(--space-md) var(--space-sm)}
+.gh-logo{font-size:64px;line-height:1;margin:0 auto 8px;animation:ghFlt 2s ease-in-out infinite;display:block}
+.gh-title{font-size:22px;font-weight:800;color:#f0e8ff;margin-bottom:3px;text-shadow:0 0 18px rgba(160,80,255,.6),0 0 4px #fff}
+.gh-subtitle{font-size:12px;color:#b0a0cc;margin-bottom:var(--space-lg)}
+.gh-lobby-btns{display:flex;flex-direction:column;gap:var(--space-sm);max-width:280px;margin:0 auto}
+.gh-btn{padding:13px 20px;border-radius:var(--radius-md);font-size:15px;font-weight:700;color:#fff}
+.gh-btn-p{background:var(--ku);color:#fff}
+.gh-btn-s{background:rgba(60,50,90,.8);color:#ddd;border:1.5px solid rgba(120,100,160,.5)}
+.gh-inp{width:100%;padding:12px 16px;border:1.5px solid rgba(120,100,160,.5);border-radius:var(--radius-md);font-size:22px;font-weight:800;text-align:center;letter-spacing:8px;background:rgba(20,15,40,.9);color:#f0e8ff;outline:none;text-transform:uppercase}
+.gh-inp:focus{border-color:var(--ku)}
+.gh-join-form{display:none;flex-direction:column;gap:var(--space-sm);margin-top:var(--space-sm)}
+.gh-join-form.show{display:flex}
+.gh-code-box{display:none;background:var(--bg-card);border:2px solid var(--gd);border-radius:var(--radius-md);padding:var(--space-md);margin-top:var(--space-md);text-align:center}
+.gh-code-box.show{display:block}
+.gh-code-lbl{font-size:11px;color:#bbaad0;margin-bottom:4px}
+.gh-code-val{font-size:38px;font-weight:900;letter-spacing:10px;color:#D4A843}
+.gh-code-wait{font-size:12px;color:#bbaad0;margin-top:6px;animation:ghPls 1.5s ease-in-out infinite}
+.gh-err{font-size:12px;color:#E25555;margin-top:6px;display:none}
+.gh-err.show{display:block}
+.gh-rules{margin-top:var(--space-md);background:rgba(30,20,50,.7);border-radius:var(--radius-md);border:1px solid #3a2a5a;overflow:hidden;text-align:left}
+.gh-rules-hd{display:flex;justify-content:space-between;align-items:center;padding:10px var(--space-md);cursor:pointer}
+.gh-rules-hd h4{font-size:13px;font-weight:700;color:#f0e8ff;margin:0}
+.gh-rules-hd span{font-size:10px;color:#bbaad0;transition:transform .3s}
+.gh-rules-hd span.open{transform:rotate(180deg)}
+.gh-rules-bd{display:none;padding:4px var(--space-md) var(--space-md);font-size:12px;color:#ccc;line-height:1.7}
+.gh-rules-bd.open{display:block}
+.gh-rules-bd ul{padding-left:16px;margin:0}
+.gh-rules-bd li{margin-bottom:3px}
+.gh-place{display:none}
+.gh-place.show{display:block}
+.gh-place-title{font-size:16px;font-weight:700;color:#f0e8ff;text-align:center;margin-bottom:4px}
+.gh-place-desc{font-size:12px;color:#bbaad0;text-align:center;margin-bottom:var(--space-sm);line-height:1.5}
+.gh-cpick{display:flex;gap:var(--space-sm);justify-content:center;margin-bottom:var(--space-sm)}
+.gh-cpick-btn{padding:9px 18px;border:2px solid rgba(120,100,160,.4);border-radius:var(--radius-md);font-size:13px;font-weight:700;background:rgba(30,20,50,.8);color:#ddd}
+.gh-cpick-btn.sel-r{border-color:var(--cr);background:rgba(226,85,85,.1);color:var(--cr)}
+.gh-cpick-btn.sel-b{border-color:var(--cb);background:rgba(74,144,217,.1);color:var(--cb)}
+.gh-camp-lbl{text-align:center;font-size:11px;color:#bbaad0;margin:4px 0}
+.gh-camp{display:grid;grid-template-columns:repeat(6,1fr);gap:3px;margin-bottom:4px}
+.gh-cc{aspect-ratio:1;background:#0d0d20;border:2px dashed #3a2a5a;border-radius:5px;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all .12s;position:relative}
+.gh-cc:active{transform:scale(.92)}
+.gh-cc.pr{border:2px solid var(--cr);background:rgba(226,85,85,.1)}
+.gh-cc.pb{border:2px solid var(--cb);background:rgba(74,144,217,.1)}
+.gh-opp-camp{pointer-events:none;opacity:.3}
+.gh-rdy-info{text-align:center;font-size:12px;color:#bbaad0;margin-top:4px;min-height:16px}
+.gh-counts{display:flex;justify-content:space-between;align-items:stretch;gap:6px;padding:8px var(--space-sm);background:rgba(20,10,35,.85);border:1px solid #3a2060;border-radius:var(--radius-md);margin-bottom:6px}
+.gh-cnt-side{flex:1;min-width:0}
+.gh-cnt-side.opp{display:flex;flex-direction:column;align-items:flex-end}
+.gh-cnt-name{font-size:11px;font-weight:700;color:#bbaad0;margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gh-cnt-row{display:flex;align-items:center;gap:2px;flex-wrap:wrap;margin-bottom:2px}
+.gh-mini{width:13px;height:16px;position:relative;flex-shrink:0}
+.gh-mini .mb{position:absolute;top:0;left:0;right:0;height:72%;border-radius:6px 6px 0 0}
+.gh-mini .mt{position:absolute;bottom:0;left:0;right:0;height:30%;clip-path:polygon(0% 0%,33% 100%,67% 0%,100% 100%)}
+.gh-mini.clr-r .mb,.gh-mini.clr-r .mt{background:var(--cr)}
+.gh-mini.clr-b .mb,.gh-mini.clr-b .mt{background:var(--cb)}
+.gh-mini.clr-h .mb,.gh-mini.clr-h .mt{background:var(--ch)}
+.gh-mini.cap{opacity:.2}
+.gh-cnt-lbl{font-size:11px;color:#bbaad0;white-space:nowrap}
+.gh-cnt-div{width:1px;background:var(--border-color);margin:0 2px;flex-shrink:0}
+.gh-status{display:flex;justify-content:space-between;align-items:center;padding:9px var(--space-md);background:rgba(20,10,35,.85);border-radius:var(--radius-md);border:1px solid #3a2060;margin-bottom:6px;font-size:13px}
+.gh-pinfo{display:flex;align-items:center;gap:6px}
+.gh-tdot{width:8px;height:8px;border-radius:50%;background:var(--text-muted);flex-shrink:0;transition:background .3s}
+.gh-tdot.on{background:#4CAF50;box-shadow:0 0 6px rgba(76,175,80,.5);animation:ghPls 1s ease-in-out infinite}
+.gh-pname{font-weight:600;color:#f0e8ff;max-width:90px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gh-turn-lbl{font-size:12px;font-weight:700;padding:4px 10px;border-radius:var(--radius-full,20px);background:rgba(139,38,53,.25);color:#ff9999;border:1px solid rgba(139,38,53,.4)}
+.gh-esc-btn{display:none;width:100%;padding:11px;background:linear-gradient(90deg,var(--gd),#F0C75E);color:#7A3800;font-size:14px;font-weight:800;border-radius:var(--radius-md);margin-bottom:6px;border:none;cursor:pointer;animation:ghPls .9s ease-in-out infinite}
+.gh-esc-btn.show{display:block}
+.gh-board-wrap{background:#0a0a1a;border:3px solid #5a2080;border-radius:var(--radius-lg,12px);padding:5px;margin-bottom:6px;box-shadow:0 0 30px rgba(120,40,200,.35),inset 0 0 20px rgba(0,0,0,.5)}
+.gh-board{display:grid;grid-template-columns:repeat(6,1fr);grid-template-rows:repeat(6,1fr);gap:3px;aspect-ratio:1}
+.gh-cell{background:#111128;border-radius:4px;display:flex;align-items:center;justify-content:center;position:relative;cursor:default;transition:background .12s,box-shadow .12s;border:1px solid rgba(80,60,120,.25)}
+.gh-cell.corner{background:radial-gradient(circle,#1a0d2e 40%,#0d0820 100%);border:2px solid #7b3fa0;box-shadow:0 0 10px rgba(120,30,180,.5)}
+.gh-cell.corner::after{content:'👻';position:absolute;font-size:11px;opacity:.5}
+.gh-cell.vm{background:rgba(74,144,217,.18);cursor:pointer;box-shadow:inset 0 0 10px rgba(74,144,217,.3)}
+.gh-cell.vc{background:rgba(226,85,85,.2);cursor:pointer;animation:ghGlR .8s ease-in-out infinite}
+.gh-cell.vm::before{content:'';width:7px;height:7px;border-radius:50%;background:rgba(74,144,217,.55);pointer-events:none}
+.gh-cell.vm:active,.gh-cell.vc:active{transform:scale(.9)}
+/* Ghost piece: emoji + color dot */
+.gh-piece{width:90%;height:90%;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;transition:transform .14s,filter .14s;gap:1px}
+.gh-piece:active{transform:scale(.86)}
+.gh-piece.sel{transform:scale(1.15);filter:drop-shadow(0 0 6px rgba(200,180,255,.9))}
+.gh-emoji{font-size:clamp(18px,4.5vw,26px);line-height:1;display:block;filter:drop-shadow(0 1px 2px rgba(0,0,0,.7))}
+/* opponent ghost: show emoji face naturally, no color dot */
+.gh-piece[data-c=hidden] .gh-emoji{opacity:.75}
+.gh-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0;display:block;box-shadow:0 0 4px currentColor}
+/* dots only on MY ghosts (red/blue), hidden ghosts have no dot */
+.gh-piece[data-c=red] .gh-dot{background:var(--cr);color:var(--cr)}
+.gh-piece[data-c=blue] .gh-dot{background:var(--cb);color:var(--cb)}
+.gh-piece[data-c=hidden] .gh-dot{display:none}
+/* hidden color handled by filter above */
+.gh-pop-ov{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:999}
+.gh-pop-ov.show{display:block}
+.gh-pop{display:none;position:fixed;top:50%;left:50%;transform:translate(-50%,-55%);z-index:1000;background:var(--bg-card);border-radius:var(--radius-lg,12px);padding:var(--space-xl);text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.3);min-width:230px;transition:opacity .25s,transform .25s;opacity:0}
+.gh-pop.show{display:block;opacity:1;transform:translate(-50%,-50%)}
+.gh-pop-ico{width:48px;height:54px;margin:0 auto 12px}
+.gh-pop-title{font-size:17px;font-weight:800;color:var(--text-primary);margin-bottom:5px}
+.gh-pop-msg{font-size:13px;color:var(--text-secondary);line-height:1.5}
+.gh-over{display:none;position:fixed;inset:0;z-index:1000;background:radial-gradient(ellipse at center,rgba(30,10,50,.97) 0%,rgba(5,5,15,.99) 100%);flex-direction:column;align-items:center;justify-content:center;padding:var(--space-xl)}
+.gh-over.show{display:flex}
+.gh-ov-masc{font-size:96px;line-height:1;margin-bottom:var(--space-md);animation:ghFlt 1.5s ease-in-out infinite;display:block;text-align:center}
+.gh-ov-title{font-size:34px;font-weight:900;margin-bottom:8px}
+.gh-ov-title.win{color:var(--gd)}
+.gh-ov-title.lose{color:#F07070}
+.gh-ov-reason{font-size:13px;color:rgba(255,255,255,.8);text-align:center;line-height:1.6;margin-bottom:var(--space-lg);max-width:280px}
+.gh-ov-btns{display:flex;gap:var(--space-md)}
+.gh-ov-btns button{min-width:110px;padding:12px}
+.gh-game{display:none}
+.gh-game.show{display:block}
+.gh-ws{font-size:11px;color:#9988bb;text-align:center;margin-top:6px;min-height:16px}
+.gh-poof{position:absolute;inset:0;pointer-events:none;z-index:5}
+.gh-poof-p{position:absolute;width:7px;height:7px;border-radius:50%;animation:ghPoofB .45s ease-out forwards}
+@keyframes ghFlt{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+@keyframes ghPls{0%,100%{opacity:1}50%{opacity:.4}}
+@keyframes ghGlR{0%,100%{box-shadow:inset 0 0 8px rgba(226,85,85,.3)}50%{box-shadow:inset 0 0 18px rgba(226,85,85,.7)}}
+@keyframes ghGlG{0%,100%{box-shadow:inset 0 0 10px rgba(212,168,67,.4),0 0 5px rgba(212,168,67,.25)}50%{box-shadow:inset 0 0 24px rgba(212,168,67,.75),0 0 14px rgba(212,168,67,.5)}}
+@keyframes ghPoofB{0%{transform:translate(0,0) scale(1);opacity:1}100%{transform:translate(var(--tx),var(--ty)) scale(0);opacity:0}}
+@keyframes ghSpooky{0%,100%{text-shadow:0 0 16px rgba(160,80,255,.7),0 0 4px #fff}50%{text-shadow:0 0 30px rgba(160,80,255,1),0 0 12px rgba(200,150,255,.6)}}
+.gh-cell.ve{cursor:pointer;background:rgba(212,168,67,.18);animation:ghGlG .9s ease-in-out infinite}
+.gh-cell.ve:active{transform:scale(.9)}
+.gh-room-list{display:none;background:rgba(12,8,28,.97);border:1px solid #4a2f7a;border-radius:10px;margin-top:8px;overflow:hidden}
+.gh-room-list.show{display:block}
+.gh-room-item{display:flex;align-items:center;justify-content:space-between;padding:9px 12px;border-bottom:1px solid rgba(80,50,130,.4);gap:8px}
+.gh-room-item-name{font-size:13px;font-weight:700;color:#f0e8ff}
+.gh-room-item-code{font-size:10px;color:#a090cc;font-weight:400}
+.gh-room-del-btn{padding:4px 10px;font-size:11px;font-weight:700;background:rgba(180,30,30,.3);color:#ff8888;border:1px solid rgba(180,30,30,.5);border-radius:6px;cursor:pointer;}
+.gh-room-del-btn:hover{background:rgba(180,30,30,.6);color:#fff}
+/* ── Timer ── */
+.gh-timer{text-align:center;font-size:22px;font-weight:900;margin:4px 0;min-height:28px;color:#bbaad0;letter-spacing:1px}
+.gh-timer.warn{color:#ff9999;animation:ghPls .5s ease-in-out infinite}
+.gh-timer.crit{color:#ff4444;animation:ghPls .3s ease-in-out infinite}
+/* ── Reconnect overlay ── */
+.gh-reconn{display:none;position:fixed;inset:0;z-index:9999;background:rgba(5,5,15,.95);flex-direction:column;align-items:center;justify-content:center;gap:12px}
+.gh-reconn.show{display:flex}
+.gh-reconn-text{font-size:16px;font-weight:700;color:#f0e8ff}
+.gh-reconn-sub{font-size:12px;color:#bbaad0}
+.gh-reconn-spinner{width:36px;height:36px;border:3px solid rgba(200,180,255,.2);border-top-color:#9B8EC4;border-radius:50%;animation:ghSpin .8s linear infinite}
+@keyframes ghSpin{to{transform:rotate(360deg)}}
+/* ── Ranking ── */
+.gh-rank-section{display:none;margin-top:var(--space-md);background:rgba(12,8,28,.97);border:1px solid #4a2f7a;border-radius:10px;overflow:hidden;text-align:left}
+.gh-rank-section.show{display:block}
+.gh-rank-hd{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;border-bottom:1px solid rgba(80,50,130,.4)}
+.gh-rank-hd span{font-size:13px;font-weight:700;color:#c8b8e8}
+.gh-rank-list{max-height:280px;overflow-y:auto;padding:0}
+.gh-rank-row{display:flex;align-items:center;gap:8px;padding:8px 14px;border-bottom:1px solid rgba(60,40,100,.3);font-size:13px}
+.gh-rank-row:last-child{border-bottom:none}
+.gh-rank-pos{width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:11px;flex-shrink:0;color:#fff}
+.gh-rank-pos.r1{background:linear-gradient(135deg,#FFD700,#FFA000)}
+.gh-rank-pos.r2{background:linear-gradient(135deg,#B0BEC5,#78909C)}
+.gh-rank-pos.r3{background:linear-gradient(135deg,#A1887F,#795548)}
+.gh-rank-pos.rn{background:rgba(60,40,100,.6);color:#bbaad0}
+.gh-rank-name{flex:1;font-weight:600;color:#f0e8ff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gh-rank-name.me{color:var(--gd)}
+.gh-rank-stat{text-align:right;white-space:nowrap}
+.gh-rank-wins{font-weight:700;color:#4CAF50;font-size:13px}
+.gh-rank-detail{font-size:10px;color:#8877aa}
+/* ── Opponent disconnect notice ── */
+.gh-opp-dc{display:none;text-align:center;padding:8px;background:rgba(180,30,30,.15);border:1px solid rgba(180,30,30,.4);border-radius:var(--radius-md);margin-bottom:6px;font-size:12px;font-weight:600;color:#ff9999}
+.gh-opp-dc.show{display:block}
+</style>
+
+<script>var _ghUser={{ user.name | tojson }};</script>
+
+<div class="gh gh-wrap" id="ghWrap">
+
+  <div id="ghLobby" class="gh-lobby">
+    <div class="gh-logo" style="font-size:72px;animation:ghFlt 2s ease-in-out infinite;display:block;margin-bottom:8px">👻</div>
+    <div class="gh-title" style="animation:ghSpooky 2.5s ease-in-out infinite">KUBA Ghosts</div>
+    <div class="gh-subtitle" style="color:#8877aa">{% if user.is_buddy %}1v1 Ghost Strategy Board Game{% else %}1v1 유령 전략 보드게임{% endif %}</div>
+    <div class="gh-lobby-btns">
+      <button class="gh-btn gh-btn-p" id="ghBtnBot" onclick="ghCreateBot()" style="background:linear-gradient(90deg,#2a6040,#3a9060);border:none">{% if user.is_buddy %}Play vs AI Bot{% else %}AI 봇과 대전{% endif %}</button>
+      <button class="gh-btn gh-btn-p" id="ghBtnCreate" onclick="ghCreate(false)">{% if user.is_buddy %}Create Private Room{% else %}방 만들기 (비공개){% endif %}</button>
+      <button class="gh-btn gh-btn-p" id="ghBtnCreatePub" onclick="ghCreate(true)" style="background:linear-gradient(90deg,#5a2080,#8b3fb0);border:none">{% if user.is_buddy %}Create Public Room{% else %}공개방 만들기{% endif %}</button>
+      <button class="gh-btn gh-btn-s" onclick="ghShowJoin()">{% if user.is_buddy %}Join by Code{% else %}코드로 참가{% endif %}</button>
+      <button class="gh-btn gh-btn-s" onclick="ghShowRooms()">{% if user.is_buddy %}Room List{% else %}방 목록{% endif %}</button>
+      <button class="gh-btn gh-btn-s" onclick="ghShowRanking()">{% if user.is_buddy %}Ranking{% else %}랭킹{% endif %}</button>
+    </div>
+    <div id="ghRoomList" class="gh-room-list">
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 12px;border-bottom:1px solid rgba(60,40,100,.5)">
+        <span style="font-size:12px;font-weight:700;color:#c8b8e8">{% if user.is_buddy %}Public Rooms{% else %}공개 방 목록{% endif %}</span>
+        <button class="gh-btn gh-btn-s" style="padding:3px 10px;font-size:11px" onclick="ghRefreshRooms()">{% if user.is_buddy %}Refresh{% else %}새로고침{% endif %}</button>
+      </div>
+      <div id="ghRoomItems" style="max-height:180px;overflow-y:auto">
+        <div style="text-align:center;padding:16px;color:#8877aa;font-size:12px">{% if user.is_buddy %}Loading rooms...{% else %}방 목록을 불러오는 중...{% endif %}</div>
+      </div>
+    </div>
+    <div id="ghJoinForm" class="gh-join-form">
+      <input id="ghJoinInp" class="gh-inp" type="text" maxlength="4" placeholder="XXXX" autocomplete="off">
+      <button class="gh-btn gh-btn-p" onclick="ghJoin()">{% if user.is_buddy %}Join{% else %}참가하기{% endif %}</button>
+    </div>
+    <div id="ghCodeBox" class="gh-code-box">
+      <div class="gh-code-lbl">{% if user.is_buddy %}Room Code — Share with your friend{% else %}방 코드 — 친구에게 전달하세요{% endif %}</div>
+      <div id="ghCodeVal" class="gh-code-val"></div>
+      <div class="gh-code-wait">{% if user.is_buddy %}Waiting for opponent...{% else %}상대방을 기다리는 중...{% endif %}</div>
+      <button onclick="ghDeleteMyRoom()" style="margin-top:10px;padding:7px 16px;font-size:12px;font-weight:700;background:rgba(160,30,30,.35);color:#ff9999;border:1px solid rgba(160,30,30,.6);border-radius:8px;cursor:pointer;">&#128465; {% if user.is_buddy %}Delete Room{% else %}방 삭제{% endif %}</button>
+    </div>
+    <div id="ghErr" class="gh-err"></div>
+    <div class="gh-rules" style="margin-top:var(--space-md)">
+      <div class="gh-rules-hd" onclick="ghToggleRules()">
+        <h4>{% if user.is_buddy %}Game Rules{% else %}게임 규칙{% endif %}</h4>
+        <span id="ghRulesArrow">&#9660;</span>
+      </div>
+      <div id="ghRulesBd" class="gh-rules-bd">
+        {% if user.is_buddy %}
+        <ul>
+          <li>Place <b>4 Red + 4 Blue ghosts</b> in your 2 camp rows</li>
+          <li>Move one ghost <b>1 step</b> each turn (up/down/left/right)</li>
+          <li>Enter an opponent's cell to <b>capture</b> it (color revealed)</li>
+          <li><b>3 ways to win:</b></li>
+          <li style="list-style:none;padding-left:12px">① Capture all 4 opponent <b>Blue</b> ghosts</li>
+          <li style="list-style:none;padding-left:12px">② Have all 4 of your <b>Red</b> ghosts captured (reverse trap!)</li>
+          <li style="list-style:none;padding-left:12px">③ Move your <b>Blue</b> ghost onto the opponent's corner cell</li>
+          <li>Opponent ghost colors are <b>hidden</b> until captured</li>
+        </ul>
+        {% else %}
+        <ul>
+          <li>각자 <b>빨간 유령 4개 + 파란 유령 4개</b>를 내 캠프 2줄에 배치</li>
+          <li>턴마다 유령 하나를 <b>상하좌우 1칸</b> 이동</li>
+          <li>상대 유령 칸으로 이동 시 <b>잡기</b> (색상 공개됨)</li>
+          <li><b>승리 조건 3가지:</b></li>
+          <li style="list-style:none;padding-left:12px">① 상대 <b>파란</b> 유령 4개를 모두 잡으면 승리</li>
+          <li style="list-style:none;padding-left:12px">② 내 <b>빨간</b> 유령 4개가 모두 잡히면 승리 (역발상)</li>
+          <li style="list-style:none;padding-left:12px">③ 내 <b>파란</b> 유령이 상대 진영 모서리로 탈출하면 승리</li>
+          <li>상대 유령 색상은 잡기 전까지 <b>비공개</b></li>
+        </ul>
+        {% endif %}
+      </div>
+    </div>
+    <div id="ghLobbyWS" class="gh-ws"></div>
+    <div id="ghRankSection" class="gh-rank-section">
+      <div class="gh-rank-hd">
+        <span>{% if user.is_buddy %}Ranking (Wins){% else %}랭킹 (승수 기반){% endif %}</span>
+        <button class="gh-btn gh-btn-s" style="padding:3px 10px;font-size:11px" onclick="ghRefreshRank()">{% if user.is_buddy %}Refresh{% else %}새로고침{% endif %}</button>
+      </div>
+      <div id="ghRankList" class="gh-rank-list">
+        <div style="text-align:center;padding:16px;color:#8877aa;font-size:12px">{% if user.is_buddy %}Loading...{% else %}로딩 중...{% endif %}</div>
+      </div>
+    </div>
+  </div>
+
+  <div id="ghPlace" class="gh-place">
+    <div class="gh-place-title">{% if user.is_buddy %}Ghost Placement{% else %}유령 배치{% endif %}</div>
+    <div class="gh-place-desc" id="ghPlaceDesc">{% if user.is_buddy %}Select a color, then tap your camp cells (Red 4, Blue 4){% else %}색상 선택 후 내 캠프 칸을 터치하세요 (빨강 4, 파랑 4){% endif %}</div>
+    <div class="gh-cpick">
+      <button id="ghPickR" class="gh-cpick-btn sel-r" onclick="ghSelC('red')">{% if user.is_buddy %}Red {% else %}빨강 {% endif %}<span id="ghRC">0/4</span></button>
+      <button id="ghPickB" class="gh-cpick-btn" onclick="ghSelC('blue')">{% if user.is_buddy %}Blue {% else %}파랑 {% endif %}<span id="ghBC">0/4</span></button>
+    </div>
+    <div class="gh-camp-lbl">{% if user.is_buddy %}Opponent Area (No Entry){% else %}상대 영역 (진입 불가){% endif %}</div>
+    <div id="ghOppCamp" class="gh-camp gh-opp-camp"></div>
+    <div class="gh-camp-lbl">{% if user.is_buddy %}My Area — Place ghosts here{% else %}내 영역 — 여기에 배치하세요{% endif %}</div>
+    <div id="ghMyCamp" class="gh-camp"></div>
+    <div id="ghOppRdy" class="gh-rdy-info"></div>
+    <button id="ghRdyBtn" class="gh-btn gh-btn-p" style="width:100%;margin-top:8px" onclick="ghReady()" disabled>{% if user.is_buddy %}Ready (0/8){% else %}배치 완료 (0/8){% endif %}</button>
+  </div>
+
+  <div id="ghGame" class="gh-game">
+    <div class="gh-status">
+      <div class="gh-pinfo">
+        <div id="ghMyDot" class="gh-tdot"></div>
+        <span id="ghMyNm" class="gh-pname">{% if user.is_buddy %}Me{% else %}나{% endif %}</span>
+      </div>
+      <div id="ghTurnLbl" class="gh-turn-lbl">{% if user.is_buddy %}Waiting{% else %}대기중{% endif %}</div>
+      <div class="gh-pinfo">
+        <span id="ghOppNm" class="gh-pname">{% if user.is_buddy %}Opp{% else %}상대{% endif %}</span>
+        <div id="ghOppDot" class="gh-tdot"></div>
+      </div>
+    </div>
+    <div class="gh-counts" id="ghCounts">
+      <div class="gh-cnt-side">
+        <div class="gh-cnt-name" id="ghCntMy">{% if user.is_buddy %}Me{% else %}나{% endif %}</div>
+        <div class="gh-cnt-row" id="ghCntMyR"></div>
+        <div class="gh-cnt-row" id="ghCntMyB"></div>
+      </div>
+      <div class="gh-cnt-div"></div>
+      <div class="gh-cnt-side opp">
+        <div class="gh-cnt-name" id="ghCntOpp">{% if user.is_buddy %}Opp{% else %}상대{% endif %}</div>
+        <div class="gh-cnt-row" id="ghCntOppRem" style="justify-content:flex-end"></div>
+        <div class="gh-cnt-row" id="ghCntOppCap" style="justify-content:flex-end;flex-wrap:wrap"></div>
+      </div>
+    </div>
+    <button id="ghEscBtn" class="gh-esc-btn" onclick="ghDoEscape()">{% if user.is_buddy %}Escape Blue Ghost!{% else %}파란 유령 탈출!{% endif %}</button>
+    <div id="ghTimer" class="gh-timer"></div>
+    <div id="ghOppDc" class="gh-opp-dc"></div>
+    <div class="gh-board-wrap">
+      <div id="ghBoard" class="gh-board"></div>
+    </div>
+    <div id="ghGameWS" class="gh-ws"></div>
+  </div>
+
+  <div id="ghPopOv" class="gh-pop-ov" onclick="ghHidePop()"></div>
+  <div id="ghPop" class="gh-pop">
+    <div id="ghPopIco" class="gh-pop-ico"></div>
+    <div id="ghPopTitle" class="gh-pop-title"></div>
+    <div id="ghPopMsg" class="gh-pop-msg"></div>
+  </div>
+
+  <div id="ghOver" class="gh-over">
+    <div id="ghOvMasc" class="gh-ov-masc">👻</div>
+    <div id="ghOvTitle" class="gh-ov-title win">승리!</div>
+    <div id="ghOvReason" class="gh-ov-reason"></div>
+    <div class="gh-ov-btns">
+      <button class="gh-btn gh-btn-p" onclick="ghRematch()">{% if user.is_buddy %}Rematch{% else %}재경기{% endif %}</button>
+      <button class="gh-btn gh-btn-s" style="color:#fff;border-color:rgba(255,255,255,.3)" onclick="ghLeave()">{% if user.is_buddy %}Leave{% else %}나가기{% endif %}</button>
+    </div>
+  </div>
+
+  <div id="ghReconn" class="gh-reconn">
+    <div class="gh-reconn-spinner"></div>
+    <div class="gh-reconn-text">{% if user.is_buddy %}Reconnecting...{% else %}재연결 중...{% endif %}</div>
+    <div id="ghReconnSub" class="gh-reconn-sub">{% if user.is_buddy %}Attempting to reconnect{% else %}연결 복구를 시도하고 있습니다{% endif %}</div>
+  </div>
+
+</div>
+
+<script>
+(function(){
+'use strict';
+var _ghEN=!!(typeof window!=='undefined'&&window.IS_BUDDY);
+var _ghL=_ghEN?{
+  subtitle:'1v1 Ghost Strategy Board Game',
+  createPrivate:'Create Private Room',createPublic:'Create Public Room',
+  joinCode:'Join by Code',roomList:'Room List',
+  publicRooms:'Public Rooms',refresh:'Refresh',
+  loadingRooms:'Loading rooms...',noRooms:'No public rooms available',
+  joinBtn:'Join',joinRoomBtn:'Join',
+  codeLabel:'Room Code — Share with your friend',
+  waiting:'Waiting for opponent...',deleteRoom:'Delete Room',
+  placeTitle:'Ghost Placement',
+  placeDesc:'Select a color, then tap your camp cells (Red 4, Blue 4)',
+  red:'Red',blue:'Blue',
+  oppArea:'Opponent Area (No Entry)',myArea:'My Area — Place ghosts here',
+  readyBtn:'Ready',me:'Me',opp:'Opp',
+  waitTurn:'Waiting',myTurn:'My Turn',oppTurn:"Opponent's Turn",
+  remain:' remaining',captured:'Captured: ',
+  escBtn:'🔵 Escape Blue Ghost!',rematch:'Rematch',leave:'Leave',
+  player:'Player',opponent:'Opponent',
+  win:'Victory!',lose:'Defeat...',
+  r_cap_blue_w:"You captured all opponent's blue ghosts!",
+  r_cap_blue_l:'All your blue ghosts were captured...',
+  r_red_lose_w:'All your red ghosts captured — reverse strategy win!',
+  r_red_lose_l:"You captured all opponent's red ghosts — fell for the trap...",
+  r_esc_w:'Your blue ghost escaped successfully!',
+  r_esc_l:"Opponent's blue ghost escaped...",
+  r_timeout_w:'Opponent ran out of time!',
+  r_timeout_l:'You ran out of time...',
+  r_dc_w:'Opponent disconnected (timeout).',
+  r_dc_l:'You were disconnected too long.',
+  r_left_w:'Opponent left the game.',
+  r_left_l:'You left the game.',
+  oppLeft:'Opponent disconnected',goLobby:'Returning to lobby...',
+  oppDc:'Opponent disconnected. Waiting 30s for reconnect...',
+  oppReconn:'Opponent reconnected!',
+  reconnecting:'Reconnecting...',reconnSub:'Attempting to reconnect',reconnFail:'Reconnection failed',
+  escMe:'Blue ghost escaped!',escOpp:'Opponent ghost escaped!',
+  oppReadyMsg:' is ready!',myReadyMsg:'Placement done — waiting for opponent...',
+  connected:'Connected',disconnected:'Disconnected',connErr:'Connection error',
+  enter4:'Please enter a 4-digit code',createFail:'Room creation failed: ',
+  delConfirm:'Delete this room?',delMyConfirm:'Delete room and return to lobby?',
+  delFail:'Delete failed'
+}:{
+  subtitle:'1v1 유령 전략 보드게임',
+  createPrivate:'방 만들기 (비공개)',createPublic:'공개방 만들기',
+  joinCode:'코드로 참가',roomList:'방 목록',
+  publicRooms:'공개 방 목록',refresh:'새로고침',
+  loadingRooms:'방 목록을 불러오는 중...',noRooms:'공개 방이 없습니다',
+  joinBtn:'참가하기',joinRoomBtn:'참가',
+  codeLabel:'방 코드 — 친구에게 전달하세요',
+  waiting:'상대방을 기다리는 중...',deleteRoom:'방 삭제',
+  placeTitle:'유령 배치',
+  placeDesc:'색상 선택 후 내 캠프 칸을 터치하세요 (빨강 4, 파랑 4)',
+  red:'빨강',blue:'파랑',
+  oppArea:'상대 영역 (진입 불가)',myArea:'내 영역 — 여기에 배치하세요',
+  readyBtn:'배치 완료',me:'나',opp:'상대',
+  waitTurn:'대기중',myTurn:'내 턴',oppTurn:'상대 턴',
+  remain:'개 남음',captured:'잡음: ',
+  escBtn:'🔴 파란 유령 탈출!',rematch:'재경기',leave:'나가기',
+  player:'플레이어',opponent:'상대방',
+  win:'승리!',lose:'패배...',
+  r_cap_blue_w:'상대의 파란 유령을 모두 잡았습니다!',
+  r_cap_blue_l:'내 파란 유령이 모두 잡히쥼니다...',
+  r_red_lose_w:'빨간 유령을 상대에게 모두 잡히는 역발상 승리!',
+  r_red_lose_l:'상대의 빨간 유령을 모두 잡아 역이용 당했습니다...',
+  r_esc_w:'파란 유령이 탈출에 성공했습니다!',
+  r_esc_l:'상대 파란 유령이 탈출했습니다...',
+  r_timeout_w:'상대가 시간 초과되었습니다!',
+  r_timeout_l:'시간이 초과되었습니다...',
+  r_dc_w:'상대가 연결 시간 초과 (부전승).',
+  r_dc_l:'연결이 너무 오래 끊겼습니다.',
+  r_left_w:'상대가 게임을 나갔습니다.',
+  r_left_l:'게임을 나갔습니다.',
+  oppLeft:'상대방이 나갔습니다',goLobby:'로비로 돌아갑니다',
+  oppDc:'상대 연결 끊김. 30초간 재접속 대기 중...',
+  oppReconn:'상대가 재접속했습니다!',
+  reconnecting:'재연결 중...',reconnSub:'연결 복구 시도 중',reconnFail:'재연결 실패',
+  escMe:'파란 유령 탈출 성공!',escOpp:'상대 유령 탈출!',
+  oppReadyMsg:' 배치 완료!',myReadyMsg:'배치 완료 — 상대 대기중...',
+  connected:'연결됨',disconnected:'연결 끄큼',connErr:'연결 오류',
+  enter4:'4자리 코드를 입력하세요',createFail:'방 생성 실패: ',
+  delConfirm:'방을 삭제할까요?',delMyConfirm:'방을 삭제하고 로비로 돌아가시겠습니까?',
+  delFail:'삭제 실패'
+};
+var ws=null,hbTimer=null;
+var roomCode=null,myId=null;
+var myName=(typeof _ghUser!=='undefined'&&_ghUser)?_ghUser:_ghL.player;
+var oppName=_ghL.opponent;
+var gameState=null,selGhostId=null,validMoves=[],escDirs=[];
+var placeColor='red',placements={},oppReady=false;
+var turnTimer=null,turnTimeLeft=0;
+var isReconnecting=false,reconnAttempts=0,maxReconnAttempts=15;
+var isBotGame=false;
+
+function connectWS(code){
+  var proto=location.protocol==='https:'?'wss:':'ws:';
+  ws=new WebSocket(proto+'//'+location.host+'/api/ghost/ws/'+code);
+  ws.onopen=function(){
+    setStat(_ghL.connected,true);
+    if(isReconnecting){
+      wsSend({type:'rejoin',name:myName,player_id:myId});
+    }else{
+      wsSend({type:'join',name:myName});
+    }
+    if(hbTimer)clearInterval(hbTimer);
+    hbTimer=setInterval(function(){if(ws&&ws.readyState===WebSocket.OPEN)wsSend({type:'ping'});},20000);
+  };
+  ws.onmessage=function(e){try{onMsg(JSON.parse(e.data));}catch(err){console.error('[Ghost]',err);}};
+  ws.onclose=function(ev){
+    setStat(_ghL.disconnected+' ('+(ev.code||'?')+')',false);
+    if(hbTimer){clearInterval(hbTimer);hbTimer=null;}
+    if(gameState&&roomCode&&myId&&!isReconnecting&&gameState.phase==='playing'){
+      isReconnecting=true;reconnAttempts=0;
+      document.getElementById('ghReconn').classList.add('show');
+      tryReconnect();
+    }
+  };
+  ws.onerror=function(){setStat(_ghL.connErr,false);};
+}
+
+function tryReconnect(){
+  if(reconnAttempts>=maxReconnAttempts){
+    isReconnecting=false;
+    document.getElementById('ghReconn').classList.remove('show');
+    ghLeave();return;
+  }
+  reconnAttempts++;
+  var sub=document.getElementById('ghReconnSub');
+  if(sub)sub.textContent=(30-reconnAttempts*2)+'s...';
+  var proto=location.protocol==='https:'?'wss:':'ws:';
+  ws=new WebSocket(proto+'//'+location.host+'/api/ghost/ws/'+roomCode);
+  ws.onopen=function(){
+    wsSend({type:'rejoin',name:myName,player_id:myId});
+    if(hbTimer)clearInterval(hbTimer);
+    hbTimer=setInterval(function(){if(ws&&ws.readyState===WebSocket.OPEN)wsSend({type:'ping'});},20000);
+  };
+  ws.onmessage=function(e){
+    try{
+      var msg=JSON.parse(e.data);
+      if(msg.type==='rejoined'){
+        isReconnecting=false;reconnAttempts=0;
+        document.getElementById('ghReconn').classList.remove('show');
+        setStat(_ghL.connected,true);
+      }else if(msg.type==='rejoin_failed'||msg.type==='error'){
+        isReconnecting=false;
+        document.getElementById('ghReconn').classList.remove('show');
+        ghLeave();return;
+      }
+      onMsg(msg);
+    }catch(err){console.error('[Ghost]',err);}
+  };
+  ws.onclose=function(){
+    if(hbTimer){clearInterval(hbTimer);hbTimer=null;}
+    if(isReconnecting)setTimeout(tryReconnect,2000);
+  };
+  ws.onerror=function(){};
+}
+
+function wsSend(obj){if(ws&&ws.readyState===WebSocket.OPEN)ws.send(JSON.stringify(obj));}
+
+function setStat(txt,ok){
+  var html='<span style="color:'+(ok?'#4CAF50':'#E25555')+'">&#9679;</span> '+txt;
+  var a=document.getElementById('ghLobbyWS'),b=document.getElementById('ghGameWS');
+  if(a)a.innerHTML=html;if(b)b.innerHTML=html;
+}
+
+function showErr(msg){var el=document.getElementById('ghErr');if(el){el.textContent=msg;el.classList.add('show');}}
+
+function onMsg(msg){
+  switch(msg.type){
+    case 'joined':myId=msg.player_id;break;
+    case 'rejoined':myId=msg.player_id;break;
+    case 'placement_phase':oppName=msg.opponent_name||_ghL.opponent;startPlacement(msg.my_camp_rows);break;
+    case 'opponent_ready':oppReady=true;var el=document.getElementById('ghOppRdy');if(el)el.textContent=oppName+_ghL.oppReadyMsg;break;
+    case 'game_start':showGame();break;
+    case 'state':
+      gameState=msg;renderAll();
+      if(msg.turn_remaining!==undefined&&msg.turn_remaining!==null&&msg.phase==='playing'){
+        startTurnTimer(Math.ceil(msg.turn_remaining));
+      }else{clearTurnTimer();}
+      break;
+    case 'valid_moves':validMoves=msg.moves||[];applyHL(msg.ghost_id);break;
+    case 'move_result':handleResult(msg);break;
+    case 'game_over':clearTurnTimer();showOver(msg);break;
+    case 'opponent_disconnected':
+      var dcEl=document.getElementById('ghOppDc');
+      if(dcEl){dcEl.textContent=_ghL.oppDc;dcEl.classList.add('show');}
+      break;
+    case 'opponent_reconnected':
+      var dcEl2=document.getElementById('ghOppDc');
+      if(dcEl2){dcEl2.textContent=_ghL.oppReconn;setTimeout(function(){dcEl2.classList.remove('show');},2000);}
+      break;
+    case 'opponent_left':ghShowPop(_ghL.oppLeft,_ghL.goLobby,'hidden');setTimeout(ghLeave,2000);break;
+    case 'error':if(msg.msg)showErr(msg.msg);break;
+    case 'pong':break;
+  }
+}
+
+window.ghCreate=function(isPublic){
+  var btnId=isPublic?'ghBtnCreatePub':'ghBtnCreate';
+  var btn=document.getElementById(btnId);if(btn)btn.disabled=true;
+  isBotGame=false;
+  document.getElementById('ghErr').classList.remove('show');
+  fetch('/api/ghost/create-room',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:myName,public:!!isPublic})})
+    .then(function(r){if(!r.ok)throw new Error('서버 오류 '+r.status);return r.json();})
+    .then(function(d){
+      if(!d.code)throw new Error('코드 없음');
+      roomCode=d.code;
+      document.getElementById('ghCodeVal').textContent=roomCode;
+      document.getElementById('ghCodeBox').classList.add('show');
+      document.getElementById('ghJoinForm').classList.remove('show');
+      document.getElementById('ghRoomList').classList.remove('show');
+      connectWS(roomCode);
+    })
+    .catch(function(err){showErr(_ghL.createFail+err.message);if(btn)btn.disabled=false;});
+};
+
+window.ghCreateBot=function(){
+  var btn=document.getElementById('ghBtnBot');if(btn)btn.disabled=true;
+  isBotGame=true;
+  document.getElementById('ghErr').classList.remove('show');
+  fetch('/api/ghost/create-bot-room',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:myName})})
+    .then(function(r){if(!r.ok)throw new Error('서버 오류 '+r.status);return r.json();})
+    .then(function(d){
+      if(!d.code)throw new Error('코드 없음');
+      roomCode=d.code;
+      connectWS(roomCode);
+    })
+    .catch(function(err){showErr(_ghL.createFail+err.message);if(btn)btn.disabled=false;isBotGame=false;});
+};
+
+window.ghShowJoin=function(){
+  document.getElementById('ghJoinForm').classList.add('show');
+  document.getElementById('ghCodeBox').classList.remove('show');
+  document.getElementById('ghErr').classList.remove('show');
+  setTimeout(function(){var i=document.getElementById('ghJoinInp');if(i)i.focus();},80);
+};
+
+window.ghJoin=function(){
+  var code=(document.getElementById('ghJoinInp').value||'').trim().toUpperCase();
+  if(code.length!==4){showErr(_ghL.enter4);return;}
+  document.getElementById('ghErr').classList.remove('show');
+  roomCode=code;connectWS(code);
+};
+
+window.ghToggleRules=function(){
+  document.getElementById('ghRulesBd').classList.toggle('open');
+  document.getElementById('ghRulesArrow').classList.toggle('open');
+};
+
+function startPlacement(campRows){
+  placements={};oppReady=false;placeColor='red';
+  hideAll();document.getElementById('ghPlace').classList.add('show');
+  document.getElementById('ghOppRdy').textContent='';
+  var myRows=campRows||(myId==='p1'?[4,5]:[0,1]);
+  // 가운데 4열(1~4)만 배치 가능
+  var midCols=[1,2,3,4];
+  var oc=document.getElementById('ghOppCamp');oc.innerHTML='';
+  for(var i=0;i<4;i++){var d=document.createElement('div');d.className='gh-cc';oc.appendChild(d);}
+  var mc=document.getElementById('ghMyCamp');mc.innerHTML='';
+  mc.style.gridTemplateColumns='repeat(4,1fr)';
+  oc.style.gridTemplateColumns='repeat(4,1fr)';
+  for(var ri=0;ri<2;ri++){
+    for(var ci=0;ci<4;ci++){
+      (function(rowIdx,col){
+        var d=document.createElement('div');d.className='gh-cc';
+        d.dataset.row=myRows[rowIdx];d.dataset.col=midCols[col];
+        d.addEventListener('click',function(){togglePlace(myRows[rowIdx],midCols[col],d);});
+        mc.appendChild(d);
+      })(ri,ci);
+    }
+  }
+  updCP();updRB();
+}
+
+function togglePlace(r,c,el){
+  var key=r+','+c;
+  if(placements[key]){delete placements[key];el.className='gh-cc';el.innerHTML='';}
+  else{
+    var rc=cntC('red'),bc=cntC('blue');
+    if(placeColor==='red'&&rc>=4)return;
+    if(placeColor==='blue'&&bc>=4)return;
+    placements[key]=placeColor;
+    el.className='gh-cc '+(placeColor==='red'?'pr':'pb');
+    el.innerHTML=mkPH(placeColor,false);
+  }
+  updCP();updRB();
+}
+
+function cntC(c){var n=0;for(var k in placements)if(placements[k]===c)n++;return n;}
+
+function updCP(){
+  var r=cntC('red'),b=cntC('blue');
+  document.getElementById('ghRC').textContent=r+'/4';
+  document.getElementById('ghBC').textContent=b+'/4';
+  document.getElementById('ghPickR').className='gh-cpick-btn'+(placeColor==='red'?' sel-r':'');
+  document.getElementById('ghPickB').className='gh-cpick-btn'+(placeColor==='blue'?' sel-b':'');
+  if(placeColor==='red'&&r>=4&&b<4){placeColor='blue';updCP();}
+  else if(placeColor==='blue'&&b>=4&&r<4){placeColor='red';updCP();}
+}
+
+function updRB(){
+  var tot=Object.keys(placements).length,r=cntC('red'),b=cntC('blue');
+  var btn=document.getElementById('ghRdyBtn');
+  btn.textContent=_ghL.readyBtn+' ('+tot+'/8)';
+  btn.disabled=(tot!==8||r!==4||b!==4);
+}
+
+window.ghSelC=function(c){placeColor=c;updCP();};
+
+window.ghReady=function(){
+  var ghosts=[];
+  for(var key in placements){var p=key.split(',');ghosts.push({row:+p[0],col:+p[1],color:placements[key]});}
+  wsSend({type:'place_ghosts',ghosts:ghosts});
+  document.getElementById('ghRdyBtn').disabled=true;
+  document.getElementById('ghRdyBtn').textContent=_ghL.myReadyMsg;
+};
+
+function showGame(){
+  hideAll();document.getElementById('ghGame').classList.add('show');
+  document.getElementById('ghMyNm').textContent=myName;
+  document.getElementById('ghOppNm').textContent=oppName;
+  document.getElementById('ghCntMy').textContent=myName;
+  document.getElementById('ghCntOpp').textContent=oppName;
+  initBoard();
+}
+
+function initBoard(){
+  var board=document.getElementById('ghBoard');board.innerHTML='';
+  var corners={'0,0':1,'0,5':1,'5,0':1,'5,5':1};
+  for(var r=0;r<6;r++){
+    for(var c=0;c<6;c++){
+      (function(row,col){
+        var cell=document.createElement('div');
+        cell.className='gh-cell'+(corners[row+','+col]?' corner':'');
+        cell.dataset.row=row;cell.dataset.col=col;
+        cell.addEventListener('click',function(){onCC(row,col);});
+        board.appendChild(cell);
+      })(r,c);
+    }
+  }
+}
+
+function renderAll(){if(!gameState)return;renderStat();renderCounts();renderBoard();}
+
+function renderStat(){
+  var mine=gameState.is_my_turn;
+  document.getElementById('ghMyDot').className='gh-tdot'+(mine?' on':'');
+  document.getElementById('ghOppDot').className='gh-tdot'+(!mine?' on':'');
+  document.getElementById('ghTurnLbl').textContent=mine?_ghL.myTurn:_ghL.oppTurn;
+}
+
+function renderCounts(){
+  var s=gameState;
+  mkMR('ghCntMyR',4,s.my_red_rem!==undefined?s.my_red_rem:4,'r');
+  mkMR('ghCntMyB',4,s.my_blue_rem!==undefined?s.my_blue_rem:4,'b');
+  var oppRem=s.opp_rem!==undefined?s.opp_rem:8;
+  var el=document.getElementById('ghCntOppRem');el.innerHTML='';
+  for(var i=0;i<oppRem;i++)el.appendChild(mkME('h',false));
+  var lbl=document.createElement('span');lbl.className='gh-cnt-lbl';lbl.textContent=' '+oppRem+_ghL.remain;el.appendChild(lbl);
+  var capEl=document.getElementById('ghCntOppCap');capEl.innerHTML='';
+  var caps=s.my_captured||[];
+  if(caps.length>0){
+    var cl=document.createElement('span');cl.className='gh-cnt-lbl';cl.textContent=_ghL.captured;capEl.appendChild(cl);
+    for(var j=0;j<caps.length;j++)capEl.appendChild(mkME(caps[j]==='red'?'r':'b',false));
+  }
+}
+
+function mkMR(id,total,rem,clr){
+  var el=document.getElementById(id);if(!el)return;el.innerHTML='';
+  for(var i=0;i<total;i++)el.appendChild(mkME(clr,i>=rem));
+  var lbl=document.createElement('span');lbl.className='gh-cnt-lbl';lbl.textContent=' '+rem+'/'+total;el.appendChild(lbl);
+}
+
+function mkME(clr,cap){
+  var el=document.createElement('span');
+  el.style.cssText='display:inline-block;width:10px;height:10px;border-radius:50%;flex-shrink:0;margin:1px;';
+  if(clr==='r')el.style.background=cap?'rgba(226,85,85,.2)':'#E25555';
+  else if(clr==='b')el.style.background=cap?'rgba(74,144,217,.2)':'#4A90D9';
+  else el.style.background=cap?'rgba(180,180,180,.2)':'rgba(220,220,255,.5)';
+  if(!cap&&clr!=='h')el.style.boxShadow='0 0 4px currentColor';
+  return el;
+}
+
+function renderBoard(){
+  if(!gameState)return;
+  var board=document.getElementById('ghBoard');
+  board.querySelectorAll('.gh-piece').forEach(function(p){p.remove();});
+  var flip=(myId==='p2'),mine=gameState.is_my_turn;
+  (gameState.my_ghosts||[]).forEach(function(g){
+    if(g.captured)return;
+    var dr=flip?5-g.row:g.row,dc=flip?5-g.col:g.col;
+    var cell=getCell(dr,dc);if(!cell)return;
+    var piece=mkPE(g.color,g.id,true);
+    if(mine){(function(gid){piece.addEventListener('click',function(e){e.stopPropagation();selectG(gid);});})(g.id);}
+    cell.appendChild(piece);
+  });
+  (gameState.opp_ghosts||[]).forEach(function(g){
+    if(g.captured)return;
+    var dr=flip?5-g.row:g.row,dc=flip?5-g.col:g.col;
+    var cell=getCell(dr,dc);if(!cell)return;
+    cell.appendChild(mkPE(g.color,g.id,false));
+  });
+  updEsc();
+}
+
+function updEsc(){
+  document.getElementById('ghEscBtn').classList.remove('show');
+  escDirs=[];
+}
+
+window.ghDoEscape=function(){
+  if(!escDirs.length||selGhostId===null)return;
+  wsSend({type:'move',ghost_id:selGhostId,direction:escDirs[0].dir});
+  selGhostId=null;validMoves=[];escDirs=[];clearHL();
+};
+
+function selectG(gid){
+  clearHL();
+  if(selGhostId===gid){selGhostId=null;validMoves=[];escDirs=[];updEsc();return;}
+  selGhostId=gid;markSel(gid);
+  wsSend({type:'get_moves',ghost_id:gid});
+}
+
+function applyHL(gid){
+  if(selGhostId!==gid)return;
+  clearHL();markSel(gid);
+  var flip=(myId==='p2');escDirs=[];
+  validMoves.forEach(function(m){
+    var dr=flip?5-m.row:m.row,dc=flip?5-m.col:m.col;
+    var cell=getCell(dr,dc);if(!cell)return;
+    if(m.type==='escape'){cell.classList.add('ve');}
+    else{cell.classList.add(m.type==='capture'?'vc':'vm');}
+    cell.dataset.mdir=m.dir;cell.dataset.mtype=m.type;
+  });
+  document.getElementById('ghEscBtn').classList.remove('show');
+}
+
+function markSel(gid){
+  document.querySelectorAll('.gh-piece').forEach(function(p){p.classList.toggle('sel',+p.dataset.gid===gid);});
+}
+
+function clearHL(){
+  document.querySelectorAll('.gh-cell').forEach(function(c){
+    c.classList.remove('vm','vc','ve');delete c.dataset.mdir;delete c.dataset.mtype;
+  });
+  document.querySelectorAll('.gh-piece').forEach(function(p){p.classList.remove('sel');});
+  document.getElementById('ghEscBtn').classList.remove('show');
+}
+
+function onCC(row,col){
+  var cell=getCell(row,col);if(!cell)return;
+  if(cell.dataset.mdir&&selGhostId!==null){
+    wsSend({type:'move',ghost_id:selGhostId,direction:cell.dataset.mdir});
+    selGhostId=null;validMoves=[];escDirs=[];clearHL();
+  }
+}
+
+function handleResult(msg){
+  var isMe=(msg.player===myId);
+  if(msg.captured){
+    var capTitle;
+    if(_ghEN){
+      var cEN=msg.captured.color==='blue'?'Blue':'Red';
+      capTitle=isMe?('Captured a '+cEN+' Ghost!'):('Your '+cEN+' Ghost was Captured!');
+    }else{
+      var cnk=msg.captured.color==='blue'?'파란':'빨간';
+      capTitle=isMe?(cnk+' 유령 잡기!'):(cnk+' 유령이 잡혔다!');
+    }
+    ghShowPop(capTitle,'',msg.captured.color);
+    setTimeout(ghHidePop,1500);
+    var flip=(myId==='p2');doPoof(flip?5-msg.to_row:msg.to_row,flip?5-msg.to_col:msg.to_col,msg.captured.color);
+  }
+  if(msg.escaped){
+    ghShowPop(isMe?_ghL.escMe:_ghL.escOpp,'','blue');setTimeout(ghHidePop,2000);
+  }
+}
+
+function doPoof(row,col,color){
+  var cell=getCell(row,col);if(!cell)return;
+  var poof=document.createElement('div');poof.className='gh-poof';
+  var cols=color==='blue'?['#4A90D9','#6BA8E8','#B3D1F0']:['#E25555','#F07070','#FFB3B3'];
+  for(var i=0;i<8;i++){
+    var p=document.createElement('div');p.className='gh-poof-p';p.style.background=cols[i%3];
+    var a=(i/8)*Math.PI*2;
+    p.style.setProperty('--tx',Math.round(Math.cos(a)*18)+'px');
+    p.style.setProperty('--ty',Math.round(Math.sin(a)*18)+'px');
+    p.style.left='50%';p.style.top='50%';poof.appendChild(p);
+  }
+  cell.appendChild(poof);setTimeout(function(){poof.remove();},500);
+}
+
+function ghShowPop(title,msg,color){
+  document.getElementById('ghPopTitle').textContent=title;
+  document.getElementById('ghPopMsg').textContent=msg||'';
+  var ico=document.getElementById('ghPopIco');
+  ico.style.fontSize='48px';ico.style.textAlign='center';
+  ico.textContent='👻';
+  document.getElementById('ghPopOv').classList.add('show');
+  document.getElementById('ghPop').classList.add('show');
+}
+window.ghShowPop=ghShowPop;
+
+window.ghHidePop=function(){
+  document.getElementById('ghPopOv').classList.remove('show');
+  document.getElementById('ghPop').classList.remove('show');
+};
+
+function showOver(msg){
+  var win=msg.you_win;
+  var reasons={
+    captured_all_blue:win?_ghL.r_cap_blue_w:_ghL.r_cap_blue_l,
+    lost_all_red:win?_ghL.r_red_lose_w:_ghL.r_red_lose_l,
+    escaped_blue:win?_ghL.r_esc_w:_ghL.r_esc_l,
+    timeout:win?_ghL.r_timeout_w:_ghL.r_timeout_l,
+    disconnect_timeout:win?_ghL.r_dc_w:_ghL.r_dc_l,
+    opponent_left:win?_ghL.r_left_w:_ghL.r_left_l
+  };
+  document.getElementById('ghOvTitle').textContent=win?_ghL.win:_ghL.lose;
+  document.getElementById('ghOvTitle').className='gh-ov-title '+(win?'win':'lose');
+  document.getElementById('ghOvMasc').style.filter=win?'drop-shadow(0 0 20px rgba(212,168,67,.8))':'drop-shadow(0 0 12px rgba(100,100,100,.6)) grayscale(.6)';
+  document.getElementById('ghOvReason').textContent=reasons[msg.reason]||'';
+  document.getElementById('ghOver').classList.add('show');
+}
+
+window.ghRematch=function(){document.getElementById('ghOver').classList.remove('show');wsSend({type:'rematch'});};
+
+window.ghLeave=function(){
+  if(ws&&ws.readyState===WebSocket.OPEN&&gameState&&gameState.phase==='playing'){wsSend({type:'leave'});}
+  if(ws){ws.close();ws=null;}if(hbTimer){clearInterval(hbTimer);hbTimer=null;}
+  clearTurnTimer();isReconnecting=false;reconnAttempts=0;isBotGame=false;
+  document.getElementById('ghReconn').classList.remove('show');
+  var dcEl=document.getElementById('ghOppDc');if(dcEl)dcEl.classList.remove('show');
+  roomCode=null;myId=null;gameState=null;selGhostId=null;validMoves=[];escDirs=[];resetLobby();
+};
+
+// ── Turn Timer ──
+function startTurnTimer(sec){
+  clearTurnTimer();turnTimeLeft=Math.max(0,sec);updateTimerUI();
+  turnTimer=setInterval(function(){
+    turnTimeLeft--;if(turnTimeLeft<0)turnTimeLeft=0;
+    updateTimerUI();
+    if(turnTimeLeft<=0)clearTurnTimer();
+  },1000);
+}
+function clearTurnTimer(){if(turnTimer){clearInterval(turnTimer);turnTimer=null;}var el=document.getElementById('ghTimer');if(el){el.textContent='';el.className='gh-timer';}}
+function updateTimerUI(){
+  var el=document.getElementById('ghTimer');if(!el)return;
+  if(turnTimeLeft<=0){el.textContent='';el.className='gh-timer';return;}
+  el.textContent=turnTimeLeft+'s';
+  el.className='gh-timer'+(turnTimeLeft<=5?' crit':turnTimeLeft<=10?' warn':'');
+}
+
+// ── Ranking ──
+window.ghShowRanking=function(){
+  var rl=document.getElementById('ghRankSection');
+  var showing=rl.classList.toggle('show');
+  document.getElementById('ghRoomList').classList.remove('show');
+  if(showing)ghRefreshRank();
+};
+window.ghRefreshRank=function(){
+  fetch('/api/ghost/rankings').then(function(r){return r.json();}).then(function(d){
+    var list=d.rankings||[];
+    var el=document.getElementById('ghRankList');
+    if(!list.length){el.innerHTML='<div style="text-align:center;padding:16px;color:#8877aa;font-size:12px">'+(_ghEN?'No records yet':'아직 기록이 없습니다')+'</div>';return;}
+    el.innerHTML='';
+    list.forEach(function(r,i){
+      var row=document.createElement('div');row.className='gh-rank-row';
+      var posClass=i===0?'r1':i===1?'r2':i===2?'r3':'rn';
+      var isMe=(r.name===myName);
+      var total=r.wins+r.losses+r.forfeits;
+      row.innerHTML='<span class="gh-rank-pos '+posClass+'">'+(i+1)+'</span>'
+        +'<span class="gh-rank-name'+(isMe?' me':'')+'">'+r.name+'</span>'
+        +'<span class="gh-rank-stat"><span class="gh-rank-wins">'+r.wins+(_ghEN?' W':' 승')+'</span>'
+        +'<br><span class="gh-rank-detail">'+r.losses+(_ghEN?' L':' 패')
+        +(r.forfeits>0?' / '+r.forfeits+(_ghEN?' FF':' 몰수'):'')
+        +' ('+total+(_ghEN?' games':' 경기')+')</span></span>';
+      el.appendChild(row);
+    });
+  }).catch(function(){});
+};
+
+function getCell(r,c){return document.querySelector('.gh-cell[data-row="'+r+'"][data-col="'+c+'"]');}
+
+function hideAll(){
+  document.getElementById('ghLobby').style.display='none';
+  ['ghPlace','ghGame','ghOver'].forEach(function(id){document.getElementById(id).classList.remove('show');});
+}
+
+function resetLobby(){
+  document.getElementById('ghLobby').style.display='';
+  ['ghPlace','ghGame','ghOver'].forEach(function(id){document.getElementById(id).classList.remove('show');});
+  document.getElementById('ghCodeBox').classList.remove('show');
+  document.getElementById('ghJoinForm').classList.remove('show');
+  document.getElementById('ghRoomList').classList.remove('show');
+  document.getElementById('ghRankSection').classList.remove('show');
+  document.getElementById('ghErr').classList.remove('show');
+  document.getElementById('ghReconn').classList.remove('show');
+  var dcEl=document.getElementById('ghOppDc');if(dcEl)dcEl.classList.remove('show');
+  document.getElementById('ghBtnCreate').disabled=false;
+  document.getElementById('ghBtnCreatePub').disabled=false;
+  document.getElementById('ghBtnBot').disabled=false;
+  document.getElementById('ghJoinInp').value='';
+  clearTurnTimer();
+  window.ghHidePop&&ghHidePop();
+}
+
+function mkPH(color,isMine,gid){
+  var attrs='data-c="'+color+'"';
+  if(gid!==undefined)attrs+=' data-gid="'+gid+'" data-mine="'+(isMine?'true':'false')+'"';
+  return '<div class="gh-piece" '+attrs+'><span class="gh-emoji">👻</span><span class="gh-dot"></span></div>';
+}
+
+function mkPE(color,gid,isMine){
+  var wrap=document.createElement('div');wrap.innerHTML=mkPH(color,isMine,gid);return wrap.firstChild;
+}
+
+window.ghShowRooms=function(){
+  var rl=document.getElementById('ghRoomList');
+  var showing=rl.classList.toggle('show');
+  if(showing)ghRefreshRooms();
+};
+
+function ghRefreshRooms(){
+  fetch('/api/ghost/rooms')
+    .then(function(r){return r.json();})
+    .then(function(d){
+      var rooms=d.rooms||[];
+      var el=document.getElementById('ghRoomItems');
+      if(!rooms.length){
+        el.innerHTML='<div style="text-align:center;padding:16px;color:#8877aa;font-size:12px">'+_ghL.noRooms+'</div>';
+        return;
+      }
+      el.innerHTML='';
+      rooms.forEach(function(r){
+        var item=document.createElement('div');
+        item.className='gh-room-item';
+        var isMine=(r.creator_name===myName);
+        var delBtn=isMine?'<button class="gh-room-del-btn" onclick="ghDeleteRoom(\''+r.code+'\')">🗑 삭제</button>':'';
+        item.innerHTML='<span style="flex:1;min-width:0"><span class="gh-room-item-name">'+r.creator_name+'<span class="gh-room-item-code"> #'+r.code+'</span></span></span>'
+          +delBtn
+          +'<button class="gh-btn gh-btn-p" style="padding:5px 12px;font-size:12px;flex-shrink:0" onclick="ghJoinRoom(\''+r.code+'\')">'+ _ghL.joinRoomBtn +'</button>';
+        el.appendChild(item);
+      });
+    })
+    .catch(function(){});}
+
+window.ghJoinRoom=function(code){
+  roomCode=code;
+  document.getElementById('ghRoomList').classList.remove('show');
+  connectWS(code);
+};
+
+window.ghDeleteRoom=function(code){
+  if(!confirm('['+code+'] '+_ghL.delConfirm))return;
+  fetch('/api/ghost/delete-room/'+code,{method:'DELETE'})
+    .then(function(r){return r.json();})
+    .then(function(d){
+      if(d.ok)ghRefreshRooms();
+      else alert(d.msg||_ghL.delFail);
+    }).catch(function(){});
+};
+
+window.ghDeleteMyRoom=function(){
+  if(!roomCode||!confirm('['+roomCode+'] '+_ghL.delMyConfirm))return;
+  fetch('/api/ghost/delete-room/'+roomCode,{method:'DELETE'})
+    .then(function(r){return r.json();})
+    .then(function(d){
+      if(ws){ws.close();ws=null;}
+      resetLobby();
+    }).catch(function(){});
+};
+
+function init(){
+  resetLobby();
+  var inp=document.getElementById('ghJoinInp');
+  if(inp)inp.addEventListener('keyup',function(e){if(e.key==='Enter')ghJoin();});
+}
+
+window.initGhostGame=init;
+window.ghostLeave=function(){if(typeof window.ghLeave==='function')window.ghLeave();};
+init();
+})();
+</script>

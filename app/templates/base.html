@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="KUBA">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+    
+    <!-- PWA Meta Tags -->
+    <meta name="theme-color" content="#8B2635">
+    <meta name="application-name" content="KUBA">
+    <meta name="msapplication-TileColor" content="#8B2635">
+    <meta name="msapplication-TileImage" content="/static/icons/kuba-icon-144x144.png">
+    <meta name="description" content="KUBA 46기 동아리 캘린더 및 활동 관리 앱">
+    
+    <title>{% block title %}KUBA 46기 캘린더{% endblock %}</title>
+    
+    <!-- PWA Manifest -->
+    <link rel="manifest" href="/static/manifest.json?v=20260226c">
+    
+    <!-- Favicons -->
+    <link rel="icon" type="image/png" sizes="32x32" href="/static/icons/kuba-icon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="/static/icons/kuba-icon-16x16.png">
+    
+    <!-- Apple Touch Icons -->
+    <link rel="apple-touch-icon" href="/static/icons/kuba-touch-icon-v3.png">
+    <link rel="apple-touch-icon" sizes="152x152" href="/static/icons/kuba-icon-152x152.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="/static/icons/kuba-touch-icon-v3.png">
+    <link rel="apple-touch-icon" sizes="192x192" href="/static/icons/kuba-icon-192x192.png">
+    
+    <!-- Apple Splash Screens (iPhone) -->
+    <link rel="apple-touch-startup-image" href="/static/icons/kuba-icon-512x512.png">
+    
+    <!-- Noto Sans KR Font (softer, rounder Korean font) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;600;700&display=swap">
+    
+    <!-- Main CSS (캐시 방지용 버전 쿼리) -->
+    <link rel="stylesheet" href="/static/css/main.css?v=20260225a">
+    
+    <!-- KUMAP CSS -->
+    <link rel="stylesheet" href="/static/css/kumap.css?v=20260224d">
+    
+    <!-- Calendar JS (캐시 방지) -->
+    <script>var CALENDAR_VERSION = '20260216a';</script>
+    
+    {% block head %}{% endblock %}
+</head>
+<body>
+    <!-- 카카오톡 인앱브라우저 감지 배너 -->
+    <div id="kakao-browser-banner" style="display:none;position:fixed;top:0;left:0;right:0;z-index:99999;background:linear-gradient(135deg,#FEE500,#F7D800);padding:12px 16px;box-shadow:0 2px 8px rgba(0,0,0,.15);text-align:center;">
+        <div style="font-size:13px;font-weight:600;color:#3C1E1E;margin-bottom:8px;">카카오톡 브라우저에서 접속 중입니다</div>
+        <div style="font-size:11px;color:#5C3E3E;margin-bottom:10px;">외부 브라우저에서 열면 더 안정적으로 이용할 수 있어요</div>
+        <div style="display:flex;gap:8px;justify-content:center;">
+            <button onclick="_openExternalBrowser()" style="padding:8px 20px;background:#3C1E1E;color:#FEE500;border:none;border-radius:20px;font-size:12px;font-weight:700;cursor:pointer;">외부 브라우저로 열기</button>
+            <button onclick="document.getElementById('kakao-browser-banner').style.display='none';document.body.style.paddingTop=''" style="padding:8px 16px;background:rgba(60,30,30,.1);color:#3C1E1E;border:none;border-radius:20px;font-size:12px;font-weight:600;cursor:pointer;">닫기</button>
+        </div>
+    </div>
+    <script>
+    (function() {
+        var ua = navigator.userAgent || '';
+        var isKakao = /KAKAOTALK/i.test(ua);
+        if (!isKakao) return;
+        var banner = document.getElementById('kakao-browser-banner');
+        if (banner) {
+            banner.style.display = 'block';
+            document.body.style.paddingTop = '90px';
+        }
+    })();
+    async function _openExternalBrowser() {
+        var url = location.href;
+        try {
+            // 로그인 세션 보존: OTT 토큰 생성
+            var res = await fetch('/auth/ott');
+            if (res.ok) {
+                var data = await res.json();
+                if (data.ott) {
+                    var goto = location.pathname + location.search;
+                    url = location.origin + '/auth/auto-login?token=' + encodeURIComponent(data.ott) + '&goto=' + encodeURIComponent(goto);
+                }
+            }
+        } catch(e) {}
+        // Android: intent 스킴으로 외부 브라우저 실행
+        if (/android/i.test(navigator.userAgent)) {
+            location.href = 'intent://' + url.replace(/^https?:\/\//, '') + '#Intent;scheme=https;package=com.android.chrome;end';
+        }
+        // iOS: Safari로 열기 (window.open은 카카오톡에서 동일 인앱브라우저에서 열리므로, location.href 사용)
+        else {
+            location.href = url;
+        }
+    }
+    </script>
+
+    {% block body %}{% endblock %}
+    
+    <!-- 이미지 모달 -->
+    <div id="image-modal" class="image-modal" onclick="closeImageModal()">
+        <span class="image-modal-close">&times;</span>
+        <img id="modal-image" src="" alt="확대 이미지">
+    </div>
+    
+    <!-- Kakao Maps SDK status (set by main.html head block, fallback if missing) -->
+    <script>if(typeof window._kumapSdkStatus==='undefined'){window._kumapSdkStatus='nokey';}</script>
+    
+    <!-- JavaScript (순서 중요, 캐시 방지) -->
+    <script src="/static/js/api.js?v=20260217c"></script>
+    <script src="/static/js/calendar.js?v=20260217c"></script>
+    <script src="/static/js/app.js?v=20260303b"></script>
+    
+    <!-- KUMAP (data first, then logic) -->
+    <script src="/static/js/kumap_data.js?v=20260226b"></script>
+    <script src="/static/js/kumap.js?v=20260303b"></script>
+    
+    <script>
+    // 이미지 모달 표시
+    function showImageModal(src) {
+        document.getElementById('modal-image').src = src;
+        document.getElementById('image-modal').classList.add('active');
+    }
+    
+    // 이미지 모달 닫기
+    function closeImageModal() {
+        document.getElementById('image-modal').classList.remove('active');
+    }
+    </script>
+    
+    <!-- PWA: Service Worker 등록 + 설치 배너 -->
+    <script>
+    // Service Worker 등록
+    if ('serviceWorker' in navigator) {
+        window.addEventListener('load', function() {
+            navigator.serviceWorker.register('/sw.js', { scope: '/' })
+                .then(function(reg) {
+                    console.log('[PWA] Service Worker registered, scope:', reg.scope);
+                    
+                    // 업데이트 감지
+                    reg.addEventListener('updatefound', function() {
+                        var newWorker = reg.installing;
+                        newWorker.addEventListener('statechange', function() {
+                            if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
+                                // 새 버전 발견 - 업데이트 배너 표시
+                                showUpdateBanner();
+                            }
+                        });
+                    });
+                    
+                    // 푸시 알림 자동 구독 (기본값 ON)
+                    autoSubscribePush(reg);
+                })
+                .catch(function(err) {
+                    console.warn('[PWA] Service Worker registration failed:', err);
+                });
+        });
+    }
+    
+    // 푸시 알림 자동 구독
+    async function autoSubscribePush(registration) {
+        if (!('PushManager' in window) || !('Notification' in window)) return;
+        // 이미 거부했으면 무시
+        if (Notification.permission === 'denied') return;
+        // 이미 구독 거절 표시한 경우 무시
+        if (localStorage.getItem('kuba-push-declined')) return;
+        
+        try {
+            // 이미 구독 중이면 무시
+            var existing = await registration.pushManager.getSubscription();
+            if (existing) return;
+            
+            // 권한 요청
+            var permission = await Notification.requestPermission();
+            if (permission !== 'granted') {
+                localStorage.setItem('kuba-push-declined', '1');
+                return;
+            }
+            
+            // VAPID 키 가져오기
+            var keyRes = await fetch('/api/push/vapid-key');
+            if (!keyRes.ok) return;
+            var keyData = await keyRes.json();
+            
+            function urlB64ToUint8(base64String) {
+                var padding = '='.repeat((4 - base64String.length % 4) % 4);
+                var base64 = (base64String + padding).replace(/\-/g, '+').replace(/_/g, '/');
+                var rawData = window.atob(base64);
+                var arr = new Uint8Array(rawData.length);
+                for (var i = 0; i < rawData.length; ++i) arr[i] = rawData.charCodeAt(i);
+                return arr;
+            }
+            
+            var subscription = await registration.pushManager.subscribe({
+                userVisibleOnly: true,
+                applicationServerKey: urlB64ToUint8(keyData.publicKey)
+            });
+            
+            var subJson = subscription.toJSON();
+            await fetch('/api/push/subscribe', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    subscription: { endpoint: subJson.endpoint, keys: subJson.keys }
+                })
+            });
+            console.log('[PUSH] Auto-subscribed successfully');
+        } catch (e) {
+            console.log('[PUSH] Auto-subscribe skipped:', e.message);
+        }
+    }
+    
+    // PWA 설치 프롬프트 저장
+    var deferredInstallPrompt = null;
+    
+    window.addEventListener('beforeinstallprompt', function(e) {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+        
+        // 이미 설치 안내를 본 적 없다면 배너 표시
+        if (!localStorage.getItem('kuba-pwa-install-dismissed')) {
+            showInstallBanner();
+        }
+    });
+    
+    // 설치 완료 감지
+    window.addEventListener('appinstalled', function() {
+        deferredInstallPrompt = null;
+        hideInstallBanner();
+        console.log('[PWA] App installed successfully!');
+    });
+    
+    // 설치 배너 표시
+    function showInstallBanner() {
+        // iOS 감지 (beforeinstallprompt 미지원)
+        var isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
+        
+        var banner = document.createElement('div');
+        banner.id = 'pwa-install-banner';
+        banner.style.cssText = 'position:fixed;bottom:0;left:0;right:0;background:#8B2635;color:white;padding:16px 20px;z-index:10000;display:flex;align-items:center;gap:12px;box-shadow:0 -4px 20px rgba(0,0,0,0.15);animation:slideUpBanner 0.4s ease;font-family:var(--font-family);';
+        
+        if (isIOS) {
+            banner.innerHTML = '<div style="flex:1"><strong style="font-size:15px;"> KUBA 앱 설치</strong><p style="font-size:13px;margin:4px 0 0;opacity:0.9;">공유 버튼 <span style="font-size:16px;">⎋</span> → "홈 화면에 추가"를 눌러주세요</p></div><button onclick="dismissInstallBanner()" style="background:rgba(255,255,255,0.2);border:none;color:white;padding:8px 16px;border-radius:8px;font-size:13px;cursor:pointer;font-family:inherit;">닫기</button>';
+        } else {
+            banner.innerHTML = '<div style="flex:1"><strong style="font-size:15px;"> KUBA 앱 설치</strong><p style="font-size:13px;margin:4px 0 0;opacity:0.9;">홈 화면에 추가하면 앱처럼 사용할 수 있어요!</p></div><button onclick="installPWA()" style="background:white;color:#8B2635;border:none;padding:8px 20px;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit;">설치</button><button onclick="dismissInstallBanner()" style="background:none;border:none;color:rgba(255,255,255,0.7);font-size:20px;cursor:pointer;padding:4px 8px;">&times;</button>';
+        }
+        
+        document.body.appendChild(banner);
+    }
+    
+    // 설치 실행
+    function installPWA() {
+        if (deferredInstallPrompt) {
+            deferredInstallPrompt.prompt();
+            deferredInstallPrompt.userChoice.then(function(result) {
+                if (result.outcome === 'accepted') {
+                    console.log('[PWA] User accepted install');
+                }
+                deferredInstallPrompt = null;
+                hideInstallBanner();
+            });
+        }
+    }
+    
+    // 배너 닫기
+    function dismissInstallBanner() {
+        localStorage.setItem('kuba-pwa-install-dismissed', '1');
+        hideInstallBanner();
+    }
+    
+    function hideInstallBanner() {
+        var banner = document.getElementById('pwa-install-banner');
+        if (banner) {
+            banner.style.animation = 'slideDownBanner 0.3s ease';
+            setTimeout(function() { banner.remove(); }, 300);
+        }
+    }
+    
+    // 업데이트 배너
+    function showUpdateBanner() {
+        var banner = document.createElement('div');
+        banner.id = 'pwa-update-banner';
+        banner.style.cssText = 'position:fixed;top:0;left:0;right:0;background:#198754;color:white;padding:12px 20px;z-index:10001;display:flex;align-items:center;gap:12px;box-shadow:0 4px 20px rgba(0,0,0,0.15);animation:slideDownIn 0.4s ease;font-family:var(--font-family);';
+        banner.innerHTML = '<div style="flex:1;font-size:14px;"> 새 버전이 있습니다!</div><button onclick="updatePWA()" style="background:white;color:#198754;border:none;padding:8px 20px;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit;">업데이트</button>';
+        document.body.appendChild(banner);
+    }
+    
+    function updatePWA() {
+        if (navigator.serviceWorker.controller) {
+            navigator.serviceWorker.controller.postMessage('skipWaiting');
+        }
+        location.reload();
+    }
+    
+    // 다크모드에서 theme-color 동적 변경
+    function updateThemeColor() {
+        var isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+        var meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) {
+            meta.content = isDark ? '#1A1A1A' : '#8B2635';
+        }
+    }
+    
+    // 기존 toggleTheme 확장
+    var _origToggleTheme = typeof toggleTheme === 'function' ? toggleTheme : null;
+    window.addEventListener('DOMContentLoaded', function() {
+        updateThemeColor();
+    });
+    </script>
+    
+    <style>
+    @keyframes slideUpBanner {
+        from { transform: translateY(100%); opacity: 0; }
+        to { transform: translateY(0); opacity: 1; }
+    }
+    @keyframes slideDownBanner {
+        from { transform: translateY(0); opacity: 1; }
+        to { transform: translateY(100%); opacity: 0; }
+    }
+    @keyframes slideDownIn {
+        from { transform: translateY(-100%); opacity: 0; }
+        to { transform: translateY(0); opacity: 1; }
+    }
+    
+    /* PWA Standalone 모드 최적화 */
+    @media all and (display-mode: standalone) {
+        body {
+            /* safe area 처리 (노치 등) */
+            padding-top: env(safe-area-inset-top);
+            padding-bottom: env(safe-area-inset-bottom);
+            padding-left: env(safe-area-inset-left);
+            padding-right: env(safe-area-inset-right);
+        }
+        
+        .app-header {
+            padding-top: calc(var(--space-md) + env(safe-area-inset-top, 0px));
+        }
+        
+        /* 스탠드얼론에서 pull-to-refresh 비활성화 */
+        html {
+            overscroll-behavior-y: contain;
+        }
+    }
+    
+    /* iOS 홈 화면 앱 최적화 */
+    @supports (-webkit-touch-callout: none) {
+        body {
+            -webkit-touch-callout: none;
+        }
+        
+        /* iOS에서 링크 롱프레스 메뉴 방지 */
+        a {
+            -webkit-touch-callout: none;
+        }
+    }
+    </style>
+    
+    {% block scripts %}{% endblock %}
+</body>
+</html>

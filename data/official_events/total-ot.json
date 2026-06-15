@@ -1,0 +1,43 @@
+{
+  "id": "total-ot",
+  "info": {
+    "date": "2026-02-26",
+    "time": "",
+    "location": "인촌기념관",
+    "description": "",
+    "notes": ""
+  },
+  "timeline": [
+    {
+      "time": "11:00",
+      "task": "스태프 집합 / 브리핑",
+      "person": ""
+    },
+    {
+      "time": "12:30",
+      "task": "버디입장",
+      "person": ""
+    },
+    {
+      "time": "13:15",
+      "task": "조원 출석 시간",
+      "person": ""
+    },
+    {
+      "time": "14:00",
+      "task": "전체OT 시작",
+      "person": ""
+    }
+  ],
+  "staff": [],
+  "staff_checklist": [],
+  "zones": [],
+  "inventory": [],
+  "budget": [],
+  "budget_allocation": [],
+  "surveys": [],
+  "gallery": [],
+  "qr_records": [],
+  "attendance_records": [],
+  "countries": []
+}

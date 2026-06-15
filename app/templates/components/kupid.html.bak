@@ -1,0 +1,654 @@
+<!-- KUpid - KUBA 소개팅/매칭 서비스 -->
+<style>
+/* ─── KUpid 전용 스타일 ─── */
+.kupid-app { display:none; position:fixed; top:0; left:0; right:0; bottom:0; z-index:9999; background:linear-gradient(135deg,#1a1a2e 0%,#16213e 50%,#0f3460 100%); color:#fff; overflow-y:auto; font-family:'Pretendard',sans-serif; }
+.kupid-app.active { display:flex; flex-direction:column; }
+.kupid-header { display:flex; align-items:center; justify-content:space-between; padding:16px 20px; background:rgba(0,0,0,0.2); backdrop-filter:blur(10px); position:sticky; top:0; z-index:10; }
+.kupid-logo { font-size:24px; font-weight:800; background:linear-gradient(135deg,#ff6b9d,#c44569); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+.kupid-hearts-badge { display:flex; align-items:center; gap:6px; background:rgba(255,255,255,0.1); border-radius:20px; padding:6px 14px; font-size:14px; }
+.kupid-back { background:none; border:none; color:rgba(255,255,255,0.7); font-size:13px; cursor:pointer; padding:6px 12px; border-radius:8px; }
+.kupid-back:hover { background:rgba(255,255,255,0.1); color:#fff; }
+.kupid-body { flex:1; padding:20px; max-width:500px; margin:0 auto; width:100%; }
+
+/* ─── 배너 ─── */
+.kupid-banner { text-align:center; padding:30px 20px; }
+.kupid-banner h2 { font-size:18px; font-weight:300; color:rgba(255,255,255,0.9); line-height:1.6; font-style:italic; margin-bottom:8px; }
+.kupid-banner .kupid-sub { font-size:13px; color:rgba(255,255,255,0.5); }
+
+/* ─── 탭 내비 ─── */
+.kupid-nav { display:flex; gap:4px; background:rgba(255,255,255,0.05); border-radius:12px; padding:4px; margin-bottom:20px; }
+.kupid-nav button { flex:1; padding:10px 8px; border:none; background:none; color:rgba(255,255,255,0.5); border-radius:8px; font-size:13px; cursor:pointer; transition:all .2s; position:relative; }
+.kupid-nav button.active { background:rgba(255,107,157,0.2); color:#ff6b9d; font-weight:600; }
+.kupid-nav .kp-badge { position:absolute; top:4px; right:8px; width:8px; height:8px; background:#ff4757; border-radius:50%; }
+
+/* ─── 카드 ─── */
+.kupid-card { background:rgba(255,255,255,0.08); border-radius:20px; overflow:hidden; margin-bottom:20px; border:1px solid rgba(255,255,255,0.1); }
+.kupid-card-photo { width:100%; aspect-ratio:3/4; object-fit:cover; background:#2a2a4a; }
+.kupid-card-photo-placeholder { width:100%; aspect-ratio:3/4; display:flex; align-items:center; justify-content:center; background:linear-gradient(135deg,#2a2a4a,#1a1a3e); font-size:60px; }
+.kupid-card-info { padding:20px; }
+.kupid-card-name { font-size:22px; font-weight:700; margin-bottom:4px; }
+.kupid-card-meta { font-size:13px; color:rgba(255,255,255,0.5); margin-bottom:12px; }
+.kupid-card-tags { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:16px; }
+.kupid-card-tag { background:rgba(255,107,157,0.15); color:#ff6b9d; padding:4px 12px; border-radius:20px; font-size:12px; }
+.kupid-card-desc { font-size:14px; color:rgba(255,255,255,0.7); line-height:1.6; }
+.kupid-card-actions { display:flex; gap:12px; padding:0 20px 20px; }
+.kupid-btn { flex:1; padding:14px; border:none; border-radius:12px; font-size:15px; font-weight:600; cursor:pointer; transition:all .2s; }
+.kupid-btn-pass { background:rgba(255,255,255,0.1); color:rgba(255,255,255,0.7); }
+.kupid-btn-like { background:linear-gradient(135deg,#ff6b9d,#c44569); color:#fff; }
+.kupid-btn:active { transform:scale(0.97); }
+.kupid-btn:disabled { opacity:0.4; cursor:not-allowed; }
+
+/* ─── 받은 호감 ─── */
+.kupid-like-item { background:rgba(255,255,255,0.06); border-radius:16px; padding:16px; margin-bottom:12px; border:1px solid rgba(255,107,157,0.2); }
+.kupid-like-header { display:flex; align-items:center; gap:12px; margin-bottom:10px; }
+.kupid-like-avatar { width:50px; height:50px; border-radius:50%; object-fit:cover; background:#2a2a4a; }
+.kupid-like-msg { font-size:13px; color:rgba(255,255,255,0.6); padding:10px; background:rgba(0,0,0,0.2); border-radius:10px; margin-bottom:12px; font-style:italic; }
+.kupid-like-actions { display:flex; gap:8px; }
+.kupid-btn-accept { background:linear-gradient(135deg,#ff6b9d,#c44569); color:#fff; padding:10px 20px; border:none; border-radius:10px; font-weight:600; cursor:pointer; }
+.kupid-btn-reject { background:rgba(255,255,255,0.1); color:rgba(255,255,255,0.6); padding:10px 20px; border:none; border-radius:10px; cursor:pointer; }
+
+/* ─── 매칭 목록 ─── */
+.kupid-match-item { background:rgba(255,255,255,0.06); border-radius:16px; padding:16px; margin-bottom:12px; border:1px solid rgba(255,255,255,0.1); }
+.kupid-match-contacts { margin-top:10px; display:flex; flex-direction:column; gap:6px; }
+.kupid-match-contact { display:flex; align-items:center; gap:8px; font-size:13px; color:rgba(255,255,255,0.7); background:rgba(0,0,0,0.2); padding:8px 12px; border-radius:8px; }
+
+/* ─── 약관 & 프로필 설정 ─── */
+.kupid-terms { background:rgba(255,255,255,0.05); border-radius:16px; padding:20px; margin-bottom:20px; max-height:300px; overflow-y:auto; font-size:13px; line-height:1.7; color:rgba(255,255,255,0.7); }
+.kupid-form-group { margin-bottom:18px; }
+.kupid-form-group label { display:block; font-size:13px; color:rgba(255,255,255,0.6); margin-bottom:6px; }
+.kupid-input { width:100%; padding:12px 16px; background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.15); border-radius:10px; color:#fff; font-size:14px; box-sizing:border-box; }
+.kupid-input:focus { outline:none; border-color:#ff6b9d; }
+.kupid-select { width:100%; padding:12px 16px; background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.15); border-radius:10px; color:#fff; font-size:14px; appearance:none; }
+.kupid-chip-group { display:flex; flex-wrap:wrap; gap:6px; }
+.kupid-chip { padding:6px 14px; border-radius:20px; font-size:13px; border:1px solid rgba(255,255,255,0.2); background:none; color:rgba(255,255,255,0.6); cursor:pointer; transition:all .2s; }
+.kupid-chip.selected { background:rgba(255,107,157,0.2); border-color:#ff6b9d; color:#ff6b9d; }
+.kupid-step-indicator { display:flex; justify-content:center; gap:8px; margin-bottom:24px; }
+.kupid-step-dot { width:10px; height:10px; border-radius:50%; background:rgba(255,255,255,0.2); }
+.kupid-step-dot.active { background:#ff6b9d; }
+
+/* ─── 하트 가이드 ─── */
+.kupid-guide-item { display:flex; justify-content:space-between; align-items:center; padding:12px 16px; background:rgba(255,255,255,0.05); border-radius:10px; margin-bottom:8px; }
+.kupid-guide-method { font-size:13px; color:rgba(255,255,255,0.8); flex:1; }
+.kupid-guide-hearts { color:#ff6b9d; font-weight:700; font-size:14px; min-width:40px; text-align:right; }
+.kupid-guide-limit { font-size:11px; color:rgba(255,255,255,0.4); min-width:60px; text-align:right; }
+
+/* ─── 빈 상태 ─── */
+.kupid-empty { text-align:center; padding:40px 20px; color:rgba(255,255,255,0.4); }
+.kupid-empty-icon { font-size:48px; margin-bottom:12px; }
+.kupid-empty p { font-size:14px; line-height:1.6; }
+
+/* ─── 로딩 ─── */
+.kupid-loading { text-align:center; padding:40px; color:rgba(255,255,255,0.4); }
+
+/* ─── 설정/탈퇴 ─── */
+.kupid-settings { margin-top:20px; }
+.kupid-danger { background:rgba(255,71,87,0.1); border:1px solid rgba(255,71,87,0.3); border-radius:12px; padding:16px; }
+.kupid-danger h4 { color:#ff4757; margin-bottom:8px; font-size:14px; }
+.kupid-danger p { font-size:12px; color:rgba(255,255,255,0.5); margin-bottom:12px; }
+.kupid-btn-danger { background:#ff4757; color:#fff; border:none; padding:10px 20px; border-radius:8px; cursor:pointer; font-size:13px; }
+</style>
+
+<!-- KUpid 풀스크린 앱 -->
+<div id="kupid-app" class="kupid-app">
+  <header class="kupid-header">
+    <span class="kupid-logo">KUpid</span>
+    <div style="display:flex;align-items:center;gap:10px;">
+      <div class="kupid-hearts-badge" id="kupid-hearts-display">
+        <span>💗</span> <span id="kupid-heart-count">0</span>
+      </div>
+      <button class="kupid-back" onclick="kupidClose()">← Back to KUBA</button>
+    </div>
+  </header>
+
+  <div class="kupid-body" id="kupid-content">
+    <!-- 동적 콘텐츠 -->
+  </div>
+</div>
+
+<script>
+(function(){
+// ─── 상태 ───
+let kupidState = { registered: false, hearts: 0, unread: 0, currentView: 'home' };
+let kupidProfile = null;
+
+// ─── 진입/종료 ───
+window.kupidOpen = async function() {
+  document.getElementById('kupid-app').classList.add('active');
+  document.body.style.overflow = 'hidden';
+  await kupidCheckStatus();
+};
+
+window.kupidClose = function() {
+  document.getElementById('kupid-app').classList.remove('active');
+  document.body.style.overflow = '';
+  // 캘린더 탭으로 복귀
+  const calBtn = document.querySelector('.tab-btn[data-tab="calendar"]');
+  if (calBtn) calBtn.click();
+};
+
+// KUpid 탭 버튼 클릭 시 풀스크린 진입
+setTimeout(function() {
+  const kupidBtn = document.getElementById('kupid-tab-btn');
+  if (kupidBtn) {
+    kupidBtn.addEventListener('click', function(e) {
+      kupidOpen();
+    });
+  }
+  // 주기적으로 뱃지 업데이트
+  async function kupidBadgeCheck() {
+    try {
+      const res = await fetch('/api/kupid/status');
+      if (res.ok) {
+        const data = await res.json();
+        if (data.registered && data.unread_likes > 0) {
+          kupidBtn.style.position = 'relative';
+          if (!kupidBtn.querySelector('.kp-dot')) {
+            const dot = document.createElement('span');
+            dot.className = 'kp-dot';
+            dot.style.cssText = 'position:absolute;top:4px;right:4px;width:8px;height:8px;background:#ff4757;border-radius:50%;';
+            kupidBtn.appendChild(dot);
+          }
+        } else {
+          const dot = kupidBtn.querySelector('.kp-dot');
+          if (dot) dot.remove();
+        }
+      }
+    } catch(e) {}
+  }
+  kupidBadgeCheck();
+  setInterval(kupidBadgeCheck, 60000);
+}, 500);
+
+async function kupidCheckStatus() {
+  try {
+    const res = await fetch('/api/kupid/status');
+    if (!res.ok) { kupidShowLogin(); return; }
+    const data = await res.json();
+    kupidState.registered = data.registered;
+    kupidState.hearts = data.hearts;
+    kupidState.unread = data.unread_likes;
+    document.getElementById('kupid-heart-count').textContent = data.hearts;
+    if (!data.registered) {
+      kupidShowTerms();
+    } else {
+      kupidShowMain();
+    }
+  } catch(e) {
+    console.error('KUpid status error:', e);
+    kupidShowLogin();
+  }
+}
+
+function kupidShowLogin() {
+  document.getElementById('kupid-content').innerHTML = `
+    <div class="kupid-empty">
+      <div class="kupid-empty-icon">🔒</div>
+      <p>로그인이 필요합니다<br>Please log in first</p>
+    </div>`;
+}
+
+// ─── 약관 동의 ───
+function kupidShowTerms() {
+  document.getElementById('kupid-content').innerHTML = `
+    <div class="kupid-banner">
+      <h2>"Is it wrong to seek romance in KUBA?"</h2>
+      <div class="kupid-sub">KUBA에서 만남을 추구하면 안 되는 걸까?</div>
+    </div>
+    <div class="kupid-terms">
+      <strong>이용약관 / Terms of Service</strong><br><br>
+      <strong>1. 책임 한계 / Limitation of Liability</strong><br>
+      본 서비스는 프로필 매칭 및 연락처 교환 기능만 제공합니다. 오프라인 만남에서 발생하는 모든 법적·도의적 책임은 당사자에게 있습니다.<br>
+      This service only provides profile matching and contact exchange. All legal and moral responsibility for offline meetings lies with the users.<br><br>
+      <strong>2. 성적/규정 위반 / Misconduct Policy</strong><br>
+      성희롱, 불쾌감 조성 등 문제 발생 시 즉시 신고 가능합니다. 규정 위반 적발 시 영구 제명 조치됩니다.<br>
+      Sexual harassment or misconduct can be reported immediately. Violations will result in permanent removal.<br><br>
+      <strong>3. 데이터 관리 / Data Policy</strong><br>
+      탈퇴 시 프로필, 사진, 매칭 기록이 즉시 영구 삭제됩니다.<br>
+      Upon withdrawal, all profile data, photos, and match history will be permanently deleted immediately.<br><br>
+      <strong>4. 하트 보상 / Heart Rewards</strong><br>
+      가입 시 하트 3개가 지급됩니다. 하트는 호감 발송 및 추가 카드 열람에 사용됩니다.<br>
+      3 hearts are granted on signup. Hearts are used to send likes and view extra cards.
+    </div>
+    <button class="kupid-btn kupid-btn-like" style="width:100%; margin-top:12px;" onclick="kupidShowRegister()">
+      동의하고 시작하기 / Agree & Start
+    </button>`;
+}
+
+// ─── 프로필 등록 (3단계) ───
+let regStep = 1;
+let regData = { gender:'', height:null, body_type:'', mbti:'', personality_desc:'', hobbies:[], ideal_keywords:'', preferred_nationalities:[], excluded_nationalities:[], contact_kakao:'', contact_instagram:'' };
+
+window.kupidShowRegister = function() { regStep = 1; kupidRenderRegStep(); };
+
+function kupidRenderRegStep() {
+  const dots = [1,2,3].map(i => `<div class="kupid-step-dot ${i===regStep?'active':''}"></div>`).join('');
+  let body = `<div class="kupid-step-indicator">${dots}</div>`;
+
+  if (regStep === 1) {
+    body += `
+      <h3 style="margin-bottom:20px; font-size:18px;">기본 정보 / Basic Info</h3>
+      <div class="kupid-form-group">
+        <label>성별 / Gender *</label>
+        <div class="kupid-chip-group">
+          <button class="kupid-chip ${regData.gender==='남'?'selected':''}" onclick="regData.gender='남';kupidRenderRegStep()">남 / Male</button>
+          <button class="kupid-chip ${regData.gender==='여'?'selected':''}" onclick="regData.gender='여';kupidRenderRegStep()">여 / Female</button>
+        </div>
+      </div>
+      <div class="kupid-form-group">
+        <label>키 (cm) / Height</label>
+        <input class="kupid-input" type="number" id="reg-height" value="${regData.height||''}" placeholder="170" min="140" max="210">
+      </div>
+      <div class="kupid-form-group">
+        <label>체형 / Body Type</label>
+        <div class="kupid-chip-group">
+          ${['마름/Slim','보통/Average','근육질/Athletic','통통/Curvy'].map(t =>
+            `<button class="kupid-chip ${regData.body_type===t?'selected':''}" onclick="regData.body_type='${t}';kupidRenderRegStep()">${t}</button>`
+          ).join('')}
+        </div>
+      </div>
+      <div class="kupid-form-group">
+        <label>MBTI</label>
+        <input class="kupid-input" id="reg-mbti" value="${regData.mbti}" placeholder="ENFP" maxlength="4">
+      </div>
+      <div class="kupid-form-group">
+        <label>성격 설명 (MBTI 모를 경우) / Personality</label>
+        <textarea class="kupid-input" id="reg-personality" rows="2" placeholder="자유롭게 적어주세요...">${regData.personality_desc}</textarea>
+      </div>
+      <button class="kupid-btn kupid-btn-like" style="width:100%;margin-top:12px;" onclick="kupidRegNext1()">다음 / Next →</button>`;
+  } else if (regStep === 2) {
+    const hobbies = ['운동/Gym','음악/Music','영화/Movies','독서/Reading','요리/Cooking','여행/Travel','카페/Cafe','게임/Gaming','사진/Photo','등산/Hiking','댄스/Dance','노래/Singing','반려동물/Pets','패션/Fashion','그림/Art','맛집/Food'];
+    body += `
+      <h3 style="margin-bottom:20px; font-size:18px;">취미 & 이상형 / Hobbies & Ideal</h3>
+      <div class="kupid-form-group">
+        <label>취미 3개 선택 / Pick 3 hobbies</label>
+        <div class="kupid-chip-group">
+          ${hobbies.map(h => `<button class="kupid-chip ${regData.hobbies.includes(h)?'selected':''}" onclick="kupidToggleHobby('${h}')">${h}</button>`).join('')}
+        </div>
+      </div>
+      <div class="kupid-form-group">
+        <label>이상형 키워드 / Ideal type keywords</label>
+        <input class="kupid-input" id="reg-ideal" value="${regData.ideal_keywords}" placeholder="유머러스, 따뜻한... / funny, warm...">
+      </div>
+      <div style="display:flex;gap:8px;margin-top:12px;">
+        <button class="kupid-btn kupid-btn-pass" onclick="regStep=1;kupidRenderRegStep()">← 이전</button>
+        <button class="kupid-btn kupid-btn-like" onclick="kupidRegNext2()">다음 / Next →</button>
+      </div>`;
+  } else if (regStep === 3) {
+    body += `
+      <h3 style="margin-bottom:20px; font-size:18px;">연락처 & 매칭 조건 / Contact & Preferences</h3>
+      <div class="kupid-form-group">
+        <label>카카오톡 ID / KakaoTalk ID</label>
+        <input class="kupid-input" id="reg-kakao" value="${regData.contact_kakao}" placeholder="kakao_id">
+      </div>
+      <div class="kupid-form-group">
+        <label>Instagram ID</label>
+        <input class="kupid-input" id="reg-insta" value="${regData.contact_instagram}" placeholder="instagram_id">
+      </div>
+      <div class="kupid-form-group">
+        <label>매칭 희망 국적 / Preferred nationalities (콤마 구분)</label>
+        <input class="kupid-input" id="reg-pref-nat" value="${regData.preferred_nationalities.join(',')}" placeholder="한국, Japan, USA... (비어있으면 전체)">
+      </div>
+      <div class="kupid-form-group">
+        <label>매칭 제외 국적 / Excluded nationalities</label>
+        <input class="kupid-input" id="reg-excl-nat" value="${regData.excluded_nationalities.join(',')}" placeholder="(없으면 비워두세요)">
+      </div>
+      <div style="display:flex;gap:8px;margin-top:12px;">
+        <button class="kupid-btn kupid-btn-pass" onclick="regStep=2;kupidRenderRegStep()">← 이전</button>
+        <button class="kupid-btn kupid-btn-like" onclick="kupidSubmitReg()">가입 완료 / Complete →</button>
+      </div>`;
+  }
+  document.getElementById('kupid-content').innerHTML = body;
+}
+
+function kupidRegNext1() {
+  if (!regData.gender) { alert('성별을 선택해주세요 / Please select gender'); return; }
+  const h = document.getElementById('reg-height');
+  if (h && h.value) regData.height = parseInt(h.value);
+  const m = document.getElementById('reg-mbti');
+  if (m) regData.mbti = m.value.toUpperCase();
+  const p = document.getElementById('reg-personality');
+  if (p) regData.personality_desc = p.value;
+  regStep = 2;
+  kupidRenderRegStep();
+}
+
+window.kupidToggleHobby = function(h) {
+  const i = regData.hobbies.indexOf(h);
+  if (i >= 0) regData.hobbies.splice(i, 1);
+  else if (regData.hobbies.length < 3) regData.hobbies.push(h);
+  kupidRenderRegStep();
+};
+
+function kupidRegNext2() {
+  const ideal = document.getElementById('reg-ideal');
+  if (ideal) regData.ideal_keywords = ideal.value;
+  regStep = 3;
+  kupidRenderRegStep();
+}
+
+async function kupidSubmitReg() {
+  const kakao = document.getElementById('reg-kakao');
+  const insta = document.getElementById('reg-insta');
+  const pref = document.getElementById('reg-pref-nat');
+  const excl = document.getElementById('reg-excl-nat');
+  if (kakao) regData.contact_kakao = kakao.value.trim();
+  if (insta) regData.contact_instagram = insta.value.trim();
+  if (pref) regData.preferred_nationalities = pref.value.split(',').map(s=>s.trim()).filter(Boolean);
+  if (excl) regData.excluded_nationalities = excl.value.split(',').map(s=>s.trim()).filter(Boolean);
+
+  if (!regData.contact_kakao && !regData.contact_instagram) {
+    alert('카카오톡 또는 인스타그램 중 하나는 입력해주세요\nPlease enter at least KakaoTalk or Instagram');
+    return;
+  }
+
+  try {
+    const res = await fetch('/api/kupid/register', {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify(regData)
+    });
+    const data = await res.json();
+    if (!res.ok) { alert(data.detail || 'Error'); return; }
+    kupidState.registered = true;
+    kupidState.hearts = data.hearts;
+    document.getElementById('kupid-heart-count').textContent = data.hearts;
+    kupidShowMain();
+  } catch(e) {
+    alert('등록 실패 / Registration failed');
+  }
+}
+
+// ─── 메인 화면 ───
+let kupidTab = 'card';
+
+function kupidShowMain() {
+  kupidRenderMain();
+}
+
+function kupidRenderMain() {
+  const tabs = [
+    { id:'card', label:'오늘의 카드 / Today', badge: false },
+    { id:'received', label:'받은 호감 / Received', badge: kupidState.unread > 0 },
+    { id:'matches', label:'매칭 / Matches', badge: false },
+    { id:'guide', label:'하트 / Hearts', badge: false },
+  ];
+
+  let nav = `<div class="kupid-nav">`;
+  tabs.forEach(t => {
+    nav += `<button class="${kupidTab===t.id?'active':''}" onclick="kupidSwitchTab('${t.id}')">
+      ${t.label} ${t.badge?'<span class="kp-badge"></span>':''}
+    </button>`;
+  });
+  nav += `</div><div id="kupid-tab-content"></div>`;
+
+  document.getElementById('kupid-content').innerHTML = `
+    <div class="kupid-banner" style="padding:15px 0;">
+      <h2 style="font-size:15px;">"Is it wrong to seek romance in KUBA?"</h2>
+    </div>${nav}`;
+
+  kupidLoadTab();
+}
+
+window.kupidSwitchTab = function(tab) {
+  kupidTab = tab;
+  document.querySelectorAll('.kupid-nav button').forEach(b => b.classList.remove('active'));
+  event.target.classList.add('active');
+  kupidLoadTab();
+};
+
+async function kupidLoadTab() {
+  const el = document.getElementById('kupid-tab-content');
+  if (!el) return;
+  el.innerHTML = '<div class="kupid-loading">로딩 중... / Loading...</div>';
+
+  try {
+    if (kupidTab === 'card') await kupidLoadCard(el);
+    else if (kupidTab === 'received') await kupidLoadReceived(el);
+    else if (kupidTab === 'matches') await kupidLoadMatches(el);
+    else if (kupidTab === 'guide') await kupidLoadGuide(el);
+  } catch(e) {
+    el.innerHTML = `<div class="kupid-empty"><p>오류가 발생했습니다 / An error occurred</p></div>`;
+  }
+}
+
+// ─── 오늘의 카드 ───
+async function kupidLoadCard(el) {
+  const res = await fetch('/api/kupid/card');
+  const data = await res.json();
+  if (!data.has_card || !data.card) {
+    el.innerHTML = `
+      <div class="kupid-empty">
+        <div class="kupid-empty-icon">💌</div>
+        <p>${data.message || '오늘의 카드를 모두 확인했습니다\nYou\'ve seen today\'s card'}</p>
+        <button class="kupid-btn kupid-btn-like" style="margin-top:16px; width:auto; padding:12px 24px;" onclick="kupidExtraCard()">
+          추가 카드 (💗${2}) / Extra Card
+        </button>
+      </div>`;
+    return;
+  }
+  const c = data.card;
+  const photoHtml = c.photo_main
+    ? `<img class="kupid-card-photo" src="/${c.photo_main}" alt="photo" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"><div class="kupid-card-photo-placeholder" style="display:none">👤</div>`
+    : `<div class="kupid-card-photo-placeholder">👤</div>`;
+
+  el.innerHTML = `
+    <div class="kupid-card">
+      ${photoHtml}
+      <div class="kupid-card-info">
+        <div class="kupid-card-name">${c.name}</div>
+        <div class="kupid-card-meta">
+          ${c.group || ''} ${c.nationality && c.nationality !== '한국' ? '· '+c.nationality : ''} ${c.university ? '· '+c.university : ''}
+          ${c.height ? '· '+c.height+'cm' : ''} ${c.body_type ? '· '+c.body_type : ''}
+        </div>
+        <div class="kupid-card-tags">
+          ${c.mbti ? `<span class="kupid-card-tag">${c.mbti}</span>` : ''}
+          ${(c.hobbies||[]).map(h => `<span class="kupid-card-tag">${h}</span>`).join('')}
+        </div>
+        ${c.personality_desc ? `<div class="kupid-card-desc">${c.personality_desc}</div>` : ''}
+      </div>
+      <div class="kupid-card-actions">
+        <button class="kupid-btn kupid-btn-pass" onclick="kupidPassCard()">Pass</button>
+        <button class="kupid-btn kupid-btn-like" onclick="kupidLikeCard('${c.name}')">💗 호감 보내기 / Like</button>
+      </div>
+    </div>`;
+}
+
+window.kupidPassCard = async function() {
+  await fetch('/api/kupid/pass', { method:'POST' });
+  kupidLoadTab();
+};
+
+window.kupidLikeCard = async function(name) {
+  const msg = prompt('메시지를 남겨보세요 (선택) / Leave a message (optional):', '') || '';
+  try {
+    const res = await fetch('/api/kupid/like', {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ to_name: name, message: msg })
+    });
+    const data = await res.json();
+    if (!res.ok) { alert(data.detail || 'Error'); return; }
+    kupidState.hearts = data.hearts;
+    document.getElementById('kupid-heart-count').textContent = data.hearts;
+    alert('호감을 보냈습니다! 💗 / Like sent!');
+    kupidLoadTab();
+  } catch(e) {
+    alert('실패 / Failed');
+  }
+};
+
+window.kupidExtraCard = async function() {
+  if (!confirm(`하트 2개를 사용하여 추가 카드를 볼까요?\nUse 2 hearts for an extra card?`)) return;
+  try {
+    const res = await fetch('/api/kupid/extra-card', { method:'POST' });
+    const data = await res.json();
+    if (!res.ok) { alert(data.detail || 'Error'); return; }
+    kupidState.hearts = data.hearts;
+    document.getElementById('kupid-heart-count').textContent = data.hearts;
+    // 리로드 카드
+    kupidLoadTab();
+  } catch(e) {
+    alert('실패 / Failed');
+  }
+};
+
+// ─── 받은 호감 ───
+async function kupidLoadReceived(el) {
+  const res = await fetch('/api/kupid/received');
+  const data = await res.json();
+  const items = data.received || [];
+  if (!items.length) {
+    el.innerHTML = `<div class="kupid-empty"><div class="kupid-empty-icon">💭</div><p>받은 호감이 없습니다<br>No likes received yet</p></div>`;
+    return;
+  }
+  let html = '';
+  items.forEach(item => {
+    const c = item.card;
+    const photo = c.photo_main ? `<img class="kupid-like-avatar" src="/${c.photo_main}" onerror="this.style.display='none'">` : '';
+    html += `
+      <div class="kupid-like-item">
+        <div class="kupid-like-header">
+          ${photo}
+          <div>
+            <div style="font-weight:600;">${item.from}</div>
+            <div style="font-size:12px;color:rgba(255,255,255,0.4);">${c.group||''} ${c.mbti?'· '+c.mbti:''} ${c.height?'· '+c.height+'cm':''}</div>
+          </div>
+        </div>
+        ${item.message ? `<div class="kupid-like-msg">"${item.message}"</div>` : ''}
+        <div class="kupid-like-actions">
+          <button class="kupid-btn-reject" onclick="kupidRejectLike('${item.from}')">거절 / Reject</button>
+          <button class="kupid-btn-accept" onclick="kupidAcceptLike('${item.from}')">수락 / Accept 💗</button>
+        </div>
+      </div>`;
+  });
+  el.innerHTML = html;
+  kupidState.unread = 0;
+}
+
+window.kupidAcceptLike = async function(fromName) {
+  if (!confirm(`${fromName}님의 호감을 수락하면 연락처가 공개됩니다.\nAccepting will reveal contact info.`)) return;
+  try {
+    const res = await fetch('/api/kupid/accept', {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ from_name: fromName })
+    });
+    const data = await res.json();
+    if (!res.ok) { alert(data.detail || 'Error'); return; }
+    const m = data.match;
+    alert(`매칭 성사! 🎉\nMatched!\n\n${m.partner_name}\n카카오: ${m.partner_kakao||'없음'}\n인스타: ${m.partner_instagram||'없음'}`);
+    kupidLoadTab();
+  } catch(e) {
+    alert('실패 / Failed');
+  }
+};
+
+window.kupidRejectLike = async function(fromName) {
+  if (!confirm('거절하시겠습니까? / Reject this like?')) return;
+  await fetch('/api/kupid/reject', {
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({ from_name: fromName })
+  });
+  kupidLoadTab();
+};
+
+// ─── 매칭 목록 ───
+async function kupidLoadMatches(el) {
+  const res = await fetch('/api/kupid/matches');
+  const data = await res.json();
+  const items = data.matches || [];
+  if (!items.length) {
+    el.innerHTML = `<div class="kupid-empty"><div class="kupid-empty-icon">💑</div><p>아직 매칭이 없습니다<br>No matches yet</p></div>`;
+    return;
+  }
+  let html = '';
+  items.forEach(m => {
+    const photo = m.partner_photo ? `<img class="kupid-like-avatar" src="/${m.partner_photo}" onerror="this.style.display='none'">` : '';
+    html += `
+      <div class="kupid-match-item">
+        <div class="kupid-like-header">
+          ${photo}
+          <div>
+            <div style="font-weight:600;">${m.partner_name}</div>
+            <div style="font-size:11px;color:rgba(255,255,255,0.4);">${m.matched_at ? new Date(m.matched_at).toLocaleDateString() : ''}</div>
+          </div>
+        </div>
+        <div class="kupid-match-contacts">
+          ${m.partner_kakao ? `<div class="kupid-match-contact">💬 카카오 / KakaoTalk: <strong>${m.partner_kakao}</strong></div>` : ''}
+          ${m.partner_instagram ? `<div class="kupid-match-contact">📸 인스타 / Instagram: <strong>${m.partner_instagram}</strong></div>` : ''}
+        </div>
+      </div>`;
+  });
+  el.innerHTML = html;
+}
+
+// ─── 하트 가이드 & 설정 ───
+async function kupidLoadGuide(el) {
+  const [guideRes, heartsRes] = await Promise.all([
+    fetch('/api/kupid/heart-guide'),
+    fetch('/api/kupid/hearts')
+  ]);
+  const guideData = await guideRes.json();
+  const heartsData = await heartsRes.json();
+
+  let guideHtml = `
+    <div style="text-align:center;margin-bottom:20px;">
+      <div style="font-size:36px;">💗</div>
+      <div style="font-size:28px;font-weight:700;color:#ff6b9d;">${heartsData.balance}</div>
+      <div style="font-size:13px;color:rgba(255,255,255,0.5);">보유 하트 / Your Hearts</div>
+    </div>
+    <h4 style="font-size:14px;margin-bottom:12px;color:rgba(255,255,255,0.8);">하트 획득 방법 / How to get Hearts</h4>`;
+
+  (guideData.guide || []).forEach(g => {
+    guideHtml += `
+      <div class="kupid-guide-item">
+        <div class="kupid-guide-method">${g.method}</div>
+        <div class="kupid-guide-hearts">+${g.hearts}</div>
+        <div class="kupid-guide-limit">${g.limit}</div>
+      </div>`;
+  });
+
+  // 최근 이력
+  const history = heartsData.history || [];
+  if (history.length > 0) {
+    guideHtml += `<h4 style="font-size:14px;margin:20px 0 12px;color:rgba(255,255,255,0.8);">최근 기록 / Recent History</h4>`;
+    history.slice(-10).reverse().forEach(h => {
+      const color = h.amount > 0 ? '#2ed573' : '#ff4757';
+      guideHtml += `
+        <div class="kupid-guide-item">
+          <div class="kupid-guide-method">${h.desc}</div>
+          <div style="color:${color};font-weight:700;">${h.amount > 0 ? '+' : ''}${h.amount}</div>
+          <div class="kupid-guide-limit">${h.date}</div>
+        </div>`;
+    });
+  }
+
+  // 설정 / 탈퇴
+  guideHtml += `
+    <div class="kupid-settings">
+      <div class="kupid-danger">
+        <h4>탈퇴 / Delete Account</h4>
+        <p>탈퇴 시 모든 데이터가 영구 삭제됩니다.<br>All data will be permanently deleted.</p>
+        <button class="kupid-btn-danger" onclick="kupidDeleteAccount()">탈퇴하기 / Delete</button>
+      </div>
+    </div>`;
+
+  el.innerHTML = guideHtml;
+}
+
+window.kupidDeleteAccount = async function() {
+  if (!confirm('정말 탈퇴하시겠습니까? 모든 데이터가 삭제됩니다.\nAre you sure? All data will be permanently deleted.')) return;
+  if (!confirm('최종 확인: 정말로 탈퇴하시겠습니까?\nFinal confirmation: Delete your KUpid account?')) return;
+  try {
+    await fetch('/api/kupid/profile', { method:'DELETE' });
+    alert('탈퇴 완료 / Account deleted');
+    kupidState.registered = false;
+    kupidShowTerms();
+  } catch(e) {
+    alert('실패 / Failed');
+  }
+};
+
+})();
+</script>

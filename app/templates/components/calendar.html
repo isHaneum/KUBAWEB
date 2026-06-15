@@ -1,0 +1,990 @@
+<!-- 캘린더 컴포넌트 - 완전 재작성 -->
+<div class="calendar-section" id="calendar-container">
+    <a class="kubati-event-banner" href="/kubati" aria-label="KUBATI 테스트 하러 가기">
+        <div class="kubati-event-copy">
+            <span class="kubati-event-tag">NEW</span>
+            <strong>KUBATI 체크하기!</strong>
+            <p>쿠바 활동에 맞는 적성을 찾아보세요.</p>
+        </div>
+        <span class="kubati-event-cta">바로 가기</span>
+    </a>
+
+    <!-- 월 네비게이션 -->
+    <div class="month-nav">
+        <button class="nav-btn" id="prev-month" aria-label="이전 달">◀</button>
+        <span class="month-title" id="month-title">2026.01</span>
+        <button class="nav-btn" id="next-month" aria-label="다음 달">▶</button>
+    </div>
+    
+    <!-- 캘린더 그리드 -->
+    <div class="calendar-grid">
+        <div class="calendar-header">
+            <span class="day-name sun" data-kr="일" data-en="Sun">일</span>
+            <span class="day-name" data-kr="월" data-en="Mon">월</span>
+            <span class="day-name" data-kr="화" data-en="Tue">화</span>
+            <span class="day-name" data-kr="수" data-en="Wed">수</span>
+            <span class="day-name" data-kr="목" data-en="Thu">목</span>
+            <span class="day-name" data-kr="금" data-en="Fri">금</span>
+            <span class="day-name sat" data-kr="토" data-en="Sat">토</span>
+        </div>
+        <div class="calendar-body" id="calendar-body">
+            <div class="loading-center">로딩 중...</div>
+        </div>
+    </div>
+    
+    <!-- 범례 -->
+    <div class="legend-box">
+        <div class="legend-item"><span class="dot dot-bobjo"></span> <span data-kr="밥조" data-en="Meals">밥조</span></div>
+        <div class="legend-item"><span class="dot dot-mission"></span> <span data-kr="미션" data-en="Mission">미션</span></div>
+        <div class="legend-item"><span class="dot dot-langex"></span> <span data-kr="랭익" data-en="LangEx">랭익</span></div>
+        <div class="legend-item"><span class="dot dot-weekend"></span> <span data-kr="주말모임" data-en="Weekend">주말모임</span></div>
+        <div class="legend-item"><span class="dot dot-notice"></span> <span data-kr="조별 공지" data-en="Group Notice">조별 공지</span></div>
+    </div>
+    
+    <!-- 통계 -->
+    <div class="stats-row" id="stats-row">
+        <div class="stat-box">
+            <div class="stat-label" data-kr="이번 달 밥조" data-en="Monthly Meals">이번 달 밥조</div>
+            <div class="stat-value" id="stat-bobjo">0</div>
+        </div>
+        <div class="stat-box">
+            <div class="stat-label" data-kr="미션" data-en="Mission">미션</div>
+            <div class="stat-value" id="stat-mission">0</div>
+        </div>
+        <div class="stat-box">
+            <div class="stat-label" data-kr="랭익" data-en="LangEx">랭익</div>
+            <div class="stat-value" id="stat-langex">0</div>
+        </div>
+    </div>
+    
+    <!-- 나의 활동 기록 -->
+    {% if not user.is_buddy and not user.is_leader and not user.is_deputy %}
+    <div class="my-activities-section">
+        <div class="section-header">
+            <h3 class="section-title" data-kr="나의 활동 기록" data-en="My Activity Records">나의 활동 기록</h3>
+            <button class="btn btn-outline btn-small" onclick="exportKubaDiary()" data-kr="다이어리 저장" data-en="Save Diary">다이어리 저장</button>
+        </div>
+        
+        <!-- 월별 탭 -->
+        <div class="activity-month-tabs">
+            <button class="activity-month-tab active" data-month="2" onclick="switchActivityMonth(2)" data-kr="2월" data-en="Feb">2월</button>
+            <button class="activity-month-tab" data-month="3" onclick="switchActivityMonth(3)" data-kr="3월" data-en="Mar">3월</button>
+            <button class="activity-month-tab" data-month="4" onclick="switchActivityMonth(4)" data-kr="4월" data-en="Apr">4월</button>
+            <button class="activity-month-tab" data-month="5" onclick="switchActivityMonth(5)" data-kr="5월" data-en="May">5월</button>
+            <button class="activity-month-tab" data-month="6" onclick="switchActivityMonth(6)" data-kr="6월" data-en="Jun">6월</button>
+        </div>
+        
+        <!-- 활동 목록 -->
+        <div class="activity-timeline" id="activity-timeline">
+            <div class="loading-center">로딩 중...</div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<style>
+/* 캘린더 기본 스타일 */
+.calendar-section {
+    touch-action: pan-y;
+    -webkit-overflow-scrolling: touch;
+}
+
+.kubati-event-banner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: var(--space-md);
+    padding: 18px 20px;
+    border-radius: 22px;
+    text-decoration: none;
+    background:
+        radial-gradient(circle at top right, rgba(255, 223, 177, 0.38), transparent 32%),
+        linear-gradient(135deg, #fff8ef 0%, #fff1df 55%, #fde4d1 100%);
+    border: 1px solid rgba(139, 38, 53, 0.10);
+    box-shadow: 0 18px 32px rgba(84, 43, 34, 0.08);
+    transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.kubati-event-banner:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 22px 40px rgba(84, 43, 34, 0.12);
+}
+
+.kubati-event-copy {
+    min-width: 0;
+}
+
+.kubati-event-tag {
+    display: inline-flex;
+    align-items: center;
+    min-height: 30px;
+    padding: 0 10px;
+    border-radius: var(--radius-full);
+    background: rgba(139, 38, 53, 0.10);
+    color: #7c2533;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    margin-bottom: 10px;
+}
+
+.kubati-event-copy strong {
+    display: block;
+    color: #2c1b20;
+    font-size: 18px;
+    line-height: 1.35;
+    margin-bottom: 6px;
+}
+
+.kubati-event-copy p {
+    color: var(--text-secondary);
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.kubati-event-cta {
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 42px;
+    padding: 0 16px;
+    border-radius: var(--radius-full);
+    background: linear-gradient(135deg, #8B2635 0%, #C48B3A 100%);
+    color: #fff7f0;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.month-nav {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: var(--space-lg);
+    margin-bottom: var(--space-md);
+}
+
+.nav-btn {
+    width: 44px;
+    height: 44px;
+    border: none;
+    background: var(--primary);
+    color: white;
+    font-size: 16px;
+    border-radius: var(--radius-md);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.nav-btn:active {
+    background: var(--primary-dark);
+    transform: scale(0.95);
+}
+
+.month-title {
+    font-size: 20px;
+    font-weight: 700;
+    min-width: 100px;
+    text-align: center;
+}
+
+.calendar-grid {
+    background: var(--bg-card);
+    border-radius: var(--radius-lg);
+    padding: var(--space-md);
+}
+
+@media (max-width: 640px) {
+    .kubati-event-banner {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .kubati-event-copy strong {
+        font-size: 16px;
+    }
+
+    .kubati-event-cta {
+        width: 100%;
+    }
+}
+
+.calendar-header {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    text-align: center;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text-muted);
+    padding: var(--space-sm) 0;
+}
+
+.day-name.sun { color: #DC3545; }
+.day-name.sat { color: #0D6EFD; }
+
+.calendar-body {
+    display: flex;
+    flex-direction: column;
+    min-height: 320px;
+}
+
+/* ======================================================
+   캘린더 레이아웃 구조:
+   
+   .calendar-body (flex column)
+     └─ .calendar-week (각 주 래퍼, 위→아래 순서로 쌓임)
+           ├─ .week-cells (7칸 그리드 - 날짜 숫자 + 활동 dots)
+           │     └─ .calendar-day (개별 날짜 셀)
+           │           ├─ .day-number (날짜 숫자)
+           │           └─ .day-dots (활동 표시 점, absolute 위치)
+           ├─ .week-events (7칸 그리드 - 당일 일정 라벨)
+           │     └─ .day-event-cell
+           │           └─ .day-event-label (일정 이름 라벨)
+           └─ .week-bands (기간 일정 밴드, 여러 날에 걸침)
+                 └─ .band-row (7칸 그리드)
+                       └─ .schedule-band (grid-column으로 여러 칸 차지)
+   
+   [위치 조정 방법]
+   - 날짜 숫자↔일정 간격: .calendar-day의 min-height, padding 조정
+   - 일정 라벨↔밴드 간격: .week-events의 margin, .week-bands의 margin 조정
+   - 주 사이 간격: .calendar-week의 padding-top/padding-bottom 조정
+   - 활동 dots 위치: .day-dots의 bottom 값 조정
+   ====================================================== */
+
+/* 주(week) 래퍼 - 각 주의 모든 요소(날짜, 일정, 밴드)를 감쌈 */
+/* 간격 조정: padding-top/padding-bottom으로 주 사이 간격 제어 */
+/* flex: 1 → 모든 주가 동일한 높이를 가지도록 균등 분배 */
+.calendar-week {
+    position: relative;
+    border-bottom: 1px solid var(--border-color, #eee);
+    padding-bottom: 3px;
+    padding-top: 2px;
+    flex: 1;
+}
+.calendar-week:last-child {
+    border-bottom: none;
+}
+
+/* 날짜 숫자가 들어가는 7칸 그리드 행 */
+.week-cells {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 2px;
+}
+
+/* 일정 이벤트 라벨 행 - 날짜 셀 바로 아래에 위치 */
+/* 항상 렌더링되어 일정 없는 주도 동일한 프레임 사이즈 유지 */
+/* 간격 조정: margin-top으로 날짜↔일정 간격 제어 (현재 0) */
+/* min-height: 일정 없는 주의 최소 높이 (동일 프레임용) */
+.week-events {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 2px;
+    margin-top: 0;
+    min-height: 20px;  /* ← 일정 없는 주도 이 높이를 유지함 */
+}
+
+/* 개별 일정 라벨 셀 */
+.day-event-cell {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-height: 0;
+    cursor: pointer;
+}
+
+/* 기간 일정 밴드 컨테이너 - 일정 라벨 아래에 위치 */
+/* 간격 조정: margin-top으로 일정라벨↔밴드 간격 제어 */
+.week-bands {
+    width: 100%;
+    margin-top: 0;
+    margin-bottom: 1px;
+}
+
+/* 밴드 행 - 각 레벨이 하나의 행, 7칸 그리드 */
+.band-row {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 2px;
+    margin-top: 0;
+    min-height: 16px;
+}
+
+/* 개별 기간 밴드 - grid-column으로 여러 칸 차지 */
+.schedule-band {
+    height: 16px;
+    border-radius: 3px;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 0 10px;
+    margin-top: 0;
+
+    overflow: hidden;
+    white-space: nowrap;
+    min-width: 0;
+}
+
+.band-label {
+    font-size: 8px;
+    font-weight: 600;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    min-width: 0;
+    color: #333333;
+}
+
+.band-time {
+    font-size: 7px;
+    opacity: 0.75;
+    flex-shrink: 0;
+    color: #333333;
+}
+
+/* 밴드 타입별 텍스트 색상 (라이트모드) */
+.schedule-band[data-type="holiday"] .band-label,
+.schedule-band[data-type="holiday"] .band-time { color: #DC3545; }
+.schedule-band[data-type="kuba"] .band-label,
+.schedule-band[data-type="kuba"] .band-time,
+.schedule-band[data-type="OT"] .band-label,
+.schedule-band[data-type="OT"] .band-time,
+.schedule-band[data-type="EVENT"] .band-label,
+.schedule-band[data-type="EVENT"] .band-time { color: #8B2635; }
+.schedule-band[data-type="vacation"] .band-label,
+.schedule-band[data-type="vacation"] .band-time { color: #198754; }
+
+/* 다크모드 밴드 텍스트 — 모든 타입에서 밝은 텍스트 */
+[data-theme="dark"] .schedule-band .band-label,
+[data-theme="dark"] .schedule-band .band-time {
+    color: #FFFFFF !important;
+}
+[data-theme="dark"] .schedule-band[data-type="school"],
+[data-theme="dark"] .schedule-band[data-type="exam"] {
+    background: rgba(200, 200, 200, 0.15) !important;
+    border-left-color: #999 !important;
+}
+
+/* ======================================================
+   날짜 셀 (.calendar-day)
+   - min-height: 날짜 숫자가 표시되는 공간의 최소 높이
+     ↑ 이 값을 줄이면 날짜와 일정 사이 간격이 줄어듦
+     ↑ 이 값을 늘리면 날짜와 일정 사이 간격이 늘어남
+   - padding-bottom: 활동 dots를 위한 하단 여백
+   ====================================================== */
+.calendar-day {
+    height: auto;
+    min-height: 26px;   /* ← 날짜 셀 높이 (줄이면 일정이 위로) */
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    padding: 2px 2px 6px;  /* ← bottom padding: dots 공간용 */
+    border-radius: var(--radius-sm);
+    font-size: 12px;
+    cursor: pointer;
+    background: transparent;
+    position: relative;
+}
+
+/* 날짜 셀 터치 피드백 */
+.calendar-day:active {
+    background: var(--bg-main);
+}
+
+.calendar-day.empty {
+    cursor: default;
+}
+
+/* 오늘 날짜 표시 - 빨간 밑줄 */
+.calendar-day.today {
+    background: transparent;
+}
+
+.calendar-day.today .day-number {
+    border-bottom: 2.5px solid #DC3545;
+    padding-bottom: 1px;
+}
+
+/* 요일별 색상 - 일/공휴일: 빨강, 토: 파랑 */
+.calendar-day.holiday .day-number,
+.calendar-day.sunday .day-number {
+    color: #DC3545;
+    font-weight: 600;
+}
+
+.calendar-day.saturday .day-number {
+    color: #0D6EFD;
+}
+
+.day-number {
+    font-weight: 500;
+}
+
+/* ======================================================
+   활동 dots (밥조, 미션, 랭익, 주말모임 표시 점)
+   - bottom: 날짜 셀 하단에서의 거리 (줄이면 아래로, 늘리면 위로)
+   - position: absolute이므로 .calendar-day 기준 위치
+   ====================================================== */
+.day-dots {
+    display: flex;
+    gap: 2px;
+    position: absolute;
+    bottom: 0px;    /* ← dots 위치: 0에 가까울수록 셀 하단 */
+    left: 50%;
+    transform: translateX(-50%);
+    flex-wrap: nowrap;
+    justify-content: center;
+    z-index: 1;
+}
+
+.dot {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+}
+
+.dot-bobjo { background: #8B2635; }
+.dot-mission { background: #0D6EFD; }
+.dot-langex { background: #198754; }
+.dot-weekend { background: #FFC107; }
+.dot-notice { background: #FF9800; }
+
+/* ======================================================
+   일정 라벨 (.day-event-label)
+   - 각 날짜 아래에 표시되는 당일 일정 이름 라벨
+   - margin-top: 라벨 사이 간격 (줄이면 더 붙음)
+   - font-size: 글자 크기
+   - width: 라벨 너비 (95% = 셀 너비의 95%)
+   ====================================================== */
+.day-event-label {
+    font-size: 8px;
+    padding: 1px 3px;
+    margin-top: 1px;
+    width: 95%;
+    text-align: center;
+    font-weight: 600;
+    white-space: pre-wrap;
+    overflow: hidden;
+    line-height: 1.2;
+    border-radius: 2px;
+    background: rgba(139, 38, 53, 0.15);
+    color: #8B2635;
+}
+
+.day-event-label.type-school {
+    background: rgba(100, 100, 100, 0.2);
+    color: #555555;
+}
+
+.day-event-label.type-holiday {
+    background: rgba(220, 53, 69, 0.15);
+    color: #DC3545;
+}
+
+.day-event-label.type-kuba,
+.day-event-label.type-OT,
+.day-event-label.type-EVENT {
+    color: #8B2635;
+}
+
+.day-event-label.type-exam {
+    background: rgba(100, 100, 100, 0.2);
+    color: #555555;
+}
+
+.day-event-label.type-vacation {
+    background: rgba(25, 135, 84, 0.15);
+    color: #198754;
+}
+
+.day-event-label.type-notice {
+    background: rgba(255, 152, 0, 0.15);
+    color: #FF9800;
+}
+
+/* 다크모드 일정 라벨 색상 */
+/* 다크모드에서 모든 인라인 color를 무시하고 밝은 텍스트 적용 */
+[data-theme="dark"] .day-event-label {
+    background: rgba(139, 38, 53, 0.35);
+    color: #FFFFFF !important;
+}
+
+[data-theme="dark"] .day-event-label.type-school,
+[data-theme="dark"] .day-event-label.type-exam,
+[data-theme="dark"] .calendar-day .day-event-label.type-school,
+[data-theme="dark"] .calendar-day .day-event-label.type-exam {
+    color: #FFFFFF !important;
+    background: rgba(200, 200, 200, 0.22) !important;
+}
+
+[data-theme="dark"] .day-event-label.type-holiday {
+    color: #FF6B7A !important;
+    background: rgba(220, 53, 69, 0.25);
+}
+
+[data-theme="dark"] .day-event-label.type-kuba,
+[data-theme="dark"] .day-event-label.type-OT,
+[data-theme="dark"] .day-event-label.type-EVENT {
+    color: #FF8A97 !important;
+    background: rgba(139, 38, 53, 0.35);
+}
+
+[data-theme="dark"] .day-event-label.type-vacation {
+    color: #6EE7A0 !important;
+    background: rgba(25, 135, 84, 0.25);
+}
+
+[data-theme="dark"] .day-event-label.type-notice {
+    color: #FFB74D !important;
+    background: rgba(255, 152, 0, 0.25);
+}
+
+/* 더보기 */
+.day-more {
+    font-size: 7px;
+    color: var(--primary);
+    text-align: center;
+    font-weight: 600;
+    margin-top: 1px;
+}
+
+/* 범례 */
+.legend-box {
+    display: flex;
+    justify-content: center;
+    gap: var(--space-md);
+    padding: var(--space-md) 0;
+    flex-wrap: wrap;
+}
+
+.legend-item {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 11px;
+    color: var(--text-muted);
+}
+
+/* 통계 */
+.stats-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--space-sm);
+    margin-top: var(--space-sm);
+}
+
+.stat-box {
+    background: var(--bg-card);
+    padding: var(--space-md);
+    border-radius: var(--radius-md);
+    text-align: center;
+}
+
+.stat-label {
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-bottom: 4px;
+}
+
+.stat-value {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--primary);
+}
+
+/* 로딩 */
+.loading-center {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 280px;
+    color: var(--text-muted);
+    font-size: 14px;
+}
+
+.empty-state {
+    grid-column: 1 / -1;
+    text-align: center;
+    padding: var(--space-xl);
+    color: var(--text-muted);
+}
+
+/* 캘린더 모달 - 날짜 상세 팝업 */
+#day-modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 9000;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+#day-modal > .modal-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.45);
+    z-index: 1;
+}
+
+#day-modal > .modal-content {
+    position: relative;
+    z-index: 2;
+    width: 90%;
+    max-width: 340px;
+    max-height: 80vh;
+    overflow-y: auto;
+    background: var(--bg-card);
+    border-radius: var(--radius-lg);
+    box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+}
+
+.modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: var(--space-md);
+    border-bottom: 1px solid var(--border-color);
+}
+
+.modal-title {
+    font-size: 16px;
+    font-weight: 600;
+    margin: 0;
+}
+
+.modal-close {
+    background: none;
+    border: none;
+    font-size: 20px;
+    cursor: pointer;
+    color: var(--text-muted);
+    padding: 4px;
+}
+
+.modal-body {
+    padding: var(--space-md);
+}
+
+/* 모달 아이템 */
+.modal-item {
+    background: var(--bg-main);
+    border-radius: var(--radius-md);
+    padding: var(--space-sm) var(--space-md);
+    margin-bottom: var(--space-sm);
+}
+
+.modal-item:last-child {
+    margin-bottom: 0;
+}
+
+.item-header {
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+    margin-bottom: var(--space-xs);
+}
+
+.item-badge {
+    font-size: 10px;
+    color: white;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-weight: 600;
+}
+
+.item-title {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-color);
+}
+
+.item-details {
+    margin-top: var(--space-xs);
+}
+
+.detail-row {
+    display: flex;
+    gap: var(--space-sm);
+    font-size: 12px;
+    padding: 4px 0;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.detail-row:last-child {
+    border-bottom: none;
+}
+
+.detail-label {
+    color: var(--text-muted);
+    white-space: nowrap;
+}
+
+.detail-value {
+    color: var(--text-color);
+    flex: 1;
+}
+
+/* ===== 나의 활동 기록 ===== */
+.my-activities-section {
+    margin-top: var(--space-lg);
+    padding-top: var(--space-lg);
+    border-top: 1px solid var(--border-color);
+}
+
+.section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: var(--space-md);
+}
+
+.section-header .section-title {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--text-primary);
+}
+
+.activity-month-tabs {
+    display: flex;
+    gap: 6px;
+    margin-bottom: var(--space-md);
+    overflow-x: auto;
+    padding-bottom: 4px;
+}
+
+.activity-month-tab {
+    flex: 0 0 auto;
+    min-width: 50px;
+    padding: 8px 14px;
+    font-size: 13px;
+    font-weight: 600;
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-full);
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.activity-month-tab.active {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: white;
+}
+
+.activity-timeline {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-md);
+}
+
+.activity-card {
+    background: var(--bg-card);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    display: flex;
+    gap: var(--space-md);
+    padding: var(--space-md);
+}
+
+.activity-photo {
+    width: 80px;
+    height: 80px;
+    border-radius: var(--radius-md);
+    background: var(--bg-main);
+    flex-shrink: 0;
+    object-fit: cover;
+}
+
+.activity-photo-placeholder {
+    width: 80px;
+    height: 80px;
+    border-radius: var(--radius-md);
+    background: linear-gradient(135deg, var(--primary-light), var(--bg-main));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    flex-shrink: 0;
+}
+
+.activity-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.activity-date {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--primary);
+    margin-bottom: 4px;
+}
+
+.activity-type-badge {
+    display: inline-block;
+    font-size: 10px;
+    padding: 2px 8px;
+    border-radius: var(--radius-full);
+    background: var(--primary-light);
+    color: var(--primary);
+    font-weight: 600;
+    margin-bottom: 6px;
+}
+
+.activity-meta {
+    font-size: 12px;
+    color: var(--text-muted);
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.activity-meta span {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.empty-activities {
+    text-align: center;
+    padding: var(--space-xl);
+    color: var(--text-muted);
+    background: var(--bg-card);
+    border-radius: var(--radius-lg);
+}
+</style>
+
+<script>
+var ActivityState = {
+    month: 2,
+    activities: []
+};
+
+function switchActivityMonth(month) {
+    ActivityState.month = month;
+    document.querySelectorAll('.activity-month-tab').forEach(function(t) {
+        t.classList.toggle('active', parseInt(t.dataset.month) === month);
+    });
+    loadMyActivities();
+}
+
+function loadMyActivities() {
+    var timeline = document.getElementById('activity-timeline');
+    if (!timeline) return;
+    
+    timeline.innerHTML = '<div class="loading-center">로딩 중...</div>';
+    
+    var xhr = new XMLHttpRequest();
+    xhr.open('GET', '/api/activities/my?month=' + ActivityState.month);
+    xhr.onload = function() {
+        if (xhr.status === 200) {
+            try {
+                var data = JSON.parse(xhr.responseText);
+                ActivityState.activities = data.activities || [];
+                renderActivities();
+            } catch (e) {
+                timeline.innerHTML = '<div class="empty-activities">활동 기록을 불러올 수 없습니다</div>';
+            }
+        } else {
+            renderEmptyActivities();
+        }
+    };
+    xhr.onerror = function() {
+        renderEmptyActivities();
+    };
+    xhr.send();
+}
+
+function renderActivities() {
+    var timeline = document.getElementById('activity-timeline');
+    var activities = ActivityState.activities;
+    
+    if (activities.length === 0) {
+        renderEmptyActivities();
+        return;
+    }
+    
+    // 날짜순 정렬
+    activities.sort(function(a, b) {
+        return new Date(a.date) - new Date(b.date);
+    });
+    
+    var html = '';
+    for (var i = 0; i < activities.length; i++) {
+        var a = activities[i];
+        var dateStr = formatActivityDate(a.date);
+        var typeIcon = getActivityIcon(a.type);
+        
+        html += '<div class="activity-card">';
+        
+        if (a.photo) {
+            var photos = a.photo.split(',');
+            html += '<img class="activity-photo" src="/' + photos[0].trim() + '" alt="활동 사진" onclick="showImageModal(\'/' + photos[0].trim() + '\')">';
+            if (photos.length > 1) {
+                html += '<div style="font-size:11px;color:var(--text-muted);margin-top:2px;">+' + (photos.length - 1) + '장</div>';
+            }
+        } else {
+            html += '<div class="activity-photo-placeholder">' + typeIcon + '</div>';
+        }
+        
+        html += '<div class="activity-info">';
+        html += '<div class="activity-date">' + dateStr + '</div>';
+        html += '<span class="activity-type-badge">' + (a.type || '활동') + '</span>';
+        html += '<div class="activity-meta">';
+        if (a.location) html += '<span>' + a.location + '</span>';
+        if (a.time) html += '<span>' + a.time + '</span>';
+        if (a.participants && a.participants.length > 0) {
+            html += '<span>' + a.participants.join(', ') + '</span>';
+        }
+        html += '</div></div></div>';
+    }
+    
+    timeline.innerHTML = html;
+}
+
+function renderEmptyActivities() {
+    var timeline = document.getElementById('activity-timeline');
+    var monthName = ActivityState.month + '월';
+    timeline.innerHTML = '<div class="empty-activities">' + monthName + ' 활동 기록이 없습니다.<br>활동인증 탭에서 활동을 인증해보세요!</div>';
+}
+
+function formatActivityDate(dateStr) {
+    if (!dateStr) return '';
+    var d = new Date(dateStr);
+    var days = ['일', '월', '화', '수', '목', '금', '토'];
+    return (d.getMonth() + 1) + '/' + d.getDate() + ' (' + days[d.getDay()] + ')';
+}
+
+function getActivityIcon(type) {
+    var icons = {
+        '밥조': '',
+        '랭익': '',
+        '미션': '',
+        '주말 조모임': ''
+    };
+    return icons[type] || '';
+}
+
+function exportKubaDiary() {
+    alert('KUBA Diary 기능은 6월 활동 종료 후 제공됩니다! ');
+}
+
+// 초기 로드
+(function() {
+    setTimeout(function() {
+        loadMyActivities();
+    }, 1000);
+})();
+</script>

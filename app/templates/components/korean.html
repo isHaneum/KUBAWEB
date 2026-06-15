@@ -1,0 +1,2651 @@
+<!-- KOREAN 탭 - 한국어 학습 & 퀴즈 (모든 사용자 열람, 퀴즈는 버디 전용) -->
+<div class="korean-section">
+    <!-- 하위 탭 네비게이션 -->
+    <div class="korean-sub-tabs">
+        <button class="korean-sub-tab active" onclick="switchKoreanTab('slang')">Slang</button>
+        <button class="korean-sub-tab" onclick="switchKoreanTab('drink')"> Drink</button>
+        <button class="korean-sub-tab" onclick="switchKoreanTab('quiz')">Quiz</button>
+        <button class="korean-sub-tab" onclick="switchKoreanTab('ranking')">Ranking</button>
+        <button class="korean-sub-tab" onclick="switchKoreanTab('group-rank')">Group Rank</button>
+    </div>
+
+    <!-- ========== SLANG 탭 ========== -->
+    <div id="korean-slang-pane" class="korean-pane active">
+        <!-- 슬랭 카테고리 필터 -->
+        <div class="slang-categories">
+            <button class="slang-cat-btn active" onclick="filterSlang('all', this)">All</button>
+            <button class="slang-cat-btn" onclick="filterSlang('texting', this)">Texting</button>
+            <button class="slang-cat-btn" onclick="filterSlang('abbreviation', this)">Abbreviation</button>
+            <button class="slang-cat-btn" onclick="filterSlang('food', this)">Food</button>
+            <button class="slang-cat-btn" onclick="filterSlang('emotion', this)">Emotion</button>
+            <button class="slang-cat-btn" onclick="filterSlang('daily', this)">Daily</button>
+            <button class="slang-cat-btn" onclick="filterSlang('campus', this)">Campus</button>
+            <button class="slang-cat-btn" onclick="filterSlang('kpop', this)">K-Pop</button>
+            <button class="slang-cat-btn" onclick="filterSlang('sns', this)">SNS</button>
+        </div>
+
+        <!-- Add new slang button -->
+        <div style="margin-bottom:12px;">
+            <button class="btn btn-primary" style="width:100%;padding:10px;font-size:13px;font-weight:600;" onclick="openSlangModal()">+ Add New Slang</button>
+        </div>
+
+        <div id="slang-list" class="slang-list"></div>
+    </div>
+
+    <!-- ========== DRINK 탭 ========== -->
+    <div id="korean-drink-pane" class="korean-pane">
+        <!-- Drink 하위 탭 -->
+        <div class="drink-sub-tabs">
+            <button class="drink-sub-tab active" onclick="switchDrinkTab('culture')" data-kr="술 문화 Culture" data-en="Culture">술 문화 Culture</button>
+            <button class="drink-sub-tab" onclick="switchDrinkTab('phrases')" data-kr="술 표현 Phrases" data-en="Phrases">술 표현 Phrases</button>
+            <button class="drink-sub-tab" onclick="switchDrinkTab('games')" data-kr="술게임 Games" data-en="Games">술게임 Games</button>
+        </div>
+
+        <!-- ===== 술 문화 (Culture) ===== -->
+        <div id="drink-culture-pane" class="drink-pane active">
+            <div class="drink-intro-card">
+                <div class="drink-intro-title">Korean Drinking Culture</div>
+                <div class="drink-intro-desc">Korea has a rich and unique drinking culture deeply embedded in social life. From university MT (membership training) to work dinners (hoesik), drinking together builds bonds.</div>
+            </div>
+
+            <!-- 한국 술 종류 -->
+            <div class="drink-section-title" data-kr="한국 인기 술 종류" data-en="Popular Korean Drinks">Popular Korean Drinks</div>
+            <div class="drink-items-grid" id="drink-types-list"></div>
+
+            <!-- 주도 (Drinking Etiquette) -->
+            <div class="drink-section-title" style="margin-top:20px;" data-kr="주도 (Drinking Etiquette)" data-en="Drinking Etiquette (주도, Judo)">Drinking Etiquette (주도, Judo)</div>
+            <div class="drink-etiquette-desc" data-kr="한국의 음주 예절은 윗사람에 대한 유교적 존경심을 반영합니다. 법은 아니지만 이걸 알면 한국인 친구들이 감동합니다!" data-en="Korean drinking etiquette reflects Confucian values of respect for elders. Breaking these rules isn't illegal, but knowing them will impress Koreans!">Korean drinking etiquette reflects Confucian values of respect for elders. Breaking these rules isn't illegal, but knowing them will impress Koreans!</div>
+            <div class="drink-items-list" id="drink-etiquette-list"></div>
+        </div>
+
+        <!-- ===== 술 먹을 때 하는 말 (Phrases) ===== -->
+        <div id="drink-phrases-pane" class="drink-pane">
+            <div class="drink-intro-card">
+                <div class="drink-intro-title">Drinking Phrases</div>
+                <div class="drink-intro-desc">Essential Korean phrases you'll hear at every drinking session. Master these and you'll fit right in!</div>
+            </div>
+            <div class="drink-phrase-search">
+                <input type="text" id="drink-phrase-search" placeholder="Search phrases..." oninput="filterDrinkPhrases(this.value)">
+            </div>
+            <div class="drink-phrases-list" id="drink-phrases-list"></div>
+        </div>
+
+        <!-- ===== 술게임 (Games) ===== -->
+        <div id="drink-games-pane" class="drink-pane">
+            <div class="drink-intro-card">
+                <div class="drink-intro-title">Korean Drinking Games (술게임)</div>
+                <div class="drink-intro-desc">Drinking games are a huge part of Korean university culture. They're played at MT, hoesik, and any gathering. Learn these and you'll be the life of the party!</div>
+            </div>
+            <div class="drink-game-categories">
+                <button class="drink-game-cat-btn active" onclick="filterDrinkGames('all', this)">All</button>
+                <button class="drink-game-cat-btn" onclick="filterDrinkGames('reflex', this)" data-kr="순발력 Reflex" data-en="Reflex">순발력 Reflex</button>
+                <button class="drink-game-cat-btn" onclick="filterDrinkGames('brain', this)" data-kr="두뇌 Brain" data-en="Brain">두뇌 Brain</button>
+                <button class="drink-game-cat-btn" onclick="filterDrinkGames('luck', this)" data-kr="운 Luck" data-en="Luck">운 Luck</button>
+            </div>
+            <div class="drink-games-list" id="drink-games-list"></div>
+        </div>
+    </div>
+
+    <!-- ========== QUIZ 탭 ========== -->
+    <div id="korean-quiz-pane" class="korean-pane">
+        <!-- 레벨 선택 -->
+        <div class="quiz-levels">
+            {% if not user.is_buddy %}
+            <div style="background: var(--bg-main); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 10px 14px; margin-bottom: 12px; font-size: 12px; color: var(--text-muted); text-align: center;">
+                Practice mode -- scores are not saved to rankings
+            </div>
+            {% endif %}
+            <div style="font-size:12px;color:var(--text-muted);text-align:center;margin-bottom:8px;">
+                <span id="quiz-daily-limit-info">3 attempts per difficulty per day</span>
+            </div>
+            <div class="quiz-level-card" onclick="startQuiz('hangul')" data-level="hangul" style="border-left:4px solid #4CAF50;">
+                <div class="ql-icon" style="background:rgba(76,175,80,0.12);color:#4CAF50;">LV1</div>
+                <div class="ql-info">
+                    <div class="ql-title">Hangul Basics</div>
+                    <div class="ql-desc">Consonants and Vowels (x1 points)</div>
+                    <div class="ql-attempts" id="ql-attempts-hangul" style="font-size:10px;color:var(--text-muted);margin-top:2px;"></div>
+                </div>
+                <div class="ql-badge" style="background:#4CAF50;">Easy</div>
+            </div>
+            <div class="quiz-level-card" onclick="startQuiz('greetings')" data-level="greetings" style="border-left:4px solid #2196F3;">
+                <div class="ql-icon" style="background:rgba(33,150,243,0.12);color:#2196F3;">LV2</div>
+                <div class="ql-info">
+                    <div class="ql-title">Greetings</div>
+                    <div class="ql-desc">Daily expressions (x2 points)</div>
+                    <div class="ql-attempts" id="ql-attempts-greetings" style="font-size:10px;color:var(--text-muted);margin-top:2px;"></div>
+                </div>
+                <div class="ql-badge" style="background:#2196F3;">Normal</div>
+            </div>
+            <div class="quiz-level-card" onclick="startQuiz('slang')" data-level="slang" style="border-left:4px solid #FF9800;">
+                <div class="ql-icon" style="background:rgba(255,152,0,0.12);color:#FF9800;">LV3</div>
+                <div class="ql-info">
+                    <div class="ql-title">Slang Master</div>
+                    <div class="ql-desc">Internet and youth slang (x3 points)</div>
+                    <div class="ql-attempts" id="ql-attempts-slang" style="font-size:10px;color:var(--text-muted);margin-top:2px;"></div>
+                </div>
+                <div class="ql-badge" style="background:#FF9800;">Hard</div>
+            </div>
+            <div class="quiz-level-card" onclick="startQuiz('proverbs')" data-level="proverbs" style="border-left:4px solid #E53E3E;">
+                <div class="ql-icon" style="background:rgba(229,62,62,0.12);color:#E53E3E;">LV4</div>
+                <div class="ql-info">
+                    <div class="ql-title">Proverbs and Idioms</div>
+                    <div class="ql-desc">Korean wisdom (x4 points)</div>
+                    <div class="ql-attempts" id="ql-attempts-proverbs" style="font-size:10px;color:var(--text-muted);margin-top:2px;"></div>
+                </div>
+                <div class="ql-badge" style="background:#E53E3E;">Expert</div>
+            </div>
+            <div class="quiz-level-card" onclick="startQuiz('advanced')" data-level="advanced" style="border-left:4px solid #9C27B0;">
+                <div class="ql-icon" style="background:rgba(156,39,176,0.12);color:#9C27B0;">LV5</div>
+                <div class="ql-info">
+                    <div class="ql-title">Advanced</div>
+                    <div class="ql-desc">Mixed challenge (x5 points)</div>
+                    <div class="ql-attempts" id="ql-attempts-advanced" style="font-size:10px;color:var(--text-muted);margin-top:2px;"></div>
+                </div>
+                <div class="ql-badge" style="background:#9C27B0;">Master</div>
+            </div>
+        </div>
+
+        <!-- 퀴즈 진행 영역 -->
+        <div id="quiz-area" style="display:none;">
+            <div class="quiz-header">
+                <button class="quiz-back-btn" onclick="exitQuiz()">Back</button>
+                <div class="quiz-progress">
+                    <span id="quiz-current">1</span>/<span id="quiz-total">10</span>
+                </div>
+                <div class="quiz-score-live">Score: <span id="quiz-score-live">0</span></div>
+            </div>
+            <div class="quiz-progress-bar">
+                <div class="quiz-progress-fill" id="quiz-progress-fill"></div>
+            </div>
+
+            <!-- 문제 영역 -->
+            <div id="quiz-question-area" class="quiz-question-area">
+                <!-- Circular timer -->
+                <div class="quiz-timer-wrap">
+                    <svg class="quiz-timer-svg" viewBox="0 0 100 100">
+                        <circle class="quiz-timer-bg" cx="50" cy="50" r="44" />
+                        <circle class="quiz-timer-ring" id="quiz-timer-ring" cx="50" cy="50" r="44" />
+                    </svg>
+                    <div class="quiz-timer-text" id="quiz-timer-text">10</div>
+                </div>
+                <div class="quiz-q-label" id="quiz-q-label">What does this mean?</div>
+                <div class="quiz-q-word" id="quiz-q-word"></div>
+                <div class="quiz-q-pronun" id="quiz-q-pronun" style="display:none;"></div>
+                <div class="quiz-options" id="quiz-options"></div>
+            </div>
+
+            <!-- 결과 피드백 -->
+            <div id="quiz-feedback" class="quiz-feedback" style="display:none;">
+                <div class="qf-icon" id="qf-icon">O</div>
+                <div class="qf-text" id="qf-text">Correct!</div>
+                <div class="qf-explain" id="qf-explain"></div>
+                <button class="btn btn-primary" id="qf-next-btn" onclick="nextQuestion()">Next</button>
+            </div>
+        </div>
+
+        <!-- 퀴즈 결과 화면 -->
+        <div id="quiz-result" style="display:none;">
+            <div class="quiz-result-card">
+                <div class="qr-title" id="qr-title">Great Job!</div>
+                <div class="qr-score" id="qr-score">8/10</div>
+                <div class="qr-xp" id="qr-xp">+80 pts</div>
+                <div class="qr-buttons">
+                    <button class="btn btn-outline" onclick="exitQuiz()">Back to Levels</button>
+                    <button class="btn btn-primary" onclick="retryQuiz()">Try Again</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========== RANKING 탭 (개인) ========== -->
+    <div id="korean-ranking-pane" class="korean-pane">
+        <div class="ranking-header">
+            <h3>Korean Quiz Leaderboard</h3>
+            <div class="ranking-my-stats">
+                <span>Your Points: <strong id="my-total-xp">0</strong></span>
+                <span>Rank: <strong id="my-rank">-</strong></span>
+            </div>
+        </div>
+        <div class="ranking-list" id="ranking-list">
+            <div class="loading">Loading...</div>
+        </div>
+    </div>
+
+    <!-- ========== GROUP RANK 탭 (조별) ========== -->
+    <div id="korean-group-rank-pane" class="korean-pane">
+        <div class="ranking-header">
+            <h3>Group Ranking</h3>
+            <div class="ranking-my-stats">
+                <span>Your Group: <strong id="my-group-name">-</strong></span>
+            </div>
+        </div>
+        <div style="font-size:11px;color:var(--text-muted);text-align:center;margin-bottom:10px;">
+            Group scores are the total sum of all buddy members' points
+        </div>
+        <div class="group-ranking-list" id="group-ranking-list">
+            <div class="loading">Loading...</div>
+        </div>
+        <div class="group-ranking-detail" id="group-ranking-detail" style="margin-top:16px;"></div>
+    </div>
+</div>
+
+<!-- Slang Add/Edit Modal -->
+<div id="slang-modal" class="modal" style="display:none;">
+    <div class="modal-overlay" onclick="closeSlangModal()"></div>
+    <div class="modal-content" style="max-width:500px;max-height:85vh;overflow-y:auto;" onclick="event.stopPropagation()">
+        <div class="modal-header">
+            <h3 class="modal-title" id="slang-modal-title">Add New Slang</h3>
+            <button class="modal-close" onclick="closeSlangModal()">&times;</button>
+        </div>
+        <div class="modal-body" style="padding:var(--space-md);">
+            <form id="slang-form" onsubmit="submitSlang(event)">
+                <input type="hidden" id="slang-edit-id" value="">
+                <div style="margin-bottom:10px;">
+                    <label style="font-size:12px;font-weight:700;color:var(--text-muted);display:block;margin-bottom:4px;">Word (Korean)</label>
+                    <input id="slang-word" required placeholder="e.g. ㄱㄱ" style="width:100%;box-sizing:border-box;padding:8px;border:1px solid var(--border-color);border-radius:var(--radius-sm);font-size:13px;background:var(--bg-card);color:var(--text-primary);font-family:var(--font-family);">
+                </div>
+                <div style="margin-bottom:10px;">
+                    <label style="font-size:12px;font-weight:700;color:var(--text-muted);display:block;margin-bottom:4px;">Meaning (English)</label>
+                    <input id="slang-meaning" required placeholder="e.g. Go go / Let's go!" style="width:100%;box-sizing:border-box;padding:8px;border:1px solid var(--border-color);border-radius:var(--radius-sm);font-size:13px;background:var(--bg-card);color:var(--text-primary);font-family:var(--font-family);">
+                </div>
+                <div style="margin-bottom:10px;">
+                    <label style="font-size:12px;font-weight:700;color:var(--text-muted);display:block;margin-bottom:4px;">Category</label>
+                    <select id="slang-category" required style="width:100%;box-sizing:border-box;padding:8px;border:1px solid var(--border-color);border-radius:var(--radius-sm);font-size:13px;background:var(--bg-card);color:var(--text-primary);font-family:var(--font-family);">
+                        <option value="texting">Texting</option>
+                        <option value="abbreviation">Abbreviation</option>
+                        <option value="food">Food</option>
+                        <option value="emotion">Emotion</option>
+                        <option value="daily">Daily</option>
+                        <option value="campus">Campus</option>
+                        <option value="kpop">K-Pop</option>
+                        <option value="sns">SNS</option>
+                    </select>
+                </div>
+                <div style="margin-bottom:10px;">
+                    <label style="font-size:12px;font-weight:700;color:var(--text-muted);display:block;margin-bottom:4px;">Pronunciation</label>
+                    <input id="slang-pronunciation" required placeholder="e.g. gee-gee" style="width:100%;box-sizing:border-box;padding:8px;border:1px solid var(--border-color);border-radius:var(--radius-sm);font-size:13px;background:var(--bg-card);color:var(--text-primary);font-family:var(--font-family);">
+                </div>
+                <div style="margin-bottom:10px;">
+                    <label style="font-size:12px;font-weight:700;color:var(--text-muted);display:block;margin-bottom:4px;">Detail/Explanation</label>
+                    <textarea id="slang-detail" required rows="2" placeholder="Detailed explanation..." style="width:100%;box-sizing:border-box;padding:8px;border:1px solid var(--border-color);border-radius:var(--radius-sm);font-size:13px;background:var(--bg-card);color:var(--text-primary);resize:vertical;font-family:var(--font-family);"></textarea>
+                </div>
+                <div style="margin-bottom:10px;">
+                    <label style="font-size:12px;font-weight:700;color:var(--text-muted);display:block;margin-bottom:4px;">Example (Korean)</label>
+                    <input id="slang-example-ko" required placeholder="e.g. A: 밥 먹으러 갈까? B: ㄱㄱ" style="width:100%;box-sizing:border-box;padding:8px;border:1px solid var(--border-color);border-radius:var(--radius-sm);font-size:13px;background:var(--bg-card);color:var(--text-primary);font-family:var(--font-family);">
+                </div>
+                <div style="margin-bottom:10px;">
+                    <label style="font-size:12px;font-weight:700;color:var(--text-muted);display:block;margin-bottom:4px;">Example (English)</label>
+                    <input id="slang-example-en" required placeholder="e.g. A: Wanna go eat? B: Let's go!" style="width:100%;box-sizing:border-box;padding:8px;border:1px solid var(--border-color);border-radius:var(--radius-sm);font-size:13px;background:var(--bg-card);color:var(--text-primary);font-family:var(--font-family);">
+                </div>
+                <div style="font-size:11px;color:var(--text-muted);margin-bottom:10px;">* Emojis are not allowed in any field</div>
+                <button type="submit" class="btn btn-primary" style="width:100%;padding:10px;font-size:14px;font-weight:600;">Save</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<style>
+/* ===== Korean Tab Styles ===== */
+.korean-section { padding: 0; }
+
+.korean-sub-tabs {
+    display: flex;
+    gap: 4px;
+    margin-bottom: 16px;
+    background: var(--bg-main);
+    border-radius: var(--radius-lg);
+    padding: 4px;
+}
+.korean-sub-tab {
+    flex: 1;
+    padding: 10px 6px;
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    font-size: 13px;
+    font-weight: 600;
+    border-radius: var(--radius-md);
+    cursor: pointer;
+    transition: all 0.2s;
+}
+.korean-sub-tab.active {
+    background: var(--primary);
+    color: #fff;
+    box-shadow: 0 2px 8px rgba(139,38,53,0.3);
+}
+
+.korean-pane { display: none; }
+.korean-pane.active { display: block; }
+
+/* ===== Drink Tab Styles ===== */
+.drink-sub-tabs {
+    display: flex;
+    gap: 4px;
+    margin-bottom: 14px;
+    background: var(--bg-main);
+    border-radius: var(--radius-md);
+    padding: 3px;
+}
+.drink-sub-tab {
+    flex: 1;
+    padding: 8px 4px;
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    font-size: 12px;
+    font-weight: 600;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    transition: all 0.2s;
+}
+.drink-sub-tab.active {
+    background: var(--primary);
+    color: #fff;
+}
+.drink-pane { display: none; }
+.drink-pane.active { display: block; }
+
+.drink-intro-card {
+    background: linear-gradient(135deg, var(--primary), #c0392b);
+    border-radius: var(--radius-lg);
+    padding: 18px;
+    margin-bottom: 16px;
+    color: #fff;
+}
+.drink-intro-title {
+    font-size: 18px;
+    font-weight: 700;
+    margin-bottom: 6px;
+}
+.drink-intro-desc {
+    font-size: 12px;
+    opacity: 0.9;
+    line-height: 1.5;
+}
+.drink-section-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-bottom: 10px;
+    padding-left: 2px;
+}
+.drink-etiquette-desc {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-bottom: 12px;
+    line-height: 1.5;
+}
+
+/* Drink types grid */
+.drink-items-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+    margin-bottom: 8px;
+}
+.drink-type-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-light);
+    border-radius: var(--radius-lg);
+    padding: 14px;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+.drink-type-card:hover { transform: translateY(-1px); box-shadow: 0 4px 12px var(--shadow); }
+.drink-type-card .dt-emoji { font-size: 28px; margin-bottom: 6px; }
+.drink-type-card .dt-name { font-size: 14px; font-weight: 700; color: var(--primary); }
+.drink-type-card .dt-name-en { font-size: 11px; color: var(--text-muted); margin-bottom: 4px; }
+.drink-type-card .dt-desc { font-size: 11px; color: var(--text-secondary); line-height: 1.4; display: none; }
+.drink-type-card.expanded .dt-desc { display: block; margin-top: 8px; }
+.drink-type-card .dt-abv { font-size: 10px; color: var(--text-muted); margin-top: 4px; font-weight: 600; }
+
+/* Etiquette list */
+.drink-items-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+.drink-etiquette-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-light);
+    border-radius: var(--radius-lg);
+    padding: 14px;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+.drink-etiquette-card:hover { transform: translateY(-1px); }
+.drink-etiquette-card .de-top { display: flex; align-items: center; gap: 10px; }
+.drink-etiquette-card .de-icon { font-size: 24px; min-width: 36px; text-align: center; }
+.drink-etiquette-card .de-title { font-size: 14px; font-weight: 700; color: var(--text-primary); }
+.drink-etiquette-card .de-subtitle { font-size: 11px; color: var(--text-muted); }
+.drink-etiquette-card .de-detail { display: none; font-size: 12px; color: var(--text-secondary); line-height: 1.6; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border-light); }
+.drink-etiquette-card.expanded .de-detail { display: block; }
+
+/* Phrase search */
+.drink-phrase-search {
+    margin-bottom: 14px;
+}
+.drink-phrase-search input {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 10px 14px;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    font-size: 13px;
+    background: var(--bg-card);
+    color: var(--text-primary);
+    font-family: var(--font-family);
+}
+.drink-phrase-search input:focus {
+    outline: none;
+    border-color: var(--primary);
+}
+
+/* Phrases list */
+.drink-phrases-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+.drink-phrase-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-light);
+    border-radius: var(--radius-md);
+    padding: 12px 14px;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+.drink-phrase-card:hover { transform: translateY(-1px); }
+.drink-phrase-card .dp-top { display: flex; justify-content: space-between; align-items: center; }
+.drink-phrase-card .dp-korean { font-size: 16px; font-weight: 700; color: var(--primary); }
+.drink-phrase-card .dp-pronun { font-size: 11px; color: var(--text-muted); font-style: italic; }
+.drink-phrase-card .dp-meaning { font-size: 12px; color: var(--text-secondary); margin-top: 2px; }
+.drink-phrase-card .dp-detail { display: none; font-size: 12px; color: var(--text-muted); line-height: 1.5; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--border-light); }
+.drink-phrase-card.expanded .dp-detail { display: block; }
+
+/* Drink games */
+.drink-game-categories {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 14px;
+    flex-wrap: wrap;
+}
+.drink-game-cat-btn {
+    padding: 6px 12px;
+    border: 1px solid var(--border-color);
+    border-radius: 20px;
+    background: var(--bg-card);
+    color: var(--text-primary);
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+.drink-game-cat-btn.active {
+    background: var(--primary);
+    color: #fff;
+    border-color: var(--primary);
+}
+.drink-games-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+.drink-game-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-light);
+    border-radius: var(--radius-lg);
+    padding: 14px 16px;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+.drink-game-card:hover { transform: translateY(-1px); box-shadow: 0 4px 12px var(--shadow); }
+.drink-game-card .dg-top { display: flex; justify-content: space-between; align-items: flex-start; }
+.drink-game-card .dg-name { font-size: 16px; font-weight: 700; color: var(--primary); }
+.drink-game-card .dg-name-en { font-size: 11px; color: var(--text-muted); }
+.drink-game-card .dg-badges { display: flex; gap: 4px; margin-top: 4px; flex-wrap: wrap; }
+.drink-game-card .dg-badge {
+    font-size: 10px;
+    padding: 2px 8px;
+    border-radius: 10px;
+    font-weight: 600;
+}
+.dg-badge.reflex { background: #ffeaa7; color: #d35400; }
+.dg-badge.brain { background: #dfe6e9; color: #2d3436; }
+.dg-badge.luck { background: #a29bfe; color: #fff; }
+
+.drink-game-card .dg-desc-short { font-size: 12px; color: var(--text-secondary); margin-top: 6px; }
+.drink-game-card .dg-detail { display: none; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border-light); }
+.drink-game-card.expanded .dg-detail { display: block; }
+.dg-detail-section { margin-bottom: 10px; }
+.dg-detail-section .dg-label { font-size: 11px; font-weight: 700; color: var(--primary); margin-bottom: 4px; text-transform: uppercase; }
+.dg-detail-section .dg-text { font-size: 12px; color: var(--text-secondary); line-height: 1.6; }
+.dg-detail-section .dg-chant { font-size: 13px; font-weight: 600; color: var(--text-primary); background: var(--bg-main); padding: 8px 12px; border-radius: var(--radius-sm); margin-top: 4px; }
+.dg-players { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; color: var(--text-muted); margin-top: 4px; }
+.dg-difficulty { display: inline-flex; align-items: center; gap: 2px; font-size: 11px; margin-top: 4px; margin-left: 8px; }
+.dg-difficulty .star { color: #f39c12; }
+.dg-difficulty .star.empty { color: var(--border-color); }
+
+/* ===== Slang Styles ===== */
+.slang-categories {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 14px;
+    flex-wrap: wrap;
+}
+.slang-cat-btn {
+    padding: 6px 12px;
+    border: 1px solid var(--border-color);
+    border-radius: 20px;
+    background: var(--bg-card);
+    color: var(--text-primary);
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+.slang-cat-btn.active {
+    background: var(--primary);
+    color: #fff;
+    border-color: var(--primary);
+}
+
+.slang-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+.slang-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-light);
+    border-radius: var(--radius-lg);
+    padding: 14px 16px;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+.slang-card:hover { transform: translateY(-1px); box-shadow: 0 4px 12px var(--shadow); }
+.slang-card.expanded .slang-detail { display: block; }
+.slang-top { display: flex; align-items: center; gap: 10px; }
+.slang-word {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--primary);
+    min-width: 70px;
+}
+.slang-pronun-inline {
+    font-size: 11px;
+    color: var(--text-muted);
+    font-style: italic;
+    white-space: nowrap;
+}
+.slang-meaning {
+    flex: 1;
+    font-size: 13px;
+    color: var(--text-primary);
+    font-weight: 500;
+}
+.slang-cat-tag {
+    font-size: 10px;
+    padding: 2px 8px;
+    border-radius: 10px;
+    background: rgba(139,38,53,0.1);
+    color: var(--primary);
+    font-weight: 600;
+}
+.slang-detail {
+    display: none;
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid var(--border-light);
+}
+.slang-example {
+    background: var(--bg-main);
+    border-radius: var(--radius-md);
+    padding: 10px 12px;
+    margin-top: 6px;
+    font-size: 13px;
+    line-height: 1.6;
+}
+.slang-example .ko { font-weight: 600; color: var(--text-primary); }
+.slang-example .en { color: var(--text-muted); font-style: italic; }
+.slang-pronun {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-top: 4px;
+}
+
+/* ===== Quiz Locked ===== */
+.quiz-locked-notice {
+    text-align: center;
+    padding: 40px 20px;
+    background: var(--bg-card);
+    border-radius: var(--radius-xl);
+    border: 2px dashed var(--border-color);
+}
+.qln-icon {
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--text-muted);
+    margin-bottom: 12px;
+    letter-spacing: 4px;
+}
+.qln-title {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-bottom: 8px;
+}
+.qln-desc {
+    font-size: 13px;
+    color: var(--text-muted);
+    line-height: 1.6;
+}
+
+/* ===== Quiz Styles ===== */
+.quiz-levels {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+.quiz-level-card {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 16px;
+    background: var(--bg-card);
+    border: 1px solid var(--border-light);
+    border-radius: var(--radius-lg);
+    cursor: pointer;
+    transition: all 0.2s;
+}
+.quiz-level-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 16px var(--shadow);
+    border-color: var(--primary);
+}
+.ql-icon {
+    font-size: 16px;
+    width: 48px;
+    height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(139,38,53,0.08);
+    border-radius: var(--radius-md);
+    font-weight: 700;
+    color: var(--primary);
+}
+.ql-info { flex: 1; }
+.ql-title { font-weight: 700; font-size: 15px; color: var(--text-primary); }
+.ql-desc { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+.ql-badge {
+    padding: 4px 12px;
+    border-radius: 12px;
+    background: var(--primary);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.quiz-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+}
+.quiz-back-btn {
+    background: none;
+    border: none;
+    color: var(--text-muted);
+    font-size: 14px;
+    cursor: pointer;
+    padding: 6px 10px;
+    border-radius: var(--radius-md);
+}
+.quiz-back-btn:hover { background: var(--bg-main); }
+.quiz-progress { font-size: 14px; font-weight: 600; color: var(--text-primary); }
+.quiz-score-live { font-size: 14px; font-weight: 600; color: var(--primary); }
+
+.quiz-progress-bar {
+    height: 6px;
+    background: var(--bg-main);
+    border-radius: 3px;
+    margin-bottom: 24px;
+    overflow: hidden;
+}
+.quiz-progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--primary), #E53E3E);
+    border-radius: 3px;
+    transition: width 0.4s ease;
+    width: 0%;
+}
+
+.quiz-question-area { text-align: center; }
+
+/* Circular countdown timer */
+.quiz-timer-wrap {
+    position: relative;
+    width: 64px;
+    height: 64px;
+    margin: 0 auto 12px;
+}
+.quiz-timer-svg {
+    width: 64px; height: 64px;
+    transform: rotate(-90deg);
+}
+.quiz-timer-bg {
+    fill: none;
+    stroke: var(--bg-main);
+    stroke-width: 8;
+}
+.quiz-timer-ring {
+    fill: none;
+    stroke: #38A169;
+    stroke-width: 8;
+    stroke-linecap: round;
+    stroke-dasharray: 276.46;
+    stroke-dashoffset: 0;
+    transition: stroke-dashoffset 0.1s linear, stroke 0.3s ease;
+}
+.quiz-timer-text {
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 20px;
+    font-weight: 800;
+    color: #38A169;
+    transition: color 0.3s ease;
+    font-variant-numeric: tabular-nums;
+}
+
+.quiz-q-label {
+    font-size: 14px;
+    color: var(--text-muted);
+    margin-bottom: 8px;
+}
+.quiz-q-word {
+    font-size: 36px;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-bottom: 8px;
+    min-height: 50px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    word-break: keep-all;
+    line-height: 1.3;
+}
+.quiz-q-pronun {
+    font-size: 14px;
+    color: var(--text-muted);
+    font-style: italic;
+    margin-bottom: 20px;
+    text-align: center;
+    letter-spacing: 0.5px;
+}
+.quiz-options {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    max-width: 400px;
+    margin: 0 auto;
+}
+.quiz-opt-btn {
+    padding: 14px 12px;
+    border: 2px solid var(--border-color);
+    border-radius: var(--radius-lg);
+    background: var(--bg-card);
+    color: var(--text-primary);
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: center;
+}
+.quiz-opt-btn:hover { border-color: var(--primary); background: rgba(139,38,53,0.05); }
+.quiz-opt-btn.correct {
+    border-color: #38A169 !important;
+    background: rgba(56,161,105,0.1) !important;
+    color: #38A169 !important;
+    font-weight: 700;
+}
+.quiz-opt-btn.wrong {
+    border-color: #E53E3E !important;
+    background: rgba(229,62,62,0.1) !important;
+    color: #E53E3E !important;
+}
+.quiz-opt-btn:disabled { cursor: default; opacity: 0.7; }
+
+.quiz-feedback {
+    text-align: center;
+    padding: 20px;
+    margin-top: 16px;
+}
+.qf-icon { font-size: 36px; font-weight: 700; margin-bottom: 8px; }
+.qf-text { font-size: 18px; font-weight: 700; margin-bottom: 6px; }
+.qf-explain { font-size: 13px; color: var(--text-muted); margin-bottom: 16px; line-height: 1.5; }
+
+.quiz-result-card {
+    text-align: center;
+    padding: 32px 20px;
+    background: var(--bg-card);
+    border-radius: var(--radius-xl);
+    border: 1px solid var(--border-light);
+}
+.qr-title { font-size: 24px; font-weight: 700; color: var(--text-primary); margin-bottom: 8px; }
+.qr-score { font-size: 36px; font-weight: 700; color: var(--primary); margin-bottom: 4px; }
+.qr-xp { font-size: 16px; color: var(--text-muted); font-weight: 600; margin-bottom: 20px; }
+.qr-buttons { display: flex; gap: 10px; justify-content: center; }
+
+/* ===== Ranking Styles ===== */
+.ranking-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+.ranking-header h3 {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin: 0;
+}
+.ranking-my-stats {
+    display: flex;
+    gap: 16px;
+    font-size: 13px;
+    color: var(--text-muted);
+}
+.ranking-my-stats strong { color: var(--primary); }
+
+.ranking-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+.rank-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 14px;
+    background: var(--bg-card);
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border-light);
+}
+.rank-row.me { border-color: var(--primary); background: rgba(139,38,53,0.05); }
+.rank-num { font-size: 14px; font-weight: 700; color: var(--text-muted); min-width: 28px; text-align: center; }
+.rank-name { flex: 1; font-size: 14px; font-weight: 500; color: var(--text-primary); }
+.rank-group { font-size: 11px; color: var(--text-muted); margin-right: 4px; }
+.rank-xp { font-size: 14px; font-weight: 700; color: var(--primary); }
+
+/* ===== Group Ranking ===== */
+.group-ranking-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+.group-rank-card {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 16px;
+    background: var(--bg-card);
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--border-light);
+    transition: all 0.15s;
+}
+.group-rank-card.my-group {
+    border-color: var(--primary);
+    background: rgba(139,38,53,0.04);
+}
+.group-rank-card .gr-rank {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--text-muted);
+    min-width: 32px;
+    text-align: center;
+}
+.group-rank-card .gr-rank.top1 { color: #B8860B; }
+.group-rank-card .gr-rank.top2 { color: #808080; }
+.group-rank-card .gr-rank.top3 { color: #A0522D; }
+.group-rank-card .gr-name {
+    flex: 1;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text-primary);
+}
+.group-rank-card .gr-stats {
+    text-align: right;
+}
+.group-rank-card .gr-pts {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--primary);
+}
+.group-rank-card .gr-members {
+    font-size: 11px;
+    color: var(--text-muted);
+}
+.group-rank-card .gr-bar-wrap {
+    width: 80px;
+    height: 8px;
+    background: var(--bg-main);
+    border-radius: 4px;
+    overflow: hidden;
+    margin-left: 8px;
+}
+.group-rank-card .gr-bar {
+    height: 100%;
+    background: var(--primary);
+    border-radius: 4px;
+    transition: width 0.5s ease;
+}
+</style>
+
+<script>
+// ============================================================
+// KOREAN TAB - Slang, Quiz & Ranking
+// ============================================================
+
+// Difficulty multiplier per level
+var LEVEL_MULTIPLIER = { hangul: 1, greetings: 2, slang: 3, proverbs: 4, advanced: 5 };
+
+// Sub-tab switching
+function switchKoreanTab(tab) {
+    document.querySelectorAll('.korean-pane').forEach(function(p){ p.classList.remove('active'); });
+    document.querySelectorAll('.korean-sub-tab').forEach(function(b){ b.classList.remove('active'); });
+    var pane = document.getElementById('korean-' + tab + '-pane');
+    if (pane) pane.classList.add('active');
+    event.target.classList.add('active');
+    if (tab === 'ranking') loadRanking();
+    if (tab === 'group-rank') loadGroupRanking();
+    if (tab === 'drink') initDrinkTab();
+    if (typeof _updateUrlHash === 'function') _updateUrlHash('korean', tab);
+}
+
+// ============================================================
+// DRINK TAB DATA & FUNCTIONS
+// ============================================================
+
+var DRINK_TYPES = [
+    { name: "소주", nameEn: "Soju", emoji: "🍶", abv: "16~20%",
+      desc: "한국의 대표 술. 쌀이나 고구마로 만든 증류주. 차갑게 마시며 소주잔에 따라 마신다. 참이슬, 처음처럼 등 다양한 브랜드가 있다.",
+      descEn: "Korea's most iconic spirit. Distilled from rice or sweet potato, served cold in small shot glasses. Popular brands include Chamisul and Cheoeum Cheoreom." },
+    { name: "맥주", nameEn: "Beer", emoji: "🍺", abv: "4~5%",
+      desc: "한국에서 가장 많이 소비되는 술 중 하나. 카스, 하이트, 테라, 클라우드 등의 브랜드가 있다. 치킨과 맥주(치맥)는 한국의 대표 조합.",
+      descEn: "One of the most consumed drinks in Korea. Popular brands include Cass, Hite, Terra, and Kloud. Chicken + Beer (chimaek) is Korea's iconic combo." },
+    { name: "소맥", nameEn: "Somaek (Soju+Beer)", emoji: "🥃", abv: "8~12%",
+      desc: "소주와 맥주를 섞은 것. 보통 소주 1 : 맥주 3 비율로 섞는다. 소주잔에 소주를 넣고 맥주잔에 빠뜨리는 '폭탄주' 스타일도 있다.",
+      descEn: "A mix of soju and beer. Usually mixed at a 1:3 soju-to-beer ratio. The 'bomb shot' style involves dropping a soju glass into a beer glass." },
+    { name: "막걸리", nameEn: "Makgeolli", emoji: "🥛", abv: "6~8%",
+      desc: "쌀로 만든 전통 탁주. 유백색이며 약간 달고 새콤하다. 비 오는 날 파전과 함께 마시는 것이 한국 문화.",
+      descEn: "Traditional Korean rice wine. Milky white with a slightly sweet, tangy flavor. Drinking it with pajeon (green onion pancake) on rainy days is a beloved Korean tradition." },
+    { name: "동동주", nameEn: "Dongdongju", emoji: "🫗", abv: "6~8%",
+      desc: "전통 탁주의 일종. 막걸리보다 맑고 밥알이 둥둥 떠있는 것이 특징. 이름의 유래도 '둥둥' 떠다니는 밥알에서 왔다.",
+      descEn: "A type of traditional rice wine. Clearer than makgeolli with rice grains floating on top. Named after the rice grains that float (dongdong) on the surface." },
+    { name: "복분자주", nameEn: "Bokbunja (Wild Berry Wine)", emoji: "🍷", abv: "15~19%",
+      desc: "복분자(산딸기)로 만든 과실주. 달콤하고 진한 맛이 특징. 전라북도 고창군의 특산물.",
+      descEn: "A fruit wine made from wild berries (bokbunja). Known for its sweet, rich taste. A regional specialty from Gochang, Jeolla Province." },
+    { name: "매실주", nameEn: "Maesil-ju (Plum Wine)", emoji: "🍸", abv: "12~14%",
+      desc: "매실로 만든 과실주. 새콤달콤하며 식전주로 많이 마신다. 집에서 매실청으로 담그기도 한다.",
+      descEn: "Plum wine. Sweet and tangy, often served as an aperitif. Many Koreans also make it at home using plum syrup." },
+    { name: "백세주", nameEn: "Baekseju (herbal liquor)", emoji: "🫘", abv: "13%",
+      desc: "인삼, 구기자, 감초 등 12가지 한약재가 들어간 약주. 부드럽고 약간 달다.",
+      descEn: "An herbal liquor infused with 12 traditional ingredients including ginseng, goji berries, and licorice. Smooth with a slightly sweet taste." },
+    { name: "과일소주", nameEn: "Fruit Soju", emoji: "🍑", abv: "12~13%",
+      desc: "자몽, 복숭아, 청포도, 자두 등 과일 맛 소주. 일반 소주보다 낮은 도수로 달콤하다. 처음처럼 순하리, 좋은데이 등.",
+      descEn: "Fruit-flavored soju with grapefruit, peach, green grape, plum, etc. Lower alcohol content than regular soju with a sweeter taste. Popular brands include Sunhari and Good Day." },
+    { name: "하이볼", nameEn: "Highball", emoji: "🧊", abv: "7~10%",
+      desc: "위스키 + 탄산수. 최근 한국에서 큰 인기. 편의점에서 캔으로도 많이 팔린다. 짐빔, 잭다니엘 등.",
+      descEn: "Whiskey + sparkling water. Recently surging in popularity in Korea. Widely available in cans at convenience stores. Popular brands include Jim Beam and Jack Daniel's." }
+];
+
+var DRINK_ETIQUETTE = [
+    { icon: "", title: "두 손으로 따르기", titleEn: "Pour with Both Hands", subtitle: "Pour with both hands",
+      detail: "윗사람에게 술을 따를 때는 반드시 두 손으로 병을 잡고 따른다. 한 손은 병을, 다른 손은 병의 아래나 팔꿈치를 받쳐준다. 받을 때도 두 손으로 잔을 잡는다.",
+      detailEn: "When pouring for elders, always hold the bottle with both hands. One hand holds the bottle while the other supports the bottom or your elbow. When receiving, hold your glass with both hands too." },
+    { icon: "", title: "고개 돌려 마시기", titleEn: "Turn Your Head Away", subtitle: "Turn your head away",
+      detail: "윗사람과 마실 때 고개를 옆으로 돌려서 마신다. 정면으로 보면서 마시는 것은 예의에 어긋난다. 한 손으로 잔을 가리거나 다른 손으로 가릴 수 있다.",
+      detailEn: "When drinking with elders, turn your head to the side. Drinking while facing them directly is considered rude. You can cover your glass with one hand." },
+    { icon: "", title: "라벨 가리기", titleEn: "Cover the Label", subtitle: "Cover the label",
+      detail: "소주를 마실 때 잔을 가리면서 마시는 것이 예의. 또한 소주를 따를 때 병의 라벨이 윗사람을 향하지 않게 한다.",
+      detailEn: "Cover your glass while drinking soju as a sign of respect. Also ensure the bottle label doesn't face the elder when pouring." },
+    { icon: "", title: "빈 잔에만 따르기", titleEn: "Only Refill Empty Glasses", subtitle: "Don't refill a half-full glass",
+      detail: "한국에서는 잔이 비어야 다시 따라준다. 잔에 술이 남아 있을 때 따르면 실례가 된다. '원샷'(한 번에 마시기) 문화와 연관.",
+      detailEn: "In Korea, you only refill a glass when it's empty. Pouring into a glass that still has liquor is considered rude. Related to the 'one-shot' (bottoms up) culture." },
+    { icon: "", title: "어른이 먼저", titleEn: "Elders Drink First", subtitle: "Elders drink first",
+      detail: "건배 후 어른(윗사람)이 먼저 마신다. 그 전에 마시면 예의에 어긋난다. 어른이 따라주는 술은 반드시 받아야 한다.",
+      detailEn: "After a toast, wait for the elder to drink first. Drinking before them is impolite. You must always accept a drink offered by an elder." },
+    { icon: "", title: "한 손 받침", titleEn: "Support Your Arm", subtitle: "Support your arm",
+      detail: "술을 따르거나 받을 때, 오른손으로 병/잔을 잡고 왼손은 오른쪽 팔꿈치나 가슴에 가볍게 대는 것이 기본 자세.",
+      detailEn: "When pouring or receiving, hold the bottle/glass with your right hand and lightly place your left hand on your right elbow or chest. This is the basic posture." },
+    { icon: "", title: "건배 예절", titleEn: "Cheers Etiquette", subtitle: "Cheers etiquette",
+      detail: "윗사람과 건배할 때는 자신의 잔을 상대방보다 낮게 부딪힌다. 동일한 직급이면 동일한 높이로 한다.",
+      detailEn: "When toasting with elders, hold your glass lower than theirs when clinking. Among equals, keep glasses at the same height." },
+    { icon: "", title: "잔 돌리기", titleEn: "Sharing Your Glass", subtitle: "Sharing your glass",
+      detail: "한국식 술자리에서는 자신의 잔에 마신 후 그 잔을 닦아서 상대에게 술을 따라 건네는 '잔 돌리기' 문화가 있다. 최근에는 위생 문제로 줄어드는 추세.",
+      detailEn: "A Korean tradition of passing your glass — finish your drink, wipe the glass, and pour a drink for someone else. This practice has been declining due to hygiene concerns." },
+    { icon: "", title: "안주 문화", titleEn: "Always Eat While Drinking", subtitle: "Always eat while drinking",
+      detail: "한국에서는 안주(술과 함께 먹는 음식) 없이 술만 마시지 않는다. 치킨, 삼겹살, 마른안주, 과일 등이 대표적인 안주.",
+      detailEn: "In Korea, you never drink without anju (snacks to accompany alcohol). Popular options include chicken, samgyeopsal (pork belly), dried snacks, and fruit." },
+    { icon: "1⃣", title: "첫 잔은 원샷", titleEn: "First Glass Bottoms Up", subtitle: "First glass bottoms up",
+      detail: "첫 잔은 보통 '원샷'(한 번에 마시기)으로 건배한다. 이후에는 각자 편하게 마셔도 된다. 원샷은 강요하면 안 된다.",
+      detailEn: "The first glass is usually drunk 'one-shot' (bottoms up) after a toast. After that, everyone drinks at their own pace. Never pressure anyone to one-shot." }
+];
+
+var DRINK_PHRASES = [
+    // --- Basic / Toast ---
+    { ko: "건배!", pronun: "geon-bae", en: "Cheers!", context: "The standard Korean cheers/toast. Literally means 'dry glass'." },
+    { ko: "짠!", pronun: "jjan", en: "Clink! / Cheers!", context: "Casual sound of glasses clinking together. Used as a fun, informal toast." },
+    { ko: "위하여!", pronun: "wi-ha-yeo", en: "For [something]! / To our success!", context: "A formal toast, like 'Here's to...' Used at company dinners or celebrations." },
+    { ko: "원샷!", pronun: "won-syat", en: "Bottoms up!", context: "From English 'one shot'. Means drink the whole glass at once." },
+    { ko: "마시자!", pronun: "ma-si-ja", en: "Let's drink!", context: "Casual invitation to drink. 마시다 = to drink." },
+    { ko: "한 잔 하자", pronun: "han jan ha-ja", en: "Let's have a drink", context: "More gentle invitation. 한 잔 = one glass." },
+    { ko: "한 잔 더!", pronun: "han jan deo", en: "One more glass!", context: "Asking for another round." },
+    { ko: "소주 한 병 주세요", pronun: "so-ju han byeong ju-se-yo", en: "One bottle of soju please", context: "Standard order at a restaurant or bar." },
+    { ko: "맥주 주세요", pronun: "maek-ju ju-se-yo", en: "Beer please", context: "Standard beer order." },
+    { ko: "소맥 만들어 줘", pronun: "so-maek man-deu-reo jwo", en: "Make me a somaek", context: "Asking someone to mix soju and beer for you." },
+    // --- During Drinking ---
+    { ko: "취했어", pronun: "chwi-haess-eo", en: "I'm drunk", context: "취하다 = to get drunk. Casual form." },
+    { ko: "나 안 취했어", pronun: "na an chwi-haess-eo", en: "I'm not drunk", context: "Classic lie at every Korean drinking session." },
+    { ko: "좀만 더 마시자", pronun: "jom-man deo ma-si-ja", en: "Let's drink just a bit more", context: "When you don't want the night to end." },
+    { ko: "나 좀 쉴게", pronun: "na jom swil-ge", en: "Let me rest a bit", context: "Taking a break from drinking." },
+    { ko: "천천히 마셔", pronun: "cheon-cheon-hi ma-syeo", en: "Drink slowly", context: "Telling someone to pace themselves." },
+    { ko: "더 드세요", pronun: "deo deu-se-yo", en: "Have more (polite)", context: "Politely offering more drinks to elders." },
+    { ko: "한 잔 받으세요", pronun: "han jan bad-eu-se-yo", en: "Please accept a glass", context: "Politely offering to pour someone a drink." },
+    { ko: "제가 따를게요", pronun: "je-ga tta-reul-ge-yo", en: "I'll pour for you", context: "Offering to pour. Shows respect." },
+    { ko: "잔이 비었네", pronun: "ja-ni bi-eot-ne", en: "Your glass is empty", context: "Hint that you should pour for them." },
+    { ko: "벌주!", pronun: "beol-ju", en: "Penalty drink!", context: "Punishment drink for losing a game or breaking a rule." },
+    // --- Feelings ---
+    { ko: "기분 좋다~", pronun: "gi-bun jo-ta", en: "I feel good~", context: "Common happy drunk expression." },
+    { ko: "오늘 달린다", pronun: "o-neul dal-lin-da", en: "Going hard tonight", context: "달리다 = to run. Means drinking a lot tonight." },
+    { ko: "진짜 잘 마신다", pronun: "jin-jja jal ma-sin-da", en: "You can really hold your liquor", context: "Compliment to someone who can drink a lot." },
+    { ko: "술이 술을 마신다", pronun: "su-ri su-reul ma-sin-da", en: "The alcohol is drinking the alcohol", context: "When someone is auto-piloting and drinking nonstop." },
+    { ko: "필름 끊겼어", pronun: "pil-leum kkeun-gyeoss-eo", en: "I blacked out", context: "필름 = film. Film got cut = lost memory." },
+    { ko: "속이 안 좋아", pronun: "so-gi an jo-a", en: "My stomach doesn't feel good", context: "Feeling nauseous from drinking." },
+    { ko: "머리 아파", pronun: "meo-ri a-pa", en: "I have a headache", context: "Classic hangover symptom." },
+    // --- Game / Party ---
+    { ko: "게임 하자!", pronun: "ge-im ha-ja", en: "Let's play a game!", context: "Suggesting a drinking game." },
+    { ko: "벌칙!", pronun: "beol-chik", en: "Penalty!", context: "When someone has to do a penalty (usually drink)." },
+    { ko: "눈치 게임!", pronun: "nun-chi ge-im", en: "Nunchi game!", context: "A popular drinking game where you count numbers." },
+    { ko: "손가락 게임!", pronun: "son-ga-rak ge-im", en: "Finger game!", context: "A drinking game involving guessing the total number of raised fingers." },
+    { ko: "진 사람 마셔!", pronun: "jin sa-ram ma-syeo", en: "Loser drinks!", context: "Basic drinking game punishment." },
+    // --- Next Day ---
+    { ko: "숙취", pronun: "suk-chwi", en: "Hangover", context: "The hangover. 숙 = stay overnight, 취 = drunk." },
+    { ko: "해장하자", pronun: "hae-jang-ha-ja", en: "Let's cure the hangover", context: "해장 = hangover cure. Usually with 해장국 (hangover soup)." },
+    { ko: "해장국 먹으러 가자", pronun: "hae-jang-guk meo-geu-reo ga-ja", en: "Let's go eat hangover soup", context: "Common morning-after ritual. 뼈해장국, 콩나물국 등." },
+    { ko: "어제 기억나?", pronun: "eo-je gi-eong-na?", en: "Do you remember yesterday?", context: "Classic next-morning question." },
+    { ko: "나 어제 뭐 했어?", pronun: "na eo-je mwo haess-eo?", en: "What did I do yesterday?", context: "When you blacked out." },
+    { ko: "다시는 안 마신다", pronun: "da-si-neun an ma-sin-da", en: "I'm never drinking again", context: "Famous last words after every hangover." },
+    { ko: "컨디션 먹어", pronun: "keon-di-syeon meo-geo", en: "Drink a Condition (hangover drink)", context: "컨디션 = popular hangover cure drink brand. Others: 여명808, 상쾌환." },
+    // --- Ordering / Situation ---
+    { ko: "여기요!", pronun: "yeo-gi-yo", en: "Excuse me! (calling staff)", context: "How you get a waiter's attention in Korea." },
+    { ko: "안주 뭐 시킬까?", pronun: "an-ju mwo si-kil-kka?", en: "What snacks should we order?", context: "Choosing drinking food." },
+    { ko: "계산이요", pronun: "gye-sa-ni-yo", en: "Check please", context: "Asking for the bill." },
+    { ko: "내가 쏜다!", pronun: "nae-ga sson-da", en: "It's on me! / My treat!", context: "쏘다 = to shoot = to treat. Very generous." },
+    { ko: "각자 내자", pronun: "gak-ja nae-ja", en: "Let's go Dutch / split it", context: "각자 = each person. Pay separately." },
+    { ko: "N빵하자", pronun: "en-ppang-ha-ja", en: "Let's split N ways", context: "N빵 = divide by N. Common way to split bills." },
+    { ko: "1차 갈까?", pronun: "il-cha gal-kka?", en: "Shall we go to round 1?", context: "1차 = first round. Korean nights often have 2-3 rounds at different places." },
+    { ko: "2차 가자!", pronun: "i-cha ga-ja", en: "Let's go to round 2!", context: "Moving to a second venue. Often 노래방(karaoke)." },
+    { ko: "3차는 노래방!", pronun: "sam-cha-neun no-rae-bang", en: "Round 3 is karaoke!", context: "노래방 is the classic 3차 destination." },
+    { ko: "택시 불러", pronun: "taek-si bul-leo", en: "Call a taxi", context: "End of the night. 카카오택시 is the standard taxi app." },
+    { ko: "대리 불러", pronun: "dae-ri bul-leo", en: "Call a designated driver", context: "대리운전 = designated driver service. Very common in Korea." },
+    // --- Fun / Slang ---
+    { ko: "폭탄주", pronun: "pok-tan-ju", en: "Bomb shot", context: "폭탄 = bomb. Soju glass dropped into beer. Classic Korean combo." },
+    { ko: "역폭", pronun: "yeok-pok", en: "Reverse bomb", context: "Beer poured into soju glass. The chaotic reverse of polktanju." },
+    { ko: "잔 비워!", pronun: "jan bi-wo", en: "Empty your glass!", context: "Encouragement to finish your drink." },
+    { ko: "술찌", pronun: "sul-jji", en: "Weak drinker", context: "술 + 찌질이. Someone who can't hold their liquor." },
+    { ko: "술고래", pronun: "sul-go-rae", en: "Heavy drinker", context: "술 = alcohol + 고래 = whale. Someone who drinks like a whale." },
+    { ko: "주당", pronun: "ju-dang", en: "Alcohol lover", context: "Someone who loves drinking and drinks a lot." }
+];
+
+var DRINK_GAMES = [
+    // ===== 순발력 게임 (Reflex) =====
+    { name: "007빵", nameEn: "007 Bang", cat: "reflex", players: "3+", diff: 2,
+      desc: "손으로 총 모양을 만들어 지목하는 게임", descEn: "A pointing game using finger guns",
+      chant: "공! 공! 칠! 빵!", chantEn: "Gong! Gong! Chil! Bbang!",
+      rules: "손을 총 모양으로 해서 '공-공-칠-빵!' 순서로 다른 사람을 지목한다. 각 음절마다 다른 사람을 지목할 수 있다. '빵!'에 지목당한 사람은 가만히 있어야 하고, 그 양옆 사람이 '으악!' 하고 양손을 만세로 들어야 한다. 반응이 느리거나 틀리면 벌주. 변형: 침묵의 007빵, 스테레오 등.",
+      rulesEn: "Make finger guns and point at people saying 'Gong-Gong-Chil-Bbang!' You can point at a different person on each syllable. The person pointed at on 'Bbang!' must stay still, while both neighbors must raise their hands and shout 'Aack!' Slow or wrong = drink." },
+    { name: "딸기 게임", nameEn: "Strawberry Game", cat: "reflex", players: "3+", diff: 1,
+      desc: "아이엠 그라운드 박자에 맞춰 딸기를 외치는 게임", descEn: "Shout 'strawberry' to the beat",
+      chant: "아이엠 그라운드~ 딸기가 좋아!", chantEn: "I am ground~ I love strawberries!",
+      rules: "아이엠 그라운드 박자(무릎-무릎-손뼉-손뼉)에 맞춰 돌아가며 '딸기'를 외친다. '딸기' 개수가 1-2-3-4-3-2-1-2-3-4... 식으로 왕복한다. 자기 차례에 맞는 개수의 '딸기'를 정확히 외쳐야 하며, 박자를 놓치거나 개수를 틀리면 벌주.",
+      rulesEn: "Clap to the rhythm (knee-knee-clap-clap) and take turns saying 'Strawberry'. The count goes 1-2-3-4-3-2-1-2-3-4... Say the right number of strawberries on your turn. Miss the beat or wrong count = drink." },
+    { name: "바니바니", nameEn: "Bunny Bunny", cat: "reflex", players: "4+", diff: 2,
+      desc: "토끼 귀 동작으로 지목하는 인기 게임", descEn: "A popular pointing game with bunny ear motions",
+      chant: "하늘에서 떨어진 당근 당근~", chantEn: "Carrots falling from the sky~",
+      rules: "'하늘에서 떨어진 당근 당근~' 인트로 후, 지목된 사람이 양손을 머리 위에 토끼 귀처럼 올리며 '바니바니'를 외치고 다른 사람을 지목한다. 양옆 사람은 각각 한 손씩 토끼 귀를 만들며 '당근당근'을 외쳐야 한다. 동작이 느리거나 틀리면 벌주.",
+      rulesEn: "After the intro, the chosen person puts both hands up like bunny ears saying 'Bunny Bunny' and points at someone. Both neighbors must each make one bunny ear saying 'Carrot Carrot'. Slow or wrong = drink." },
+    { name: "밍맹몽", nameEn: "Ming Maeng Mong", cat: "reflex", players: "3+", diff: 3,
+      desc: "세 음절로 빠르게 진행되는 지목 게임", descEn: "A fast three-syllable pointing game",
+      chant: "밍! 맹! 몽!", chantEn: "Ming! Maeng! Mong!",
+      rules: "'밍'을 외치며 한 사람을 지목 → 지목당한 사람은 반시계 방향 다음 사람에게 자동으로 '맹' 넘어감 → '맹' 받은 사람이 '몽'을 외치며 다른 사람 지목 → 다시 '밍'부터 반복. 빠른 속도가 핵심. 변형: 삐빠뽀, 안티몽(반대로 반응), 찍기몽, 야 너 인마 등.",
+      rulesEn: "Say 'Ming' and point → neighbor auto-gets 'Maeng' → that person says 'Mong' and points at someone new → repeat from 'Ming'. Speed is key! Variations: Bbibba-bbo, Anti-Mong, etc." },
+    { name: "두부 게임", nameEn: "Tofu Game", cat: "reflex", players: "5+", diff: 2,
+      desc: "5명이 한 패밀리로 두부 모를 외치는 게임", descEn: "5-person family game shouting 'tofu blocks'",
+      chant: "두부~ 두부~", chantEn: "Tofu~ Tofu~",
+      rules: "지목된 사람을 중심으로 앞뒤 2명씩 총 5명이 한 패밀리가 된다. 4박자 게임으로 '두부 n모!'를 외치며 다른 사람을 지목한다. 패밀리 5명이 역할에 맞게 반응해야 하며, 반응이 느리거나 틀리면 벌주.",
+      rulesEn: "The pointed person + 2 neighbors on each side form a 5-person family. On a 4-beat rhythm, shout 'Tofu N blocks!' and point. All 5 must react correctly. Slow or wrong = drink." },
+    { name: "공동묘지 게임", nameEn: "Cemetery Game", cat: "reflex", players: "4+", diff: 2,
+      desc: "비명을 질러야 하는 공포(?) 게임", descEn: "A game where you must scream the loudest",
+      chant: "여기는 공동묘지! 시체가 털썩!", chantEn: "This is a cemetery! A body drops!",
+      rules: "'여기는 공동묘지~ 시체가 털썩!' 인트로 후, 한 사람이 다른 사람을 지목하며 '아~쇼크!' 외치면, 지목당한 사람이 최대한 높은 비명을 질러야 한다. 양옆 사람도 놀란 반응을 해야 한다. 비명이 작거나 반응이 느리면 벌주.",
+      rulesEn: "After the intro, point at someone and shout 'A~shock!' The pointed person must scream as loud as possible. Neighbors must react with surprise too. Quiet screams or slow reactions = drink." },
+    { name: "호빵찐빵", nameEn: "Ho-Bbang Jin-Bbang", cat: "reflex", players: "3+", diff: 2,
+      desc: "호빵/찐빵/대빵에 따라 반응이 달라지는 게임", descEn: "Different commands need different group reactions",
+      chant: "호빵! 찐빵! 대빵!", chantEn: "Ho-bbang! Jin-bbang! Dae-bbang!",
+      rules: "'호빵'을 외치면 지목당한 본인만 '빵!' 하고 양손을 볼에 댄다. '찐빵'을 외치면 양옆 사람이 '빵!' 반응. '대빵'을 외치면 전원이 '빵!'으로 반응해야 한다. 반응이 느리거나 틀리면 벌주.",
+      rulesEn: "'Ho-bbang' = only the pointed person reacts. 'Jin-bbang' = neighbors react. 'Dae-bbang' = everyone reacts. Wrong or slow = drink." },
+    { name: "잔치기 게임", nameEn: "Cup Tap Game", cat: "reflex", players: "4+", diff: 1,
+      desc: "소주잔을 쳐서 방향을 넘기는 게임", descEn: "Tap a soju glass to pass turns",
+      chant: "", chantEn: "",
+      rules: "빈 소주잔을 1번 치면 시계 방향 다음 사람에게, 2번 치면 반대 방향으로, 3번 치면 한 명 건너뛰어 넘어간다. 빠른 리듬으로 진행되며, 박자를 놓치거나 잔을 잘못 치면 벌주.",
+      rulesEn: "Tap an empty soju glass: 1 tap = pass clockwise, 2 taps = counterclockwise, 3 taps = skip one person. Fast rhythm — miss the beat or tap wrong = drink." },
+    { name: "출석부 게임", nameEn: "Roll Call Game", cat: "reflex", players: "4+", diff: 1,
+      desc: "이름을 불리면 오른쪽 사람이 대답하는 게임", descEn: "Your RIGHT neighbor answers when YOUR name is called",
+      chant: "출석을 부르겠습니다~", chantEn: "Roll call begins~",
+      rules: "술래가 참가자 이름을 부른다. 이름이 불린 사람이 아니라 바로 오른쪽 옆 사람이 '네!'하고 대답해야 한다. 본인이 대답하거나, 옆 사람이 대답을 못 하면 벌주. 점점 빨라지면서 혼란!",
+      rulesEn: "The leader calls names. NOT the named person, but the person to their RIGHT must answer 'Yes!' Answer for yourself or your neighbor fails = drink. Gets chaotic as speed increases!" },
+    { name: "총칼폭탄", nameEn: "Gun Sword Bomb", cat: "reflex", players: "3+", diff: 2,
+      desc: "총/칼/폭탄에 따라 다른 사람이 반응하는 지목 게임", descEn: "Different people react to gun, sword, or bomb",
+      chant: "총! 칼! 폭탄!", chantEn: "Gun! Sword! Bomb!",
+      rules: "'총'을 외치며 지목하면 → 지목당한 본인이 '으아!' 반응. '칼'을 외치면 → 양옆 사람이 '으아!' 반응. '폭탄'을 외치면 → 지목당한 사람 빼고 나머지 모두가 '으아!' 반응. 반응이 느리거나 틀리면 벌주.",
+      rulesEn: "'Gun' + point = pointed person reacts. 'Sword' = neighbors react. 'Bomb' = everyone EXCEPT pointed person reacts. Wrong or slow = drink." },
+    { name: "경마 게임", nameEn: "Horse Racing", cat: "reflex", players: "4+", diff: 1,
+      desc: "번호를 부르며 지목하는 리듬 게임", descEn: "A rhythm game calling horse numbers",
+      chant: "서울 경마장에 말이 뛰고 있습니다!", chantEn: "Horses are running at Seoul Racecourse!",
+      rules: "참가자에게 번호를 부여하고 다 같이 무릎을 치며 리듬을 탄다. 한 사람이 'n번 말!'을 외치며 숫자를 부르면, 그 번호 사람이 즉시 다른 번호를 불러야 한다. 자기 번호를 부르거나, 박자를 놓치면 벌주.",
+      rulesEn: "Everyone gets a number and slaps knees in rhythm. Call 'Horse #N!' and that person must immediately call another number. Call your own number or miss the beat = drink." },
+    { name: "좀비 게임", nameEn: "Zombie Game", cat: "reflex", players: "4+", diff: 2,
+      desc: "좀비 감염을 퍼뜨리는 액션 게임", descEn: "An action game where zombie infection spreads",
+      chant: "", chantEn: "",
+      rules: "좀비가 된 사람이 '으으으~' 하며 느리게 다른 사람에게 다가간다. 타겟이 된 사람은 좀비가 도착하기 전에 다른 사람 이름을 외쳐 좀비를 새 타겟에게 보내야 한다. '감염'(전파), '백신'(차단), '으악'(자기희생) 선택지가 있다. 이름을 못 부르면 벌주.",
+      rulesEn: "The zombie slowly approaches someone saying 'Ughhh~'. The target must call someone else's name before the zombie arrives. Options: 'Infect' (spread), 'Vaccine' (block), 'Sacrifice'. Fail to call a name = drink." },
+    { name: "파도 게임", nameEn: "Wave Game", cat: "reflex", players: "4+", diff: 1,
+      desc: "파도 소리와 함께 방향을 넘기는 게임", descEn: "Pass turns with wave sounds and direction changes",
+      chant: "파도~", chantEn: "Wave~",
+      rules: "'퐈아~' 하고 왼쪽으로 파도를 넘기거나, '솨아~' 하고 오른쪽으로 넘긴다. 파도를 받은 사람은 같은 방향 또는 반대 방향으로 넘길 수 있다. 박자를 놓치거나 방향을 헷갈리면 벌주.",
+      rulesEn: "Say 'Fwah~' to pass left or 'Swah~' to pass right. The receiver can continue or reverse direction. Miss the beat or confuse direction = drink." },
+    { name: "나무 게임", nameEn: "Tree Game", cat: "reflex", players: "3+", diff: 2,
+      desc: "가성으로 히야~ 외치며 방향을 넘기는 게임", descEn: "Pass turns with a falsetto 'Hiya~'",
+      chant: "히야~", chantEn: "Hiya~",
+      rules: "양팔을 한쪽으로 뻗으며 '히야~'를 가성(높은 목소리)으로 외친다. 팔이 가리킨 방향의 사람에게 턴이 넘어간다. 가성이 아닌 목소리로 하거나, 박자를 놓치면 벌주.",
+      rulesEn: "Extend both arms to one side saying 'Hiya~' in falsetto. The turn passes to whoever your arms point at. Using normal voice or missing the beat = drink." },
+    // ===== 두뇌 게임 (Brain) =====
+    { name: "369 게임", nameEn: "369 Game", cat: "brain", players: "3+", diff: 2,
+      desc: "3, 6, 9가 들어간 숫자에서 박수치는 게임", descEn: "Clap instead of saying numbers with 3, 6, or 9",
+      chant: "삼! 육! 구!", chantEn: "Three! Six! Nine!",
+      rules: "순서대로 1부터 숫자를 세는데, 3·6·9가 포함된 숫자에서는 숫자 대신 박수를 친다. 예: 1, 2, 짝, 4, 5, 짝, 7, 8, 짝, 10... 30대는 짝이 두 번(33=짝짝). 변형: 03569(0과 5 추가), 울트라 369(하나 둘 셋으로 세기) 등.",
+      rulesEn: "Count from 1, but CLAP instead of saying any number with 3, 6, or 9. E.g.: 1, 2, *clap*, 4, 5, *clap*, 7, 8, *clap*, 10... 33 = double clap. Gets tricky in the 30s!" },
+    { name: "고백점프", nameEn: "Go Back Jump", cat: "brain", players: "4+", diff: 3,
+      desc: "3의 배수에서 고/백/점프 스킬을 거는 두뇌 게임", descEn: "Use Go/Back/Jump on multiples of 3",
+      chant: "고백점~프 고백점프~", chantEn: "Go Back Ju~mp Go Back Jump~",
+      rules: "1부터 반시계 방향으로 숫자를 센다. 3의 배수일 때 숫자 대신 '고', '백', '점프' 중 하나를 외친다. 고=같은 방향 진행, 백=반대 방향으로 전환, 점프=한 명 건너뛰기. 방향과 숫자를 동시에 추적해야 하므로 매우 어렵다. 1박 2일에서도 나온 게임.",
+      rulesEn: "Count counter-clockwise. On multiples of 3, say 'Go' (continue), 'Back' (reverse), or 'Jump' (skip one). Track direction AND numbers simultaneously. Very challenging!" },
+    { name: "배스킨라빈스 31", nameEn: "Baskin Robbins 31", cat: "brain", players: "2+", diff: 1,
+      desc: "31을 말하면 지는 유명한 숫자 게임", descEn: "Saying 31 loses — the famous number game",
+      chant: "베스킨~ 라빈스~ 써리~ 원!", chantEn: "Baskin~ Robbins~ Thir~ty One!",
+      rules: "한 사람당 1~3개의 연속된 숫자를 외칠 수 있다. 예: 첫 사람 '1, 2, 3!', 다음 사람 '4, 5!'... 마지막 31을 부르는 사람이 벌주. 절대로 먼저 시작하면 안 된다! 변형: 삼삼 불가(앞 사람이 3개 외치면 다음도 3개 불가), 러브샷(31+51), 귀엽게/섹시하게 등.",
+      rulesEn: "Each person says 1-3 consecutive numbers. E.g.: '1, 2, 3!', next '4, 5!'... Whoever says 31 drinks! Never go first! Variations: no triple-same, Love Shot, cute/sexy style, etc." },
+    { name: "뻔데기", nameEn: "Bbeon-degi", cat: "brain", players: "3+", diff: 1,
+      desc: "뻔과 데기의 패턴을 기억하는 게임", descEn: "Remember the 'Bbeon' and 'Degi' pattern",
+      chant: "사천만의 영양간식, 뻔~데기!", chantEn: "The nutritious snack for 40 million, Bbeon~degi!",
+      rules: "순서대로 '뻔' 또는 '데기'를 외친다. 패턴: 뻔-데기-뻔뻔-데기데기-뻔뻔뻔-데기데기데기... 즉 '뻔'과 '데기'가 하나씩 늘어난다. 자기 차례에 맞는 단어를 외쳐야 하며, 틀리면 벌주. 난이도가 낮아 포문을 여는 게임으로 많이 쓰인다.",
+      rulesEn: "Say 'Bbeon' or 'Degi' in a pattern: Bbeon-Degi-BbeonBbeon-DegiDegi-BbeonBbeonBbeon... The count increases each time. Easy ice-breaker game. Say the wrong word = drink." },
+    { name: "후라이팬 놀이", nameEn: "Frying Pan Game", cat: "brain", players: "4+", diff: 2,
+      desc: "이름을 n번 부르며 지목하는 박자 게임", descEn: "Call names a certain number of times in rhythm",
+      chant: "팅팅팅팅 탱탱탱탱 팅팅탱탱 후라이팬 놀이!", chantEn: "Ting-ting-ting-ting tang-tang Frying Pan Game!",
+      rules: "4비트/8비트 박자로 진행. 아이엠 그라운드 기본 동작(무릎-무릎-손뼉-손뼉)에 맞춰, 'OO 셋!'처럼 이름+숫자를 외치며 지목. 지목당한 사람은 자기 이름을 그 횟수만큼 반복해야 한다. 예: '철수 하나!' → 철수: '(쿵)(짝)(짝)철수!' 박자를 놓치면 벌주.",
+      rulesEn: "On a 4/8-beat rhythm, say 'Name + Number!' The named person must repeat their name that many times in rhythm. Miss the beat = drink." },
+    { name: "훈민정음", nameEn: "Hunminjeongeum", cat: "brain", players: "3+", diff: 2,
+      desc: "초성만 보고 단어를 맞추는 게임", descEn: "Guess words from Korean consonant hints",
+      chant: "훈민 정~음 훈민정음!", chantEn: "Hunmin Jeong~eum!",
+      rules: "주최자가 특정 한글 초성(예: ㅈㄱ)을 말하면, 나머지가 동시에 그 초성에 해당하는 단어를 외친다(지구, 전기 등). 중복된 단어를 말한 사람들이 벌주! 다른 사람이 말한 단어를 또 말해도 벌주. 욕설 연상 초성(ㅅㅂ, ㅂㅅ 등)은 병신샷 확정.",
+      rulesEn: "The host says Korean consonant pairs (e.g. ㅈㄱ) and everyone simultaneously shouts matching words. Anyone who says the same word as someone else drinks!" },
+    { name: "지하철 게임", nameEn: "Subway Game", cat: "brain", players: "3+", diff: 2,
+      desc: "지하철 역 이름을 대는 기억력 게임", descEn: "Name subway stations from memory",
+      chant: "지하철~ 지하철! 몇 호선~ 몇 호선! n호선~ n호선!", chantEn: "Subway~ Subway! Which line~ Which line!",
+      rules: "주최자가 지하철 노선을 하나 부르고, 돌아가며 그 노선의 역 이름을 댄다. 이미 나온 역을 반복하거나 대답 못 하면 벌주. 타 지방 출신 신입생 몰살용 게임이라 불린다. 환승역을 말해 다른 노선으로 바꾸는 변형도 있다.",
+      rulesEn: "The host picks a subway line. Players take turns naming stations on that line. Repeat a station or fail to answer = drink. Known as the 'newcomer killer' since non-Seoul natives struggle!" },
+    { name: "시장에 가면", nameEn: "Market Game", cat: "brain", players: "3+", diff: 2,
+      desc: "물건을 하나씩 누적해서 기억하는 게임", descEn: "A cumulative memory game adding items",
+      chant: "시장에 가면~", chantEn: "At the market~",
+      rules: "주최자가 '시장에 가면 사과가 있고'로 시작. 다음 사람은 '시장에 가면 사과가 있고 바나나도 있고', 다음은 '...수박도 있고'... 이런 식으로 하나씩 늘어난다. 순서를 틀리거나 빠뜨리면 벌주. 얼마 안 가서 끝나는 경우가 대부분.",
+      rulesEn: "'At the market there are apples.' Next: '...apples and bananas.' Keep adding items in order. Forget the order or miss an item = drink. Usually ends quickly!" },
+    { name: "바보 게임", nameEn: "Fool Game", cat: "brain", players: "2+", diff: 2,
+      desc: "입으로 말하는 숫자와 손가락이 달라야 하는 게임", descEn: "Say one number but show DIFFERENT fingers",
+      chant: "바보바보바보 따라하세요~", chantEn: "Fool fool fool, follow me~",
+      rules: "돌아가며 1~5 중 숫자를 입으로 말하면서, 동시에 다른 개수의 손가락을 펴야 한다. 예: '3!'을 외치며 손가락 5개 펴기. 입과 손이 같은 숫자가 되면 벌주! 말 그대로 바보가 돼야 이기는 게임. X맨을 찾아라에서도 나왔다.",
+      rulesEn: "Say a number 1-5 while showing a DIFFERENT number of fingers. E.g.: say 'Three!' with 5 fingers up. If your mouth and hand match = drink! You have to be 'foolish' to win." },
+    { name: "혼자왔습니다", nameEn: "Came Alone", cat: "brain", players: "5+", diff: 2,
+      desc: "인원수를 세며 일어나고 앉는 게임", descEn: "Stand up counting in groups of increasing size",
+      chant: "왔~어요왔어요 왔~어요왔어요", chantEn: "Came~ came~ came~ came~",
+      rules: "첫 사람이 '혼자 왔습니다' 하고 벌떡 일어났다 앉는다. 그 다음 두 사람이 '둘이 왔습니다' 하고 일어났다 앉고, 셋, 넷까지 후 다시 3-2-1로 내려갔다 2-3-4로 반복. 자기 차례를 계산 못 해서 틀리는 경우가 대부분.",
+      rulesEn: "First person stands: 'Came alone!' Then 2 stand: 'Two came!' Then 3, 4, then back down 3-2-1 and repeat. Most people lose track of whose turn it is." },
+    // ===== 운 게임 (Luck) =====
+    { name: "더 게임 오브 데쓰", nameEn: "The Game of Death", cat: "luck", players: "4+", diff: 1,
+      desc: "손가락으로 지목하고 숫자를 세는 운 게임", descEn: "Point and count — pure luck decides who drinks",
+      chant: "신난다~ 재미난다~ 더 게임 오브 데쓰! (빠밤)", chantEn: "Fun fun~ The Game of Death! (ba-dam)",
+      rules: "인트로 마지막 '데쓰!'와 동시에 모두 아무나 한 명을 손가락으로 가리킨다. 주최자가 숫자를 부르면, 주최자의 손가락부터 시작해 가리켜진 사람을 따라 하나씩 카운트한다. 숫자에 도달한 사람이 벌주. 소수를 부르면 역 이용이 어렵다.",
+      rulesEn: "On 'Death!' everyone points at someone. The host calls a number and counts along the chain of pointers. Whoever the count lands on drinks! Using prime numbers makes it unpredictable." },
+    { name: "이순신 게임", nameEn: "Admiral Lee Game", cat: "luck", players: "3+", diff: 1,
+      desc: "100원 동전으로 하는 순수 운 게임", descEn: "A pure luck game with a 100-won coin",
+      chant: "", chantEn: "",
+      rules: "대형 컵 하나를 두고 각자 잔에 술을 따른다. 100원 동전을 돌려 엎어졌을 때 숫자(뒷면)가 나오면 자기 잔을 컵에 붓고 다음 사람에게 넘긴다. 이순신 그림이 나올 때까지 반복. 이순신이 나오면 컵에 쌓인 술을 모두 마신다! 100% 운에 의존하며 누적이 잘 되기 때문에 무시무시한 게임.",
+      rulesEn: "Each person pours a drink, then flips a 100-won coin. Tails = pour into the center cup. When Admiral Yi's face (heads) appears, drink everything accumulated! 100% luck-based and terrifying." },
+    { name: "타이타닉 / 잠수함", nameEn: "Titanic / Submarine", cat: "luck", players: "3+", diff: 1,
+      desc: "소주잔을 가라앉히면 지는 게임", descEn: "Sink the floating soju glass and you lose",
+      chant: "", chantEn: "",
+      rules: "맥주잔에 소주잔을 띄우고 참가자들이 조금씩 소주를 그 위에 붓는다. 소주잔이 차서 가라앉으면 자동으로 소맥이 되고, 마지막에 따랐던 사람이 꺼내서 마신다. 한 번 시작하면 맥주가 다 떨어질 때까지 계속되어 회전율이 좋다.",
+      rulesEn: "Float a soju glass in a beer glass. Take turns pouring tiny amounts of soju. When it sinks, it becomes somaek — the last person who poured drinks it all!" },
+    { name: "아파트 게임", nameEn: "Apartment Game", cat: "luck", players: "4+", diff: 1,
+      desc: "손을 쌓아 올리며 층수를 세는 게임", descEn: "Stack hands and count floors",
+      chant: "아~파트아파트! 아~파트아파트! 몇 층에 살까?", chantEn: "A~partment! A~partment! What floor do you live on?",
+      rules: "모두 한 손 또는 양손을 겹겹이 쌓고, 주최자가 층수를 말한다. 한 층씩 세면서 아래에서 손을 빼서 위에 올리다가, 말한 층수에 걸린 사람이 벌주! 밑 사람 손을 강하게 쥐어 빠지지 않게 하는 것도 전략.",
+      rulesEn: "Stack hands together. The host calls a floor number. Count up from bottom, moving hands from bottom to top. The person at the called floor drinks! Gripping others' hands to trap them is valid strategy." },
+    { name: "왕 게임", nameEn: "King Game", cat: "luck", players: "4+", diff: 1,
+      desc: "왕이 되어 명령하는 제비뽑기 게임", descEn: "Draw lots to become King and give commands",
+      chant: "왕 게임!", chantEn: "King Game!",
+      rules: "나무젓가락에 '왕'과 숫자를 적어 제비뽑기. '왕'을 뽑은 사람이 번호를 지정해 벌칙을 내린다. 왕은 누가 몇 번인지 모르기 때문에 자신에게 벌칙이 돌아올 수도 있다! 분위기에 따라 진행하되, 선을 넘으면 역관광당할 수 있다.",
+      rulesEn: "Write 'King' and numbers on chopsticks. The King assigns penalties to numbers without knowing who has which. The King might accidentally punish themselves!" },
+    { name: "병뚜껑 치기", nameEn: "Bottle Cap Flick", cat: "luck", players: "2+", diff: 1,
+      desc: "소주 병뚜껑의 꼬리를 쳐서 떨어뜨리는 게임", descEn: "Flick the twisted metal tail off a soju bottle cap",
+      chant: "", chantEn: "",
+      rules: "소주 병뚜껑을 열 때 남는 금속 꼬리 부분을 비틀어 세운다. 돌아가며 손가락으로 쳐서 꼬리가 떨어지면 벌주! 떨어뜨린 사람이 숫자 맞추기 등 추가 벌칙을 받기도 한다. 한국 술자리의 클래식 게임.",
+      rulesEn: "Twist the metal tail on a soju cap. Take turns flicking it — when it breaks off, that person drinks! A classic Korean drinking game." }
+];
+
+var _drinkTabInited = false;
+function initDrinkTab() {
+    if (_drinkTabInited) return;
+    _drinkTabInited = true;
+    renderDrinkTypes();
+    renderDrinkEtiquette();
+    renderDrinkPhrases();
+    renderDrinkGames();
+}
+
+// Re-render drink content when language changes
+window._reRenderDrinkTab = function() {
+    if (!_drinkTabInited) return;
+    renderDrinkTypes();
+    renderDrinkEtiquette();
+    renderDrinkPhrases();
+    renderDrinkGames();
+};
+
+function switchDrinkTab(tab) {
+    document.querySelectorAll('#korean-drink-pane .drink-pane').forEach(function(p){ p.classList.remove('active'); });
+    document.querySelectorAll('#korean-drink-pane .drink-sub-tab').forEach(function(b){ b.classList.remove('active'); });
+    var pane = document.getElementById('drink-' + tab + '-pane');
+    if (pane) pane.classList.add('active');
+    if (event && event.target) event.target.classList.add('active');
+    if (typeof _updateUrlHash === 'function') _updateUrlHash('korean', 'drink/' + tab);
+}
+
+function renderDrinkTypes() {
+    var c = document.getElementById('drink-types-list');
+    if (!c) return;
+    var isEn = (typeof mainLang !== 'undefined' && mainLang === 'en');
+    c.innerHTML = DRINK_TYPES.map(function(t) {
+        return '<div class="drink-type-card" onclick="this.classList.toggle(\'expanded\')">' +
+            '<div class="dt-emoji">' + t.emoji + '</div>' +
+            '<div class="dt-name">' + (isEn ? t.nameEn : t.name) + '</div>' +
+            '<div class="dt-name-en">' + (isEn ? t.name : t.nameEn) + '</div>' +
+            '<div class="dt-abv">' + t.abv + '</div>' +
+            '<div class="dt-desc">' + (isEn ? t.descEn : t.desc) + '</div>' +
+        '</div>';
+    }).join('');
+}
+
+function renderDrinkEtiquette() {
+    var c = document.getElementById('drink-etiquette-list');
+    if (!c) return;
+    var isEn = (typeof mainLang !== 'undefined' && mainLang === 'en');
+    c.innerHTML = DRINK_ETIQUETTE.map(function(e) {
+        return '<div class="drink-etiquette-card" onclick="this.classList.toggle(\'expanded\')">' +
+            '<div class="de-top">' +
+                '<div class="de-icon">' + e.icon + '</div>' +
+                '<div><div class="de-title">' + (isEn ? (e.titleEn || e.subtitle) : e.title) + '</div>' +
+                '<div class="de-subtitle">' + (isEn ? e.title : e.subtitle) + '</div></div>' +
+            '</div>' +
+            '<div class="de-detail">' + (isEn ? (e.detailEn || e.detail) : e.detail) + '</div>' +
+        '</div>';
+    }).join('');
+}
+
+function renderDrinkPhrases(filter) {
+    var c = document.getElementById('drink-phrases-list');
+    if (!c) return;
+    filter = (filter || '').toLowerCase();
+    var items = DRINK_PHRASES.filter(function(p) {
+        if (!filter) return true;
+        return p.ko.toLowerCase().indexOf(filter) >= 0 ||
+               p.en.toLowerCase().indexOf(filter) >= 0 ||
+               p.pronun.toLowerCase().indexOf(filter) >= 0 ||
+               p.context.toLowerCase().indexOf(filter) >= 0;
+    });
+    if (items.length === 0) {
+        c.innerHTML = '<div style="text-align:center;color:var(--text-muted);padding:24px;font-size:13px;">No matching phrases found</div>';
+        return;
+    }
+    c.innerHTML = items.map(function(p) {
+        return '<div class="drink-phrase-card" onclick="this.classList.toggle(\'expanded\')">' +
+            '<div class="dp-top"><span class="dp-korean">' + p.ko + '</span><span class="dp-pronun">' + p.pronun + '</span></div>' +
+            '<div class="dp-meaning">' + p.en + '</div>' +
+            '<div class="dp-detail">' + p.context + '</div>' +
+        '</div>';
+    }).join('');
+}
+
+function filterDrinkPhrases(val) {
+    renderDrinkPhrases(val);
+}
+
+var _drinkGameFilter = 'all';
+function filterDrinkGames(cat, btn) {
+    _drinkGameFilter = cat;
+    document.querySelectorAll('.drink-game-cat-btn').forEach(function(b){ b.classList.remove('active'); });
+    if (btn) btn.classList.add('active');
+    renderDrinkGames();
+}
+
+function renderDrinkGames() {
+    var c = document.getElementById('drink-games-list');
+    if (!c) return;
+    var isEn = (typeof mainLang !== 'undefined' && mainLang === 'en');
+    var items = DRINK_GAMES.filter(function(g) {
+        return _drinkGameFilter === 'all' || g.cat === _drinkGameFilter;
+    });
+    c.innerHTML = items.map(function(g) {
+        var catLabel = isEn ? ({reflex:'Reflex',brain:'Brain',luck:'Luck'}[g.cat] || g.cat) : ({reflex:'순발력',brain:'두뇌',luck:'운/기타'}[g.cat] || g.cat);
+        var stars = '';
+        for (var i = 1; i <= 3; i++) {
+            stars += '<span class="star' + (i > g.diff ? ' empty' : '') + '">★</span>';
+        }
+        var chantText = isEn ? (g.chantEn || g.chant) : g.chant;
+        return '<div class="drink-game-card" onclick="this.classList.toggle(\'expanded\')">' +
+            '<div class="dg-top"><div>' +
+                '<div class="dg-name">' + (isEn ? g.nameEn : g.name) + '</div>' +
+                '<div class="dg-name-en">' + (isEn ? g.name : g.nameEn) + '</div>' +
+            '</div></div>' +
+            '<div class="dg-badges"><span class="dg-badge ' + g.cat + '">' + catLabel + '</span></div>' +
+            '<div class="dg-players"> ' + g.players + '</div>' +
+            '<div class="dg-difficulty">' + stars + '</div>' +
+            '<div class="dg-desc-short">' + (isEn ? (g.descEn || g.desc) : g.desc) + '</div>' +
+            '<div class="dg-detail">' +
+                (chantText && chantText !== '(없음)' ? '<div class="dg-detail-section"><div class="dg-label">' + (isEn ? 'Chant' : '구호 / Chant') + '</div><div class="dg-chant">' + chantText + '</div></div>' : '') +
+                '<div class="dg-detail-section"><div class="dg-label">' + (isEn ? 'Rules' : '규칙 / Rules') + '</div><div class="dg-text">' + (isEn ? (g.rulesEn || g.rules) : g.rules) + '</div></div>' +
+            '</div>' +
+        '</div>';
+    }).join('');
+}
+
+// ============================================================
+// SLANG DATA (no emojis, no vulgar words)
+// ============================================================
+var SLANG_DATA = [
+    // -- Texting --
+    { word: "ㄱㄱ", meaning: "Go go! / Let's go!", category: "texting", pronunciation: "gee-gee",
+      detail: "Short for gogo. Used to agree or say 'let's do it!'",
+      example_ko: "A: 밥 먹으러 갈까? B: ㄱㄱ", example_en: "A: Wanna go eat? B: Let's go!" },
+    { word: "ㅇㅇ", meaning: "Yes / Yeah / OK", category: "texting", pronunciation: "eung-eung",
+      detail: "Short for yes-yes. The most common casual 'yes' in texting.",
+      example_ko: "A: 내일 올 거지? B: ㅇㅇ", example_en: "A: You coming tomorrow? B: Yeah" },
+    { word: "ㅜㅜ / ㅠㅠ", meaning: "Crying face (sad)", category: "texting", pronunciation: "oo-oo / yoo-yoo",
+      detail: "Represents tears streaming down. Used when sad, disappointed, or touched.",
+      example_ko: "시험 망했어 ㅜㅜ", example_en: "I failed the exam (tears)" },
+    { word: "ㅋㅋㅋ", meaning: "Hahaha (laughing)", category: "texting", pronunciation: "keu-keu-keu",
+      detail: "Korean laugh sound. More consonants means funnier. One alone can feel passive-aggressive!",
+      example_ko: "진짜 웃겨 ㅋㅋㅋㅋ", example_en: "That's so funny hahaha" },
+    { word: "ㄴㄴ", meaning: "No no", category: "texting", pronunciation: "nono",
+      detail: "Short for nono. Quick way to refuse or disagree.",
+      example_ko: "A: 먼저 갈까? B: ㄴㄴ 기다려", example_en: "A: Should I go first? B: No no, wait" },
+    { word: "ㅎㅇ", meaning: "Hi (greeting)", category: "texting", pronunciation: "ha-ee",
+      detail: "Short for hi. Casual greeting in chat.",
+      example_ko: "ㅎㅇ 뭐해?", example_en: "Hi what are you doing?" },
+    { word: "ㄷㄷ", meaning: "Shaking / Wow (shocked)", category: "texting", pronunciation: "deol-deol",
+      detail: "Short for trembling. Expresses shock or being impressed.",
+      example_ko: "성적 나왔는데 ㄷㄷ", example_en: "Grades are out and I'm shook" },
+    { word: "ㅈㅈ", meaning: "GG (it's over)", category: "texting", pronunciation: "ji-ji",
+      detail: "Like 'GG' in gaming. Means 'it's over' or acknowledging defeat.",
+      example_ko: "과제 마감 놓쳤다 ㅈㅈ", example_en: "I missed the assignment deadline, GG" },
+    { word: "ㅎㅎ", meaning: "Hehe (gentle laugh)", category: "texting", pronunciation: "hehe",
+      detail: "A softer, gentler laugh. Friendly and warm tone.",
+      example_ko: "고마워 ㅎㅎ", example_en: "Thanks hehe" },
+    { word: "ㄹㅇ", meaning: "For real / Really", category: "texting", pronunciation: "ri-eol",
+      detail: "Short for 'real'. Used to emphasize something is genuine.",
+      example_ko: "이거 ㄹㅇ 맛있다", example_en: "This is for real delicious" },
+    { word: "ㅇㅋ", meaning: "OK", category: "texting", pronunciation: "oh-kei",
+      detail: "Short for okay. Quick agreement in chat.",
+      example_ko: "내일 3시에 보자 - ㅇㅋ", example_en: "See you at 3 tomorrow - OK" },
+    { word: "ㄱㅅ", meaning: "Thanks", category: "texting", pronunciation: "gam-sa",
+      detail: "Short for gamsa (thanks). Very casual written thanks.",
+      example_ko: "알려줘서 ㄱㅅ", example_en: "Thanks for letting me know" },
+
+    // -- Abbreviation --
+    { word: "갑분싸", meaning: "Sudden mood kill", category: "abbreviation", pronunciation: "gap-bun-ssa",
+      detail: "When the mood suddenly gets awkward/cold.",
+      example_ko: "그 얘기 하니까 갑분싸 됐어", example_en: "The mood died when that topic came up" },
+    { word: "TMI", meaning: "Too Much Info (oversharing)", category: "abbreviation", pronunciation: "tee-em-ai",
+      detail: "Used in Korean exactly like English but much more frequently. Koreans love sharing TMI!",
+      example_ko: "TMI인데 나 오늘 양말 짝짝이야", example_en: "TMI but I'm wearing mismatched socks today" },
+    { word: "맛잘알", meaning: "Someone who knows good food", category: "abbreviation", pronunciation: "mat-jal-al",
+      detail: "Someone with great taste in restaurants/food.",
+      example_ko: "이 맛집 추천해준 사람 맛잘알이네", example_en: "Whoever recommended this really knows food" },
+    { word: "갓생", meaning: "God-life (productive life)", category: "abbreviation", pronunciation: "gat-saeng",
+      detail: "Living a super productive, disciplined lifestyle.",
+      example_ko: "오늘 5시에 일어나서 갓생 살았다", example_en: "Woke up at 5am, living the god-life" },
+    { word: "취존", meaning: "Respect others' preferences", category: "abbreviation", pronunciation: "chwi-jon",
+      detail: "Short for respecting each other's preferences.",
+      example_ko: "그건 취존이지~ 다 다르잖아", example_en: "That's about taste respect, everyone's different" },
+    { word: "혼밥/혼술", meaning: "Eating/drinking alone", category: "abbreviation", pronunciation: "hon-bap / hon-sul",
+      detail: "Alone + meal / alcohol. Very common in Korea.",
+      example_ko: "오늘 혼밥하려고 맛집 찾는 중", example_en: "Looking for a good solo-dining restaurant" },
+    { word: "멘붕", meaning: "Mental breakdown", category: "abbreviation", pronunciation: "men-bung",
+      detail: "Mental + collapse. When your mind breaks from stress.",
+      example_ko: "시험 범위 보고 멘붕왔다", example_en: "Had a mental breakdown seeing the exam scope" },
+    { word: "자만추", meaning: "Prefer meeting naturally", category: "abbreviation", pronunciation: "ja-man-chu",
+      detail: "Preferring to meet someone naturally rather than through apps.",
+      example_ko: "나는 소개팅보다 자만추파야", example_en: "I prefer meeting people naturally over blind dates" },
+    { word: "갓벽", meaning: "Absolutely perfect", category: "abbreviation", pronunciation: "gat-byeok",
+      detail: "God-level perfection.",
+      example_ko: "오늘 코디 갓벽이다", example_en: "Today's outfit is absolutely perfect" },
+    { word: "스불재", meaning: "Would never do it again", category: "abbreviation", pronunciation: "seu-bul-jae",
+      detail: "Something so bad you will not try it again even by chance.",
+      example_ko: "그 식당은 스불재야", example_en: "That restaurant? Never again" },
+    { word: "할많하않", meaning: "Lots to say but won't", category: "abbreviation", pronunciation: "hal-man-ha-an",
+      detail: "Having a lot to say but choosing not to.",
+      example_ko: "이 상황에 대해서... 할많하않", example_en: "About this situation... I'll hold my tongue" },
+    { word: "억텐", meaning: "Forcing a positive vibe", category: "abbreviation", pronunciation: "eok-ten",
+      detail: "Forcing yourself to be energetic when you're not feeling it.",
+      example_ko: "오늘 억텐으로 버텼다", example_en: "Got through today purely on fake energy" },
+    { word: "어쩔티비", meaning: "So what? Deal with it", category: "abbreviation", pronunciation: "eo-jjeol-tibi",
+      detail: "A witty comeback meaning 'so what?' (sounds like 'what-are-you-gonna-do TV').",
+      example_ko: "A: 너 왜 그래? B: 어쩔티비~", example_en: "A: What's wrong with you? B: So what~" },
+
+    // -- Food --
+    { word: "꿀맛", meaning: "Honey taste = heavenly!", category: "food", pronunciation: "kkul-mat",
+      detail: "When something is so good it tastes like honey.",
+      example_ko: "피곤한 날 치킨은 꿀맛", example_en: "Chicken after a tiring day tastes like heaven" },
+    { word: "먹스타그램", meaning: "Food Instagram", category: "food", pronunciation: "meok-seu-ta-geu-raem",
+      detail: "Eat + Instagram. Posting food photos on Instagram.",
+      example_ko: "오늘 카페 가서 먹스타 찍어야지", example_en: "Going to a cafe today for food pics" },
+    { word: "맛집", meaning: "Famous restaurant / Good eats", category: "food", pronunciation: "mat-jip",
+      detail: "Taste + place. A restaurant known for its great food.",
+      example_ko: "여기 완전 맛집이야", example_en: "This place is a total gem for food" },
+    { word: "치맥", meaning: "Chicken + Beer combo", category: "food", pronunciation: "chi-maek",
+      detail: "Chicken + beer. Korea's iconic food combo, especially in summer.",
+      example_ko: "오늘 한강에서 치맥 할까?", example_en: "Wanna have chicken and beer by the Han River?" },
+    { word: "야식", meaning: "Late-night snack", category: "food", pronunciation: "ya-sik",
+      detail: "Night + food. Eating food late at night, a beloved Korean habit.",
+      example_ko: "배고프다 야식 시킬까?", example_en: "I'm hungry, should we order late-night food?" },
+    { word: "편스토랑", meaning: "Convenience store restaurant", category: "food", pronunciation: "pyeon-seu-to-rang",
+      detail: "Convenience store + restaurant. Making creative meals from convenience store items.",
+      example_ko: "오늘 편스토랑 레시피 해봤다", example_en: "Tried a convenience store recipe today" },
+    { word: "단짠단짠", meaning: "Sweet-salty-sweet-salty", category: "food", pronunciation: "dan-jjan-dan-jjan",
+      detail: "A flavor cycle of alternating sweet and salty bites. Addictive eating pattern.",
+      example_ko: "팝콘이랑 콜라 단짠단짠", example_en: "Popcorn and cola, the perfect sweet-salty combo" },
+
+    // -- Emotion --
+    { word: "헐", meaning: "OMG / No way!", category: "emotion", pronunciation: "heol",
+      detail: "Expression of shock, disbelief, or surprise. Can be positive or negative.",
+      example_ko: "헐 진짜?!", example_en: "OMG really?!" },
+    { word: "대박", meaning: "Amazing / Jackpot!", category: "emotion", pronunciation: "dae-bak",
+      detail: "Originally 'jackpot', now used for anything amazing or shocking.",
+      example_ko: "대박! 시험 만점이야!", example_en: "Amazing! I got full marks!" },
+    { word: "아싸", meaning: "Yay! / Yes!", category: "emotion", pronunciation: "a-ssa",
+      detail: "Exclamation of joy and celebration. Like pumping your fist.",
+      example_ko: "아싸! 내일 휴강이래!", example_en: "Yay! Class is canceled tomorrow!" },
+    { word: "레전드", meaning: "Legend / Iconic moment", category: "emotion", pronunciation: "re-jeon-deu",
+      detail: "From English 'legend'. Used when something is so memorable it becomes iconic.",
+      example_ko: "오늘 발표 레전드였어", example_en: "Today's presentation was legendary" },
+    { word: "쌉가능", meaning: "Totally possible / Easy", category: "emotion", pronunciation: "ssap-ga-neung",
+      detail: "Emphasizing that something is absolutely doable.",
+      example_ko: "오늘까지 끝내기? 쌉가능!", example_en: "Finish by today? Totally possible!" },
+    { word: "킹받다", meaning: "So annoying / Infuriating", category: "emotion", pronunciation: "king-bat-da",
+      detail: "King-level annoyed. Really frustrated.",
+      example_ko: "지각해서 킹받네", example_en: "Being late is so infuriating" },
+    { word: "개이득", meaning: "Huge win / Great deal", category: "emotion", pronunciation: "gae-i-deuk",
+      detail: "When you get an unexpectedly good deal or outcome.",
+      example_ko: "이 가격에 이 퀄리티? 개이득", example_en: "This quality at this price? Huge win" },
+
+    // -- Daily --
+    { word: "플렉스", meaning: "Flex (show off spending)", category: "daily", pronunciation: "peul-lek-seu",
+      detail: "From English 'flex'. Means spending lavishly or showing off purchases.",
+      example_ko: "월급 받고 플렉스 했어", example_en: "Got my paycheck and flexed" },
+    { word: "소확행", meaning: "Small but certain happiness", category: "daily", pronunciation: "so-hwak-haeng",
+      detail: "Finding joy in life's small things.",
+      example_ko: "따뜻한 커피 한 잔이 소확행이야", example_en: "A warm cup of coffee is my small happiness" },
+    { word: "워라밸", meaning: "Work-life balance", category: "daily", pronunciation: "wo-ra-bael",
+      detail: "Work + life + balance. Very important concept in Korea.",
+      example_ko: "요즘 워라밸이 중요해", example_en: "Work-life balance is important these days" },
+    { word: "꿀잠", meaning: "Deep, sweet sleep", category: "daily", pronunciation: "kkul-jam",
+      detail: "Honey + sleep. Sleeping so well it feels like honey.",
+      example_ko: "어제 꿀잠 잤다", example_en: "I slept SO well yesterday" },
+    { word: "갬성", meaning: "Vibe / Aesthetic mood", category: "daily", pronunciation: "gaem-seong",
+      detail: "Emotion/vibe in a trendy spelling. Refers to a cool aesthetic atmosphere.",
+      example_ko: "이 카페 갬성 좋다", example_en: "This cafe has a great vibe" },
+    { word: "인싸/아싸", meaning: "Social butterfly / Loner", category: "daily", pronunciation: "in-ssa / a-ssa",
+      detail: "Insider (popular person) / Outsider (loner). From English in/outsider.",
+      example_ko: "그 사람 완전 인싸야", example_en: "That person is a total social butterfly" },
+    { word: "텅장", meaning: "Empty bank account", category: "daily", pronunciation: "teong-jang",
+      detail: "Empty + bank book. When your bank account is completely empty.",
+      example_ko: "월말이라 텅장이다", example_en: "It's end of month, my account is empty" },
+    { word: "가성비", meaning: "Cost-effectiveness / Value", category: "daily", pronunciation: "ga-seong-bi",
+      detail: "Price + quality + ratio. Getting good quality for the price.",
+      example_ko: "이 식당 가성비 최고야", example_en: "This restaurant has the best value" },
+
+    // -- Campus --
+    { word: "공강", meaning: "Free period between classes", category: "campus", pronunciation: "gong-gang",
+      detail: "Empty + lecture. A gap between classes with no lecture.",
+      example_ko: "오늘 2시에 공강이야", example_en: "I have a free period at 2 today" },
+    { word: "과탑", meaning: "Top student in department", category: "campus", pronunciation: "gwa-tap",
+      detail: "Department + top. The student with the highest GPA in a department.",
+      example_ko: "저 사람 과탑이래", example_en: "I heard that person is the department top" },
+    { word: "휴강", meaning: "Canceled class", category: "campus", pronunciation: "hyu-gang",
+      detail: "Rest + lecture. When a professor cancels class. Students love this!",
+      example_ko: "내일 휴강이래! 아싸!", example_en: "Class is canceled tomorrow! Yes!" },
+    { word: "학식", meaning: "University cafeteria food", category: "campus", pronunciation: "hak-sik",
+      detail: "School + restaurant. The food served at university cafeterias.",
+      example_ko: "오늘 학식 뭐야?", example_en: "What's for lunch at the cafeteria today?" },
+    { word: "올클", meaning: "Attended all classes", category: "campus", pronunciation: "ol-keul",
+      detail: "All + clear. Attending every single class session without absence.",
+      example_ko: "이번 학기 올클 도전 중", example_en: "I'm trying to attend every class this semester" },
+    { word: "족보", meaning: "Past exam papers", category: "campus", pronunciation: "jok-bo",
+      detail: "Originally means 'family tree'. In campus slang, past exam papers passed down between students.",
+      example_ko: "이 과목 족보 있어?", example_en: "Do you have past exams for this course?" },
+    { word: "벼락치기", meaning: "Last-minute cramming", category: "campus", pronunciation: "byeo-rak-chi-gi",
+      detail: "Thunderbolt + hitting. Studying intensely right before an exam.",
+      example_ko: "시험 전날 벼락치기 중", example_en: "Cramming the night before the exam" },
+
+    // -- K-Pop --
+    { word: "최애", meaning: "Ultimate bias/favorite", category: "kpop", pronunciation: "choe-ae",
+      detail: "Best + love. Your number one favorite idol/character/thing.",
+      example_ko: "내 최애 멤버는 뷔야", example_en: "My ultimate bias is V" },
+    { word: "덕질", meaning: "Fangirling/fanboying", category: "kpop", pronunciation: "deok-jil",
+      detail: "Fan + activity. All fan activities: collecting, streaming, etc.",
+      example_ko: "요즘 덕질에 빠져서 바빠", example_en: "I'm busy these days doing fan stuff" },
+    { word: "입덕", meaning: "Falling into a fandom", category: "kpop", pronunciation: "ip-deok",
+      detail: "Enter + fan. The moment you become a fan of something.",
+      example_ko: "이 영상 보고 입덕했어", example_en: "I became a fan after watching this video" },
+    { word: "떡밥", meaning: "Teaser / hint / bait", category: "kpop", pronunciation: "tteok-bap",
+      detail: "Like 'breadcrumbs' in English fan culture. Hints dropped by companies.",
+      example_ko: "신곡 떡밥 나왔다!", example_en: "They dropped a teaser for the new song!" },
+    { word: "직캠", meaning: "Fancam (fan-shot video)", category: "kpop", pronunciation: "jik-kaem",
+      detail: "Direct + camera. Fan-recorded videos focusing on one idol.",
+      example_ko: "이 직캠 조회수 천만이래", example_en: "This fancam has 10M views" },
+    { word: "컴백", meaning: "Comeback (new album release)", category: "kpop", pronunciation: "keom-baek",
+      detail: "When an idol group releases a new album and promotes it.",
+      example_ko: "다음 주 컴백이래!", example_en: "They're making a comeback next week!" },
+    { word: "음방", meaning: "Music show (TV)", category: "kpop", pronunciation: "eum-bang",
+      detail: "Music broadcast. TV shows where idols perform like Music Bank, Inkigayo.",
+      example_ko: "오늘 음방에서 1위 했어", example_en: "They got 1st place on the music show today" },
+
+    // -- SNS --
+    { word: "좋반", meaning: "Like + Follow back", category: "sns", pronunciation: "joh-ban",
+      detail: "Like + return. Asking someone to like back or follow back.",
+      example_ko: "좋반해요~", example_en: "Like and follow back please~" },
+    { word: "셀카", meaning: "Selfie", category: "sns", pronunciation: "sel-ka",
+      detail: "Self + camera. The Korean word for selfie.",
+      example_ko: "셀카 찍자!", example_en: "Let's take a selfie!" },
+    { word: "인스타 감성", meaning: "Instagram aesthetic", category: "sns", pronunciation: "in-seu-ta gam-seong",
+      detail: "When something looks so pretty and aesthetic it belongs on Instagram.",
+      example_ko: "이 카페 인스타 감성이다", example_en: "This cafe has that Instagram aesthetic" },
+    { word: "피드", meaning: "Social media feed", category: "sns", pronunciation: "pi-deu",
+      detail: "From English 'feed'. Your Instagram/social media main page/timeline.",
+      example_ko: "피드 정리해야 하는데", example_en: "I need to clean up my feed" },
+    { word: "스토리", meaning: "Instagram/Social story", category: "sns", pronunciation: "seu-to-ri",
+      detail: "From English 'story'. The 24-hour disappearing post feature on Instagram.",
+      example_ko: "스토리에 올렸어", example_en: "I posted it on my story" },
+    { word: "디엠", meaning: "DM (Direct Message)", category: "sns", pronunciation: "di-em",
+      detail: "From English 'DM'. Sending a private message on social media.",
+      example_ko: "디엠 보냈는데 확인해봐", example_en: "I sent you a DM, check it out" },
+
+    // -- More Texting --
+    { word: "ㅡㅡ", meaning: "Annoyed / Unamused face", category: "texting", pronunciation: "eu-eu",
+      detail: "Represents a flat, unamused expression. Like a deadpan stare when something is annoying.",
+      example_ko: "또 지각이야? ㅡㅡ", example_en: "Late again? (annoyed face)" },
+    { word: "ㅇㄷ", meaning: "Where? (location question)", category: "texting", pronunciation: "eo-di",
+      detail: "Short for 어디 (where). Used to ask someone's location quickly.",
+      example_ko: "지금 ㅇㄷ?", example_en: "Where are you now?" },
+    { word: "ㅂㅂ", meaning: "Bye bye", category: "texting", pronunciation: "bai-bai",
+      detail: "Short for bye-bye. Quick farewell in chat.",
+      example_ko: "나 먼저 간다 ㅂㅂ", example_en: "I'm heading out first, bye bye" },
+    { word: "ㄱㅊ", meaning: "It's fine / No worries", category: "texting", pronunciation: "gwaen-chan",
+      detail: "Short for 괜찮아 (it's okay). Used to reassure someone.",
+      example_ko: "A: 미안해 B: ㄱㅊ", example_en: "A: Sorry B: It's fine" },
+    { word: "ㅁㅊ", meaning: "Are you crazy?!", category: "texting", pronunciation: "mi-chyeo",
+      detail: "Short for 미쳤어 (crazy). Expresses disbelief, can be positive or negative.",
+      example_ko: "이 가격에?? ㅁㅊ", example_en: "At this price?? That's insane" },
+
+    // -- More Abbreviation --
+    { word: "존맛", meaning: "Incredibly delicious", category: "abbreviation", pronunciation: "jon-mat",
+      detail: "Extremely + delicious. Emphasizing that food is amazingly good.",
+      example_ko: "이 떡볶이 존맛이야", example_en: "This tteokbokki is insanely delicious" },
+    { word: "꿀팁", meaning: "Great tip / Life hack", category: "abbreviation", pronunciation: "kkul-tip",
+      detail: "Honey + tip. A really useful piece of advice or trick.",
+      example_ko: "여기 꿀팁 하나 알려줄게", example_en: "Let me share a great tip with you" },
+    { word: "뇌피셜", meaning: "In my head / My opinion", category: "abbreviation", pronunciation: "noe-pi-syeol",
+      detail: "Brain + official. Something you believe is true but is just your own opinion.",
+      example_ko: "뇌피셜이지만 이게 맞는 것 같아", example_en: "Just my opinion, but I think this is right" },
+    { word: "갑통알", meaning: "Suddenly realized something obvious", category: "abbreviation", pronunciation: "gap-tong-al",
+      detail: "Suddenly + understanding + realized. Discovering something everyone already knew.",
+      example_ko: "아 그거 그런 뜻이었어? 갑통알", example_en: "Oh that's what it meant? Just realized" },
+    { word: "별다줄", meaning: "Abbreviating everything", category: "abbreviation", pronunciation: "byeol-da-jul",
+      detail: "Abbreviating even weird things. Meta-slang about how Koreans abbreviate everything.",
+      example_ko: "요즘 별다줄이 너무 많아", example_en: "There are too many abbreviations these days" },
+    { word: "점메추", meaning: "Lunch recommendation", category: "abbreviation", pronunciation: "jeom-me-chu",
+      detail: "Lunch + menu + recommendation. Asking for lunch suggestions.",
+      example_ko: "오늘 점메추 해줘", example_en: "Recommend me something for lunch today" },
+    { word: "저메추", meaning: "Dinner recommendation", category: "abbreviation", pronunciation: "jeo-me-chu",
+      detail: "Dinner + menu + recommendation. Asking for dinner suggestions.",
+      example_ko: "저메추 좀 해줘", example_en: "Recommend me something for dinner" },
+
+    // -- More Emotion --
+    { word: "예아", meaning: "Yeah! / Yay!", category: "emotion", pronunciation: "ye-a",
+      detail: "Korean version of 'yeah!' or 'yay!'. Enthusiastic agreement or celebration.",
+      example_ko: "내일 놀러 간다! 예아!", example_en: "We're going out tomorrow! Yeah!" },
+    { word: "띵작", meaning: "Masterpiece / Must-see", category: "emotion", pronunciation: "tting-jak",
+      detail: "Thing (from English) + masterpiece. When something is so good it's a masterpiece.",
+      example_ko: "이 영화 띵작이야", example_en: "This movie is a masterpiece" },
+    { word: "핵꿀잼", meaning: "Super mega fun", category: "emotion", pronunciation: "haek-kkul-jaem",
+      detail: "Nuclear + honey + fun. The ultimate level of entertainment/fun.",
+      example_ko: "이 게임 핵꿀잼이야", example_en: "This game is insanely fun" },
+    { word: "개웃겨", meaning: "So hilarious", category: "emotion", pronunciation: "gae-ut-gyeo",
+      detail: "Emphasizer + funny. Something is extremely hilarious.",
+      example_ko: "이 영상 개웃겨 ㅋㅋㅋ", example_en: "This video is SO funny hahaha" },
+    { word: "오진다", meaning: "That's crazy good / Impressive", category: "emotion", pronunciation: "o-jin-da",
+      detail: "Expression of being impressed or amazed by something awesome.",
+      example_ko: "오진다 이거 진짜 잘 만들었네", example_en: "Wow that's impressive, this is really well made" },
+    { word: "쩐다", meaning: "Impressive / Amazing (edgy)", category: "emotion", pronunciation: "jjeon-da",
+      detail: "Casual expression for being incredibly impressed. Slightly edgy tone.",
+      example_ko: "그 사람 진짜 쩐다", example_en: "That person is seriously impressive" },
+    { word: "ㄹㅇㅋㅋ", meaning: "For real LOL", category: "emotion", pronunciation: "ri-eol kk",
+      detail: "Real + haha. Agreeing that something is genuinely funny.",
+      example_ko: "방금 그거 ㄹㅇㅋㅋ", example_en: "That just now was genuinely funny lol" },
+
+    // -- More Daily --
+    { word: "가즈아", meaning: "Let's gooo!", category: "daily", pronunciation: "ga-jeu-a",
+      detail: "Enthusiastic 'let's go!' Originally from stock trading culture, now used widely.",
+      example_ko: "시험 끝났다 가즈아!", example_en: "Exams are over, let's gooo!" },
+    { word: "만렙", meaning: "Max level / Expert", category: "daily", pronunciation: "man-rep",
+      detail: "Max + level. When someone is at the highest level of skill or status. From gaming.",
+      example_ko: "요리 만렙이네", example_en: "You're at max level cooking skills" },
+    { word: "방전", meaning: "Drained / Out of energy", category: "daily", pronunciation: "bang-jeon",
+      detail: "Battery discharge. Being completely out of energy, mentally or physically.",
+      example_ko: "오늘 하루 방전됐다", example_en: "I'm totally drained after today" },
+    { word: "귀요미", meaning: "Cutie / Adorable person", category: "daily", pronunciation: "gwi-yo-mi",
+      detail: "Cute + person. Calling someone or something adorable.",
+      example_ko: "우리 강아지 진짜 귀요미야", example_en: "My dog is such a cutie" },
+    { word: "캐리", meaning: "Carry (doing all the work)", category: "daily", pronunciation: "kae-ri",
+      detail: "From English 'carry' in gaming. One person doing most of the work in a team.",
+      example_ko: "이번 팀플 내가 캐리했다", example_en: "I carried the entire group project" },
+    { word: "현타", meaning: "Reality check moment", category: "daily", pronunciation: "hyeon-ta",
+      detail: "Reality + hit. A sudden moment of realizing your actual situation.",
+      example_ko: "잔액 보고 현타 왔다", example_en: "Checked my balance and reality hit hard" },
+    { word: "팩폭", meaning: "Truth bomb / Fact attack", category: "daily", pronunciation: "paek-pok",
+      detail: "Fact + bombing. Stating harsh truths that hit hard.",
+      example_ko: "친구가 팩폭했어", example_en: "My friend dropped a truth bomb on me" },
+    { word: "무한리필", meaning: "Unlimited refills / All-you-can-eat", category: "daily", pronunciation: "mu-han-ri-pil",
+      detail: "Unlimited + refill. Restaurants with unlimited refill policy.",
+      example_ko: "여기 고기 무한리필이야", example_en: "This place has unlimited meat refills" },
+    { word: "눈치", meaning: "Social awareness / Reading the room", category: "daily", pronunciation: "nun-chi",
+      detail: "A uniquely Korean concept of reading social cues and acting appropriately.",
+      example_ko: "눈치가 빠르네", example_en: "You're quick at reading the room" },
+    { word: "비담", meaning: "Visual responsible (the handsome one)", category: "daily", pronunciation: "bi-dam",
+      detail: "Visual + in charge. The person in a group who's responsible for good looks.",
+      example_ko: "우리 조 비담은 누구야?", example_en: "Who's the visual of our group?" },
+
+    // -- More Campus --
+    { word: "팀플", meaning: "Team project (group work)", category: "campus", pronunciation: "tim-peul",
+      detail: "Team + play/project. University group assignments, often dreaded.",
+      example_ko: "이번 팀플 나만 일했어", example_en: "I did all the work in this team project" },
+    { word: "학점", meaning: "GPA / Credits", category: "campus", pronunciation: "hak-jeom",
+      detail: "Academic credits or GPA. Very important in Korean university culture.",
+      example_ko: "이번 학기 학점이 걱정돼", example_en: "I'm worried about my GPA this semester" },
+    { word: "수강신청", meaning: "Course registration battle", category: "campus", pronunciation: "su-gang-sin-cheong",
+      detail: "Course registration. Known for being intensely competitive, like a race.",
+      example_ko: "수강신청 전쟁 시작이다", example_en: "The course registration war has begun" },
+    { word: "N수생", meaning: "Someone retaking college entrance exams", category: "campus", pronunciation: "en-su-saeng",
+      detail: "N + retake + student. Someone taking the college entrance exam for multiple years.",
+      example_ko: "3수생이래", example_en: "I heard they're taking the exam for the 3rd time" },
+    { word: "과잠", meaning: "Department jacket", category: "campus", pronunciation: "gwa-jam",
+      detail: "Department + jacket. Custom jackets with your university department name.",
+      example_ko: "과잠 입고 다니면 소속감 생겨", example_en: "Wearing the dept jacket gives a sense of belonging" },
+
+    // -- More Food --
+    { word: "존맛탱", meaning: "Ridiculously delicious", category: "food", pronunciation: "jon-mat-taeng",
+      detail: "Enhanced version of 존맛. Even more emphasis on how delicious something is.",
+      example_ko: "이 라면 존맛탱이야", example_en: "This ramen is ridiculously delicious" },
+    { word: "노맛", meaning: "No taste / Tasteless", category: "food", pronunciation: "no-mat",
+      detail: "No + taste. When food has no flavor or everything is bland.",
+      example_ko: "학식이 오늘 노맛이야", example_en: "The cafeteria food has no taste today" },
+    { word: "먹방", meaning: "Eating broadcast / Mukbang", category: "food", pronunciation: "meok-bang",
+      detail: "Eat + broadcast. Videos or streams of people eating food, a global Korean trend.",
+      example_ko: "먹방 보면 배고파져", example_en: "Watching mukbang makes me hungry" },
+
+    // -- More K-Pop --
+    { word: "올킬", meaning: "All-kill (dominating charts)", category: "kpop", pronunciation: "ol-kil",
+      detail: "Topping all music chart platforms simultaneously.",
+      example_ko: "신곡이 음원차트 올킬했어", example_en: "The new song topped every music chart" },
+    { word: "탈덕", meaning: "Leaving a fandom", category: "kpop", pronunciation: "tal-deok",
+      detail: "Exit + fan. Quitting being a fan of something.",
+      example_ko: "탈덕하려고 했는데 컴백 봐버렸다", example_en: "I tried to leave the fandom but saw the comeback" },
+    { word: "성덕", meaning: "Successful fan", category: "kpop", pronunciation: "seong-deok",
+      detail: "Success + fan. A fan who actually meets or interacts with their idol.",
+      example_ko: "팬싸에서 성덕했어!", example_en: "I became a successful fan at the fansign!" },
+
+    // -- More SNS --
+    { word: "갬스타그램", meaning: "Game + Instagram (aesthetic gaming posts)", category: "sns", pronunciation: "gaem-seu-ta-geu-raem",
+      detail: "Aesthetic gaming screenshots shared on Instagram.",
+      example_ko: "갬스타그램용 스크린샷 찍었다", example_en: "Took a screenshot for my gaming Instagram" },
+    { word: "움짤", meaning: "GIF / Moving image", category: "sns", pronunciation: "um-jjal",
+      detail: "Moving + image. The Korean word for GIFs or animated images.",
+      example_ko: "이 움짤 너무 웃겨", example_en: "This GIF is so funny" },
+    { word: "좋아요 테러", meaning: "Like-bombing (liking all posts)", category: "sns", pronunciation: "jo-a-yo te-reo",
+      detail: "Like + terror. Aggressively liking all of someone's social media posts.",
+      example_ko: "누가 내 인스타에 좋아요 테러했어", example_en: "Someone like-bombed my Instagram" },
+
+    // -- 2024-2025 Trendy Slang (Texting) --
+    { word: "ㄱㄹㅇ", meaning: "That's true / For real", category: "texting", pronunciation: "geu-reo-ne",
+      detail: "Short for 그러네 (that's true). Quick agreement in chat.",
+      example_ko: "ㄱㄹㅇ 맞다", example_en: "That's true, you're right" },
+    { word: "ㅈㄱ", meaning: "Self-recommend / self-intro", category: "texting", pronunciation: "ja-cheon",
+      detail: "Short for 자기추천 (self-recommendation), used when asking for volunteers.",
+      example_ko: "참여할 사람 ㅈㄱ해", example_en: "Self-recommend if you want to participate" },
+    { word: "ㄷㅋ", meaning: "OK then / Got it", category: "texting", pronunciation: "deuk-kei",
+      detail: "A chill way to acknowledge something, like 'alright then'.",
+      example_ko: "ㄷㅋ 알겠어", example_en: "OK then, got it" },
+    { word: "ㅎㅇㅎㅇ", meaning: "Hihi / Hello hello", category: "texting", pronunciation: "ha-ee-ha-ee",
+      detail: "Extended greeting, friendlier and warmer than simple ㅎㅇ.",
+      example_ko: "ㅎㅇㅎㅇ 오랜만~", example_en: "Hihi long time no see~" },
+    { word: "ㅇㅈ", meaning: "Acknowledged / Agreed", category: "texting", pronunciation: "in-jeong",
+      detail: "Short for 인정 (acknowledgment). Agreeing with a strong point made.",
+      example_ko: "그거 ㅇㅈ이다", example_en: "I acknowledge that, agreed" },
+    { word: "ㅂㄷㅂㄷ", meaning: "Shaking with excitement", category: "texting", pronunciation: "bu-deul-bu-deul",
+      detail: "Trembling with excitement or nervousness.",
+      example_ko: "콘서트 내일이다 ㅂㄷㅂㄷ", example_en: "Concert is tomorrow, I'm shaking!" },
+
+    // -- 2024-2025 Trendy Slang (Abbreviation) --
+    { word: "실환가", meaning: "Is this real life?", category: "abbreviation", pronunciation: "sil-hwan-ga",
+      detail: "Short for '실제 환상인가' - is this reality or fantasy? Used when shocked.",
+      example_ko: "이 가격 실환가?", example_en: "Is this price for real?" },
+    { word: "군싹", meaning: "Getting emotional / tearing up", category: "abbreviation", pronunciation: "gun-ssak",
+      detail: "Short for '군침이 싹 도네' (originally about food cravings, now used for emotional moments).",
+      example_ko: "이 영상 보고 군싹 왔다", example_en: "Got emotional watching this video" },
+    { word: "중꺾마", meaning: "What matters is not giving up", category: "abbreviation", pronunciation: "jung-kkeok-ma",
+      detail: "Short for '중요한 건 꺾이지 않는 마음'. Motivational phrase from esports.",
+      example_ko: "시험 망해도 중꺾마", example_en: "Even if I fail the exam, never give up" },
+    { word: "오저치고", meaning: "Today's best self-care", category: "abbreviation", pronunciation: "o-jeo-chi-go",
+      detail: "Short for '오늘 저녁은 치킨이 고프다' (I'm craving chicken tonight).",
+      example_ko: "오저치고 시키자", example_en: "Let's order chicken tonight" },
+    { word: "점약", meaning: "Lunch appointment", category: "abbreviation", pronunciation: "jeom-yak",
+      detail: "Short for 점심약속 (lunch appointment). Scheduling lunch with someone.",
+      example_ko: "내일 점약 있어", example_en: "I have a lunch appointment tomorrow" },
+    { word: "갈비", meaning: "To change / To leave", category: "abbreviation", pronunciation: "gal-bi",
+      detail: "Used as slang for 갈아타비 (switch/change route), or departing a situation.",
+      example_ko: "이 수업 갈비해야 하나", example_en: "Should I switch to another class?" },
+    { word: "복세편살", meaning: "Life is complicated, live simply", category: "abbreviation", pronunciation: "bok-se-pyeon-sal",
+      detail: "Short for '복잡한 세상 편하게 살자'. Philosophy of keeping life simple.",
+      example_ko: "스트레스 받지마, 복세편살", example_en: "Don't stress, life is meant to be lived simply" },
+    { word: "얼죽아", meaning: "Would rather freeze than drink hot coffee", category: "abbreviation", pronunciation: "eol-juk-a",
+      detail: "Short for '얼어 죽어도 아이스' - even if freezing, give me iced coffee! Very Korean.",
+      example_ko: "겨울에도 얼죽아야", example_en: "Even in winter, it's gotta be iced coffee" },
+    { word: "줄꾸미", meaning: "Minimalist styling", category: "abbreviation", pronunciation: "jul-kku-mi",
+      detail: "Short for '줄인 꾸미기' (reduced styling). Effortless, minimal look.",
+      example_ko: "오늘은 줄꾸미로 갈게", example_en: "Going for a minimal look today" },
+    { word: "알잘딱깔센", meaning: "Handle it well, neatly, with sense", category: "abbreviation", pronunciation: "al-jal-ttak-kkal-sen",
+      detail: "Short for '알아서 잘 딱 깔끔하게 센스있게'. Do it well, cleanly, with sense.",
+      example_ko: "이거 알잘딱깔센으로 부탁해", example_en: "Please handle this neatly and with sense" },
+
+    // -- More Emotion (2024-2025) --
+    { word: "미쳤다", meaning: "That's insane! / Crazy good", category: "emotion", pronunciation: "mi-chyeot-da",
+      detail: "Literally 'gone crazy'. Used to express extreme amazement, usually positive.",
+      example_ko: "이 맛집 미쳤다", example_en: "This restaurant is insanely good" },
+    { word: "개쩔다", meaning: "Absolutely amazing", category: "emotion", pronunciation: "gae-jjeol-da",
+      detail: "Super + amazing. Extreme emphasis on how incredible something is.",
+      example_ko: "공연 개쩔었어", example_en: "The performance was absolutely amazing" },
+    { word: "사바사", meaning: "Depends on the person", category: "emotion", pronunciation: "sa-ba-sa",
+      detail: "Short for '사람 바이 사람'. It varies from person to person.",
+      example_ko: "맛있는지는 사바사지", example_en: "Whether it's tasty depends on the person" },
+    { word: "케바케", meaning: "Case by case / Depends", category: "emotion", pronunciation: "ke-ba-ke",
+      detail: "Short for 'case by case'. It depends on the situation.",
+      example_ko: "그건 케바케야", example_en: "That's case by case" },
+    { word: "갓겜", meaning: "God-tier game / Amazing game", category: "emotion", pronunciation: "gat-gem",
+      detail: "God + game. A game that's so good it's legendary.",
+      example_ko: "이거 갓겜이야 진짜", example_en: "This is seriously a god-tier game" },
+    { word: "그잡채", meaning: "That miscellaneous stuff (dismissive)", category: "emotion", pronunciation: "geu-jap-chae",
+      detail: "Dismissive way to refer to something trivial, sounds like 잡채 (japchae noodles).",
+      example_ko: "그잡채 같은 소리 하지마", example_en: "Stop saying that nonsense" },
+
+    // -- More Daily (2024-2025) --
+    { word: "포미족", meaning: "For-me generation (self-care first)", category: "daily", pronunciation: "po-mi-jok",
+      detail: "For Me + tribe. People who prioritize spending on themselves.",
+      example_ko: "나는 포미족이라 자기관리에 투자해", example_en: "I'm a for-me person, I invest in self-care" },
+    { word: "오운완", meaning: "Completed today's workout", category: "daily", pronunciation: "o-un-wan",
+      detail: "Short for '오늘 운동 완료'. Posting after finishing a workout.",
+      example_ko: "오운완! 헬스장 다녀왔어", example_en: "Workout done! Just left the gym" },
+    { word: "갓생살기", meaning: "Living the productive god-life", category: "daily", pronunciation: "gat-saeng-sal-gi",
+      detail: "Extended version of 갓생. Making the most of every day productively.",
+      example_ko: "이번 주는 갓생살기 도전!", example_en: "Challenge: living the god-life this week!" },
+    { word: "디토", meaning: "Ditto / Same here", category: "daily", pronunciation: "di-to",
+      detail: "From English 'ditto'. Agreeing with someone's opinion or feeling.",
+      example_ko: "A: 배고프다 B: 디토", example_en: "A: I'm hungry B: Ditto" },
+    { word: "스몰토크", meaning: "Small talk / Light conversation", category: "daily", pronunciation: "seu-mol-to-keu",
+      detail: "From English 'small talk'. Light, casual conversation.",
+      example_ko: "스몰토크가 어려워", example_en: "Small talk is hard for me" },
+    { word: "티엠아이", meaning: "TMI (oversharing)", category: "daily", pronunciation: "ti-em-a-i",
+      detail: "Korean pronunciation of TMI. Used identically to the English abbreviation.",
+      example_ko: "TMI인데 오늘 아침에 떡볶이 먹었어", example_en: "TMI but I had tteokbokki for breakfast" },
+    { word: "가심비", meaning: "Emotional value for money", category: "daily", pronunciation: "ga-sim-bi",
+      detail: "Heart/emotion + cost ratio. Something that satisfies emotionally, even if pricey.",
+      example_ko: "비싸도 가심비가 좋아", example_en: "It's expensive but worth it emotionally" },
+    { word: "무지성", meaning: "Mindlessly / Without thinking", category: "daily", pronunciation: "mu-ji-seong",
+      detail: "No + intellect. Doing something without thinking, often used for impulse buys.",
+      example_ko: "무지성으로 결제했다", example_en: "I mindlessly hit the purchase button" },
+
+    // -- More Campus (2024-2025) --
+    { word: "학사경고", meaning: "Academic probation", category: "campus", pronunciation: "hak-sa-gyeong-go",
+      detail: "Academic + warning. Getting placed on academic probation for low grades.",
+      example_ko: "학사경고 받을까봐 무서워", example_en: "I'm scared of getting academic probation" },
+    { word: "과CC", meaning: "Same-department couple", category: "campus", pronunciation: "gwa-ssi-ssi",
+      detail: "Department + campus couple. Dating someone in the same department.",
+      example_ko: "과CC 하면 수업 같이 듣나?", example_en: "If you date someone in your dept, do you take classes together?" },
+    { word: "MT", meaning: "Membership Training (group trip)", category: "campus", pronunciation: "em-ti",
+      detail: "Group trip organized by departments or clubs. Lots of games and bonding.",
+      example_ko: "이번 MT 어디로 가?", example_en: "Where are we going for MT?" },
+    { word: "새터", meaning: "Freshman orientation camp", category: "campus", pronunciation: "sae-teo",
+      detail: "Short for 새내기 배움터. Orientation event for incoming freshmen.",
+      example_ko: "새터 가면 선배 만날 수 있어", example_en: "You can meet seniors at freshman camp" },
+    { word: "복전", meaning: "Double major", category: "campus", pronunciation: "bok-jeon",
+      detail: "Short for 복수전공. Pursuing a double major alongside your main one.",
+      example_ko: "복전 신청했어", example_en: "I applied for a double major" },
+    { word: "교환학생", meaning: "Exchange student", category: "campus", pronunciation: "gyo-hwan-hak-saeng",
+      detail: "Exchange + student. Going abroad for a semester through university exchange programs.",
+      example_ko: "다음 학기 교환학생 가고 싶어", example_en: "I want to go as an exchange student next semester" },
+
+    // -- More Food (2024-2025) --
+    { word: "맛도리", meaning: "Super tasty / Flavor bomb", category: "food", pronunciation: "mat-do-ri",
+      detail: "Taste + emphasizer. Something that has incredible flavor.",
+      example_ko: "이 떡볶이 맛도리야", example_en: "This tteokbokki is a flavor bomb" },
+    { word: "입짧은 햇님", meaning: "Picky eater / Small appetite", category: "food", pronunciation: "ip-jjal-beun-haet-nim",
+      detail: "Short mouth + sun. Someone who eats very little or is picky.",
+      example_ko: "나 입짧은 햇님이라 많이 못 먹어", example_en: "I have a small appetite, I can't eat much" },
+    { word: "홈카페", meaning: "Home cafe (cafe-style at home)", category: "food", pronunciation: "hom-ka-pe",
+      detail: "Home + cafe. Making cafe-quality drinks at home.",
+      example_ko: "오늘 홈카페 해볼까?", example_en: "Should we do a home cafe today?" },
+    { word: "카공", meaning: "Studying at a cafe", category: "food", pronunciation: "ka-gong",
+      detail: "Cafe + study. Studying at a coffee shop, very popular in Korea.",
+      example_ko: "시험 기간에는 카공이 최고야", example_en: "During exam period, studying at a cafe is the best" },
+    { word: "배민", meaning: "Baemin (delivery app)", category: "food", pronunciation: "bae-min",
+      detail: "Short for 배달의민족, Korea's most popular food delivery app.",
+      example_ko: "배민으로 치킨 시킬까?", example_en: "Should we order chicken on Baemin?" },
+
+    // -- More K-Pop (2024-2025) --
+    { word: "총공", meaning: "Mass streaming attack", category: "kpop", pronunciation: "chong-gong",
+      detail: "Total + attack. Organized mass streaming to boost music chart positions.",
+      example_ko: "자정에 총공 시작이야!", example_en: "Mass streaming starts at midnight!" },
+    { word: "시그", meaning: "Signature (choreography/pose)", category: "kpop", pronunciation: "si-geu",
+      detail: "Short for signature. An idol's iconic dance move or pose.",
+      example_ko: "이 시그 너무 중독적이야", example_en: "This signature move is so addictive" },
+    { word: "꽃받침", meaning: "Flower support (hyping someone up)", category: "kpop", pronunciation: "kkot-bat-chim",
+      detail: "Flower + support. Supporting/hyping someone up to make them look good.",
+      example_ko: "꽃받침해줘서 고마워", example_en: "Thanks for hyping me up" },
+    { word: "버블", meaning: "Bubble (idol DM app)", category: "kpop", pronunciation: "beo-beul",
+      detail: "From 'Dear U Bubble' app. Direct message service between idols and fans.",
+      example_ko: "오빠가 버블 보냈어!", example_en: "My idol sent a bubble message!" },
+
+    // -- More SNS (2024-2025) --
+    { word: "부캐", meaning: "Secondary character / Alt account", category: "sns", pronunciation: "bu-kae",
+      detail: "Sub-character. An alternate persona or social media account.",
+      example_ko: "부캐로 활동하고 있어", example_en: "I'm active on my alt account" },
+    { word: "본캐", meaning: "Main character / Main account", category: "sns", pronunciation: "bon-kae",
+      detail: "Main character. Your primary persona or account.",
+      example_ko: "본캐에는 이 사진 안 올려", example_en: "I won't post this photo on my main account" },
+    { word: "찐팬", meaning: "Real/genuine fan", category: "sns", pronunciation: "jjin-paen",
+      detail: "Real + fan. A truly dedicated, genuine fan (not casual).",
+      example_ko: "나 찐팬이야, 데뷔때부터 좋아했어", example_en: "I'm a real fan, I've liked them since their debut" },
+    { word: "댓글", meaning: "Comment (online)", category: "sns", pronunciation: "daet-geul",
+      detail: "Reply + text. An online comment on social media or articles.",
+      example_ko: "댓글 달아줘~", example_en: "Leave a comment~" },
+    { word: "클릭낚시", meaning: "Clickbait", category: "sns", pronunciation: "keul-rik-nak-si",
+      detail: "Click + fishing. Content with misleading titles to attract clicks.",
+      example_ko: "이 기사 완전 클릭낚시야", example_en: "This article is total clickbait" },
+    { word: "잠수", meaning: "Going offline / ghosting", category: "sns", pronunciation: "jam-su",
+      detail: "Diving underwater. Disappearing from social media / not responding to messages.",
+      example_ko: "갑자기 잠수타지 마", example_en: "Don't suddenly ghost me" },
+];
+
+// Render slang list (combined: built-in + custom)
+var _customSlangData = [];
+var _currentSlangCat = 'all';
+
+function renderSlangList(category) {
+    var list = document.getElementById('slang-list');
+    if (!list) return;
+    _currentSlangCat = category;
+
+    // Combine built-in + custom slang
+    var allSlang = SLANG_DATA.concat(_customSlangData);
+    var items = category === 'all' ? allSlang : allSlang.filter(function(s){ return s.category === category; });
+    var html = '';
+    items.forEach(function(s) {
+        var isCustom = !!s.id;
+        var editBtns = '';
+        if (isCustom) {
+            editBtns = '<div style="display:flex;gap:6px;margin-top:8px;">' +
+                '<button onclick="event.stopPropagation();openSlangEdit(\'' + s.id + '\')" style="padding:4px 10px;font-size:11px;border:1px solid var(--border-color);border-radius:var(--radius-sm);background:var(--bg-main);color:var(--text-primary);cursor:pointer;">Edit</button>' +
+                '<button onclick="event.stopPropagation();deleteSlang(\'' + s.id + '\')" style="padding:4px 10px;font-size:11px;border:1px solid #E53E3E;border-radius:var(--radius-sm);background:rgba(229,62,62,0.1);color:#E53E3E;cursor:pointer;">Delete</button>' +
+                (s.added_by ? '<span style="font-size:10px;color:var(--text-muted);margin-left:auto;align-self:center;">Added by ' + s.added_by + '</span>' : '') +
+            '</div>';
+        }
+        html += '<div class="slang-card" onclick="this.classList.toggle(\'expanded\')">' +
+            '<div class="slang-top">' +
+                '<span class="slang-word">' + s.word + '</span>' +
+                '<span class="slang-pronun-inline">' + s.pronunciation + '</span>' +
+                '<span class="slang-meaning">' + s.meaning + '</span>' +
+                '<span class="slang-cat-tag">' + s.category + '</span>' +
+            '</div>' +
+            '<div class="slang-detail">' +
+                '<div class="slang-pronun">How to read: <strong>' + s.pronunciation + '</strong></div>' +
+                '<p style="font-size:13px;color:var(--text-primary);margin:6px 0;">' + s.detail + '</p>' +
+                '<div class="slang-example">' +
+                    '<div class="ko">KR: ' + s.example_ko + '</div>' +
+                    '<div class="en">EN: ' + s.example_en + '</div>' +
+                '</div>' +
+                editBtns +
+            '</div>' +
+        '</div>';
+    });
+    list.innerHTML = html || '<div style="text-align:center;color:var(--text-muted);padding:20px;">No slang found</div>';
+}
+
+function filterSlang(cat, btn) {
+    document.querySelectorAll('.slang-cat-btn').forEach(function(b){ b.classList.remove('active'); });
+    if (btn) btn.classList.add('active');
+    renderSlangList(cat);
+}
+
+// ============================================================
+// QUIZ DATA & LOGIC
+// ============================================================
+
+var QUIZ_DATA = {
+    hangul: {
+        title: "Hangul Basics",
+        questions: [
+            { type: "match", q: "\u3131", label: "What sound does this consonant make?", options: ["g/k", "n", "d/t", "r/l"], answer: 0, explain: "This consonant (giyeok) makes a 'g' or 'k' sound" },
+            { type: "match", q: "\u3134", label: "What sound does this consonant make?", options: ["g/k", "n", "b/p", "m"], answer: 1, explain: "This consonant (nieun) makes an 'n' sound" },
+            { type: "match", q: "\u3141", label: "What sound does this consonant make?", options: ["b/p", "s", "m", "j"], answer: 2, explain: "This consonant (mieum) makes an 'm' sound" },
+            { type: "match", q: "\u3145", label: "What sound does this consonant make?", options: ["s", "h", "g/k", "n"], answer: 0, explain: "This consonant (siot) makes an 's' sound" },
+            { type: "match", q: "\u314E", label: "What sound does this consonant make?", options: ["n", "m", "s", "h"], answer: 3, explain: "This consonant (hieut) makes an 'h' sound" },
+            { type: "match", q: "\u314F", label: "What sound does this vowel make?", options: ["a", "o", "u", "i"], answer: 0, explain: "This vowel makes an 'a' sound as in 'father'" },
+            { type: "match", q: "\u3157", label: "What sound does this vowel make?", options: ["a", "o", "u", "e"], answer: 1, explain: "This vowel makes an 'o' sound as in 'go'" },
+            { type: "match", q: "\u315C", label: "What sound does this vowel make?", options: ["a", "o", "u", "i"], answer: 2, explain: "This vowel makes a 'u/oo' sound as in 'moon'" },
+            { type: "match", q: "\uD55C", label: "How is this syllable pronounced?", options: ["han", "hon", "hun", "heen"], answer: 0, explain: "h + a + n = han" },
+            { type: "match", q: "\uAE00", label: "How is this syllable pronounced?", options: ["gol", "gul", "geul", "gil"], answer: 2, explain: "g + eu + l = geul" },
+            { type: "match", q: "\u3139", label: "What sound does this consonant make?", options: ["m", "r/l", "s", "n"], answer: 1, explain: "This consonant (rieul) makes an 'r' or 'l' sound" },
+            { type: "match", q: "\u3142", label: "What sound does this consonant make?", options: ["b/p", "d/t", "g/k", "j"], answer: 0, explain: "This consonant (bieup) makes a 'b' or 'p' sound" },
+            { type: "match", q: "\u3163", label: "What sound does this vowel make?", options: ["a", "o", "e", "i"], answer: 3, explain: "This vowel makes an 'i/ee' sound as in 'see'" },
+            { type: "match", q: "\u3161", label: "What sound does this vowel make?", options: ["a", "eu", "o", "u"], answer: 1, explain: "This vowel makes an 'eu' sound (no English equivalent)" },
+            { type: "match", q: "나", label: "How do you read this?", options: ["na", "da", "ma", "ga"], answer: 0, explain: "ㄴ(n) + ㅏ(a) = na" },
+            { type: "match", q: "가", label: "How do you read this?", options: ["ga", "ka", "na", "da"], answer: 0, explain: "ㄱ(g) + ㅏ(a) = ga" },
+            { type: "match", q: "다", label: "How do you read this?", options: ["na", "ma", "da", "ba"], answer: 2, explain: "ㄷ(d) + ㅏ(a) = da" },
+            { type: "match", q: "사", label: "How do you read this?", options: ["ja", "sa", "ha", "ma"], answer: 1, explain: "ㅅ(s) + ㅏ(a) = sa" },
+        ]
+    },
+    greetings: {
+        title: "Greetings and Expressions",
+        questions: [
+            { type: "match", q: "\uC548\uB155\uD558\uC138\uC694", label: "What does this mean?", options: ["Thank you", "Hello", "Goodbye", "Sorry"], answer: 1, explain: "annyeonghaseyo = Hello (formal)" },
+            { type: "match", q: "\uAC10\uC0AC\uD569\uB2C8\uB2E4", label: "What does this mean?", options: ["I'm sorry", "Thank you", "Please", "Excuse me"], answer: 1, explain: "gamsahamnida = Thank you (formal)" },
+            { type: "match", q: "\uC8C4\uC1A1\uD569\uB2C8\uB2E4", label: "What does this mean?", options: ["Thank you", "Goodbye", "I'm sorry", "Nice to meet you"], answer: 2, explain: "joesonghamnida = I'm sorry (formal)" },
+            { type: "match", q: "\uC798 \uBA39\uACA0\uC2B5\uB2C8\uB2E4", label: "When do you say this?", options: ["After eating", "Before eating", "When leaving", "When arriving"], answer: 1, explain: "jal meokgesseumnida = I will eat well (said before eating)" },
+            { type: "match", q: "\uB9CC\uB098\uC11C \uBC18\uAC11\uC2B5\uB2C8\uB2E4", label: "What does this mean?", options: ["See you later", "Nice to meet you", "I'm hungry", "Let's go"], answer: 1, explain: "mannaseo bangapseumnida = Nice to meet you (formal)" },
+            { type: "match", q: "\uD654\uC774\uD305!", label: "What does this mean?", options: ["Fighting (anger)", "You can do it! (cheer)", "I'm tired", "Let's fight"], answer: 1, explain: "hwaiting = You can do it! A cheer of encouragement" },
+            { type: "match", q: "\uC5B4\uB514 \uAC00\uC138\uC694?", label: "What does this mean?", options: ["How are you?", "Where are you going?", "What's your name?", "How old are you?"], answer: 1, explain: "eodi gaseyo? = Where are you going?" },
+            { type: "match", q: "\uAD1C\uCC2E\uC544\uC694", label: "What does this mean?", options: ["It's expensive", "It's okay / I'm fine", "It's delicious", "It's cold"], answer: 1, explain: "gwaenchanayo = It's okay / I'm fine" },
+            { type: "match", q: "\uC218\uACE0\uD558\uC168\uC2B5\uB2C8\uB2E4", label: "When is this expression used?", options: ["When waking up", "After hard work", "Before eating", "When greeting"], answer: 1, explain: "sugohasyeosseumnida = You worked hard / Good job" },
+            { type: "match", q: "\uC798 \uC790\uC694", label: "What does this mean?", options: ["Have a nice day", "Good night", "Good morning", "Take care"], answer: 1, explain: "jal jayo = Sleep well / Good night" },
+            { type: "match", q: "\uB9DB\uC788\uAC8C \uB4DC\uC138\uC694", label: "What does this mean?", options: ["Please sit down", "Enjoy your meal", "Come again", "Be careful"], answer: 1, explain: "masitge deuseyo = Enjoy your meal (said by the provider)" },
+            { type: "match", q: "\uC798 \uAC00\uC694", label: "What does this mean?", options: ["Come here", "Goodbye (to the one leaving)", "Welcome", "See you"], answer: 1, explain: "jal gayo = Go well / Goodbye (to the leaving person)" },
+            { type: "match", q: "안녕하세요", label: "How do you read this?", options: ["annyeonghaseyo", "anyonghaseyo", "annyeonghasayo", "annyonghaseo"], answer: 0, explain: "안녕하세요 is read as 'annyeonghaseyo' (formal hello)" },
+            { type: "match", q: "감사합니다", label: "How do you read this?", options: ["kamsahabnida", "gamsahamnida", "kamsahamnita", "gamsahabnita"], answer: 1, explain: "감사합니다 is read as 'gamsahamnida' (thank you)" },
+            { type: "match", q: "괜찮아요", label: "How do you read this?", options: ["gwaenchana", "kwenchana", "gwaenchanayo", "gwenchanayo"], answer: 2, explain: "괜찮아요 is read as 'gwaenchanayo' (it's okay)" },
+            { type: "match", q: "화이팅", label: "How do you read this?", options: ["hwaiting", "fighting", "hwighting", "hwaiding"], answer: 0, explain: "화이팅 is read as 'hwaiting' (you can do it!)" },
+        ]
+    },
+    slang: {
+        title: "Slang Master",
+        questions: [
+            { type: "match", q: "\u3131\u3131", label: "What does this texting slang mean?", options: ["No no", "Go go!", "Haha", "Bye bye"], answer: 1, explain: "gg = gogo = Let's go!" },
+            { type: "match", q: "\u314B\u314B\u314B", label: "What does this express?", options: ["Crying", "Anger", "Laughter", "Confusion"], answer: 2, explain: "kkk (kekeke) = Hahaha, the Korean text laugh" },
+            { type: "match", q: "\uD5D0", label: "What emotion does this express?", options: ["Joy", "Shock/disbelief", "Hunger", "Sleepiness"], answer: 1, explain: "heol = OMG / No way! -- expresses shock" },
+            { type: "match", q: "\uAC11\uBD84\uC2F8", label: "What does this mean?", options: ["Sudden party", "Sudden mood kill", "Sudden rain", "Sudden hunger"], answer: 1, explain: "The mood suddenly getting cold/awkward" },
+            { type: "match", q: "\uAC13\uC0DD", label: "What does this mean?", options: ["Bad life", "God-like productive life", "Past life", "School life"], answer: 1, explain: "God + life = Living a super productive lifestyle" },
+            { type: "match", q: "\uBA58\uBD95", label: "What does this mean?", options: ["Mental breakdown", "Menu change", "Meeting room", "Memory boost"], answer: 0, explain: "Mental + collapse = Mental breakdown" },
+            { type: "match", q: "\uCD5C\uC560", label: "What does this describe?", options: ["Worst enemy", "Ultimate favorite", "First love", "Best friend"], answer: 1, explain: "Best + love = Your number one favorite / ultimate bias" },
+            { type: "match", q: "\uAFC0\uB9DB", label: "When would you say this?", options: ["Food is spicy", "Food is heavenly good", "Food is salty", "Food is cold"], answer: 1, explain: "Honey + taste = Tastes like heaven" },
+            { type: "match", q: "\uC778\uC2F8", label: "What does this mean?", options: ["Insider / popular", "Outsider / loner", "Instructor", "Influencer"], answer: 0, explain: "inssa = insider = a popular, social person" },
+            { type: "match", q: "\uD0B9\uBC1B\uB2E4", label: "What does this express?", options: ["Very happy", "Very annoyed", "Very tired", "Very hungry"], answer: 1, explain: "King-level annoyed / infuriating" },
+            { type: "match", q: "\uC30D\uAC00\uB2A5", label: "What does this mean?", options: ["Impossible", "Totally possible", "Maybe", "Never"], answer: 1, explain: "Emphasis + possible = Absolutely, totally possible" },
+            { type: "match", q: "\uC18C\uD655\uD589", label: "What does this mean?", options: ["Big adventure", "Small but certain happiness", "Social media", "Solo travel"], answer: 1, explain: "Small but certain happiness" },
+            { type: "match", q: "ㅋㅋㅋ", label: "How do you read this?", options: ["hahaha", "kekeke", "jujuju", "hehehe"], answer: 1, explain: "ㅋㅋㅋ is read as 'keu-keu-keu' (kekeke) — Korean laugh sound" },
+            { type: "match", q: "ㅎㅇ", label: "How do you read this?", options: ["hi", "ha-ee", "ho", "hoo"], answer: 1, explain: "ㅎㅇ is read as 'ha-ee' — short for 'hi'" },
+            { type: "match", q: "갑분싸", label: "How do you read this?", options: ["kap-bun-sa", "gap-bun-ssa", "kab-bun-sa", "gab-bun-sa"], answer: 1, explain: "갑분싸 is read as 'gap-bun-ssa' (sudden mood kill)" },
+            { type: "match", q: "대박", label: "How do you read this?", options: ["daebak", "taebak", "daepak", "taepak"], answer: 0, explain: "대박 is read as 'dae-bak' (amazing / jackpot!)" },
+            { type: "match", q: "꿀잠", label: "How do you read this?", options: ["kkuljam", "gguljam", "kkultam", "kkulcham"], answer: 0, explain: "꿀잠 is read as 'kkul-jam' (honey sleep / deep sweet sleep)" },
+            { type: "match", q: "텅장", label: "How do you read this?", options: ["tungjang", "teongjang", "tongjang", "tengchang"], answer: 1, explain: "텅장 is read as 'teong-jang' (empty bank account)" },
+            { type: "match", q: "치맥", label: "How do you read this?", options: ["chimaek", "chimaeg", "chamaek", "cimaek"], answer: 0, explain: "치맥 is read as 'chi-maek' (chicken + beer combo)" },
+        ]
+    },
+    proverbs: {
+        title: "Proverbs and Idioms",
+        questions: [
+            { type: "match", q: "\uC77C\uC11D\uC774\uC870", label: "What does this four-character idiom mean?", options: ["Kill two birds with one stone", "Slow and steady wins", "Practice makes perfect", "Actions speak louder"], answer: 0, explain: "One stone two birds = Kill two birds with one stone" },
+            { type: "match", q: "\uC790\uC5C5\uC790\uB4DD", label: "What does this mean?", options: ["Teamwork", "You reap what you sow", "Better late than never", "First come first served"], answer: 1, explain: "Self-work self-gain = You reap what you sow" },
+            { type: "match", q: "\uC6B0\uBB3C \uC548 \uAC1C\uAD6C\uB9AC", label: "What does this proverb describe?", options: ["A brave person", "A narrow-minded person", "A lazy person", "A wise person"], answer: 1, explain: "A frog in a well -- someone with a limited worldview" },
+            { type: "match", q: "\uC138 \uC0B4 \uBC84\uB987 \uC5EC\uB4E0\uAE4C\uC9C0 \uAC04\uB2E4", label: "What does this mean?", options: ["Children are smart", "Old habits die hard", "Age is just a number", "Three is a crowd"], answer: 1, explain: "Habits formed at age 3 last until 80 = Old habits die hard" },
+            { type: "match", q: "\uC544\uB294 \uAC83\uC774 \uD798\uC774\uB2E4", label: "What does this mean?", options: ["Love is power", "Knowledge is power", "Money is power", "Teamwork is power"], answer: 1, explain: "Knowledge is power" },
+            { type: "match", q: "\uAE09\uD560\uC218\uB85D \uB3CC\uC544\uAC00\uB77C", label: "What does this proverb teach?", options: ["Rush when urgent", "More haste, less speed", "Time is money", "Winners never quit"], answer: 1, explain: "The more urgent, go the long way = More haste less speed" },
+            { type: "match", q: "\uC628\uACE0\uC9C0\uC2E0", label: "What does this four-character idiom mean?", options: ["Learn new from old", "New is always better", "Forget the past", "Stay modern"], answer: 0, explain: "Warm old know new = Learn new things by studying the old" },
+            { type: "match", q: "\uBC31\uBB38\uC774 \uBD88\uC5EC\uC77C\uACAC", label: "What does this mean?", options: ["Ask many questions", "Seeing once beats hearing 100 times", "Practice makes perfect", "Read 100 books"], answer: 1, explain: "Seeing once is better than hearing a hundred times" },
+            { type: "match", q: "\uACE0\uC9C4\uAC10\uB798", label: "What does this mean?", options: ["Life is bitter", "Sweet comes after hardship", "Stay patient", "Nothing lasts"], answer: 1, explain: "After hardship comes happiness" },
+            { type: "match", q: "\uCF69 \uC2EC\uC740 \uB370 \uCF69 \uB098\uACE0 \uD321 \uC2EC\uC740 \uB370 \uD321 \uB09C\uB2E4", label: "What does this mean?", options: ["Farming is important", "You get what you give", "Nature is beautiful", "Food is essential"], answer: 1, explain: "Where you plant beans, beans grow = You reap what you sow" },
+            { type: "match", q: "\uD638\uB791\uC774\uB3C4 \uC81C \uB9D0 \uD558\uBA74 \uC628\uB2E4", label: "What does this mean?", options: ["Tigers are dangerous", "Speak of the devil", "Be brave", "Animals understand"], answer: 1, explain: "Even a tiger comes when you talk about it = Speak of the devil" },
+            { type: "match", q: "\uAC00\uB294 \uB9D0\uC774 \uACE0\uC640\uC57C \uC624\uB294 \uB9D0\uC774 \uACF1\uB2E4", label: "What does this mean?", options: ["Travel far", "Speak kindly to get kind replies", "Walk slowly", "Listen carefully"], answer: 1, explain: "If words going are nice, words coming back are nice = Treat others well" },
+        ]
+    },
+    advanced: {
+        title: "Advanced Mixed",
+        questions: []
+    }
+};
+
+// Generate advanced quiz by mixing from all categories
+function generateAdvancedQuiz() {
+    var all = [];
+    ['hangul','greetings','slang','proverbs'].forEach(function(k) {
+        QUIZ_DATA[k].questions.forEach(function(q) {
+            var copy = Object.assign({}, q);
+            copy._srcLevel = k;
+            all.push(copy);
+        });
+    });
+    for (var i = all.length-1; i > 0; i--) {
+        var j = Math.floor(Math.random()*(i+1));
+        var t = all[i]; all[i] = all[j]; all[j] = t;
+    }
+    QUIZ_DATA.advanced.questions = all.slice(0, 10);
+}
+
+// ============================================================
+// QUIZ PRONUNCIATION MAP (for levels 1-4)
+// ============================================================
+var QUIZ_PRONUN = {
+    // hangul consonants/vowels
+    '\u3131':'giyeok (g/k)', '\u3134':'nieun (n)', '\u3139':'rieul (r/l)', '\u3141':'mieum (m)',
+    '\u3142':'bieup (b/p)', '\u3145':'siot (s)', '\u314E':'hieut (h)',
+    '\u314F':'a', '\u3157':'o', '\u315C':'u', '\u3163':'i', '\u3161':'eu',
+    '\uD55C':'han', '\uAE00':'geul', '\uB098':'na', '\uAC00':'ga', '\uB2E4':'da', '\uC0AC':'sa',
+    // greetings
+    '\uC548\uB155\uD558\uC138\uC694':'annyeonghaseyo',
+    '\uAC10\uC0AC\uD569\uB2C8\uB2E4':'gamsahamnida',
+    '\uC8C4\uC1A1\uD569\uB2C8\uB2E4':'joesonghamnida',
+    '\uC798 \uBA39\uACA0\uC2B5\uB2C8\uB2E4':'jal meokgesseumnida',
+    '\uB9CC\uB098\uC11C \uBC18\uAC11\uC2B5\uB2C8\uB2E4':'mannaseo bangapseumnida',
+    '\uD654\uC774\uD305!':'hwaiting!',
+    '\uC5B4\uB514 \uAC00\uC138\uC694?':'eodi gaseyo?',
+    '\uAD1C\uCC2E\uC544\uC694':'gwaenchanayo',
+    '\uC218\uACE0\uD558\uC168\uC2B5\uB2C8\uB2E4':'sugohasyeosseumnida',
+    '\uC798 \uC790\uC694':'jal jayo',
+    '\uB9DB\uC788\uAC8C \uB4DC\uC138\uC694':'masitge deuseyo',
+    '\uC798 \uAC00\uC694':'jal gayo',
+    // slang
+    '\u3131\u3131':'gee-gee',
+    '\u314B\u314B\u314B':'keu-keu-keu',
+    '\uD5D0':'heol',
+    '\uAC11\uBD84\uC2F8':'gap-bun-ssa',
+    '\uAC13\uC0DD':'gat-saeng',
+    '\uBA58\uBD95':'men-bung',
+    '\uCD5C\uC560':'choe-ae',
+    '\uAFC0\uB9DB':'kkul-mat',
+    '\uC778\uC2F8':'in-ssa',
+    '\uD0B9\uBC1B\uB2E4':'king-bat-da',
+    '\uC30D\uAC00\uB2A5':'ssap-ga-neung',
+    '\uC18C\uD655\uD589':'so-hwak-haeng',
+    '\u314E\u3147':'ha-ee',
+    '\uB300\uBC15':'dae-bak',
+    '\uAFC0\uC7A0':'kkul-jam',
+    '\uD140\uC7A5':'teong-jang',
+    '\uCE58\uB9E5':'chi-maek',
+    // proverbs
+    '\uC77C\uC11D\uC774\uC870':'il-seok-i-jo',
+    '\uC790\uC5C5\uC790\uB4DD':'ja-eop-ja-deuk',
+    '\uC6B0\uBB3C \uC548 \uAC1C\uAD6C\uB9AC':'umul an gaeguri',
+    '\uC138 \uC0B4 \uBC84\uB987 \uC5EC\uB4E0\uAE4C\uC9C0 \uAC04\uB2E4':'se sal beoreut yeodeunkkaji ganda',
+    '\uC544\uB294 \uAC83\uC774 \uD798\uC774\uB2E4':'aneun geosi himida',
+    '\uAE09\uD560\uC218\uB85D \uB3CC\uC544\uAC00\uB77C':'geuphalsurok doragara',
+    '\uC628\uACE0\uC9C0\uC2E0':'on-go-ji-sin',
+    '\uBC31\uBB38\uC774 \uBD88\uC5EC\uC77C\uACAC':'baek-mun-i bul-yeo-il-gyeon',
+    '\uACE0\uC9C4\uAC10\uB798':'go-jin-gam-rae',
+    '\uCF69 \uC2EC\uC740 \uB370 \uCF69 \uB098\uACE0 \uD321 \uC2EC\uC740 \uB370 \uD321 \uB09C\uB2E4':'kong simeun de kong nago pat simeun de pat nanda',
+    '\uD638\uB791\uC774\uB3C4 \uC81C \uB9D0 \uD558\uBA74 \uC628\uB2E4':'horangido je mal hamyeon onda',
+    '\uAC00\uB294 \uB9D0\uC774 \uACE0\uC640\uC57C \uC624\uB294 \uB9D0\uC774 \uACF5\uB2E4':'ganeun mari gowaya oneun mari gopda'
+};
+
+var _quizState = { level: '', idx: 0, score: 0, totalPts: 0, questions: [], answered: false };
+var _quizTimer = null;
+var _quizTimerRAF = null;
+var QUIZ_TIME_LIMIT = 10; // seconds
+
+function startQuiz(level) {
+    // Check daily attempt limit
+    var used = _dailyAttempts[level] || 0;
+    if (used >= 3 && window.IS_BUDDY) {
+        alert('You have used all 3 attempts for this difficulty today. Try again tomorrow!');
+        return;
+    }
+
+    if (level === 'advanced') generateAdvancedQuiz();
+
+    var qs = QUIZ_DATA[level];
+    if (!qs || !qs.questions.length) return;
+
+    var shuffled = qs.questions.slice();
+    for (var i = shuffled.length-1; i > 0; i--) {
+        var j = Math.floor(Math.random()*(i+1));
+        var t = shuffled[i]; shuffled[i] = shuffled[j]; shuffled[j] = t;
+    }
+    var selected = shuffled.slice(0, 10);
+
+    _quizState = { level: level, idx: 0, score: 0, totalPts: 0, questions: selected, answered: false };
+
+    document.querySelector('.quiz-levels').style.display = 'none';
+    document.getElementById('quiz-result').style.display = 'none';
+    document.getElementById('quiz-area').style.display = 'block';
+    document.getElementById('quiz-total').textContent = selected.length;
+
+    showQuestion();
+}
+
+function showQuestion() {
+    var s = _quizState;
+    var q = s.questions[s.idx];
+    s.answered = false;
+
+    document.getElementById('quiz-current').textContent = s.idx + 1;
+    document.getElementById('quiz-score-live').textContent = s.totalPts;
+    document.getElementById('quiz-progress-fill').style.width = ((s.idx / s.questions.length) * 100) + '%';
+
+    document.getElementById('quiz-q-label').textContent = q.label;
+    document.getElementById('quiz-q-word').textContent = q.q;
+
+    // Show pronunciation for levels 1-4, hide for advanced (level 5)
+    // Also hide when the question asks "How do you read" - showing pronunciation would reveal the answer
+    var pronunEl = document.getElementById('quiz-q-pronun');
+    var isReadingQ = q.label && (q.label.indexOf('How do you read') !== -1 || q.label.indexOf('How is this') !== -1 || q.label.indexOf('어떻게 읽') !== -1);
+    if (s.level !== 'advanced' && QUIZ_PRONUN[q.q] && !isReadingQ) {
+        pronunEl.textContent = QUIZ_PRONUN[q.q];
+        pronunEl.style.display = 'block';
+    } else {
+        pronunEl.style.display = 'none';
+    }
+
+    var opts = document.getElementById('quiz-options');
+    opts.innerHTML = '';
+    q.options.forEach(function(opt, i) {
+        var btn = document.createElement('button');
+        btn.className = 'quiz-opt-btn';
+        btn.textContent = opt;
+        btn.onclick = function() { selectAnswer(i); };
+        opts.appendChild(btn);
+    });
+
+    document.getElementById('quiz-question-area').style.display = 'block';
+    document.getElementById('quiz-feedback').style.display = 'none';
+
+    // Start circular timer
+    startQuizTimer();
+}
+
+// ============================================================
+// CIRCULAR TIMER
+// ============================================================
+function startQuizTimer() {
+    stopQuizTimer();
+
+    var ring = document.getElementById('quiz-timer-ring');
+    var text = document.getElementById('quiz-timer-text');
+    var circumference = 2 * Math.PI * 44; // r=44, ~276.46
+    var startTime = Date.now();
+    var duration = QUIZ_TIME_LIMIT * 1000;
+
+    ring.style.strokeDasharray = circumference;
+    ring.style.strokeDashoffset = '0';
+    ring.style.stroke = '#38A169';
+    text.style.color = '#38A169';
+    text.textContent = QUIZ_TIME_LIMIT;
+
+    function tick() {
+        var elapsed = Date.now() - startTime;
+        var remaining = Math.max(0, duration - elapsed);
+        var fraction = remaining / duration; // 1 → 0
+        var seconds = Math.ceil(remaining / 1000);
+
+        // Update ring: dashoffset goes from 0 (full) to circumference (empty)
+        ring.style.strokeDashoffset = ((1 - fraction) * circumference).toFixed(2);
+
+        // Color transition: green → yellow → red
+        var r, g, b;
+        if (fraction > 0.5) {
+            // green to yellow (1.0 → 0.5)
+            var t = (1 - fraction) * 2; // 0 → 1
+            r = Math.round(56 + t * (234 - 56));
+            g = Math.round(161 + t * (179 - 161));
+            b = Math.round(105 + t * (8 - 105));
+        } else {
+            // yellow to red (0.5 → 0.0)
+            var t = (0.5 - fraction) * 2; // 0 → 1
+            r = Math.round(234 + t * (229 - 234));
+            g = Math.round(179 - t * (179 - 62));
+            b = Math.round(8 + t * (62 - 8));
+        }
+        var color = 'rgb(' + r + ',' + g + ',' + b + ')';
+        ring.style.stroke = color;
+        text.style.color = color;
+        text.textContent = seconds;
+
+        if (remaining <= 0) {
+            // Time's up!
+            text.textContent = '0';
+            ring.style.stroke = '#E53E3E';
+            text.style.color = '#E53E3E';
+            if (!_quizState.answered) {
+                handleTimeUp();
+            }
+            return;
+        }
+
+        _quizTimerRAF = requestAnimationFrame(tick);
+    }
+
+    _quizTimerRAF = requestAnimationFrame(tick);
+}
+
+function stopQuizTimer() {
+    if (_quizTimerRAF) {
+        cancelAnimationFrame(_quizTimerRAF);
+        _quizTimerRAF = null;
+    }
+}
+
+function handleTimeUp() {
+    _quizState.answered = true;
+    stopQuizTimer();
+
+    var q = _quizState.questions[_quizState.idx];
+    var btns = document.querySelectorAll('.quiz-opt-btn');
+    btns.forEach(function(b, i) {
+        b.disabled = true;
+        if (i === q.answer) b.classList.add('correct');
+    });
+
+    setTimeout(function() {
+        document.getElementById('quiz-question-area').style.display = 'none';
+        document.getElementById('quiz-feedback').style.display = 'block';
+        document.getElementById('qf-icon').textContent = 'X';
+        document.getElementById('qf-icon').style.color = '#E53E3E';
+        document.getElementById('qf-text').textContent = "Time's Up!";
+        document.getElementById('qf-text').style.color = '#E53E3E';
+        document.getElementById('qf-explain').textContent = q.explain;
+        document.getElementById('qf-next-btn').textContent =
+            _quizState.idx >= _quizState.questions.length - 1 ? 'See Results' : 'Next';
+    }, 400);
+}
+
+function selectAnswer(idx) {
+    if (_quizState.answered) return;
+    _quizState.answered = true;
+    stopQuizTimer();
+
+    var q = _quizState.questions[_quizState.idx];
+    var btns = document.querySelectorAll('.quiz-opt-btn');
+    var correct = idx === q.answer;
+
+    btns.forEach(function(b, i) {
+        b.disabled = true;
+        if (i === q.answer) b.classList.add('correct');
+        if (i === idx && !correct) b.classList.add('wrong');
+    });
+
+    if (correct) {
+        _quizState.score++;
+        var mult = LEVEL_MULTIPLIER[_quizState.level] || 1;
+        _quizState.totalPts += 10 * mult;
+    }
+
+    setTimeout(function() {
+        document.getElementById('quiz-question-area').style.display = 'none';
+        document.getElementById('quiz-feedback').style.display = 'block';
+        document.getElementById('qf-icon').textContent = correct ? 'O' : 'X';
+        document.getElementById('qf-icon').style.color = correct ? '#38A169' : '#E53E3E';
+        document.getElementById('qf-text').textContent = correct ? 'Correct!' : 'Wrong!';
+        document.getElementById('qf-text').style.color = correct ? '#38A169' : '#E53E3E';
+        document.getElementById('qf-explain').textContent = q.explain;
+        document.getElementById('qf-next-btn').textContent =
+            _quizState.idx >= _quizState.questions.length - 1 ? 'See Results' : 'Next';
+    }, 600);
+}
+
+function nextQuestion() {
+    _quizState.idx++;
+    if (_quizState.idx >= _quizState.questions.length) {
+        showQuizResult();
+    } else {
+        showQuestion();
+    }
+}
+
+function showQuizResult() {
+    document.getElementById('quiz-area').style.display = 'none';
+    document.getElementById('quiz-result').style.display = 'block';
+
+    var s = _quizState;
+    var pct = s.score / s.questions.length;
+
+    document.getElementById('qr-score').textContent = s.score + '/' + s.questions.length;
+    document.getElementById('qr-xp').textContent = '+' + s.totalPts + ' pts';
+
+    if (pct >= 0.9) {
+        document.getElementById('qr-title').textContent = 'Perfect!';
+    } else if (pct >= 0.7) {
+        document.getElementById('qr-title').textContent = 'Great Job!';
+    } else if (pct >= 0.5) {
+        document.getElementById('qr-title').textContent = 'Not Bad!';
+    } else {
+        document.getElementById('qr-title').textContent = 'Keep Studying!';
+    }
+
+    saveQuizScore(s.level, s.score, s.questions.length, s.totalPts);
+}
+
+function exitQuiz() {
+    stopQuizTimer();
+    document.getElementById('quiz-area').style.display = 'none';
+    document.getElementById('quiz-result').style.display = 'none';
+    document.querySelector('.quiz-levels').style.display = 'flex';
+}
+
+function retryQuiz() {
+    startQuiz(_quizState.level);
+}
+
+// Server communication
+function saveQuizScore(level, score, total, pts) {
+    // Non-buddy users play in practice mode - don't save
+    if (!window.IS_BUDDY) return;
+
+    fetch('/api/korean-quiz/score', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ level: level, score: score, total: total, xp: pts })
+    }).then(function(r){ return r.json(); }).then(function(data) {
+        if (data.total_xp !== undefined) {
+            document.getElementById('my-total-xp').textContent = data.total_xp;
+        }
+        // Refresh attempt counts
+        loadQuizAttempts();
+    }).catch(function(){});
+}
+
+function loadRanking() {
+    fetch('/api/korean-quiz/ranking').then(function(r){ return r.json(); }).then(function(data) {
+        renderRanking(data);
+    }).catch(function() {
+        document.getElementById('ranking-list').innerHTML =
+            '<div style="text-align:center;color:var(--text-muted);padding:20px;">Could not load ranking</div>';
+    });
+}
+
+function renderRanking(data) {
+    var rankings = data.rankings || [];
+    var myName = window.USER_NAME || '';
+
+    if (data.my_xp !== undefined) document.getElementById('my-total-xp').textContent = data.my_xp;
+    if (data.my_rank !== undefined) document.getElementById('my-rank').textContent = '#' + data.my_rank;
+
+    var list = document.getElementById('ranking-list');
+    if (rankings.length === 0) {
+        list.innerHTML = '<div style="text-align:center;color:var(--text-muted);padding:20px;">No scores yet. Take a quiz to get started!</div>';
+        return;
+    }
+
+    var html = '';
+    rankings.forEach(function(r, i) {
+        var isMe = r.name === myName;
+        var rankLabel = (i+1).toString();
+        if (i === 0) rankLabel = '1st';
+        else if (i === 1) rankLabel = '2nd';
+        else if (i === 2) rankLabel = '3rd';
+        html += '<div class="rank-row' + (isMe ? ' me' : '') + '">' +
+            '<span class="rank-num">' + rankLabel + '</span>' +
+            '<span class="rank-name">' + (r.name || 'Unknown') + '</span>' +
+            '<span class="rank-group">' + _formatGroupName(r.group || '') + '</span>' +
+            '<span class="rank-xp">' + (r.xp || 0) + ' pts</span>' +
+        '</div>';
+    });
+    list.innerHTML = html;
+}
+
+// Helper to format group name for EN/buddy users
+function _formatGroupName(name) {
+    if (!name) return '-';
+    if (window.IS_BUDDY) {
+        var m = name.match(/(\d+)\uc870/);
+        if (m) return 'Group ' + m[1];
+        if (name === '\uc6b4\uc601\uc9c4') return 'Staff';
+    }
+    return name;
+}
+
+// Group ranking
+function loadGroupRanking() {
+    document.getElementById('my-group-name').textContent = _formatGroupName(window.USER_GROUP || '-');
+    fetch('/api/korean-quiz/group-ranking').then(function(r){ return r.json(); }).then(function(data) {
+        renderGroupRanking(data);
+    }).catch(function() {
+        document.getElementById('group-ranking-list').innerHTML =
+            '<div style="text-align:center;color:var(--text-muted);padding:20px;">Could not load group ranking</div>';
+    });
+}
+
+function renderGroupRanking(data) {
+    var groups = data.groups || [];
+    var myGroup = window.USER_GROUP || '';
+    var list = document.getElementById('group-ranking-list');
+
+    if (groups.length === 0) {
+        list.innerHTML = '<div style="text-align:center;color:var(--text-muted);padding:20px;">No group scores yet.</div>';
+        return;
+    }
+
+    var maxPts = groups.length > 0 ? groups[0].total_pts : 1;
+    var html = '';
+    groups.forEach(function(g, i) {
+        var isMine = g.group === myGroup;
+        var rankClass = '';
+        if (i === 0) rankClass = ' top1';
+        else if (i === 1) rankClass = ' top2';
+        else if (i === 2) rankClass = ' top3';
+        var barPct = maxPts > 0 ? Math.round((g.total_pts / maxPts) * 100) : 0;
+        html += '<div class="group-rank-card' + (isMine ? ' my-group' : '') + '">' +
+            '<div class="gr-rank' + rankClass + '">' + (i+1) + '</div>' +
+            '<div class="gr-name">' + _formatGroupName(g.group) + '</div>' +
+            '<div class="gr-bar-wrap"><div class="gr-bar" style="width:' + barPct + '%"></div></div>' +
+            '<div class="gr-stats">' +
+                '<div class="gr-pts">' + g.total_pts + ' pts</div>' +
+                '<div class="gr-members">' + g.member_count + ' members / ' + g.quiz_count + ' quizzes</div>' +
+            '</div>' +
+        '</div>';
+    });
+    list.innerHTML = html;
+
+    // Show detail for my group
+    var detail = document.getElementById('group-ranking-detail');
+    if (data.group_members && data.group_members.length > 0) {
+        var dhtml = '<div style="font-size:14px;font-weight:700;color:var(--text-primary);margin-bottom:8px;">Your Group Members</div>';
+        data.group_members.forEach(function(m, idx) {
+            dhtml += '<div class="rank-row">' +
+                '<span class="rank-num">' + (idx+1) + '</span>' +
+                '<span class="rank-name">' + m.name + '</span>' +
+                '<span class="rank-xp">' + m.pts + ' pts</span>' +
+            '</div>';
+        });
+        detail.innerHTML = dhtml;
+    } else {
+        detail.innerHTML = '';
+    }
+}
+
+// ============================================================
+// SLANG CRUD
+// ============================================================
+function loadCustomSlang() {
+    fetch('/api/korean-quiz/slang').then(function(r){ return r.json(); }).then(function(data) {
+        _customSlangData = (data && data.slang) ? data.slang : [];
+        renderSlangList(_currentSlangCat);
+    }).catch(function(){ _customSlangData = []; });
+}
+
+function openSlangModal(editId) {
+    var modal = document.getElementById('slang-modal');
+    var title = document.getElementById('slang-modal-title');
+    var form = document.getElementById('slang-form');
+    form.reset();
+    document.getElementById('slang-edit-id').value = '';
+    if (editId) {
+        title.textContent = 'Edit Slang';
+        var item = _customSlangData.find(function(s){ return s.id === editId; });
+        if (item) {
+            document.getElementById('slang-edit-id').value = item.id;
+            document.getElementById('slang-word-input').value = item.word || '';
+            document.getElementById('slang-meaning-input').value = item.meaning || '';
+            document.getElementById('slang-category-input').value = item.category || 'daily';
+            document.getElementById('slang-pronunciation-input').value = item.pronunciation || '';
+            document.getElementById('slang-detail-input').value = item.detail || '';
+            document.getElementById('slang-example-ko-input').value = item.example_ko || '';
+            document.getElementById('slang-example-en-input').value = item.example_en || '';
+        }
+    } else {
+        title.textContent = 'Add New Slang';
+    }
+    modal.style.display = 'flex';
+}
+
+function closeSlangModal() {
+    document.getElementById('slang-modal').style.display = 'none';
+}
+
+function openSlangEdit(id) {
+    openSlangModal(id);
+}
+
+function submitSlang(e) {
+    e.preventDefault();
+    var editId = document.getElementById('slang-edit-id').value;
+    var payload = {
+        word: document.getElementById('slang-word-input').value.trim(),
+        meaning: document.getElementById('slang-meaning-input').value.trim(),
+        category: document.getElementById('slang-category-input').value,
+        pronunciation: document.getElementById('slang-pronunciation-input').value.trim(),
+        detail: document.getElementById('slang-detail-input').value.trim(),
+        example_ko: document.getElementById('slang-example-ko-input').value.trim(),
+        example_en: document.getElementById('slang-example-en-input').value.trim()
+    };
+    if (!payload.word || !payload.meaning) {
+        alert('Word and meaning are required.');
+        return;
+    }
+    var url = editId ? '/api/korean-quiz/slang/' + editId : '/api/korean-quiz/slang';
+    var method = editId ? 'PUT' : 'POST';
+    fetch(url, {
+        method: method,
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+    }).then(function(r){
+        if (!r.ok) return r.json().then(function(d){ throw new Error(d.detail || d.error || 'Failed'); });
+        return r.json();
+    }).then(function(data) {
+        closeSlangModal();
+        loadCustomSlang();
+    }).catch(function(err){ alert(err.message || 'Failed to save slang'); });
+}
+
+function deleteSlang(id) {
+    if (!confirm('Are you sure you want to delete this slang?')) return;
+    fetch('/api/korean-quiz/slang/' + id, { method: 'DELETE' })
+    .then(function(r) {
+        if (!r.ok) return r.json().then(function(d){ throw new Error(d.detail || 'Failed'); });
+        return r.json();
+    }).then(function(data) {
+        loadCustomSlang();
+    }).catch(function(err){ alert('Failed to delete: ' + (err.message || err)); });
+}
+
+// ============================================================
+// DAILY ATTEMPT TRACKING
+// ============================================================
+var _dailyAttempts = {};
+
+function loadQuizAttempts() {
+    fetch('/api/korean-quiz/attempts').then(function(r){ return r.json(); }).then(function(data) {
+        _dailyAttempts = {};
+        if (data.practice) {
+            // Non-buddy: unlimited practice
+            _dailyAttempts = {};
+        } else if (data.attempts) {
+            var levels = Object.keys(data.attempts);
+            for (var i = 0; i < levels.length; i++) {
+                _dailyAttempts[levels[i]] = data.attempts[levels[i]].used || 0;
+            }
+        }
+        updateAttemptDisplay();
+    }).catch(function(){ _dailyAttempts = {}; });
+}
+
+function updateAttemptDisplay() {
+    var levels = ['hangul','greetings','slang','proverbs','advanced'];
+    levels.forEach(function(lv) {
+        var el = document.getElementById('attempts-' + lv);
+        if (el) {
+            var used = _dailyAttempts[lv] || 0;
+            var left = Math.max(0, 3 - used);
+            el.textContent = left + '/3 remaining today';
+            el.style.color = left === 0 ? '#E53E3E' : 'var(--text-muted)';
+        }
+    });
+}
+
+// Init on tab switch
+var _koreanTabLoaded = false;
+(function(){
+    var koreanPane = document.getElementById('tab-korean');
+    if (!koreanPane) return;
+    function doLoad(){
+        if(_koreanTabLoaded) return;
+        _koreanTabLoaded = true;
+        renderSlangList('all');
+        loadCustomSlang();
+        loadQuizAttempts();
+    }
+    document.querySelectorAll('.tab-btn').forEach(function(btn){
+        btn.addEventListener('click',function(){if(btn.dataset.tab==='korean') doLoad();});
+    });
+    if(koreanPane.classList.contains('active')) doLoad();
+})();
+</script>

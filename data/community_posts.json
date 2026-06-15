@@ -1,0 +1,24 @@
+{
+  "posts": [
+    {
+      "id": 1,
+      "content": "ㅁㅁㅁㅁ",
+      "post_type": "general",
+      "image_url": null,
+      "author": "테스트",
+      "group": "7조",
+      "created_at": "2026-02-07T22:27:13.553924",
+      "event_date": "",
+      "event_time": "",
+      "event_place": "",
+      "kakao_link": "",
+      "participants": [],
+      "likes_by": [
+        "테스트"
+      ],
+      "joins_by": [],
+      "comments": []
+    }
+  ],
+  "next_id": 2
+}

@@ -1,0 +1,226 @@
+[
+  {
+    "type_code": "ENFP",
+    "title": "홍대 파티 버디",
+    "character_name": "홍대 파티 버디",
+    "image_path": "/static/images/kubati/mbti/ENFP.png",
+    "sub_title": "오늘을 바로 썰 풀리는 추억으로 만드는 타입",
+    "description": [
+      "버디랑 눈만 마주쳐도 다음 코스가 하나 더 생긴다.",
+      "낯선 자리도 금방 자기 팀처럼 만들고 텐션을 올린다."
+    ],
+    "kuba_role": "분위기를 먼저 열어버리는 파티 메이트",
+    "good_chemistry": {"type_code": "ISTJ", "reason": "상대가 안정감을 잡아주면 네 에너지가 더 매력적으로 산다"},
+    "bad_chemistry": {"type_code": "INTJ", "reason": "너는 일단 해보자고 하고 상대는 구조부터 보려 해서 긴장감이 생길 수 있다"}
+  },
+  {
+    "type_code": "ESFP",
+    "title": "노래방 스타",
+    "character_name": "노래방 스타",
+    "image_path": "/static/images/kubati/mbti/ESFP.png",
+    "sub_title": "지금 이 장면을 제일 신나게 쓰는 타입",
+    "description": [
+      "노래방, 인생네컷, 야식까지 전부 메인 이벤트로 만든다.",
+      "같이 있으면 피곤해도 한 번 더 웃게 되는 쪽이다."
+    ],
+    "kuba_role": "재미 버튼을 바로 누르는 현장형 메이트",
+    "good_chemistry": {"type_code": "INTJ", "reason": "상대가 루트를 잡아주면 너는 재미를 크게 터뜨릴 수 있다"},
+    "bad_chemistry": {"type_code": "ISTP", "reason": "한쪽은 더 놀고 싶고 한쪽은 조용히 정리하고 싶어질 수 있다"}
+  },
+  {
+    "type_code": "ENTP",
+    "title": "장난꾸러기 토크왕",
+    "character_name": "장난꾸러기 토크왕",
+    "image_path": "/static/images/kubati/mbti/ENTP.png",
+    "sub_title": "말 한마디로 판을 뒤집는 장난형 타입",
+    "description": [
+      "버디가 심심해할 틈 없이 밈, 장난, 에피소드를 계속 만든다.",
+      "가끔 산으로 가도 이상하게 제일 기억에 남는다."
+    ],
+    "kuba_role": "하루를 웃긴 썰로 완성하는 토크 메이트",
+    "good_chemistry": {"type_code": "ISFJ", "reason": "상대가 생활과 감정을 챙겨줘서 네 장난이 사고로 번지지 않는다"},
+    "bad_chemistry": {"type_code": "ISTJ", "reason": "상대는 계획을 지키고 싶고 너는 지금 재밌는 걸 하고 싶어 한다"}
+  },
+  {
+    "type_code": "ENFJ",
+    "title": "버디 리더",
+    "character_name": "버디 리더",
+    "image_path": "/static/images/kubati/mbti/ENFJ.png",
+    "sub_title": "사람도 챙기고 분위기도 끌어주는 타입",
+    "description": [
+      "누가 어색한지 먼저 보고 자연스럽게 다 같이 웃게 만든다.",
+      "처음 만난 버디도 금방 편해지는 쪽이다."
+    ],
+    "kuba_role": "낯가림을 삭제하는 버디 리더",
+    "good_chemistry": {"type_code": "ISTP", "reason": "상대가 현실적인 브레이크를 걸어줘서 네 배려가 더 안정적으로 작동한다"},
+    "bad_chemistry": {"type_code": "INTJ", "reason": "상대는 구조부터 보고 너는 사람부터 봐서 초반 온도차가 생긴다"}
+  },
+  {
+    "type_code": "ESTP",
+    "title": "액션 여행러",
+    "character_name": "액션 여행러",
+    "image_path": "/static/images/kubati/mbti/ESTP.png",
+    "sub_title": "재밌다 싶으면 몸이 먼저 움직이는 타입",
+    "description": [
+      "갑작스러운 제안도 망설이기 전에 일단 해본다.",
+      "순간 화력은 최고라 여행이 늘 클립처럼 남는다."
+    ],
+    "kuba_role": "돌발 상황을 추억으로 바꾸는 액션 메이트",
+    "good_chemistry": {"type_code": "ISFJ", "reason": "상대가 속도를 부드럽게 정리해줘서 네 에너지가 더 예쁘게 산다"},
+    "bad_chemistry": {"type_code": "ISTJ", "reason": "즉흥성과 계획성이 정면으로 부딪히기 쉽다"}
+  },
+  {
+    "type_code": "ESTJ",
+    "title": "일정 관리자",
+    "character_name": "일정 관리자",
+    "image_path": "/static/images/kubati/mbti/ESTJ.png",
+    "sub_title": "동선, 시간, 식사까지 머릿속에 깔아두는 타입",
+    "description": [
+      "몇 시에 어디 가야 덜 꼬이는지 바로 계산한다.",
+      "버디 입장에서는 제일 든든한 실전형 가이드다."
+    ],
+    "kuba_role": "하루를 단단하게 굴리는 일정 메이트",
+    "good_chemistry": {"type_code": "INFP", "reason": "상대의 감성과 너의 정리가 붙으면 여행이 안정적이면서도 따뜻해진다"},
+    "bad_chemistry": {"type_code": "ESTP", "reason": "한쪽은 지금 가자고 하고 한쪽은 예약부터 보자고 해서 충돌하기 쉽다"}
+  },
+  {
+    "type_code": "ESFJ",
+    "title": "케어 버디",
+    "character_name": "케어 버디",
+    "image_path": "/static/images/kubati/mbti/ESFJ.png",
+    "sub_title": "버디 표정부터 먼저 보는 생활형 타입",
+    "description": [
+      "지쳤는지 어색한지 배고픈지 제일 빨리 눈치챈다.",
+      "같이 다니면 편하고 다정해서 금방 마음이 놓인다."
+    ],
+    "kuba_role": "여행 온도를 부드럽게 맞추는 케어 메이트",
+    "good_chemistry": {"type_code": "INTP", "reason": "상대의 차분함에 너의 다정함이 더해지면 여행 온도가 좋아진다"},
+    "bad_chemistry": {"type_code": "ENTJ", "reason": "상대는 결론부터 가고 너는 분위기부터 보려 해서 박자가 어긋날 수 있다"}
+  },
+  {
+    "type_code": "ENTJ",
+    "title": "전략 여행 리더",
+    "character_name": "전략 여행 리더",
+    "image_path": "/static/images/kubati/mbti/ENTJ.png",
+    "sub_title": "재미도 판도 둘 다 잡고 싶은 타입",
+    "description": [
+      "좋아 보이는 건 많아도 더 잘 굴릴 방법부터 같이 본다.",
+      "버디는 따라가기만 해도 하루가 꽉 차게 흘러간다."
+    ],
+    "kuba_role": "아이디어를 바로 일정으로 바꾸는 총대",
+    "good_chemistry": {"type_code": "ISFP", "reason": "상대의 감성 덕분에 네 리더십이 너무 딱딱해지지 않는다"},
+    "bad_chemistry": {"type_code": "ESFJ", "reason": "속도와 배려의 우선순위가 달라 자잘한 마찰이 생길 수 있다"}
+  },
+  {
+    "type_code": "INFP",
+    "title": "감성 산책러",
+    "character_name": "감성 산책러",
+    "image_path": "/static/images/kubati/mbti/INFP.png",
+    "sub_title": "조용한 밤 산책도 장면으로 남기는 타입",
+    "description": [
+      "버디랑 걷기만 해도 그날 공기와 대화가 오래 남는다.",
+      "시끌벅적한 재미보다 편한 온도와 작은 감정을 더 크게 기억한다."
+    ],
+    "kuba_role": "잔잔한 순간을 제일 예쁘게 남기는 메이트",
+    "good_chemistry": {"type_code": "ESTJ", "reason": "상대가 단단한 틀을 잡아주면 너는 그 안에 감정을 채울 수 있다"},
+    "bad_chemistry": {"type_code": "ENTJ", "reason": "상대는 성과를 보고 너는 감정을 봐서 상처가 생기기 쉽다"}
+  },
+  {
+    "type_code": "INFJ",
+    "title": "조용한 상담가",
+    "character_name": "조용한 상담가",
+    "image_path": "/static/images/kubati/mbti/INFJ.png",
+    "sub_title": "말보다 분위기로 안심을 주는 타입",
+    "description": [
+      "버디가 괜찮은 척해도 진짜 컨디션을 은근히 잘 읽는다.",
+      "조용하지만 하루 흐름을 부드럽게 정리해주는 쪽이다."
+    ],
+    "kuba_role": "버디 마음부터 챙기는 조용한 상담 메이트",
+    "good_chemistry": {"type_code": "ESTP", "reason": "상대의 순발력이 네 배려와 붙으면 여행이 활기차면서도 덜 거칠다"},
+    "bad_chemistry": {"type_code": "ENTJ", "reason": "속도와 감정 체크 포인트가 달라서 피로가 쌓일 수 있다"}
+  },
+  {
+    "type_code": "INTP",
+    "title": "궁금한 탐험가",
+    "character_name": "궁금한 탐험가",
+    "image_path": "/static/images/kubati/mbti/INTP.png",
+    "sub_title": "궁금한 게 생기면 끝까지 파보는 타입",
+    "description": [
+      "한국어, 문화, 사람 반응의 디테일을 관찰하는 게 재밌다.",
+      "겉으론 조용해도 머릿속은 계속 질문으로 바쁘다."
+    ],
+    "kuba_role": "여행을 더 깊게 읽어내는 탐험 메이트",
+    "good_chemistry": {"type_code": "ESFJ", "reason": "상대가 생활과 감정을 챙겨줘서 네 생각이 더 편하게 펼쳐진다"},
+    "bad_chemistry": {"type_code": "ESTJ", "reason": "한쪽은 빨리 정하고 싶고 한쪽은 더 생각하고 싶어 한다"}
+  },
+  {
+    "type_code": "INTJ",
+    "title": "계획형 전략가",
+    "character_name": "계획형 전략가",
+    "image_path": "/static/images/kubati/mbti/INTJ.png",
+    "sub_title": "재밌는 것도 결국 효율 좋게 즐기는 타입",
+    "description": [
+      "버디 취향과 동선을 묶어서 가장 말 되는 코스를 짠다.",
+      "조용히 준비해두고 결과로 보여주는 편이다."
+    ],
+    "kuba_role": "판을 미리 읽어두는 전략 메이트",
+    "good_chemistry": {"type_code": "ESFP", "reason": "상대가 즉흥성과 생기를 더해줘서 네 계획이 더 살아 움직인다"},
+    "bad_chemistry": {"type_code": "ENFP", "reason": "상대는 재미로 뛰고 너는 구조를 잡으려 해서 긴장감이 생기기 쉽다"}
+  },
+  {
+    "type_code": "ISFP",
+    "title": "감성 카페러",
+    "character_name": "감성 카페러",
+    "image_path": "/static/images/kubati/mbti/ISFP.png",
+    "sub_title": "예쁜 공간에서 매력이 더 커지는 타입",
+    "description": [
+      "골목 산책, 작은 카페, 노을 같은 장면에서 제일 자연스럽다.",
+      "억지로 끌지 않아도 같이 있으면 기분이 편해진다."
+    ],
+    "kuba_role": "여행을 부드러운 장면으로 남기는 감성 메이트",
+    "good_chemistry": {"type_code": "ENTJ", "reason": "상대가 큰 흐름을 잡아주면 너는 감정을 채워 완성도를 높인다"},
+    "bad_chemistry": {"type_code": "ESTJ", "reason": "속도와 방식이 너무 다르면 서로 답답하게 느낄 수 있다"}
+  },
+  {
+    "type_code": "ISFJ",
+    "title": "배려 가이드",
+    "character_name": "배려 가이드",
+    "image_path": "/static/images/kubati/mbti/ISFJ.png",
+    "sub_title": "불편한 포인트를 먼저 지워주는 타입",
+    "description": [
+      "버디가 말 안 해도 추운지 배고픈지 어색한지 잘 본다.",
+      "티 안 나게 챙기는데 지나고 나면 제일 고마운 사람이다."
+    ],
+    "kuba_role": "필요한 걸 먼저 챙기는 배려 메이트",
+    "good_chemistry": {"type_code": "ENTP", "reason": "상대의 엉뚱함을 네 세심함이 잘 받아줘서 의외로 합이 좋다"},
+    "bad_chemistry": {"type_code": "ESTP", "reason": "상대 속도가 너무 빠르면 네 배려가 끼어들 틈이 없을 수 있다"}
+  },
+  {
+    "type_code": "ISTP",
+    "title": "길찾기 마스터",
+    "character_name": "길찾기 마스터",
+    "image_path": "/static/images/kubati/mbti/ISTP.png",
+    "sub_title": "말보다 해결이 먼저 나오는 타입",
+    "description": [
+      "길을 잃거나 일정이 꼬여도 조용히 답부터 찾는다.",
+      "버디는 어느 순간 이미 문제가 정리된 걸 보게 된다."
+    ],
+    "kuba_role": "위기 때 제일 든든한 해결 메이트",
+    "good_chemistry": {"type_code": "ENFJ", "reason": "상대가 관계를 열어주고 너는 현실적인 문제를 막아준다"},
+    "bad_chemistry": {"type_code": "ESFP", "reason": "한쪽은 더 놀고 싶고 한쪽은 그만 정리하고 싶어질 수 있다"}
+  },
+  {
+    "type_code": "ISTJ",
+    "title": "안정형 가이드",
+    "character_name": "안정형 가이드",
+    "image_path": "/static/images/kubati/mbti/ISTJ.png",
+    "sub_title": "안정감 하나로 신뢰를 만드는 타입",
+    "description": [
+      "교통, 예약, 식사 타이밍을 차분히 맞춰 여행을 덜 흔들리게 한다.",
+      "버디 입장에서는 같이 있으면 그냥 안심되는 쪽이다."
+    ],
+    "kuba_role": "플랜으로 신뢰를 주는 안정 메이트",
+    "good_chemistry": {"type_code": "ENFP", "reason": "너의 안정감과 상대의 에너지가 붙으면 여행이 균형 있게 완성된다"},
+    "bad_chemistry": {"type_code": "ENTP", "reason": "계획표와 즉흥 아이디어가 계속 충돌할 수 있다"}
+  }
+]

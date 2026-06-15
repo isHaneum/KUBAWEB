@@ -1,0 +1,750 @@
+<!-- 활동인증 컴포넌트 -->
+<div class="activities-section">
+    <div class="section-title" data-kr="활동 인증하기" data-en="Submit Activity">활동 인증하기</div>
+    
+    <!-- 개인/단체 인증 탭 -->
+    <div class="cert-mode-tabs" style="display:flex;gap:0;margin-bottom:16px;border-radius:var(--radius-md);overflow:hidden;border:1px solid var(--border-color);">
+        <button type="button" class="cert-mode-tab active" onclick="switchCertMode('individual')" id="cert-tab-individual" style="flex:1;padding:10px;font-size:13px;font-weight:600;border:none;cursor:pointer;background:var(--primary);color:#fff;transition:all .2s;" data-kr="개인 인증" data-en="Individual">개인 인증</button>
+        <button type="button" class="cert-mode-tab" onclick="switchCertMode('group')" id="cert-tab-group" style="flex:1;padding:10px;font-size:13px;font-weight:600;border:none;cursor:pointer;background:var(--bg-main);color:var(--text-secondary);transition:all .2s;" data-kr="단체 인증" data-en="Group">단체 인증</button>
+    </div>
+    
+    <!-- 활동 제출 폼 -->
+    <form id="activity-form" class="activity-form">
+        <input type="hidden" id="act-is-group" name="is_group" value="">
+        <input type="hidden" id="act-selected-members" name="selected_members" value="">
+        
+        <div class="form-group">
+            <label data-kr="활동 유형" data-en="Activity Type">활동 유형</label>
+            <div class="type-selector">
+                <label class="type-option">
+                    <input type="radio" name="activity_type" value="밥조" checked>
+                    <span data-kr="밥조" data-en="Meals">밥조</span>
+                </label>
+                <label class="type-option">
+                    <input type="radio" name="activity_type" value="주말 조모임">
+                    <span data-kr="조모임" data-en="Group Meetup">조모임</span>
+                </label>
+            </div>
+            <!-- 필수 행사 버튼 (아래에 길게) -->
+            <label class="type-option type-option-full" style="margin-top:var(--space-sm);">
+                <input type="radio" name="activity_type" value="필수행사" onchange="toggleRequiredEventDropdown(true)">
+                <span data-kr="필수 행사" data-en="Required Event">필수 행사</span>
+            </label>
+        </div>
+        
+        <!-- 필수 행사 선택 (필수행사 선택시만 표시) -->
+        <div class="form-group" id="required-event-group" style="display:none;">
+            <label data-kr="필수 행사 선택" data-en="Select Required Event">필수 행사 선택</label>
+            <select id="required-event-select" class="form-control" onchange="onRequiredEventSelect()">
+                <option value="" data-kr="행사를 선택하세요" data-en="Select an event">행사를 선택하세요</option>
+                <option value="조원 OT|2026-02-20">02.20 조원 OT (필수)</option>
+                <option value="전체 OT|2026-02-26">02.26 전체 OT (필수)</option>
+                <option value="City Tour|2026-02-27">02.27 City Tour (선택)</option>
+                <option value="응원 OT|2026-03-07">03.07 응원 OT (필수)</option>
+                <option value="Field Day|2026-04-05">04.05 Field Day (필수)</option>
+                <option value="ISF|2026-05-16">05.16 ISF (필수)</option>
+                <option value="입실렌티|2026-05-29">05.29 입실렌티 (필수)</option>
+            </select>
+            <input type="hidden" id="required-event-name" name="required_event">
+        </div>
+        
+        <!-- 스태프 출석 토글 -->
+        <div class="form-group" id="staff-toggle-group">
+            <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 14px;background:var(--bg-main);border:1px solid var(--border-color);border-radius:var(--radius-md);">
+                <div>
+                    <span style="font-weight:600;font-size:13px;" data-kr="스태프 출석" data-en="Staff Attendance">스태프 출석</span>
+                    <div style="font-size:11px;color:var(--text-muted);margin-top:2px;" data-kr="스태프로 인증 시 0.5점 가점" data-en="+0.5 bonus for staff attendance">스태프로 인증 시 0.5점 가점</div>
+                </div>
+                <label class="staff-toggle-switch">
+                    <input type="checkbox" id="act-staff-toggle" name="is_staff" value="true">
+                    <span class="staff-toggle-slider"></span>
+                </label>
+            </div>
+        </div>
+        
+        <div class="form-group">
+            <label data-kr="날짜 선택" data-en="Select Date">날짜 선택</label>
+            <div class="date-picker-wrapper">
+                <input type="text" id="act-date-display" class="form-control" readonly placeholder="날짜를 선택하세요" data-kr-ph="날짜를 선택하세요" data-en-ph="Select a date" onclick="toggleActivityCalendar()">
+                <input type="hidden" id="act-date" name="date" required>
+            </div>
+            <div id="activity-calendar" class="inline-calendar hidden">
+                <div class="mini-calendar-header">
+                    <button type="button" class="nav-btn" onclick="changeActivityMonth(-1)">◀</button>
+                    <span id="act-cal-title">2026.01</span>
+                    <button type="button" class="nav-btn" onclick="changeActivityMonth(1)">▶</button>
+                </div>
+                <div class="mini-calendar-grid" id="act-cal-grid"></div>
+            </div>
+        </div>
+        
+        <!-- 단체 인증시 조원 선택 -->
+        <div class="form-group" id="group-member-section" style="display:none;">
+            <label data-kr="참여 조원 선택" data-en="Select Members">참여 조원 선택</label>
+            <div style="display:flex;gap:6px;margin-bottom:8px;">
+                <button type="button" class="btn btn-small" onclick="actGroupSelectAll()" style="font-size:11px;padding:4px 10px;" data-kr="전체 선택" data-en="Select All">전체 선택</button>
+                <button type="button" class="btn btn-small" onclick="actGroupDeselectAll()" style="font-size:11px;padding:4px 10px;" data-kr="전체 해제" data-en="Deselect All">전체 해제</button>
+                <span id="act-group-count" style="font-size:12px;color:var(--text-muted);margin-left:auto;line-height:28px;">0명 선택</span>
+            </div>
+            <div id="act-group-member-grid" style="display:flex;flex-wrap:wrap;gap:6px;">
+                <div class="loading" style="font-size:12px;">조원 불러오는 중...</div>
+            </div>
+        </div>
+        
+        <!-- 개인 인증시 멤버/장소 입력 -->
+        <div id="individual-fields">
+            <div class="form-group">
+                <label for="act-members" data-kr="함께한 멤버" data-en="With Members">함께한 멤버 <span style="color:var(--text-muted);font-size:11px;" data-kr="(선택)" data-en="(optional)">(선택)</span></label>
+                <input type="text" id="act-members" name="members" placeholder="예: 1조 샘, 6조 다나카" data-kr-ph="예: 1조 샘, 6조 다나카" data-en-ph="e.g. Group 1 Sam, Group 6 Tanaka">
+            </div>
+        </div>
+        
+        <div class="form-group">
+            <label for="act-place" data-kr="장소" data-en="Place">장소 <span style="color:var(--text-muted);font-size:11px;" data-kr="(선택)" data-en="(optional)">(선택)</span></label>
+            <input type="text" id="act-place" name="place" placeholder="예: 안암, 학생식당" data-kr-ph="예: 안암, 학생식당" data-en-ph="e.g. Anam, Cafeteria">
+        </div>
+        
+        <div class="form-group">
+            <label for="act-photo" data-kr="인증 사진" data-en="Proof Photo">인증 사진 <span class="required" data-kr="*필수" data-en="*Required">*필수</span></label>
+            <input type="file" id="act-photo" name="photo" accept="image/*,.heic,.heif,.webp,.bmp,.gif,.tiff,.tif" required>
+        </div>
+
+        <!-- 추가 사진 업로드 (최대 5장: 메인 1장 + 추가 4장) -->
+        <div id="extra-photos-section">
+            <div id="extra-photos-list"></div>
+            <button type="button" class="btn btn-small" id="add-extra-photo-btn" onclick="addExtraPhoto()" style="margin-top:6px;font-size:12px;padding:6px 14px;display:flex;align-items:center;gap:4px;" data-kr="+ 사진 추가 (최대 5장)" data-en="+ Add Photo (max 5)">+ 사진 추가 (최대 5장)</button>
+            <div style="font-size:11px;color:var(--text-muted);margin-top:4px;" id="extra-photos-count"></div>
+        </div>
+        
+        <button type="submit" class="btn btn-primary btn-full" id="act-submit-btn" data-kr="인증 제출" data-en="Submit Proof">인증 제출</button>
+    </form>
+    
+    <!-- 대기중인 내 활동 -->
+    <div class="section-title" style="margin-top: 24px;" data-kr="대기중인 활동" data-en="Pending Activities">대기중인 활동</div>
+    <div class="activities-list" id="pending-list">
+        <div class="loading">로딩 중...</div>
+    </div>
+</div>
+
+<style>
+/* 스태프 토글 스위치 */
+.staff-toggle-switch {
+    position: relative;
+    display: inline-block;
+    width: 44px;
+    height: 24px;
+    flex-shrink: 0;
+}
+.staff-toggle-switch input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+}
+.staff-toggle-slider {
+    position: absolute;
+    cursor: pointer;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background-color: var(--border-color);
+    transition: .3s;
+    border-radius: 24px;
+}
+.staff-toggle-slider:before {
+    position: absolute;
+    content: "";
+    height: 18px;
+    width: 18px;
+    left: 3px;
+    bottom: 3px;
+    background-color: white;
+    transition: .3s;
+    border-radius: 50%;
+}
+.staff-toggle-switch input:checked + .staff-toggle-slider {
+    background-color: #E53E3E;
+}
+.staff-toggle-switch input:checked + .staff-toggle-slider:before {
+    transform: translateX(20px);
+}
+
+/* 조원 선택 칩 */
+.act-member-chip {
+    display: inline-block;
+    padding: 6px 12px;
+    font-size: 12px;
+    font-weight: 500;
+    border-radius: 20px;
+    cursor: pointer;
+    border: 1.5px solid var(--border-color);
+    background: var(--bg-main);
+    color: var(--text-secondary);
+    transition: all .2s;
+    user-select: none;
+}
+.act-member-chip.selected {
+    background: var(--primary-light);
+    border-color: var(--primary);
+    color: var(--primary);
+    font-weight: 600;
+}
+.act-member-chip:active {
+    transform: scale(0.95);
+}
+
+.date-picker-wrapper {
+    position: relative;
+}
+
+.inline-calendar {
+    background: var(--bg-card);
+    border-radius: var(--radius-md);
+    padding: var(--space-sm);
+    margin-top: var(--space-sm);
+    border: 1px solid var(--border-color);
+}
+
+.inline-calendar.hidden {
+    display: none;
+}
+
+.mini-calendar-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: var(--space-sm);
+    font-weight: 600;
+}
+
+.mini-calendar-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 2px;
+}
+
+.mini-cal-day {
+    aspect-ratio: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+.mini-cal-day:hover {
+    background: var(--primary-light);
+}
+
+.mini-cal-day.selected {
+    background: var(--primary);
+    color: white;
+}
+
+.mini-cal-day.today {
+    font-weight: 700;
+    color: var(--primary);
+}
+
+.mini-cal-day.empty {
+    pointer-events: none;
+}
+
+.mini-cal-header {
+    font-size: 11px;
+    color: var(--text-muted);
+    font-weight: 500;
+}
+
+.mini-cal-header.sun { color: #DC3545; }
+.mini-cal-header.sat { color: #0D6EFD; }
+
+.type-selector {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: var(--space-sm);
+}
+
+.type-option {
+    display: block;
+    cursor: pointer;
+}
+
+.type-option input {
+    display: none;
+}
+
+.type-option span {
+    display: block;
+    padding: var(--space-md);
+    text-align: center;
+    background: var(--bg-main);
+    border: 2px solid var(--border-color);
+    border-radius: var(--radius-md);
+    font-size: 13px;
+    font-weight: 500;
+    transition: all 0.2s;
+}
+
+.type-option input:checked + span {
+    background: var(--primary-light);
+    border-color: var(--primary);
+    color: var(--primary);
+}
+
+.type-option-full {
+    display: block;
+    width: 100%;
+}
+
+.type-option-full span {
+    display: block;
+    padding: var(--space-md);
+    text-align: center;
+    background: var(--bg-main);
+    border: 2px solid var(--border-color);
+    border-radius: var(--radius-md);
+    font-size: 13px;
+    font-weight: 500;
+    transition: all 0.2s;
+}
+
+.type-option-full input:checked + span {
+    background: var(--primary-light);
+    border-color: var(--primary);
+    color: var(--primary);
+}
+
+.required {
+    color: #DC3545;
+    font-size: 11px;
+    font-weight: 600;
+}
+</style>
+
+<script>
+let actCalYear = 2026;
+let actCalMonth = new Date().getMonth() + 1;
+let selectedActDate = null;
+let _certMode = 'individual';
+let _actGroupMembers = [];
+let _actSelectedMembers = new Set();
+
+// === 인증 모드 탭 전환 ===
+function switchCertMode(mode) {
+    _certMode = mode;
+    var tabInd = document.getElementById('cert-tab-individual');
+    var tabGrp = document.getElementById('cert-tab-group');
+    var indFields = document.getElementById('individual-fields');
+    var grpSection = document.getElementById('group-member-section');
+    var isGroupInput = document.getElementById('act-is-group');
+    var submitBtn = document.getElementById('act-submit-btn');
+    
+    if (mode === 'group') {
+        tabGrp.style.background = 'var(--primary)';
+        tabGrp.style.color = '#fff';
+        tabInd.style.background = 'var(--bg-main)';
+        tabInd.style.color = 'var(--text-secondary)';
+        indFields.style.display = 'none';
+        grpSection.style.display = 'block';
+        isGroupInput.value = 'true';
+        submitBtn.textContent = '단체 인증 제출';
+        loadActGroupMembers();
+    } else {
+        tabInd.style.background = 'var(--primary)';
+        tabInd.style.color = '#fff';
+        tabGrp.style.background = 'var(--bg-main)';
+        tabGrp.style.color = 'var(--text-secondary)';
+        indFields.style.display = 'block';
+        grpSection.style.display = 'none';
+        isGroupInput.value = '';
+        submitBtn.textContent = '인증 제출';
+    }
+    // 추가 사진 초기화
+    var extraList = document.getElementById('extra-photos-list');
+    if (extraList) extraList.innerHTML = '';
+    updateExtraPhotoCount();
+}
+
+// === 추가 사진 업로드 (최대 5장: 메인 1장 + 추가 4장) ===
+function addExtraPhoto() {
+    var list = document.getElementById('extra-photos-list');
+    if (!list) return;
+    var count = list.querySelectorAll('.extra-photo-item').length;
+    if (count >= 4) {
+        alert('추가 사진은 최대 4장까지 가능합니다. (메인 포함 총 5장)');
+        return;
+    }
+    var div = document.createElement('div');
+    div.className = 'extra-photo-item';
+    div.style.cssText = 'display:flex;align-items:center;gap:8px;margin-top:8px;';
+    div.innerHTML = '<input type="file" name="extra_photos" accept="image/*,.heic,.heif,.webp,.bmp,.gif,.tiff,.tif" style="flex:1;"> <button type="button" onclick="removeExtraPhoto(this)" style="flex-shrink:0;padding:4px 10px;font-size:12px;background:#f44336;color:#fff;border:none;border-radius:6px;cursor:pointer;" data-kr="삭제" data-en="Remove">삭제</button>';
+    list.appendChild(div);
+    updateExtraPhotoCount();
+}
+
+function removeExtraPhoto(btn) {
+    btn.parentElement.remove();
+    updateExtraPhotoCount();
+}
+
+function updateExtraPhotoCount() {
+    var list = document.getElementById('extra-photos-list');
+    var countEl = document.getElementById('extra-photos-count');
+    var addBtn = document.getElementById('add-extra-photo-btn');
+    if (!list || !countEl) return;
+    var count = list.querySelectorAll('.extra-photo-item').length;
+    var total = count + 1; // 메인 사진 포함
+    countEl.textContent = total > 1 ? '사진 ' + total + '/5장' : '';
+    if (addBtn) addBtn.style.display = count >= 4 ? 'none' : 'flex';
+}
+
+// === 단체 인증 조원 로드 ===
+async function loadActGroupMembers() {
+    var grid = document.getElementById('act-group-member-grid');
+    if (!grid) return;
+    if (_actGroupMembers.length > 0) {
+        renderActGroupMembers();
+        return;
+    }
+    grid.innerHTML = '<div class="loading" style="font-size:12px;">조원 불러오는 중...</div>';
+    try {
+        var res = await fetch('/api/activities/group-members');
+        var data = await res.json();
+        _actGroupMembers = data.members || [];
+        renderActGroupMembers();
+    } catch(e) {
+        grid.innerHTML = '<div style="color:var(--text-muted);font-size:12px;">조원을 불러올 수 없습니다.</div>';
+    }
+}
+
+function renderActGroupMembers() {
+    var grid = document.getElementById('act-group-member-grid');
+    if (!grid || _actGroupMembers.length === 0) {
+        if (grid) grid.innerHTML = '<div style="color:var(--text-muted);font-size:12px;">조원이 없습니다.</div>';
+        return;
+    }
+    var html = '';
+    _actGroupMembers.forEach(function(name) {
+        var sel = _actSelectedMembers.has(name) ? 'selected' : '';
+        html += '<span class="act-member-chip ' + sel + '" onclick="toggleActGroupMember(\'' + name.replace(/'/g, "\\'") + '\')">' + name + '</span>';
+    });
+    grid.innerHTML = html;
+    updateActGroupCount();
+}
+
+function toggleActGroupMember(name) {
+    if (_actSelectedMembers.has(name)) {
+        _actSelectedMembers.delete(name);
+    } else {
+        _actSelectedMembers.add(name);
+    }
+    renderActGroupMembers();
+}
+
+function actGroupSelectAll() {
+    _actGroupMembers.forEach(function(n) { _actSelectedMembers.add(n); });
+    renderActGroupMembers();
+}
+
+function actGroupDeselectAll() {
+    _actSelectedMembers.clear();
+    renderActGroupMembers();
+}
+
+function updateActGroupCount() {
+    var el = document.getElementById('act-group-count');
+    if (el) el.textContent = _actSelectedMembers.size + '명 선택';
+    // hidden input 업데이트
+    var input = document.getElementById('act-selected-members');
+    if (input) input.value = Array.from(_actSelectedMembers).join(',');
+}
+
+// 필수행사 드롭다운 토글
+function toggleRequiredEventDropdown(show) {
+    var group = document.getElementById('required-event-group');
+    if (group) group.style.display = show ? 'block' : 'none';
+}
+
+// 일반 활동 유형 선택시 필수행사 드롭다운 숨기기
+document.querySelectorAll('.type-selector input[name="activity_type"]').forEach(function(radio) {
+    radio.addEventListener('change', function() {
+        toggleRequiredEventDropdown(false);
+        document.getElementById('required-event-select').value = '';
+        document.getElementById('required-event-name').value = '';
+    });
+});
+
+// 필수 행사 선택 시
+function onRequiredEventSelect() {
+    const select = document.getElementById('required-event-select');
+    const value = select.value;
+    
+    if (value) {
+        const [name, date] = value.split('|');
+        document.getElementById('required-event-name').value = name;
+        document.getElementById('act-date').value = date;
+        document.getElementById('act-date-display').value = date;
+        selectedActDate = date;
+    } else {
+        document.getElementById('required-event-name').value = '';
+    }
+}
+
+function toggleActivityCalendar() {
+    const cal = document.getElementById('activity-calendar');
+    cal.classList.toggle('hidden');
+    if (!cal.classList.contains('hidden')) {
+        renderActivityCalendar();
+    }
+}
+
+function changeActivityMonth(delta) {
+    actCalMonth += delta;
+    if (actCalMonth < 1) { actCalMonth = 12; actCalYear--; }
+    if (actCalMonth > 12) { actCalMonth = 1; actCalYear++; }
+    renderActivityCalendar();
+}
+
+function renderActivityCalendar() {
+    document.getElementById('act-cal-title').textContent = `${actCalYear}.${String(actCalMonth).padStart(2, '0')}`;
+    
+    const grid = document.getElementById('act-cal-grid');
+    let html = '';
+    
+    // 요일 헤더
+    ['일', '월', '화', '수', '목', '금', '토'].forEach((d, i) => {
+        const cls = i === 0 ? 'sun' : (i === 6 ? 'sat' : '');
+        html += `<div class="mini-cal-day mini-cal-header ${cls}">${d}</div>`;
+    });
+    
+    // 날짜
+    const firstDay = new Date(actCalYear, actCalMonth - 1, 1).getDay();
+    const lastDate = new Date(actCalYear, actCalMonth, 0).getDate();
+    const today = new Date().toISOString().split('T')[0];
+    
+    for (let i = 0; i < firstDay; i++) {
+        html += '<div class="mini-cal-day empty"></div>';
+    }
+    
+    for (let d = 1; d <= lastDate; d++) {
+        const dateStr = `${actCalYear}-${String(actCalMonth).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+        const isToday = dateStr === today;
+        const isSelected = dateStr === selectedActDate;
+        const classes = ['mini-cal-day'];
+        if (isToday) classes.push('today');
+        if (isSelected) classes.push('selected');
+        
+        html += `<div class="${classes.join(' ')}" onclick="selectActivityDate('${dateStr}')">${d}</div>`;
+    }
+    
+    grid.innerHTML = html;
+}
+
+function selectActivityDate(dateStr) {
+    selectedActDate = dateStr;
+    document.getElementById('act-date').value = dateStr;
+    document.getElementById('act-date-display').value = dateStr;
+    document.getElementById('activity-calendar').classList.add('hidden');
+    renderActivityCalendar();
+}
+
+// 활동 목록 로드
+async function loadPendingActivities() {
+    try {
+        const res = await fetch('/api/activities/');
+        const data = await res.json();
+        
+        const list = document.getElementById('pending-list');
+        const pending = (data.activities || []).filter(a => a.status === '대기');
+        
+        if (pending.length === 0) {
+            list.innerHTML = '<div class="empty-state">대기중인 활동이 없습니다.</div>';
+            return;
+        }
+        
+        list.innerHTML = pending.map(act => {
+            var staffBadge = act.is_staff ? ' <span style="background:#E53E3E;color:#fff;font-size:10px;padding:1px 6px;border-radius:8px;">스태프</span>' : '';
+            return `
+                <div class="activity-item">
+                    <div class="activity-header">
+                        <span class="activity-type">${act.type}</span>${staffBadge}
+                        <span class="activity-date">${act.date}</span>
+                        <span class="activity-status status-pending">대기중</span>
+                    </div>
+                    <div class="activity-content">${act.content}</div>
+                    <button class="btn btn-small btn-danger" onclick="deleteActivity(${act.id})">삭제</button>
+                </div>
+            `;
+        }).join('');
+    } catch(e) {
+        console.error('Failed to load activities:', e);
+    }
+}
+
+// 활동 상태 변경 감지를 위한 자동 폴링 (5초)
+let _actPollTimer = null;
+let _lastActHash = '';
+
+async function pollActivityUpdates() {
+    try {
+        const res = await fetch('/api/activities/');
+        const data = await res.json();
+        const hash = JSON.stringify(data.activities || []);
+        if (_lastActHash && hash !== _lastActHash) {
+            // 상태 변경 감지 → UI 업데이트
+            loadPendingActivities();
+        }
+        _lastActHash = hash;
+    } catch(e) { /* ignore */ }
+}
+
+function startActivityPolling() {
+    if (_actPollTimer) clearInterval(_actPollTimer);
+    _actPollTimer = setInterval(pollActivityUpdates, 5000);
+}
+
+function stopActivityPolling() {
+    if (_actPollTimer) { clearInterval(_actPollTimer); _actPollTimer = null; }
+}
+
+// 활동 제출
+var _actSubmitting = false;
+var _actSubmittedKeys = {};  // 제출한 활동 추적 (중복 방지)
+document.getElementById('activity-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (_actSubmitting) return;
+    
+    const form = e.target;
+    const submitBtn = form.querySelector('[type="submit"]');
+    const formData = new FormData(form);
+    
+    if (!formData.get('date')) {
+        alert('날짜를 선택하세요.');
+        return;
+    }
+    
+    // 스태프 토글 값 설정
+    var staffChecked = document.getElementById('act-staff-toggle').checked;
+    formData.set('is_staff', staffChecked ? 'true' : '');
+    
+    // 단체 인증 모드
+    if (_certMode === 'group') {
+        formData.set('is_group', 'true');
+        var selMembers = Array.from(_actSelectedMembers).join(',');
+        if (!selMembers) {
+            alert('참여 조원을 선택하세요.');
+            return;
+        }
+        formData.set('selected_members', selMembers);
+    } else {
+        formData.set('is_group', '');
+        formData.set('selected_members', '');
+    }
+    
+    // 중복 제출 방지: 같은 유형+날짜+행사 조합 체크
+    var actType = formData.get('activity_type') || '';
+    var actDate = formData.get('date') || '';
+    var reqEvent = formData.get('required_event') || '';
+    var submitKey = actType + '_' + actDate + '_' + reqEvent + '_' + _certMode;
+    if (_actSubmittedKeys[submitKey]) {
+        alert('이미 같은 활동을 제출하셨습니다. 승인 대기 중입니다.');
+        return;
+    }
+    
+    _actSubmitting = true;
+    if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = '제출 중...'; }
+    
+    // members, place가 비어있어도 빈 문자열로 보내기 (선택사항)
+    if (!formData.get('members')) formData.set('members', '');
+    if (!formData.get('place')) formData.set('place', '');
+    
+    try {
+        const res = await fetch('/api/activities/', {
+            method: 'POST',
+            body: formData
+        });
+        
+        const data = await res.json();
+        
+        if (res.ok && data.success) {
+            // 중복 제출 방지 키 등록
+            _actSubmittedKeys[submitKey] = true;
+            alert(data.message);
+            form.reset();
+            selectedActDate = null;
+            document.getElementById('act-date-display').value = '';
+            // 필수행사 드롭다운 초기화
+            toggleRequiredEventDropdown(false);
+            // 단체 인증 초기화
+            _actSelectedMembers.clear();
+            renderActGroupMembers();
+            // 추가 사진 초기화
+            var extraPhotosList = document.getElementById('extra-photos-list');
+            if (extraPhotosList) extraPhotosList.innerHTML = '';
+            updateExtraPhotoCount();
+            // 스태프 토글 초기화
+            document.getElementById('act-staff-toggle').checked = false;
+            loadPendingActivities();
+        } else if (data.duplicate) {
+            // 서버에서 중복으로 판별
+            _actSubmittedKeys[submitKey] = true;
+            alert(data.message || '이미 같은 활동을 제출하셨습니다.');
+        } else {
+            // 422 Validation Error 등 상세 에러 처리
+            let errMsg = '오류가 발생했습니다.';
+            if (data.detail) {
+                if (typeof data.detail === 'string') {
+                    errMsg = data.detail;
+                } else if (Array.isArray(data.detail)) {
+                    errMsg = data.detail.map(d => d.msg || d).join('\n');
+                }
+            } else if (data.message) {
+                errMsg = data.message;
+            } else if (data.error) {
+                errMsg = data.error;
+            }
+            alert(errMsg);
+        }
+    } catch (err) {
+        alert('네트워크 오류가 발생했습니다. 다시 시도해주세요.');
+    }
+    
+    // 3초 후에 다시 제출 가능하게 (쿨다운)
+    setTimeout(function() {
+        _actSubmitting = false;
+        if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.textContent = _certMode === 'group' ? '단체 인증 제출' : '인증 제출';
+        }
+    }, 3000);
+});
+
+// 활동 삭제
+async function deleteActivity(id) {
+    if (!confirm('정말 삭제하시겠습니까?')) return;
+    
+    const res = await fetch(`/api/activities/${id}`, { method: 'DELETE' });
+    const data = await res.json();
+    
+    if (data.success) {
+        loadPendingActivities();
+    }
+}
+
+// 페이지 로드 시
+document.addEventListener('DOMContentLoaded', function() {
+    loadPendingActivities();
+    startActivityPolling();
+});
+
+// 탭 전환 시 폴링 제어 (활동인증 탭이 보이면 시작, 숨기면 정지)
+var _actTabObserver = new MutationObserver(function() {
+    var actSection = document.querySelector('.activities-section');
+    if (actSection && actSection.offsetParent !== null) {
+        startActivityPolling();
+    } else {
+        stopActivityPolling();
+    }
+});
+var _tabContent = document.getElementById('tab-content');
+if (_tabContent) _actTabObserver.observe(_tabContent, {childList: true, subtree: true});
+</script>

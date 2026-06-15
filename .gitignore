@@ -1,0 +1,26 @@
+# Environment & secrets
+.env*
+*.pem
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+
+# Logs
+*.log
+
+# Large files (interview PDFs)
+interview/
+
+# Runtime data (generated at runtime, not source)
+data/portrait_cache/
+data/pdf_cache.json
+data/draft_state.json
+data/*.bak
+
+# OS
+.DS_Store
+Thumbs.db

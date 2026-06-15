@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <title>Ipsilenti Afterparty – KUBA 46</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap">
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        :root {
+            --red: #8B2635;
+            --red-light: #c0392b;
+            --bg: #f4f2f6;
+            --card: #ffffff;
+            --text: #111;
+            --sub: #666;
+            --border: #e8e8e8;
+        }
+        html, body {
+            height: 100%;
+            font-family: 'Inter', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            -webkit-font-smoothing: antialiased;
+        }
+        .page-header {
+            background: linear-gradient(160deg, #8B2635 0%, #c0392b 60%, #7d2230 100%);
+            padding: 44px 20px 32px;
+            padding-top: max(44px, env(safe-area-inset-top, 44px));
+            text-align: center;
+            color: #fff;
+            position: relative;
+        }
+        .page-header::after {
+            content: '';
+            position: absolute;
+            bottom: -18px;
+            left: 0; right: 0;
+            height: 36px;
+            background: var(--bg);
+            border-radius: 18px 18px 0 0;
+        }
+        .header-kuba { font-size: 11px; letter-spacing: 3px; text-transform: uppercase; opacity: 0.7; margin-bottom: 10px; font-weight: 500; }
+        .header-title { font-size: 26px; font-weight: 700; letter-spacing: -0.5px; margin-bottom: 6px; }
+        .header-sub { font-size: 13px; opacity: 0.65; }
+        .venue-card {
+            margin: 28px 16px 0;
+            background: var(--card);
+            border-radius: 16px;
+            padding: 14px 18px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-decoration: none;
+            color: var(--text);
+        }
+        .venue-icon { width: 40px; height: 40px; border-radius: 10px; background: #f0f0f0; display: flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0; }
+        .venue-text { flex: 1; }
+        .venue-label { font-size: 11px; color: var(--sub); letter-spacing: 0.5px; text-transform: uppercase; margin-bottom: 2px; }
+        .venue-name { font-size: 15px; font-weight: 600; }
+        .venue-arrow { color: #bbb; font-size: 18px; }
+        .search-card {
+            margin: 14px 16px 0;
+            background: var(--card);
+            border-radius: 20px;
+            padding: 20px 20px 16px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.07);
+        }
+        .search-label { font-size: 13px; font-weight: 600; color: var(--sub); margin-bottom: 12px; letter-spacing: 0.3px; text-transform: uppercase; }
+        .search-input-wrap { position: relative; }
+        .search-input {
+            width: 100%;
+            padding: 14px 44px 14px 16px;
+            border-radius: 12px;
+            border: 1.5px solid var(--border);
+            font-size: 16px;
+            font-family: inherit;
+            background: #fafafa;
+            color: var(--text);
+            outline: none;
+            transition: border-color 0.15s;
+            -webkit-appearance: none;
+        }
+        .search-input:focus { border-color: var(--red); background: #fff; }
+        .clear-btn {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 22px; height: 22px;
+            border-radius: 50%;
+            background: #ddd;
+            border: none;
+            cursor: pointer;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            color: #666;
+            line-height: 1;
+        }
+        .clear-btn.show { display: flex; }
+        .suggestions { margin-top: 8px; display: none; }
+        .suggestions.show { display: block; }
+        .suggestion-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 11px 14px;
+            border-radius: 10px;
+            cursor: pointer;
+            border: none;
+            background: none;
+            width: 100%;
+            text-align: left;
+            font-family: inherit;
+            transition: background 0.12s;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .suggestion-item:hover { background: #f5f5f5; }
+        .sug-avatar { width: 34px; height: 34px; border-radius: 50%; color: #fff; font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+        .sug-avatar.member { background: linear-gradient(135deg, #8B2635, #c0392b); }
+        .sug-avatar.buddy  { background: linear-gradient(135deg, #1a6fa6, #2980b9); }
+        .sug-name { font-size: 14px; font-weight: 500; flex: 1; }
+        .sug-group { font-size: 12px; color: var(--sub); }
+        .no-results { padding: 14px; text-align: center; font-size: 13px; color: var(--sub); }
+        .searching-hint { padding: 10px 14px; font-size: 12px; color: #aaa; text-align: center; }
+        #qr-result { margin: 14px 16px 0; display: none; }
+        .qr-card {
+            background: var(--card);
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+            animation: slideUp 0.25s ease;
+        }
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(12px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+        .qr-header {
+            background: linear-gradient(135deg, var(--red), var(--red-light));
+            padding: 16px 20px 14px;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .qr-header-name { font-size: 19px; font-weight: 700; }
+        .qr-header-meta { font-size: 12px; opacity: 0.75; margin-top: 2px; }
+        .qr-header-badge { font-size: 11px; font-weight: 600; padding: 4px 10px; border-radius: 20px; white-space: nowrap; }
+        .badge-ok { background: rgba(255,255,255,0.2); color: #fff; border: 1px solid rgba(255,255,255,0.3); }
+        .badge-no { background: rgba(0,0,0,0.2); color: rgba(255,255,255,0.8); border: 1px solid rgba(255,255,255,0.15); }
+        .qr-body { padding: 20px; text-align: center; }
+        .qr-body img { width: 200px; height: 200px; border-radius: 12px; border: 1.5px solid var(--border); display: block; margin: 0 auto 10px; }
+        .qr-hint { font-size: 12px; color: var(--sub); margin-bottom: 14px; }
+        .qr-status { padding: 10px 16px; border-radius: 10px; font-size: 13px; font-weight: 500; margin-bottom: 14px; }
+        .status-done    { background: #e8faf0; color: #1a7a45; }
+        .status-pending { background: #f5f5f5; color: #888; }
+        .share-btn {
+            display: flex; align-items: center; justify-content: center; gap: 6px;
+            width: 100%; padding: 12px; border-radius: 12px; border: 1.5px solid var(--border);
+            background: #fff; font-size: 13px; font-weight: 600; color: var(--red);
+            cursor: pointer; font-family: inherit;
+        }
+        .share-btn:hover { background: #fdf0f0; }
+        .multi-result { padding: 16px 20px; }
+        .multi-title { font-size: 13px; color: var(--sub); margin-bottom: 12px; }
+        .multi-btn {
+            display: flex; align-items: center; gap: 12px; width: 100%;
+            padding: 12px 14px; border-radius: 12px; border: 1.5px solid var(--border);
+            background: #fafafa; text-align: left; cursor: pointer; font-family: inherit; margin-bottom: 8px;
+        }
+        .multi-btn:hover { border-color: var(--red); background: #fff; }
+        .multi-btn-name { font-size: 15px; font-weight: 600; flex: 1; }
+        .multi-btn-group { font-size: 12px; color: var(--sub); }
+        .error-card { background: #fff3f3; border: 1.5px solid #ffd5d5; border-radius: 14px; padding: 16px 20px; text-align: center; }
+        .error-text { font-size: 14px; font-weight: 600; color: #c0392b; margin-bottom: 4px; }
+        .error-sub  { font-size: 12px; color: var(--sub); }
+        .staff-link {
+            display: block; text-align: center; margin: 16px 16px 0; padding: 13px;
+            border-radius: 14px; background: #1a1a1a; color: rgba(255,255,255,0.6);
+            font-size: 12px; font-weight: 500; text-decoration: none; letter-spacing: 0.3px;
+        }
+        .staff-link b { color: #fff; }
+        .bottom-safe { height: calc(40px + env(safe-area-inset-bottom, 0px)); }
+    </style>
+</head>
+<body>
+
+<div class="page-header">
+    <div class="header-kuba">KUBA 46</div>
+    <div class="header-title">Ipsilenti Afterparty</div>
+    <div class="header-sub">May 2026 &nbsp;&middot;&nbsp; 10:00 PM &ndash; 12:30 AM</div>
+</div>
+
+<a class="venue-card" href="https://share.google/LiaX6qPWWDd5KOwuT" target="_blank" rel="noopener">
+    <div class="venue-icon">&#128205;</div>
+    <div class="venue-text">
+        <div class="venue-label">Venue</div>
+        <div class="venue-name">Sulgi-roun Maekju Saenghwal</div>
+    </div>
+    <div class="venue-arrow">&#8250;</div>
+</a>
+
+<div class="search-card">
+    <div class="search-label">Find Your Ticket</div>
+    <div class="search-input-wrap">
+        <input
+            class="search-input"
+            id="name-input"
+            type="text"
+            placeholder="Enter your name"
+            autocomplete="off"
+            autocorrect="off"
+            spellcheck="false"
+            enterkeyhint="search"
+            oninput="onSearchInput()"
+        >
+        <button class="clear-btn" id="clear-btn" onclick="clearSearch()" type="button">&#10005;</button>
+    </div>
+    <div class="suggestions" id="suggestions"></div>
+</div>
+
+<div id="qr-result"></div>
+
+<div class="bottom-safe"></div>
+
+<script>
+let debounceTimer = null;
+
+function onSearchInput() {
+    const val = document.getElementById('name-input').value;
+    document.getElementById('clear-btn').classList.toggle('show', val.length > 0);
+    document.getElementById('qr-result').style.display = 'none';
+    clearTimeout(debounceTimer);
+    if (!val.trim()) { hideSuggestions(); return; }
+    debounceTimer = setTimeout(() => fetchSuggestions(val.trim()), 220);
+}
+
+async function fetchSuggestions(q) {
+    const box = document.getElementById('suggestions');
+    box.innerHTML = '<div class="searching-hint">Searching...</div>';
+    box.classList.add('show');
+    try {
+        const res = await fetch('/api/isfl-ticket/suggest?q=' + encodeURIComponent(q));
+        const data = await res.json();
+        renderSuggestions(data.suggestions || []);
+    } catch(e) {
+        box.innerHTML = '<div class="no-results">Network error</div>';
+    }
+}
+
+function renderSuggestions(suggestions) {
+    const box = document.getElementById('suggestions');
+    if (!suggestions.length) {
+        box.innerHTML = '<div class="no-results">No matching names found</div>';
+        return;
+    }
+    box.innerHTML = suggestions.map(s => {
+        const initials = s.name.split(' ').slice(0,2).map(w => w[0]).join('');
+        const cls = s.type === 'member' ? 'member' : 'buddy';
+        return '<button class="suggestion-item" data-name="' + escHtml(s.name) + '" onclick="selectName(this.dataset.name)">' +
+            '<div class="sug-avatar ' + cls + '">' + escHtml(initials) + '</div>' +
+            '<div class="sug-name">' + escHtml(s.name) + '</div>' +
+            '<div class="sug-group">' + escHtml(s.group) + '</div>' +
+            '</button>';
+    }).join('');
+}
+
+function hideSuggestions() {
+    const box = document.getElementById('suggestions');
+    box.classList.remove('show');
+    box.innerHTML = '';
+}
+
+async function selectName(name) {
+    document.getElementById('name-input').value = name;
+    hideSuggestions();
+    document.getElementById('clear-btn').classList.add('show');
+    try {
+        const res = await fetch('/api/isfl-ticket/lookup?name=' + encodeURIComponent(name));
+        const data = await res.json();
+        if (!res.ok || data.error) {
+            showQrError(data.error || 'Name not found', 'Please check your spelling or contact a staff member.');
+        } else if (data.count === 1) {
+            showQrSingle(data.results[0]);
+        } else {
+            showQrMultiple(data.results);
+        }
+    } catch(e) {
+        showQrError('Network error', 'Please check your connection.');
+    }
+}
+
+function clearSearch() {
+    document.getElementById('name-input').value = '';
+    document.getElementById('clear-btn').classList.remove('show');
+    hideSuggestions();
+    document.getElementById('qr-result').style.display = 'none';
+    document.getElementById('name-input').focus();
+}
+
+function showQrSingle(ticket) {
+    const typeLabel = ticket.type === 'member' ? 'Korean Member' : ticket.type === 'buddy' ? 'Buddy' : 'Guest';
+    const ciClass = ticket.checked_in ? 'status-done' : 'status-pending';
+    const ciMsg = ticket.checked_in
+        ? 'Checked in' + (ticket.checked_in_at ? ' at ' + new Date(ticket.checked_in_at).toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit'}) : '')
+        : 'Not yet checked in';
+    const el = document.getElementById('qr-result');
+    el.innerHTML = '<div class="qr-card">' +
+        '<div class="qr-header">' +
+            '<div><div class="qr-header-name">' + escHtml(ticket.name) + '</div>' +
+            '<div class="qr-header-meta">' + escHtml(ticket.group) + ' &middot; ' + typeLabel + '</div></div>' +
+            '<div class="qr-header-badge ' + (ticket.payment ? 'badge-ok' : 'badge-no') + '">' + (ticket.payment ? 'Paid' : 'Unpaid') + '</div>' +
+        '</div>' +
+        '<div class="qr-body">' +
+            '<img src="/api/isfl-ticket/qr/' + ticket.token + '" alt="QR Code">' +
+            '<div class="qr-hint">Show this QR to staff at the entrance</div>' +
+            '<div class="qr-status ' + ciClass + '">' + ciMsg + '</div>' +
+            '<button class="share-btn" onclick="shareTicket(\'' + ticket.token + '\',' + JSON.stringify(ticket.name) + ')">Share Ticket Link</button>' +
+        '</div></div>';
+    el.style.display = 'block';
+    el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function showQrMultiple(results) {
+    const items = results.map(t => {
+        const typeLabel = t.type === 'member' ? 'Korean Member' : 'Buddy';
+        return '<button class="multi-btn" onclick="showQrSingle(' + JSON.stringify(t).replace(/"/g,'&quot;') + ')">' +
+            '<div><div class="multi-btn-name">' + escHtml(t.name) + '</div>' +
+            '<div class="multi-btn-group">' + escHtml(t.group) + ' &middot; ' + typeLabel + '</div></div></button>';
+    }).join('');
+    const el = document.getElementById('qr-result');
+    el.innerHTML = '<div class="qr-card"><div class="multi-result"><div class="multi-title">Multiple matches. Please select your name:</div>' + items + '</div></div>';
+    el.style.display = 'block';
+    el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function showQrError(msg, sub) {
+    const el = document.getElementById('qr-result');
+    el.innerHTML = '<div class="error-card"><div class="error-text">' + escHtml(msg) + '</div><div class="error-sub">' + escHtml(sub||'') + '</div></div>';
+    el.style.display = 'block';
+}
+
+function shareTicket(token, name) {
+    const url = location.origin + '/ticket/' + token;
+    if (navigator.share) {
+        navigator.share({ title: name + ' - ISF Afterparty Ticket', url });
+    } else {
+        navigator.clipboard.writeText(url)
+            .then(() => alert('Link copied!'))
+            .catch(() => prompt('Copy your ticket link:', url));
+    }
+}
+
+function escHtml(s) {
+    return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,880 @@
+<!-- K-Culture 빙고 미션 컴포넌트 (2탭: 나의 빙고 + 랭킹) -->
+<style>
+/* ===== 빙고 스타일 ===== */
+.bingo-wrapper { padding: 0; }
+
+/* ===== 빙고 서브탭 ===== */
+.bingo-sub-tabs {
+    display: flex;
+    gap: 4px;
+    margin-bottom: var(--space-md);
+    background: var(--bg-input);
+    border-radius: var(--radius-md);
+    padding: 3px;
+}
+.bingo-sub-tab {
+    flex: 1;
+    padding: 8px 0;
+    text-align: center;
+    font-size: 13px;
+    font-weight: 700;
+    border: none;
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: all 0.15s;
+}
+.bingo-sub-tab.active {
+    background: var(--bg-card);
+    color: var(--primary);
+    box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+}
+
+.bingo-header {
+    text-align: center;
+    margin-bottom: var(--space-md);
+}
+.bingo-title {
+    font-size: 18px;
+    font-weight: 800;
+    color: var(--text-primary);
+    margin-bottom: 2px;
+}
+.bingo-subtitle {
+    font-size: 12px;
+    color: var(--text-muted);
+}
+.bingo-stats {
+    display: flex;
+    justify-content: center;
+    gap: 16px;
+    margin: var(--space-sm) 0;
+}
+.bingo-stat {
+    text-align: center;
+}
+.bingo-stat-num {
+    font-size: 22px;
+    font-weight: 800;
+    color: var(--primary);
+}
+.bingo-stat-label {
+    font-size: 10px;
+    color: var(--text-muted);
+    font-weight: 600;
+    text-transform: uppercase;
+}
+
+/* ===== 빙고 그리드 ===== */
+.bingo-grid {
+    display: grid;
+    gap: 4px;
+    max-width: 400px;
+    margin: 0 auto var(--space-md);
+    aspect-ratio: 1;
+    grid-template-columns: repeat(5, 1fr);
+}
+
+.bingo-cell {
+    aspect-ratio: 1;
+    border-radius: var(--radius-sm);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: transform 0.12s, box-shadow 0.12s;
+    padding: 3px;
+    position: relative;
+    overflow: hidden;
+    border: 2px solid var(--border-color);
+    background: var(--bg-card);
+}
+.bingo-cell:active { transform: scale(0.93); }
+.bingo-cell.completed {
+    background: linear-gradient(135deg, var(--primary), #38A169);
+    border-color: transparent;
+    box-shadow: 0 2px 8px rgba(56, 161, 105, 0.3);
+}
+.bingo-cell.completed .bingo-cell-icon,
+.bingo-cell.completed .bingo-cell-title {
+    color: #fff;
+}
+.bingo-cell.bingo-line-cell {
+    box-shadow: 0 0 0 2px #FFD700, 0 2px 10px rgba(255, 215, 0, 0.4);
+}
+
+.bingo-cell-icon {
+    font-size: 20px;
+    line-height: 1;
+}
+.bingo-cell-title {
+    font-size: 8px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    line-height: 1.1;
+    text-align: center;
+    margin-top: 2px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    word-break: keep-all;
+}
+.bingo-cell .check-mark {
+    position: absolute;
+    top: 2px;
+    right: 3px;
+    font-size: 10px;
+    color: #fff;
+    text-shadow: 0 1px 2px rgba(0,0,0,0.3);
+}
+
+/* ===== 빙고 미션 상세 모달 ===== */
+.bingo-modal-mission {
+    text-align: center;
+    padding: var(--space-md);
+}
+.bingo-modal-icon {
+    font-size: 48px;
+    margin-bottom: var(--space-sm);
+}
+.bingo-modal-title {
+    font-size: 18px;
+    font-weight: 800;
+    color: var(--text-primary);
+    margin-bottom: 4px;
+}
+.bingo-modal-desc {
+    font-size: 13px;
+    color: var(--text-secondary);
+    line-height: 1.6;
+    margin-bottom: var(--space-md);
+}
+.bingo-modal-cat {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: var(--radius-full);
+    font-size: 11px;
+    font-weight: 600;
+    background: var(--primary-light, rgba(56,161,105,0.12));
+    color: var(--primary);
+    margin-bottom: var(--space-md);
+}
+.bingo-verify-btn {
+    width: 100%;
+    padding: 14px;
+    border: none;
+    border-radius: var(--radius-md);
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 0.1s, opacity 0.15s;
+}
+.bingo-verify-btn:active { transform: scale(0.97); }
+.bingo-verify-btn.verify {
+    background: linear-gradient(135deg, var(--primary), #38A169);
+    color: #fff;
+}
+.bingo-verify-btn.unverify {
+    background: var(--bg-input);
+    color: var(--text-muted);
+    border: 1px solid var(--border-color);
+}
+.bingo-verified-at {
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-top: 6px;
+}
+
+/* ===== 랭킹 탭 ===== */
+.bingo-rank-type-tabs {
+    display: flex;
+    gap: 4px;
+    margin-bottom: var(--space-sm);
+}
+.bingo-rank-tab {
+    flex: 1;
+    padding: 6px 0;
+    text-align: center;
+    font-size: 12px;
+    font-weight: 600;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-sm);
+    background: var(--bg-card);
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: all 0.15s;
+}
+.bingo-rank-tab.active {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #fff;
+}
+.bingo-rank-list { list-style: none; padding: 0; margin: 0; }
+.bingo-rank-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 4px;
+    border-bottom: 1px solid var(--border-color);
+    font-size: 13px;
+}
+.bingo-rank-item:last-child { border-bottom: none; }
+.bingo-rank-pos {
+    width: 24px; height: 24px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 800; font-size: 11px;
+    flex-shrink: 0; color: #fff;
+}
+.bingo-rank-pos.p1 { background: linear-gradient(135deg, #FFD700, #FFA000); }
+.bingo-rank-pos.p2 { background: linear-gradient(135deg, #B0BEC5, #78909C); }
+.bingo-rank-pos.p3 { background: linear-gradient(135deg, #A1887F, #795548); }
+.bingo-rank-pos.pn { background: var(--bg-input); color: var(--text-muted); }
+.bingo-rank-name { flex: 1; font-weight: 600; color: var(--text-primary); }
+.bingo-rank-info { text-align: right; }
+.bingo-rank-score { font-weight: 700; color: var(--primary); font-size: 13px; }
+.bingo-rank-detail { font-size: 10px; color: var(--text-muted); }
+.bingo-all-badge {
+    display: inline-block;
+    background: linear-gradient(135deg, #FFD700, #FFA000);
+    color: #fff;
+    font-size: 9px;
+    font-weight: 800;
+    padding: 1px 5px;
+    border-radius: var(--radius-full);
+    margin-left: 4px;
+    vertical-align: middle;
+}
+.bingo-rank-item.my-rank {
+    background: var(--primary-light, rgba(56,161,105,0.06));
+    border-radius: var(--radius-sm);
+}
+
+/* ===== 빙고 없음 상태 ===== */
+.bingo-empty {
+    text-align: center;
+    padding: 40px 20px;
+    color: var(--text-muted);
+}
+.bingo-empty-icon { font-size: 48px; margin-bottom: var(--space-sm); }
+.bingo-empty-text { font-size: 14px; }
+
+/* ===== 운영진 빙고 관리 ===== */
+.bingo-admin-section {
+    margin-top: var(--space-md);
+    background: var(--bg-card);
+    border-radius: var(--radius-md);
+    padding: var(--space-md);
+    border: 1px solid var(--border-color);
+}
+.bingo-admin-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text-primary);
+}
+.bingo-admin-body { display: none; margin-top: var(--space-sm); }
+.bingo-admin-body.open { display: block; }
+
+.bingo-template-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 6px;
+    margin-top: var(--space-sm);
+    max-height: 300px;
+    overflow-y: auto;
+}
+.bingo-template-item {
+    padding: 8px;
+    font-size: 11px;
+    background: var(--bg-main);
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-color);
+    cursor: pointer;
+    transition: border-color 0.1s;
+}
+.bingo-template-item:hover { border-color: var(--primary); }
+.bingo-template-item.selected {
+    border-color: var(--primary);
+    background: var(--primary-light, rgba(56,161,105,0.08));
+}
+.bingo-template-item .t-icon { font-size: 16px; }
+.bingo-template-item .t-title { font-weight: 600; color: var(--text-primary); }
+.bingo-template-item .t-cat { font-size: 9px; color: var(--text-muted); }
+</style>
+
+<div class="bingo-wrapper" id="bingo-container">
+    <div class="bingo-empty" id="bingo-empty" style="display:none;">
+        <div class="bingo-empty-icon">🎯</div>
+        <div class="bingo-empty-text" id="bingo-empty-text"></div>
+    </div>
+
+    <!-- 빙고 서브탭 -->
+    <div class="bingo-sub-tabs" id="bingo-sub-tabs" style="display:none;">
+        <button class="bingo-sub-tab active" onclick="switchBingoTab('my')" id="bingo-tab-my"></button>
+        <button class="bingo-sub-tab" onclick="switchBingoTab('ranking')" id="bingo-tab-ranking"></button>
+    </div>
+
+    <!-- ===== 나의 빙고 탭 ===== -->
+    <div id="bingo-my-pane" style="display:none;">
+        <div class="bingo-header">
+            <div class="bingo-title" id="bingo-board-title"></div>
+            <div class="bingo-subtitle" id="bingo-board-sub"></div>
+        </div>
+
+        <div class="bingo-stats">
+            <div class="bingo-stat">
+                <div class="bingo-stat-num" id="bingo-lines-count">0</div>
+                <div class="bingo-stat-label">BINGO</div>
+            </div>
+            <div class="bingo-stat">
+                <div class="bingo-stat-num" id="bingo-done-count">0</div>
+                <div class="bingo-stat-label" id="bingo-done-label"></div>
+            </div>
+            <div class="bingo-stat">
+                <div class="bingo-stat-num" id="bingo-total-count">25</div>
+                <div class="bingo-stat-label" id="bingo-total-label"></div>
+            </div>
+        </div>
+
+        <div class="bingo-grid" id="bingo-grid"></div>
+    </div>
+
+    <!-- ===== 랭킹 탭 ===== -->
+    <div id="bingo-ranking-pane" style="display:none;">
+        <div class="bingo-rank-type-tabs">
+            <button class="bingo-rank-tab active" onclick="showBingoRank('individual')" id="bingo-rank-ind-tab"></button>
+            <button class="bingo-rank-tab" onclick="showBingoRank('group')" id="bingo-rank-grp-tab"></button>
+        </div>
+        <ul class="bingo-rank-list" id="bingo-rank-list"></ul>
+    </div>
+
+    <!-- 운영진 빙고판 관리 -->
+    <div class="bingo-admin-section" id="bingo-admin" style="display:none;">
+        <div class="bingo-admin-toggle" onclick="toggleBingoAdmin()">
+            <span id="bingo-admin-label"></span>
+            <span id="bingo-admin-arrow">▼</span>
+        </div>
+        <div class="bingo-admin-body" id="bingo-admin-body">
+            <div style="margin-bottom:12px;">
+                <label style="font-size:12px;font-weight:700;color:var(--text-muted);display:block;margin-bottom:4px;" id="bingo-lbl-title-ko"></label>
+                <input id="bingo-new-title-ko" placeholder="예: 3월 K-Culture 빙고" style="width:100%;box-sizing:border-box;padding:8px;border:1px solid var(--border-color);border-radius:var(--radius-sm);font-size:13px;background:var(--bg-card);color:var(--text-primary);">
+            </div>
+            <div style="margin-bottom:12px;">
+                <label style="font-size:12px;font-weight:700;color:var(--text-muted);display:block;margin-bottom:4px;" id="bingo-lbl-title-en"></label>
+                <input id="bingo-new-title-en" placeholder="e.g. March K-Culture Bingo" style="width:100%;box-sizing:border-box;padding:8px;border:1px solid var(--border-color);border-radius:var(--radius-sm);font-size:13px;background:var(--bg-card);color:var(--text-primary);">
+            </div>
+            <div style="display:flex;gap:8px;margin-bottom:12px;">
+                <div style="flex:1;">
+                    <label style="font-size:12px;font-weight:700;color:var(--text-muted);display:block;margin-bottom:4px;" id="bingo-lbl-month"></label>
+                    <input id="bingo-new-month" type="month" style="width:100%;box-sizing:border-box;padding:8px;border:1px solid var(--border-color);border-radius:var(--radius-sm);font-size:13px;background:var(--bg-card);color:var(--text-primary);">
+                </div>
+                <div style="flex:1;">
+                    <label style="font-size:12px;font-weight:700;color:var(--text-muted);display:block;margin-bottom:4px;" id="bingo-lbl-season"></label>
+                    <select id="bingo-new-season" style="width:100%;padding:8px;border:1px solid var(--border-color);border-radius:var(--radius-sm);font-size:13px;background:var(--bg-card);color:var(--text-primary);">
+                        <option value="spring">🌸 봄 (Spring)</option>
+                        <option value="summer">☀️ 여름 (Summer)</option>
+                        <option value="fall">🍂 가을 (Fall)</option>
+                        <option value="winter">❄️ 겨울 (Winter)</option>
+                    </select>
+                </div>
+            </div>
+            <div style="margin-bottom:8px;">
+                <label style="font-size:12px;font-weight:700;color:var(--text-muted);display:block;margin-bottom:4px;" id="bingo-lbl-missions"></label>
+                <div style="font-size:11px;color:var(--text-muted);margin-bottom:6px;" id="bingo-selected-count"></div>
+                <button class="btn btn-primary btn-small" onclick="loadBingoTemplates()" style="margin-bottom:8px;" id="bingo-load-tpl-btn"></button>
+                <div class="bingo-template-grid" id="bingo-template-list"></div>
+            </div>
+            <button class="btn btn-primary" onclick="createBingoBoard()" style="width:100%;padding:10px;font-size:14px;font-weight:600;margin-top:8px;" id="bingo-create-btn"></button>
+        </div>
+    </div>
+</div>
+
+<!-- 빙고 미션 상세 모달 -->
+<div class="modal" id="bingo-mission-modal" style="display:none;">
+    <div class="modal-overlay" onclick="closeBingoModal()"></div>
+    <div class="modal-content" style="max-width:380px;" onclick="event.stopPropagation()">
+        <div class="modal-header">
+            <h3 class="modal-title" id="bingo-modal-header"></h3>
+            <button class="modal-close" onclick="closeBingoModal()">&times;</button>
+        </div>
+        <div class="modal-body" id="bingo-modal-body"></div>
+    </div>
+</div>
+
+<script>
+(function(){
+'use strict';
+
+var _bingoData = null;
+var _bingoProgress = null;
+var _bingoRankData = null;
+var _bingoSelectedTemplates = [];
+var _bingoRankMode = 'individual';
+var _bingoCurrentTab = 'my';
+var isEN = window.IS_BUDDY === true;
+
+/* ===== i18n ===== */
+var _bL = isEN ? {
+    myBingo: 'My Bingo',
+    ranking: 'Ranking',
+    noBoardYet: 'No bingo board yet',
+    done: 'Done',
+    total: 'Total',
+    individual: 'Individual',
+    group: 'Group',
+    mission: 'Mission',
+    noParticipants: 'No participants yet',
+    noData: 'No data yet',
+    me: 'Me',
+    persons: 'p',
+    doneSuffix: ' done',
+    allBingo: 'ALL',
+    manageBingo: '⚙️ Manage Bingo',
+    titleKo: 'Title (Korean)',
+    titleEn: 'Title (English)',
+    month: 'Month',
+    season: 'Season',
+    selectMissions: 'Select Missions (25)',
+    selected: 'Selected: ',
+    loadTemplates: 'Load Season Templates',
+    createBoard: 'Create Board',
+    enterTitle: 'Enter title',
+    selectMonth: 'Select month',
+    selectMissions25: function(n) { return 'Select 25 missions (currently ' + n + ')'; },
+    createConfirm: 'Create bingo board? Existing board will be deactivated.',
+    boardCreated: 'Bingo board created!',
+    createFailed: 'Creation failed',
+    maxMissions: 'Maximum 25 missions',
+    templateFail: 'Failed to load templates',
+    adminOnly: 'Admins cannot participate in competition',
+    undoVerify: 'Undo Verification',
+    verified: 'Verified: ',
+    markDone: '✓ Mark as Done',
+    verifyFail: 'Verification failed',
+    error: 'Error occurred',
+    errorMsg: 'Error: ',
+    culture: 'Culture', food: 'Food', place: 'Place', activity: 'Activity',
+    social: 'Social', seasonal: 'Seasonal', nightlife: 'Night', shopping: 'Shopping',
+    transport: 'Transport', photo: 'Photo'
+} : {
+    myBingo: '나의 빙고',
+    ranking: '랭킹',
+    noBoardYet: '아직 빙고판이 없습니다',
+    done: '완료',
+    total: '전체',
+    individual: '개인',
+    group: '조별',
+    mission: '미션',
+    noParticipants: '아직 참가자가 없습니다',
+    noData: '아직 데이터가 없습니다',
+    me: '나',
+    persons: '명',
+    doneSuffix: '개 완료',
+    allBingo: 'ALL',
+    manageBingo: '⚙️ 빙고판 관리',
+    titleKo: '제목 (한국어)',
+    titleEn: '제목 (영어)',
+    month: '월',
+    season: '계절',
+    selectMissions: '미션 선택 (25개)',
+    selected: '선택: ',
+    loadTemplates: '계절별 템플릿 불러오기',
+    createBoard: '빙고판 생성',
+    enterTitle: '제목을 입력하세요',
+    selectMonth: '월을 선택하세요',
+    selectMissions25: function(n) { return '25개의 미션을 선택하세요 (현재 ' + n + '개)'; },
+    createConfirm: '빙고판을 생성하시겠습니까? 기존 빙고판은 비활성화됩니다.',
+    boardCreated: '빙고판이 생성되었습니다!',
+    createFailed: '생성 실패',
+    maxMissions: '최대 25개까지 선택 가능합니다',
+    templateFail: '템플릿 로드 실패',
+    adminOnly: '운영진은 경쟁에 참여할 수 없습니다',
+    undoVerify: '인증 취소',
+    verified: '인증: ',
+    markDone: '✓ 인증하기',
+    verifyFail: '인증 실패',
+    error: '오류 발생',
+    errorMsg: '오류: ',
+    culture: '문화', food: '음식', place: '장소', activity: '활동',
+    social: '소셜', seasonal: '계절', nightlife: '나이트', shopping: '쇼핑',
+    transport: '교통', photo: '사진'
+};
+
+function initBingoLabels() {
+    var $ = function(id) { return document.getElementById(id); };
+    $('bingo-tab-my').textContent = _bL.myBingo;
+    $('bingo-tab-ranking').textContent = _bL.ranking;
+    $('bingo-empty-text').textContent = _bL.noBoardYet;
+    $('bingo-done-label').textContent = _bL.done;
+    $('bingo-total-label').textContent = _bL.total;
+    $('bingo-rank-ind-tab').textContent = _bL.individual;
+    $('bingo-rank-grp-tab').textContent = _bL.group;
+    $('bingo-modal-header').textContent = _bL.mission;
+    $('bingo-admin-label').textContent = _bL.manageBingo;
+    $('bingo-lbl-title-ko').textContent = _bL.titleKo;
+    $('bingo-lbl-title-en').textContent = _bL.titleEn;
+    $('bingo-lbl-month').textContent = _bL.month;
+    $('bingo-lbl-season').textContent = _bL.season;
+    $('bingo-lbl-missions').textContent = _bL.selectMissions;
+    $('bingo-load-tpl-btn').textContent = _bL.loadTemplates;
+    $('bingo-create-btn').textContent = _bL.createBoard;
+    updateSelectedCount();
+}
+
+/* ===== 탭 전환 ===== */
+window.switchBingoTab = function(tab) {
+    _bingoCurrentTab = tab;
+    document.querySelectorAll('.bingo-sub-tab').forEach(function(t) { t.classList.remove('active'); });
+    document.getElementById('bingo-tab-' + tab).classList.add('active');
+    document.getElementById('bingo-my-pane').style.display = tab === 'my' ? 'block' : 'none';
+    document.getElementById('bingo-ranking-pane').style.display = tab === 'ranking' ? 'block' : 'none';
+
+    if (tab === 'ranking' && !_bingoRankData) {
+        loadBingoRanking();
+    }
+};
+
+/* ===== 데이터 로드 ===== */
+window.loadBingoBoard = function() {
+    initBingoLabels();
+    fetch('/api/bingo/current').then(function(r) { return r.json(); }).then(function(data) {
+        _bingoData = data;
+        _bingoProgress = data.progress || { completed: [], bingo_lines: 0, total_completed: 0 };
+
+        if (!data.board) {
+            document.getElementById('bingo-empty').style.display = 'block';
+            document.getElementById('bingo-sub-tabs').style.display = 'none';
+            document.getElementById('bingo-my-pane').style.display = 'none';
+            document.getElementById('bingo-ranking-pane').style.display = 'none';
+        } else {
+            document.getElementById('bingo-empty').style.display = 'none';
+            document.getElementById('bingo-sub-tabs').style.display = 'flex';
+            if (_bingoCurrentTab === 'my') {
+                document.getElementById('bingo-my-pane').style.display = 'block';
+                document.getElementById('bingo-ranking-pane').style.display = 'none';
+            } else {
+                document.getElementById('bingo-my-pane').style.display = 'none';
+                document.getElementById('bingo-ranking-pane').style.display = 'block';
+            }
+            renderBingoBoard(data.board);
+        }
+
+        if (data.is_staff) {
+            document.getElementById('bingo-admin').style.display = 'block';
+        }
+
+        loadBingoRanking();
+    }).catch(function(e) {
+        document.getElementById('bingo-empty').style.display = 'block';
+        document.getElementById('bingo-sub-tabs').style.display = 'none';
+        document.getElementById('bingo-my-pane').style.display = 'none';
+        document.getElementById('bingo-ranking-pane').style.display = 'none';
+    });
+};
+
+function renderBingoBoard(board) {
+    var title = isEN ? board.title_en : board.title_ko;
+    document.getElementById('bingo-board-title').textContent = title;
+    document.getElementById('bingo-board-sub').textContent = board.month;
+
+    var grid = document.getElementById('bingo-grid');
+    var completed = _bingoProgress.completed || [];
+    var completedSet = new Set(completed);
+    var bingoLineCells = calcBingoLineCells(completed, board.size);
+
+    var html = '';
+    board.missions.forEach(function(m) {
+        var done = completedSet.has(m.id);
+        var inLine = bingoLineCells.has(m.position);
+        var cls = 'bingo-cell' + (done ? ' completed' : '') + (done && inLine ? ' bingo-line-cell' : '');
+        var mTitle = isEN ? m.title_en : m.title_ko;
+
+        html += '<div class="' + cls + '" onclick="openBingoMission(\'' + m.id + '\')">';
+        if (done) html += '<span class="check-mark">✓</span>';
+        html += '<span class="bingo-cell-icon">' + (m.icon || '⭐') + '</span>';
+        html += '<span class="bingo-cell-title">' + mTitle + '</span>';
+        html += '</div>';
+    });
+    grid.innerHTML = html;
+
+    document.getElementById('bingo-lines-count').textContent = _bingoProgress.bingo_lines || 0;
+    document.getElementById('bingo-done-count').textContent = _bingoProgress.total_completed || 0;
+    document.getElementById('bingo-total-count').textContent = board.missions.length;
+}
+
+function calcBingoLineCells(completed, size) {
+    var positions = new Set();
+    completed.forEach(function(mid) {
+        try { positions.add(parseInt(mid.replace('m', ''))); } catch(e) {}
+    });
+    var lineCells = new Set();
+    for (var row = 0; row < size; row++) {
+        var allDone = true;
+        for (var col = 0; col < size; col++) {
+            if (!positions.has(row * size + col)) { allDone = false; break; }
+        }
+        if (allDone) { for (var c2 = 0; c2 < size; c2++) lineCells.add(row * size + c2); }
+    }
+    for (var c = 0; c < size; c++) {
+        var allDone2 = true;
+        for (var r = 0; r < size; r++) {
+            if (!positions.has(r * size + c)) { allDone2 = false; break; }
+        }
+        if (allDone2) { for (var r2 = 0; r2 < size; r2++) lineCells.add(r2 * size + c); }
+    }
+    var diag1 = true, diag2 = true;
+    for (var i = 0; i < size; i++) {
+        if (!positions.has(i * size + i)) diag1 = false;
+        if (!positions.has(i * size + (size - 1 - i))) diag2 = false;
+    }
+    if (diag1) { for (var j = 0; j < size; j++) lineCells.add(j * size + j); }
+    if (diag2) { for (var k = 0; k < size; k++) lineCells.add(k * size + (size - 1 - k)); }
+    return lineCells;
+}
+
+/* ===== 미션 모달 ===== */
+window.openBingoMission = function(missionId) {
+    if (!_bingoData || !_bingoData.board) return;
+    var mission = _bingoData.board.missions.find(function(m) { return m.id === missionId; });
+    if (!mission) return;
+
+    var completed = (_bingoProgress.completed || []);
+    var isDone = completed.includes(missionId);
+    var verifiedAt = (_bingoProgress.verified_at || {})[missionId] || '';
+    var isAdmin = _bingoData.is_admin;
+
+    var mTitle = isEN ? mission.title_en : mission.title_ko;
+    var mDesc = isEN ? (mission.description_en || mission.description_ko) : mission.description_ko;
+
+    var html = '<div class="bingo-modal-mission">';
+    html += '<div class="bingo-modal-icon">' + (mission.icon || '⭐') + '</div>';
+    html += '<div class="bingo-modal-title">' + mTitle + '</div>';
+    if (mDesc) html += '<div class="bingo-modal-desc">' + mDesc + '</div>';
+    html += '<div class="bingo-modal-cat">' + (_bL[mission.category] || mission.category) + '</div>';
+
+    if (isAdmin) {
+        html += '<div style="color:var(--text-muted);font-size:12px;padding:8px;">' + _bL.adminOnly + '</div>';
+    } else if (isDone) {
+        html += '<button class="bingo-verify-btn unverify" onclick="unverifyBingoMission(\'' + missionId + '\')">' + _bL.undoVerify + '</button>';
+        if (verifiedAt) html += '<div class="bingo-verified-at">' + _bL.verified + verifiedAt + '</div>';
+    } else {
+        html += '<button class="bingo-verify-btn verify" onclick="verifyBingoMission(\'' + missionId + '\')">' + _bL.markDone + '</button>';
+    }
+    html += '</div>';
+
+    document.getElementById('bingo-modal-body').innerHTML = html;
+    document.getElementById('bingo-mission-modal').style.display = 'flex';
+};
+
+window.closeBingoModal = function() {
+    document.getElementById('bingo-mission-modal').style.display = 'none';
+};
+
+window.verifyBingoMission = function(missionId) {
+    fetch('/api/bingo/verify', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ mission_id: missionId })
+    }).then(function(r) { return r.json(); }).then(function(data) {
+        if (data.success) {
+            closeBingoModal();
+            loadBingoBoard();
+        } else {
+            alert(data.message || _bL.verifyFail);
+        }
+    }).catch(function(e) { alert(_bL.error); });
+};
+
+window.unverifyBingoMission = function(missionId) {
+    fetch('/api/bingo/unverify', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ mission_id: missionId })
+    }).then(function(r) { return r.json(); }).then(function(data) {
+        closeBingoModal();
+        loadBingoBoard();
+    }).catch(function(e) { alert(_bL.error); });
+};
+
+/* ===== 랭킹 ===== */
+function loadBingoRanking() {
+    fetch('/api/bingo/ranking').then(function(r) { return r.json(); }).then(function(data) {
+        _bingoRankData = data;
+        renderBingoRanking();
+    }).catch(function(){});
+}
+
+window.showBingoRank = function(mode) {
+    _bingoRankMode = mode;
+    document.querySelectorAll('.bingo-rank-tab').forEach(function(t) { t.classList.remove('active'); });
+    document.getElementById(mode === 'individual' ? 'bingo-rank-ind-tab' : 'bingo-rank-grp-tab').classList.add('active');
+    renderBingoRanking();
+};
+
+function renderBingoRanking() {
+    if (!_bingoRankData) return;
+    var list = document.getElementById('bingo-rank-list');
+    var html = '';
+    var myName = window.USER_NAME || '';
+
+    if (_bingoRankMode === 'individual') {
+        var items = _bingoRankData.individual || [];
+        if (items.length === 0) {
+            html = '<li style="text-align:center;padding:16px;color:var(--text-muted);font-size:13px;">' + _bL.noParticipants + '</li>';
+        }
+        items.forEach(function(r, i) {
+            var pc = i === 0 ? 'p1' : (i === 1 ? 'p2' : (i === 2 ? 'p3' : 'pn'));
+            var isMe = r.name === myName;
+            html += '<li class="bingo-rank-item' + (isMe ? ' my-rank' : '') + '">';
+            html += '<span class="bingo-rank-pos ' + pc + '">' + r.rank + '</span>';
+            html += '<span class="bingo-rank-name">' + esc(r.name);
+            if (r.all_bingo) html += '<span class="bingo-all-badge">' + _bL.allBingo + '</span>';
+            html += ' <span style="font-size:10px;color:var(--text-muted);">' + esc(r.group) + '</span>';
+            if (isMe) html += ' <span style="font-size:10px;color:var(--primary);">(' + _bL.me + ')</span>';
+            html += '</span>';
+            html += '<span class="bingo-rank-info"><span class="bingo-rank-score">' + r.bingo_lines + ' BINGO</span>';
+            html += '<br><span class="bingo-rank-detail">' + r.completed + '/' + (_bingoRankData.total_missions || 25) + '</span></span>';
+            html += '</li>';
+        });
+        if (_bingoRankData.my_rank && _bingoRankData.my_rank.rank > 10) {
+            var me = _bingoRankData.my_rank;
+            html += '<li class="bingo-rank-item my-rank" style="border-top:2px solid var(--border-color);">';
+            html += '<span class="bingo-rank-pos pn">' + me.rank + '</span>';
+            html += '<span class="bingo-rank-name" style="color:var(--primary);">' + _bL.me;
+            if (me.all_bingo) html += '<span class="bingo-all-badge">' + _bL.allBingo + '</span>';
+            html += '</span>';
+            html += '<span class="bingo-rank-info"><span class="bingo-rank-score">' + me.bingo_lines + ' BINGO</span>';
+            html += '<br><span class="bingo-rank-detail">' + me.completed + '/' + (_bingoRankData.total_missions || 25) + '</span></span>';
+            html += '</li>';
+        }
+    } else {
+        var groups = _bingoRankData.group || [];
+        if (groups.length === 0) {
+            html = '<li style="text-align:center;padding:16px;color:var(--text-muted);font-size:13px;">' + _bL.noData + '</li>';
+        }
+        groups.forEach(function(g, i) {
+            var pc = i === 0 ? 'p1' : (i === 1 ? 'p2' : (i === 2 ? 'p3' : 'pn'));
+            html += '<li class="bingo-rank-item">';
+            html += '<span class="bingo-rank-pos ' + pc + '">' + g.rank + '</span>';
+            html += '<span class="bingo-rank-name">' + esc(g.group) + ' <span style="font-size:10px;color:var(--text-muted);">' + g.members + _bL.persons + '</span></span>';
+            html += '<span class="bingo-rank-info"><span class="bingo-rank-score">' + g.total_bingo + ' BINGO</span>';
+            html += '<br><span class="bingo-rank-detail">' + g.total_completed + _bL.doneSuffix + '</span></span>';
+            html += '</li>';
+        });
+    }
+    list.innerHTML = html;
+}
+
+function esc(s) { var d = document.createElement('div'); d.textContent = s || ''; return d.innerHTML; }
+
+/* ===== 운영진 관리 ===== */
+window.toggleBingoAdmin = function() {
+    var body = document.getElementById('bingo-admin-body');
+    var arrow = document.getElementById('bingo-admin-arrow');
+    body.classList.toggle('open');
+    arrow.textContent = body.classList.contains('open') ? '▲' : '▼';
+};
+
+window.loadBingoTemplates = function() {
+    var season = document.getElementById('bingo-new-season').value;
+    fetch('/api/bingo/mission-templates').then(function(r) { return r.json(); }).then(function(data) {
+        var templates = data.templates[season] || [];
+        var list = document.getElementById('bingo-template-list');
+        _bingoSelectedTemplates = [];
+
+        var html = '';
+        templates.forEach(function(t, i) {
+            html += '<div class="bingo-template-item" id="bt-' + i + '" onclick="toggleBingoTemplate(' + i + ')">';
+            html += '<span class="t-icon">' + (t.icon || '⭐') + '</span> ';
+            html += '<span class="t-title">' + (isEN ? t.title_en : t.title_ko) + '</span><br>';
+            html += '<span class="t-cat">' + t.category + '</span>';
+            html += '</div>';
+        });
+        list.innerHTML = html;
+        list._templates = templates;
+        updateSelectedCount();
+    }).catch(function(e) { alert(_bL.templateFail); });
+};
+
+window.toggleBingoTemplate = function(idx) {
+    var el = document.getElementById('bt-' + idx);
+    var pos = _bingoSelectedTemplates.indexOf(idx);
+    if (pos >= 0) {
+        _bingoSelectedTemplates.splice(pos, 1);
+        el.classList.remove('selected');
+    } else {
+        if (_bingoSelectedTemplates.length >= 25) {
+            alert(_bL.maxMissions);
+            return;
+        }
+        _bingoSelectedTemplates.push(idx);
+        el.classList.add('selected');
+    }
+    updateSelectedCount();
+};
+
+function updateSelectedCount() {
+    var el = document.getElementById('bingo-selected-count');
+    if (el) el.textContent = _bL.selected + _bingoSelectedTemplates.length + '/25';
+}
+
+window.createBingoBoard = function() {
+    var titleKo = document.getElementById('bingo-new-title-ko').value.trim();
+    var titleEn = document.getElementById('bingo-new-title-en').value.trim();
+    var month = document.getElementById('bingo-new-month').value;
+    var season = document.getElementById('bingo-new-season').value;
+
+    if (!titleKo || !titleEn) { alert(_bL.enterTitle); return; }
+    if (!month) { alert(_bL.selectMonth); return; }
+    if (_bingoSelectedTemplates.length < 25) {
+        alert(_bL.selectMissions25(_bingoSelectedTemplates.length));
+        return;
+    }
+
+    var allTemplates = document.getElementById('bingo-template-list')._templates || [];
+    var missions = _bingoSelectedTemplates.map(function(idx) {
+        var t = allTemplates[idx];
+        return {
+            title_ko: t.title_ko,
+            title_en: t.title_en,
+            description_ko: '',
+            description_en: '',
+            category: t.category,
+            verify_type: 'self',
+            icon: t.icon || ''
+        };
+    });
+
+    if (!confirm(_bL.createConfirm)) return;
+
+    fetch('/api/bingo/board', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+            title_ko: titleKo,
+            title_en: titleEn,
+            month: month,
+            season: season,
+            size: 5,
+            missions: missions
+        })
+    }).then(function(r) { return r.json(); }).then(function(data) {
+        if (data.success) {
+            alert(_bL.boardCreated);
+            loadBingoBoard();
+        } else {
+            alert(data.detail || _bL.createFailed);
+        }
+    }).catch(function(e) { alert(_bL.errorMsg + e.message); });
+};
+
+})();
+</script>

@@ -1,0 +1,35 @@
+{
+  "id": "field-day",
+  "info": {
+    "date": "",
+    "time": "",
+    "location": "",
+    "description": "",
+    "notes": ""
+  },
+  "timeline": [],
+  "staff": [],
+  "staff_checklist": [],
+  "zones": [],
+  "inventory": [],
+  "budget": [
+    {
+      "id": "efa77ee1",
+      "description": "ㅁㅁ",
+      "amount": 1000,
+      "category": "인쇄/제작",
+      "paid_by": "유한음",
+      "receipt_url": "",
+      "approved": false,
+      "approved_by": "",
+      "date": "2026-02-16",
+      "notes": "ㅁㅁ"
+    }
+  ],
+  "budget_allocation": [],
+  "surveys": [],
+  "gallery": [],
+  "qr_records": [],
+  "attendance_records": [],
+  "countries": []
+}

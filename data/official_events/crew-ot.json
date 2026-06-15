@@ -1,0 +1,30 @@
+{
+  "id": "crew-ot",
+  "info": {
+    "date": "2026-02-20",
+    "time": "1700~1900",
+    "location": "하나스퀘어 대강당 B112호",
+    "description": "",
+    "notes": ""
+  },
+  "timeline": [
+    {
+      "time": "15:00",
+      "task": "운영진 리허설",
+      "person": ""
+    },
+    {
+      "time": "17:00",
+      "task": "조원OT 시작",
+      "person": ""
+    }
+  ],
+  "staff": [],
+  "staff_checklist": [],
+  "zones": [],
+  "inventory": [],
+  "budget": [],
+  "surveys": [],
+  "gallery": [],
+  "qr_records": []
+}

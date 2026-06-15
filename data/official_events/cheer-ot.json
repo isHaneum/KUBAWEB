@@ -1,0 +1,43 @@
+{
+  "id": "cheer-ot",
+  "info": {
+    "date": "",
+    "time": "",
+    "location": "",
+    "description": "",
+    "notes": ""
+  },
+  "timeline": [
+    {
+      "time": "14:00",
+      "task": "1부",
+      "person": "운영진 전체"
+    },
+    {
+      "time": "16:00",
+      "task": "1부 종료",
+      "person": ""
+    },
+    {
+      "time": "17:00",
+      "task": "2부 시작",
+      "person": ""
+    },
+    {
+      "time": "19:00",
+      "task": "2부 종료",
+      "person": ""
+    }
+  ],
+  "staff": [],
+  "staff_checklist": [],
+  "zones": [],
+  "inventory": [],
+  "budget": [],
+  "budget_allocation": [],
+  "surveys": [],
+  "gallery": [],
+  "qr_records": [],
+  "attendance_records": [],
+  "countries": []
+}

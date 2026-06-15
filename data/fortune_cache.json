@@ -1,0 +1,142 @@
+{
+  "date": "20260615",
+  "data": [
+    {
+      "rank": 1,
+      "sign_id": "gemini",
+      "sign_name": "쌍둥이자리",
+      "sign_en": "Gemini",
+      "sign_sym": "♊",
+      "sign_range": "5/21-6/20",
+      "description": "새로운 사랑이 시작될지도 몰라요♥ 두근거리는 만남을 기대해 보세요. 마음에 든다면 먼저 다가가 보세요.",
+      "lucky_items": [
+        "서점"
+      ],
+      "jp": "新たな恋が始まるかも♥\t心ときめく出会いに期待大\tピンと来たらアプローチを\t\t書店"
+    },
+    {
+      "rank": 2,
+      "sign_id": "aries",
+      "sign_name": "양자리",
+      "sign_en": "Aries",
+      "sign_sym": "♈",
+      "sign_range": "3/21-4/19",
+      "description": "머리가 더 빨라질 것 같은 예감. 뭐든지 쓱싹 해낼 수 있을 것 같다. 게스트하우스",
+      "lucky_items": [],
+      "jp": "頭の回転が速くなる予感\t何でもテキパキこなせそう\t\t\tゲストハウス"
+    },
+    {
+      "rank": 3,
+      "sign_id": "capricorn",
+      "sign_name": "염소자리",
+      "sign_en": "Capricorn",
+      "sign_sym": "♑",
+      "sign_range": "12/22-1/19",
+      "description": "행복한 마음으로 지낼 수 있을 거예요. 가족과의 대화에서 행운이 따를 거예요. 공원",
+      "lucky_items": [],
+      "jp": "幸せな気持ちで過ごせるよ\t家族との会話にツキあり\t\t\t公園"
+    },
+    {
+      "rank": 4,
+      "sign_id": "virgo",
+      "sign_name": "처녀자리",
+      "sign_en": "Virgo",
+      "sign_sym": "♍",
+      "sign_range": "8/23-9/22",
+      "description": "좋은 물건을 살 수 있을지도 몰라. 오늘은 충동구매를 해도 괜찮아. 꽃밭",
+      "lucky_items": [],
+      "jp": "良い買い物ができるかも\tきょうは衝動買いをしてもＯＫ\t\t\t花畑"
+    },
+    {
+      "rank": 5,
+      "sign_id": "cancer",
+      "sign_name": "게자리",
+      "sign_en": "Cancer",
+      "sign_sym": "♋",
+      "sign_range": "6/21-7/22",
+      "description": "영감이 샘솟는 날. 직감을 믿고 행동해 보세요. 활기찬 장소",
+      "lucky_items": [],
+      "jp": "インスピレーションがさえる日\t直感を信じて動いてみて\t\t\tにぎやかな場所"
+    },
+    {
+      "rank": 6,
+      "sign_id": "pisces",
+      "sign_name": "물고기자리",
+      "sign_en": "Pisces",
+      "sign_sym": "♓",
+      "sign_range": "2/19-3/20",
+      "description": "지금까지의 노력이 인정받는 순간. 겸손함을 잊지 마세요. 중화요리점",
+      "lucky_items": [],
+      "jp": "今までの頑張りが評価される時\t謙虚さを忘れないでね\t\t\t中華料理店"
+    },
+    {
+      "rank": 7,
+      "sign_id": "scorpio",
+      "sign_name": "전갈자리",
+      "sign_en": "Scorpio",
+      "sign_sym": "♏",
+      "sign_range": "10/23-11/21",
+      "description": "공격적인 자세가 좋은 결과를 가져올 거예요. 활기차게 움직이면 최고! 양식점",
+      "lucky_items": [],
+      "jp": "攻めの姿勢がプラスに働くよ\tエネルギッシュに動くと◎\t\t\t洋食店"
+    },
+    {
+      "rank": 8,
+      "sign_id": "sagittarius",
+      "sign_name": "사수자리",
+      "sign_en": "Sagittarius",
+      "sign_sym": "♐",
+      "sign_range": "11/22-12/21",
+      "description": "실력을 키울 기회가 찾아왔습니다. 목표 의식을 갖는 것이 좋습니다. 펫숍",
+      "lucky_items": [],
+      "jp": "スキルアップのチャンス到来\t目的意識を持つとＧＯＯＤ\t\t\tペットショップ"
+    },
+    {
+      "rank": 9,
+      "sign_id": "leo",
+      "sign_name": "사자자리",
+      "sign_en": "Leo",
+      "sign_sym": "♌",
+      "sign_range": "7/23-8/22",
+      "description": "보물 같은 물건을 발견할지도 몰라요. 세일 행사를 꼭 확인해 보세요. 갤러리",
+      "lucky_items": [],
+      "jp": "掘り出し物が見つかるかも\tバーゲンセールを要チェック\t\t\t画廊"
+    },
+    {
+      "rank": 10,
+      "sign_id": "aquarius",
+      "sign_name": "물병자리",
+      "sign_en": "Aquarius",
+      "sign_sym": "♒",
+      "sign_range": "1/20-2/18",
+      "description": "주변 분위기가 어색해질 것 같아요. 곤란하면 누군가에게 상담해 보세요. 비스트로",
+      "lucky_items": [],
+      "jp": "周囲のムードが悪くなりそう\t困ったら誰かに相談を\t\t\tビストロ"
+    },
+    {
+      "rank": 11,
+      "sign_id": "libra",
+      "sign_name": "천칭자리",
+      "sign_en": "Libra",
+      "sign_sym": "♎",
+      "sign_range": "9/23-10/22",
+      "description": "금방 결과가 나오지 않아서 포기하고 싶어지지만… 포기하지 않고 꾸준히 하는 것이 중요합니다. 플라네타리움",
+      "lucky_items": [],
+      "jp": "すぐに結果が出ず投げやりに…\tあきらめないで継続する事が大切\t\t\tプラネタリウム"
+    },
+    {
+      "rank": 12,
+      "sign_id": "taurus",
+      "sign_name": "황소자리",
+      "sign_en": "Taurus",
+      "sign_sym": "♉",
+      "sign_range": "4/20-5/20",
+      "description": "감정에 휩쓸려 짜증이 나네요. 주변 상황을 꼼꼼히 확인해 보세요. 침착하게 대처하도록 노력해 주세요.",
+      "lucky_items": [
+        "푸드트럭"
+      ],
+      "jp": "感情的になりイライラ\t周りの状況をしっかり確認して\t冷静な対応を心掛けてね\t\tキッチンカー"
+    }
+  ],
+  "provider": "ohaasa"
+}

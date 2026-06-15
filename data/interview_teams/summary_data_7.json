@@ -1,0 +1,1475 @@
+{
+  "candidates": {
+    "하성원": {
+      "student_id": "2022130131",
+      "major": "철학과",
+      "birth_date": "2003.01.09",
+      "gender": "남",
+      "rank": 1,
+      "reapply": "o",
+      "media": "x",
+      "grade": "S",
+      "memo": "전체OT,조원OT 참석 가능 / 조모임 참석 불가능"
+    },
+    "가석진": {
+      "student_id": "",
+      "major": "데이터과학과",
+      "birth_date": "2002.01.21",
+      "rank": 20,
+      "gender": "남",
+      "reapply": "x",
+      "media": "x",
+      "grade": "F"
+    },
+    "김여원": {
+      "student_id": "2023130209",
+      "major": "",
+      "birth_date": "2004.08.28",
+      "rank": 4,
+      "gender": "여",
+      "reapply": "x",
+      "grade": "B"
+    },
+    "김준영": {
+      "student_id": "2025190205",
+      "major": "",
+      "birth_date": "",
+      "rank": 5,
+      "gender": "여",
+      "grade": "B"
+    },
+    "성주희": {
+      "student_id": "2025220057",
+      "major": "디자인조형학부",
+      "birth_date": "2005.06.02",
+      "rank": 118,
+      "gender": "여",
+      "reapply": "o",
+      "media": "o",
+      "grade": "F",
+      "memo": "미디어부원"
+    },
+    "이보리": {
+      "student_id": "2025220025",
+      "major": "디자인조형학부",
+      "birth_date": "2005.09.02",
+      "rank": 660,
+      "gender": "여",
+      "media": "o",
+      "grade": "F",
+      "memo": "미디어부원"
+    },
+    "이민재": {
+      "student_id": "2025130805",
+      "major": "영어영문학과",
+      "birth_date": "2004.05.19",
+      "rank": 1,
+      "gender": "남",
+      "grade": "A",
+      "memo": "o,o,o"
+    },
+    "김민재": {
+      "student_id": "2021170601",
+      "major": "기계공학부",
+      "birth_date": "2002.05.09",
+      "rank": 6,
+      "gender": "남",
+      "grade": "C",
+      "memo": "상엽 픽"
+    },
+    "김진서": {
+      "student_id": "2023131108",
+      "major": "불어불문학과",
+      "birth_date": "2004.05.10",
+      "rank": 8,
+      "gender": "남",
+      "grade": "C"
+    },
+    "정지연": {
+      "student_id": "2023100043",
+      "major": "경영학과",
+      "birth_date": "2003.04.10",
+      "rank": 10,
+      "gender": "여",
+      "grade": "C"
+    },
+    "송준의": {
+      "student_id": "2025140526",
+      "major": "환경생태공학부",
+      "birth_date": "2005.10.15",
+      "rank": 11,
+      "gender": "남",
+      "reapply": "o",
+      "grade": "B"
+    },
+    "김성지": {
+      "student_id": "2023240064",
+      "major": "미디어학부",
+      "birth_date": "2004.04.21",
+      "rank": 13,
+      "gender": "여",
+      "grade": "B"
+    },
+    "윤자빈": {
+      "student_id": "2023250203",
+      "major": "보건환경융합과학부",
+      "birth_date": "2003.04.26",
+      "rank": 3,
+      "gender": "여",
+      "grade": "S",
+      "memo": "전체OT,조원OT, 조모임 참석 가능",
+      "reapply": "x"
+    },
+    "송치언": {
+      "student_id": "2021170388",
+      "major": "건축사회환경공학부",
+      "birth_date": "",
+      "rank": 14,
+      "gender": "남",
+      "reapply": "o",
+      "grade": "B"
+    },
+    "김건호": {
+      "student_id": "2021160231",
+      "major": "화학과",
+      "birth_date": "2002.02.04",
+      "rank": 15,
+      "gender": "남",
+      "grade": "F"
+    },
+    "장여진": {
+      "rank": 9,
+      "gender": "여",
+      "reapply": "o",
+      "grade": "A",
+      "student_id": "2024131534",
+      "major": "서어서문학과",
+      "birth_date": "2005.10.01",
+      "memo": "근데 클럽 좋아하시지 않나?"
+    },
+    "양가은": {
+      "rank": 21,
+      "gender": "여",
+      "media": "o",
+      "memo": "전체OT,조원OT, 조모임 참석 가능",
+      "grade": "F",
+      "student_id": "2022240017",
+      "major": "미디어학부",
+      "birth_date": "2003.11.10"
+    },
+    "최희원": {
+      "rank": 7,
+      "gender": "여",
+      "reapply": "o",
+      "grade": "B",
+      "student_id": "2025190622",
+      "major": "가정교육과",
+      "birth_date": "2003.11.12",
+      "memo": "x,oo"
+    },
+    "이채영": {
+      "rank": 5,
+      "gender": "여",
+      "reapply": "o",
+      "grade": "S",
+      "student_id": "2025140632",
+      "major": "식품자원경제학과",
+      "birth_date": "2005.10.01",
+      "memo": "o,x,o"
+    },
+    "이우재": {
+      "rank": 149,
+      "gender": "남",
+      "reapply": "o",
+      "grade": "B",
+      "memo": "정훈이 픽",
+      "student_id": "2025250045",
+      "major": "바이오의공학부",
+      "birth_date": "2006.12.14"
+    },
+    "이선종": {
+      "rank": 16,
+      "student_id": "2022131208",
+      "major": "중어중문학과",
+      "birth_date": "2003.07.24",
+      "gender": "남",
+      "grade": "B"
+    },
+    "정환희": {
+      "rank": 17,
+      "gender": "여",
+      "grade": "B",
+      "student_id": "2025230044",
+      "major": "국제학부",
+      "birth_date": "2004.11.16"
+    },
+    "진민영": {
+      "rank": 18,
+      "gender": "여",
+      "reapply": "o",
+      "grade": "B",
+      "student_id": "2023150554",
+      "major": "행정학과",
+      "birth_date": "2004.08.09"
+    },
+    "김나연": {
+      "rank": 6,
+      "student_id": "2023130028",
+      "major": "국어국문학과",
+      "birth_date": "2004.11.29",
+      "gender": "여",
+      "grade": "S",
+      "reapply": "o"
+    },
+    "신동민": {
+      "rank": 22,
+      "student_id": "2022131004",
+      "major": "독어독문학과",
+      "birth_date": "2002.04.28",
+      "gender": "남",
+      "grade": "C"
+    },
+    "류영선": {
+      "rank": 23,
+      "student_id": "2025220062",
+      "major": "디자인조형학부",
+      "birth_date": "2205.01.05",
+      "gender": "여",
+      "grade": "C"
+    },
+    "이주오": {
+      "rank": 24,
+      "student_id": "2025131628",
+      "major": "언어학과",
+      "birth_date": "2006.09.12",
+      "gender": "여",
+      "grade": "B",
+      "memo": "9~20,  x, o, ㅐo"
+    },
+    "남유진": {
+      "rank": 25,
+      "student_id": "2022190268",
+      "major": "경제학과",
+      "birth_date": "2001.05.25",
+      "gender": "여",
+      "grade": "B"
+    },
+    "이언소": {
+      "rank": 26,
+      "student_id": "2025160310",
+      "major": "지구환경과학과",
+      "birth_date": "2001.01.04",
+      "gender": "남",
+      "grade": "C"
+    },
+    "김민석": {
+      "rank": 27,
+      "gender": "남",
+      "grade": "B",
+      "student_id": "2025160429",
+      "major": "사회학과",
+      "birth_date": "2005.02.15",
+      "memo": "o,o,o"
+    },
+    "한아름": {
+      "rank": 28,
+      "student_id": "2023131518",
+      "major": "서어서문학과",
+      "birth_date": "2004.11.11",
+      "gender": "여",
+      "media": "o",
+      "memo": "미디어부원",
+      "grade": "F"
+    },
+    "윤세연": {
+      "rank": 29,
+      "student_id": "2025130730",
+      "major": "한문학과",
+      "birth_date": "2006.12.11",
+      "gender": "여",
+      "grade": "C"
+    },
+    "박승아": {
+      "rank": 30,
+      "gender": "여",
+      "grade": "C",
+      "student_id": "2025130517",
+      "major": "사회학과",
+      "birth_date": "2006.01.03"
+    },
+    "김시현": {
+      "rank": 30,
+      "student_id": "2024230053",
+      "major": "국제학부",
+      "birth_date": "2005.04.19",
+      "gender": "여",
+      "grade": "C"
+    },
+    "임세연": {
+      "rank": 31,
+      "student_id": "2025250274",
+      "major": "보건환경융합과학부",
+      "birth_date": "2006.02.07",
+      "gender": "여",
+      "grade": "S"
+    },
+    "지성민": {
+      "rank": 32,
+      "student_id": "2018170621",
+      "major": "기계공학부",
+      "birth_date": "1998.09.06",
+      "gender": "남",
+      "grade": "C"
+    },
+    "조현빈": {
+      "rank": 33,
+      "student_id": "2025150208",
+      "major": "경제학과",
+      "birth_date": "2005.04.18",
+      "gender": "남",
+      "grade": "B"
+    },
+    "정하린": {
+      "rank": 34,
+      "student_id": "2025230113",
+      "major": "국제학부",
+      "birth_date": "2007.05.10",
+      "gender": "여",
+      "grade": "B"
+    },
+    "김정현": {
+      "rank": 35,
+      "student_id": "2021131510",
+      "major": "본전공",
+      "birth_date": "",
+      "gender": "남",
+      "grade": "C"
+    },
+    "김수환": {
+      "rank": 36,
+      "student_id": "2024190252",
+      "major": "영어교육과",
+      "birth_date": "2005.11.01",
+      "gender": "남",
+      "grade": "C"
+    },
+    "김지유": {
+      "rank": 37,
+      "student_id": "2022170366",
+      "major": "건축사회환경공학부",
+      "birth_date": "2003.01.09",
+      "gender": "남",
+      "grade": "C"
+    },
+    "양예현": {
+      "rank": 38,
+      "student_id": "2025240110",
+      "major": "미디어학부",
+      "birth_date": "2007.04.17",
+      "gender": "여",
+      "memo": "미디어부원",
+      "grade": "F"
+    },
+    "이은해": {
+      "rank": 39,
+      "student_id": "2025131270",
+      "major": "중어중문학과",
+      "birth_date": "2006.04.19",
+      "gender": "여",
+      "grade": "C"
+    },
+    "주승빈": {
+      "rank": 40,
+      "student_id": "2022170211",
+      "major": "경영학과",
+      "birth_date": "2002.08.05",
+      "gender": "남",
+      "grade": "B",
+      "reapply": "o"
+    },
+    "하승민": {
+      "rank": 41,
+      "gender": "남",
+      "grade": "B",
+      "student_id": "2023320341",
+      "major": "데이터과학과",
+      "birth_date": "2005.04.07"
+    },
+    "홍승현": {
+      "rank": 42,
+      "student_id": "2021120189",
+      "major": "경영학과",
+      "birth_date": "2002.03.19",
+      "gender": "여",
+      "grade": "B"
+    },
+    "김나영": {
+      "rank": 43,
+      "student_id": "2025220029",
+      "major": "디자인조형학부",
+      "birth_date": "2005.01.14",
+      "gender": "여",
+      "grade": "C"
+    },
+    "안영서": {
+      "rank": 44,
+      "student_id": "2025131438",
+      "major": "일어일문학과",
+      "birth_date": "2006.11.19",
+      "gender": "여",
+      "grade": "C"
+    },
+    "이예은": {
+      "rank": 45,
+      "student_id": "2025250410",
+      "major": "보건정책관리학부",
+      "birth_date": "2005.09.03",
+      "gender": "여",
+      "grade": "C"
+    },
+    "이동근": {
+      "rank": 46,
+      "student_id": "2021160003",
+      "major": "수학과",
+      "birth_date": "2001.12.05",
+      "gender": "남",
+      "grade": "C"
+    },
+    "이지민": {
+      "rank": 48,
+      "student_id": "2025131429",
+      "major": "일어일문학과",
+      "birth_date": "2006.01.17",
+      "gender": "여",
+      "grade": "B"
+    },
+    "최솔지": {
+      "rank": 49,
+      "student_id": "2025250403",
+      "major": "보건정책관리학부",
+      "birth_date": "2006.11.02",
+      "gender": "여",
+      "grade": "F",
+      "memo": "미디어"
+    },
+    "백승민": {
+      "rank": 50,
+      "student_id": "2024180095",
+      "major": "의예과",
+      "birth_date": "2005.04.02",
+      "gender": "여",
+      "grade": "D"
+    },
+    "허지승": {
+      "rank": 51,
+      "gender": "여",
+      "grade": "C",
+      "student_id": "2025131510",
+      "major": "서어서문학과",
+      "birth_date": "2006.10.04"
+    },
+    "김유경": {
+      "rank": 52,
+      "student_id": "2024170612",
+      "major": "건축학과",
+      "birth_date": "2004.07.22",
+      "gender": "여",
+      "grade": "D"
+    },
+    "Lena Yang": {
+      "rank": 53,
+      "student_id": "2023100196",
+      "major": "경영학과",
+      "birth_date": "2004.03.23",
+      "gender": "여",
+      "grade": "D"
+    },
+    "안예나": {
+      "rank": 54,
+      "student_id": "2024131123",
+      "major": "불어불문학과",
+      "birth_date": "2005.07.15",
+      "gender": "여",
+      "grade": "C"
+    },
+    "임도현": {
+      "rank": 55,
+      "student_id": "2022131526",
+      "major": "서어서문학과",
+      "birth_date": "2003.06.02",
+      "gender": "남",
+      "grade": "C"
+    },
+    "권성주": {
+      "rank": 56,
+      "student_id": "2022120331",
+      "major": "",
+      "birth_date": "2003.02.21",
+      "gender": "여",
+      "grade": "C"
+    },
+    "선혜연": {
+      "rank": 57,
+      "gender": "여",
+      "grade": "C",
+      "student_id": "2024130059",
+      "major": "국어국문학과",
+      "birth_date": "2005.03.12"
+    },
+    "백지우": {
+      "rank": 58,
+      "student_id": "2022130858",
+      "major": "영어영문학과",
+      "birth_date": "2003.05.26",
+      "gender": "여",
+      "grade": "C"
+    },
+    "백지원": {
+      "rank": 59,
+      "student_id": "2021150232",
+      "major": "경제학과",
+      "birth_date": "2002.05.07",
+      "gender": "여",
+      "grade": "C"
+    },
+    "최연재": {
+      "rank": 60,
+      "gender": "여",
+      "grade": "D",
+      "student_id": "2025130715",
+      "major": "언어학과",
+      "birth_date": "2005.10.29"
+    },
+    "양지혜": {
+      "rank": 61,
+      "gender": "여",
+      "grade": "C",
+      "student_id": "2023240042",
+      "major": "미디어학부",
+      "birth_date": "2004.12.12"
+    },
+    "김채우": {
+      "rank": 62,
+      "student_id": "2024100020",
+      "major": "경영학과",
+      "birth_date": "2005.06.27",
+      "gender": "여",
+      "grade": "C"
+    },
+    "정현서": {
+      "rank": 63,
+      "student_id": "2024130587",
+      "major": "사회학과",
+      "birth_date": "2004.08.03",
+      "gender": "여",
+      "grade": "C"
+    },
+    "윤태희": {
+      "rank": 64,
+      "student_id": "",
+      "major": "인공지능학과",
+      "birth_date": "2006.03.16",
+      "gender": "여",
+      "grade": "C"
+    },
+    "은지민": {
+      "rank": 65,
+      "gender": "여",
+      "grade": "C",
+      "student_id": "2025131342",
+      "major": "노어노문학과",
+      "birth_date": "2005.04.08"
+    },
+    "이가인": {
+      "rank": 66,
+      "student_id": "2024220038",
+      "major": "디자인조형학부",
+      "birth_date": "2004.11.26",
+      "gender": "여",
+      "reapply": "x",
+      "grade": "F",
+      "memo": "미디어"
+    },
+    "한상혁": {
+      "rank": 67,
+      "student_id": "2025020044",
+      "major": "회계학과",
+      "birth_date": "1992.11.30",
+      "gender": "남",
+      "grade": "C"
+    },
+    "김이경": {
+      "rank": 68,
+      "student_id": "2025140658",
+      "major": "식품자원경제학과",
+      "birth_date": "2006.04.22",
+      "gender": "여",
+      "grade": "C"
+    },
+    "이은경": {
+      "rank": 69,
+      "student_id": "2023170111",
+      "major": "신소재공학부",
+      "birth_date": "2004.10.12",
+      "gender": "여",
+      "grade": "C"
+    },
+    "박수연(23)": {
+      "rank": 70,
+      "student_id": "2025220061",
+      "major": "디자인조형학부",
+      "birth_date": "2006.02.11",
+      "gender": "여",
+      "grade": "D"
+    },
+    "양혜주": {
+      "rank": 71,
+      "student_id": "2023100196",
+      "major": "경영학과",
+      "birth_date": "2004.03.23",
+      "gender": "여",
+      "grade": "C"
+    },
+    "이서정": {
+      "rank": 72,
+      "gender": "여",
+      "grade": "C",
+      "student_id": "2023170606",
+      "major": "화학과",
+      "birth_date": "2003.09.01"
+    },
+    "이성곤": {
+      "rank": 73,
+      "student_id": "2020250291",
+      "major": "보건환경융합과학부",
+      "birth_date": "2000.04.24",
+      "gender": "남",
+      "grade": "F"
+    },
+    "김도윤": {
+      "rank": 74,
+      "student_id": "2022140578",
+      "major": "환경생태공학부",
+      "birth_date": "2002.03.11",
+      "gender": "여",
+      "grade": "C"
+    },
+    "박규민": {
+      "rank": 75,
+      "student_id": "2024120178",
+      "major": "경영학과",
+      "birth_date": "2005.02.11",
+      "gender": "남",
+      "grade": "D"
+    },
+    "김승준": {
+      "rank": 76,
+      "student_id": "2021170905",
+      "major": "전기전자공학부",
+      "birth_date": "0201.00.06",
+      "gender": "남",
+      "grade": "D"
+    },
+    "박진성": {
+      "rank": 77,
+      "student_id": "",
+      "major": "심리학부",
+      "birth_date": "2004.03.17",
+      "gender": "남",
+      "grade": "C"
+    },
+    "김나현": {
+      "rank": 78,
+      "gender": "여",
+      "grade": "F",
+      "student_id": "2025150515",
+      "major": "행정학과",
+      "birth_date": "2006.10.15"
+    },
+    "김혜심": {
+      "rank": 79,
+      "student_id": "2022210157",
+      "major": "미디어학부",
+      "birth_date": "2003.11.06",
+      "gender": "여",
+      "grade": "F"
+    },
+    "이민지": {
+      "rank": 80,
+      "student_id": "2023140012",
+      "major": "생명과학부",
+      "birth_date": "",
+      "gender": "여",
+      "grade": "C"
+    },
+    "김벼리": {
+      "rank": 81,
+      "gender": "여",
+      "grade": "F",
+      "student_id": "2025240021",
+      "major": "미디어학부",
+      "birth_date": "2006.02.08"
+    },
+    "오정인": {
+      "rank": 82,
+      "student_id": "2025250415",
+      "major": "보건정책관리학부",
+      "birth_date": "2005.12.13",
+      "gender": "여",
+      "grade": "C"
+    },
+    "김영규": {
+      "rank": 83,
+      "student_id": "2024140026",
+      "major": "생명과학부",
+      "birth_date": "2000.03.06",
+      "gender": "남",
+      "grade": "C"
+    },
+    "조윤현": {
+      "rank": 84,
+      "gender": "남",
+      "grade": "C",
+      "student_id": "2022140335",
+      "major": "생명과학부",
+      "birth_date": "1996.06.02"
+    },
+    "조채윤": {
+      "rank": 85,
+      "student_id": "2025230028",
+      "major": "국제학부",
+      "birth_date": "",
+      "gender": "여",
+      "grade": "C"
+    },
+    "조민경": {
+      "rank": 86,
+      "student_id": "2024170447",
+      "major": "건축사회환경공학부",
+      "birth_date": "2005.05.23",
+      "gender": "여",
+      "grade": "C"
+    },
+    "박수연(25)": {
+      "rank": 87,
+      "student_id": "2025220061",
+      "major": "디자인조형학부",
+      "birth_date": "2006.02.11",
+      "gender": "여",
+      "grade": "C"
+    },
+    "조여정": {
+      "rank": 88,
+      "student_id": "2021270630",
+      "major": "언어학과",
+      "birth_date": "2002.07.19",
+      "gender": "여",
+      "grade": "F"
+    },
+    "이유리": {
+      "rank": 89,
+      "gender": "여",
+      "student_id": "2025230079",
+      "major": "",
+      "birth_date": "",
+      "grade": "D"
+    },
+    "노은아": {
+      "rank": 90,
+      "student_id": "2025160238",
+      "major": "화학과",
+      "birth_date": "2005.10.16",
+      "gender": "여",
+      "grade": "F"
+    },
+    "정우석": {
+      "rank": 91,
+      "student_id": "2022170001",
+      "major": "화공생명공학과",
+      "birth_date": "2001.04.24",
+      "gender": "남",
+      "memo": "누군가 뽑을 듯 ",
+      "grade": "F"
+    },
+    "신지원": {
+      "rank": 92,
+      "gender": "여",
+      "grade": "F",
+      "memo": "죄송해요",
+      "student_id": "2025190504",
+      "major": "가정교육과",
+      "birth_date": "2006.06.21"
+    },
+    "강주원": {
+      "rank": 93,
+      "student_id": "2025230096",
+      "major": "국제학부",
+      "birth_date": "2007.05.19",
+      "gender": "여",
+      "grade": "D",
+      "memo": "너무 어림..?"
+    },
+    "정성윤": {
+      "rank": 94,
+      "student_id": "2019270740",
+      "major": "전자및정보공학과",
+      "birth_date": "1997.08.21",
+      "gender": "남",
+      "grade": "F"
+    },
+    "이경서": {
+      "rank": 95,
+      "gender": "여",
+      "grade": "F",
+      "student_id": "2022130104",
+      "major": "영어영문학과",
+      "birth_date": "2003.12.24"
+    },
+    "양지현": {
+      "rank": 96,
+      "student_id": "2025230031",
+      "major": "국제학부",
+      "birth_date": "2005.07.11",
+      "gender": "여",
+      "grade": "F"
+    },
+    "주현태": {
+      "rank": 97,
+      "student_id": "2023150548",
+      "major": "행정학과",
+      "birth_date": "2004.09.20",
+      "gender": "남",
+      "grade": "D"
+    },
+    "이정민": {
+      "rank": 98,
+      "student_id": "",
+      "major": "컴퓨터학과",
+      "birth_date": "2006.03.07",
+      "gender": "남",
+      "grade": "C"
+    },
+    "이예현": {
+      "rank": 99,
+      "student_id": "2024130818",
+      "major": "영어영문학과",
+      "birth_date": "2005.05.17",
+      "gender": "여",
+      "grade": "F"
+    },
+    "정민철": {
+      "rank": 100,
+      "student_id": "",
+      "major": "",
+      "birth_date": "2003.01.06",
+      "grade": "F"
+    },
+    "안효신": {
+      "rank": 101,
+      "student_id": "2024250005",
+      "major": "바이오의공학",
+      "birth_date": "2005.10.01",
+      "grade": "F"
+    },
+    "이아진": {
+      "rank": 102,
+      "student_id": "2025250201",
+      "major": "보건환경융합과학부",
+      "birth_date": "",
+      "grade": "F"
+    },
+    "장준호": {
+      "rank": 103,
+      "student_id": "2025150414",
+      "major": "통계학",
+      "birth_date": "",
+      "gender": "",
+      "grade": "F"
+    },
+    "김태은": {
+      "rank": 104,
+      "student_id": "2022140207",
+      "major": "생명공학부",
+      "birth_date": "2003.09.11",
+      "gender": "여",
+      "grade": "D"
+    },
+    "한성재": {
+      "rank": 105,
+      "student_id": "2023120275",
+      "major": "경영학과",
+      "birth_date": "2002.12.24",
+      "gender": "남",
+      "grade": "F"
+    },
+    "우가연": {
+      "rank": 106,
+      "student_id": "2024190261",
+      "major": "영어교육과",
+      "birth_date": "2005.05.05",
+      "gender": "여",
+      "grade": "C"
+    },
+    "이지은": {
+      "rank": 107,
+      "student_id": "2022130845",
+      "major": "영어영문학과",
+      "birth_date": "2002.10.14",
+      "gender": "여",
+      "grade": "F"
+    },
+    "최발레리아": {
+      "rank": 108,
+      "student_id": "2024120455",
+      "major": "경영학과",
+      "birth_date": "2006.08.31",
+      "gender": "여",
+      "grade": "F"
+    },
+    "차성경": {
+      "student_id": "2024171326",
+      "major": "융합에너지공학과",
+      "birth_date": "2003.01.13",
+      "gender": "여",
+      "rank": 38,
+      "grade": "B"
+    },
+    "박은아": {
+      "student_id": "2024020360",
+      "major": "행정학과",
+      "birth_date": "2001.08.17",
+      "rank": 110,
+      "gender": "여",
+      "memo": "ㅜㅜ 영어 이슈, 그래도 나오면 잘하지 않을까..?",
+      "grade": "C"
+    },
+    "박효준": {
+      "student_id": "2022140211",
+      "major": "",
+      "birth_date": "",
+      "gender": "남",
+      "rank": 28,
+      "grade": "B",
+      "memo": "전체OT, 조모임 참석 가능 (9시에 가야함) / 조원OT 참석 불가능"
+    },
+    "박성민": {
+      "student_id": "2022170389",
+      "major": "건축사회환경공학과",
+      "birth_date": "2003.06.01",
+      "gender": "남",
+      "rank": 22,
+      "grade": "B",
+      "memo": "너무 잘생겨서 부담"
+    },
+    "주나연": {
+      "student_id": "2024130568",
+      "major": "사회학과",
+      "birth_date": "2005.05.29",
+      "gender": "여",
+      "rank": 44,
+      "grade": "C"
+    },
+    "한정현": {
+      "student_id": "2022240082",
+      "major": "미디어학부",
+      "birth_date": "2003.09.16",
+      "gender": "남",
+      "rank": 2,
+      "grade": "S",
+      "memo": "전체OT,조원OT, 조모임 참석 가능"
+    },
+    "변정수": {
+      "student_id": "2024170020",
+      "major": "화공생명공학과",
+      "birth_date": "2005.01.27",
+      "gender": "여",
+      "rank": 57,
+      "grade": "B"
+    },
+    "이건준": {
+      "student_id": "2020180033",
+      "major": "의학과",
+      "birth_date": "2000.01.03",
+      "gender": "남",
+      "rank": 66,
+      "grade": "C"
+    },
+    "한규서": {
+      "student_id": "2020230024",
+      "major": "",
+      "birth_date": "2001.03.20",
+      "gender": "",
+      "rank": 86,
+      "grade": "F"
+    },
+    "이용준": {
+      "student_id": "2023171415",
+      "major": "공과대학 차세대통신학과",
+      "birth_date": "2003.03.14",
+      "rank": 87,
+      "gender": "남",
+      "grade": "C"
+    },
+    "강건": {
+      "student_id": "2023250285",
+      "major": "보건환경융합과학과",
+      "birth_date": "",
+      "rank": 88,
+      "gender": "남",
+      "grade": "F",
+      "memo": "나랑 잘 안맞음 but 나를 좋아해줌?"
+    },
+    "노지호": {
+      "student_id": "2024130850",
+      "major": "영어영문학과",
+      "birth_date": "2005.06.13",
+      "rank": 89,
+      "gender": "여",
+      "grade": "C"
+    },
+    "곽민지": {
+      "student_id": "2024131002",
+      "major": "독어독문학과",
+      "birth_date": "2004.02.25",
+      "rank": 90,
+      "gender": "여",
+      "grade": "C"
+    },
+    "박소윤": {
+      "student_id": "2025120284",
+      "major": "경영학과",
+      "birth_date": "",
+      "rank": 91,
+      "gender": "여",
+      "grade": "C",
+      "memo": "택현픽"
+    },
+    "곽승연": {
+      "student_id": "2024190051",
+      "major": "화학과",
+      "birth_date": "2003.06.06",
+      "gender": "여",
+      "rank": 2,
+      "reapply": "o",
+      "grade": "A",
+      "memo": "전체OT,조원OT, 조모임 한 시간정도 참석 가능 "
+    },
+    "정수안": {
+      "student_id": "2024250446",
+      "major": "보건정책관리학부",
+      "birth_date": "2005.08.08",
+      "gender": "여",
+      "rank": 33,
+      "grade": "C"
+    },
+    "이다현": {
+      "student_id": "2022130807",
+      "major": "영어영문학과",
+      "birth_date": "2003.09.06",
+      "gender": "여",
+      "reapply": "o",
+      "rank": 38,
+      "grade": "B"
+    },
+    "이원희": {
+      "student_id": "2024250452",
+      "major": "보건정책관리학부",
+      "birth_date": "",
+      "gender": "여",
+      "rank": 84,
+      "grade": "C"
+    },
+    "정현영": {
+      "student_id": "",
+      "major": "데이터과학과",
+      "birth_date": "2004.06.29",
+      "gender": "여",
+      "rank": 89,
+      "grade": "C"
+    },
+    "임지후": {
+      "gender": "남",
+      "student_id": "2023140546",
+      "major": "환경생태공학부",
+      "birth_date": "2004.10.16",
+      "rank": 78,
+      "grade": "C"
+    },
+    "정지민(22)": {
+      "gender": "남",
+      "student_id": "2022170630",
+      "major": "정치외교학과",
+      "birth_date": "2001.11.20",
+      "rank": 106,
+      "reapply": "o",
+      "grade": "C",
+      "memo": "되게 재밌는 사람이지만 다른 조에 잘 맞을 듯"
+    },
+    "염채윤": {
+      "gender": "여",
+      "student_id": "2025250401",
+      "major": "보건정책관리학부",
+      "birth_date": "2006.03.22",
+      "rank": 77,
+      "grade": "C"
+    },
+    "이승헌": {
+      "gender": "남",
+      "student_id": "2025150430",
+      "major": "통계학과",
+      "birth_date": "2006.06.01",
+      "rank": 72,
+      "grade": "B"
+    },
+    "배정현": {
+      "student_id": "2025171173",
+      "major": "전기전자공학부",
+      "birth_date": "2005.12.07",
+      "gender": "여",
+      "rank": 4,
+      "grade": "A",
+      "memo": "웃긴 동생 (과활동 많을 것도 같음)"
+    },
+    "최서원": {
+      "student_id": "2025220004",
+      "major": "디자인조형학부",
+      "birth_date": "2006.12.06",
+      "gender": "여",
+      "rank": 68,
+      "grade": "C",
+      "memo": "180"
+    },
+    "송예나": {
+      "student_id": "2023200033",
+      "major": "간호학과",
+      "birth_date": "2002.01.19",
+      "gender": "여",
+      "rank": 95,
+      "memo": "한음 친구 여친",
+      "grade": "F"
+    },
+    "김하랑": {
+      "student_id": "2025190534",
+      "major": "가정교육과",
+      "birth_date": "2006.10.31",
+      "gender": "여",
+      "rank": 98,
+      "memo": "자신감 부족",
+      "grade": "C"
+    },
+    "김시은": {
+      "student_id": "",
+      "major": "데이터과학과",
+      "birth_date": "2006.04.06",
+      "gender": "여",
+      "rank": 106,
+      "grade": "C"
+    },
+    "김상우": {
+      "student_id": "2020130579",
+      "major": "사회학과",
+      "birth_date": "2001.05.17",
+      "gender": "남",
+      "reapply": "o",
+      "grade": "F",
+      "memo": "기쎈 운영진이랑 마찰있었던 어린 여자아이들이 피하는 상"
+    },
+    "김선규": {
+      "student_id": "2021240070",
+      "major": "미디어학부",
+      "birth_date": "2002.03.27",
+      "gender": "남",
+      "grade": "S",
+      "memo": "은친자",
+      "rank": 3
+    },
+    "류예은": {
+      "gender": "여",
+      "student_id": "2023170819",
+      "major": "산업경영공학부",
+      "birth_date": "2000.01.08",
+      "grade": "B"
+    },
+    "박시현": {
+      "student_id": "2022190113",
+      "major": "",
+      "birth_date": "2003.01.30",
+      "gender": "여",
+      "grade": "C"
+    },
+    "박윤원": {
+      "student_id": "2021240095",
+      "major": "미디어학부",
+      "birth_date": "2002.06.16",
+      "gender": "남",
+      "grade": "A",
+      "memo": "친구이지만, 동생미",
+      "rank": 5
+    },
+    "황서윤": {
+      "student_id": "2024150443",
+      "major": "통계학과",
+      "birth_date": "2005.09.26",
+      "gender": "여",
+      "reapply": "o",
+      "grade": "C"
+    },
+    "양현진": {
+      "student_id": "2025130900",
+      "major": "영어영문학과",
+      "birth_date": "2006.07.21",
+      "gender": "여",
+      "grade": "C"
+    },
+    "이승훈": {
+      "student_id": "2023171083",
+      "major": "전기전자공학",
+      "birth_date": "2003.10.24",
+      "gender": "남",
+      "memo": "내 스탈은 아님",
+      "grade": "C"
+    },
+    "천재인": {
+      "student_id": "2024131140",
+      "major": "불어불문학과",
+      "birth_date": "",
+      "gender": "여",
+      "grade": "C"
+    },
+    "강한나": {
+      "student_id": "2025130876",
+      "major": "영어영문학과",
+      "birth_date": "2005.03.09",
+      "gender": "여",
+      "grade": "D"
+    },
+    "정윤지": {
+      "student_id": "2024170469",
+      "major": "건축사회환경공학부",
+      "birth_date": "2005.03.18",
+      "gender": "여",
+      "grade": "C",
+      "memo": "내가 뽑진 않을듯"
+    },
+    "윤혜성": {
+      "student_id": "2023140090",
+      "major": "생명과학부",
+      "birth_date": "2004.10.25",
+      "gender": "여",
+      "grade": "C"
+    },
+    "임수현": {
+      "student_id": "2024230042",
+      "major": "국제학부",
+      "birth_date": "2004.10.06",
+      "gender": "여",
+      "memo": "쉽지 않음",
+      "grade": "F"
+    },
+    "김태오": {
+      "student_id": "2023140003",
+      "major": "생명과학부",
+      "birth_date": "2004.10.27",
+      "gender": "남",
+      "grade": "S",
+      "memo": "전체OT,조원OT, o,o,조모임 내일 확인",
+      "rank": 4
+    },
+    "도현록": {
+      "student_id": "2021170357",
+      "major": "건축사회환경공학부",
+      "birth_date": "2002.09.25",
+      "gender": "남",
+      "grade": "A",
+      "memo": "그루터기 회장, 배울게 많음, 편한 오빠",
+      "rank": 7
+    },
+    "김규리": {
+      "student_id": "2024131126",
+      "major": "불어불문학과",
+      "birth_date": "2005.07.05",
+      "gender": "여",
+      "grade": "C"
+    },
+    "문병석": {
+      "student_id": "",
+      "major": "사이버국방학과",
+      "birth_date": "2004.11.05",
+      "gender": "남",
+      "grade": "C",
+      "memo": "누가 뽑아갈듯"
+    },
+    "김예린": {
+      "student_id": "2025171140",
+      "major": "전기전자공학부",
+      "birth_date": "2006.05.04",
+      "gender": "여",
+      "grade": "B",
+      "memo": "x,x,o"
+    },
+    "나지연": {
+      "student_id": "2021140129",
+      "major": "",
+      "birth_date": "2001.04.13",
+      "gender": "여",
+      "grade": "A",
+      "memo": "편한 언니",
+      "rank": 8
+    },
+    "응우엔 팜 화이안": {
+      "student_id": "2024240133",
+      "major": "미디어학과",
+      "birth_date": "2003.09.24",
+      "gender": "여",
+      "grade": "F"
+    },
+    "임예원": {
+      "student_id": "2024150022",
+      "major": "정치외교학과",
+      "birth_date": "2005.11.18",
+      "gender": "여",
+      "grade": "S",
+      "rank": 6,
+      "memo": "전체OT,조원OT, 조모임 참석 가능"
+    },
+    "김윤재": {
+      "student_id": "2023120160",
+      "major": "경영대학 경영학과",
+      "birth_date": "2004.07.04",
+      "gender": "남",
+      "grade": "F",
+      "memo": "말 많음"
+    },
+    "김도연": {
+      "student_id": "2025140303",
+      "major": "생명공학부",
+      "birth_date": "2005.02.17",
+      "gender": "여",
+      "grade": "B"
+    },
+    "전윤호": {
+      "student_id": "2023190746",
+      "major": "체육교육과",
+      "birth_date": "2002.12.05",
+      "gender": "남",
+      "grade": "C"
+    },
+    "전상민": {
+      "student_id": "2022140577",
+      "major": "환경생태공학부",
+      "birth_date": "2001.04.10",
+      "gender": "",
+      "memo": "안옴",
+      "grade": "F"
+    },
+    "하지원": {
+      "student_id": "2025140615",
+      "major": "식품자원경제학과",
+      "birth_date": "2006.08.05",
+      "gender": "여",
+      "memo": "미디어",
+      "grade": "F"
+    },
+    "황민성": {
+      "student_id": "2025170409",
+      "major": "건축사회환경공학부",
+      "birth_date": "",
+      "grade": "F",
+      "memo": "안옴"
+    },
+    "유민": {
+      "student_id": "2025230023",
+      "major": "국제학부",
+      "birth_date": "2006.04.11",
+      "memo": "안옴",
+      "grade": "F"
+    },
+    "라소예": {
+      "student_id": "2025230439",
+      "major": "글로벌자율",
+      "birth_date": "2007.06.16",
+      "memo": "안옴",
+      "grade": "F"
+    },
+    "박선후": {
+      "student_id": "2024190516",
+      "major": "가정교육과",
+      "birth_date": "2004.11.21",
+      "grade": "F"
+    },
+    "조나영": {
+      "student_id": "2025140624",
+      "major": "식품자원경제학과",
+      "birth_date": "2005.03.01",
+      "grade": "F"
+    },
+    "하인경": {
+      "student_id": "",
+      "major": "심리학부",
+      "birth_date": "2005.09.18",
+      "grade": "F"
+    },
+    "김진하": {
+      "student_id": "2023260181",
+      "major": "바이오시스템의과학부",
+      "birth_date": "2002.02.08",
+      "grade": "F"
+    },
+    "정서연": {
+      "student_id": "2023140406",
+      "major": "식품공학과",
+      "birth_date": "2004.12.23",
+      "memo": "안옴",
+      "grade": "F"
+    },
+    "신지성": {
+      "student_id": "2025020224",
+      "major": "인문학과동아시아문화산업협동과정",
+      "birth_date": "1996.12.06",
+      "memo": "안옴",
+      "grade": "F"
+    },
+    "김수린": {
+      "student_id": "2025150239",
+      "major": "경제학과",
+      "birth_date": "2006.08.14",
+      "memo": "안옴",
+      "grade": "F"
+    },
+    "백동민": {
+      "student_id": "2021190714",
+      "major": "",
+      "birth_date": "2000.08.10",
+      "grade": "F"
+    },
+    "이소민": {
+      "student_id": "2025130102",
+      "major": "철학과",
+      "birth_date": "2005.04.25",
+      "grade": "F"
+    },
+    "이강민주": {
+      "grade": "F"
+    },
+    "자리나": {
+      "grade": "F"
+    }
+  },
+  "wishlist": [
+    "하성원",
+    "한정현",
+    "김태오",
+    "이민재",
+    "임예원",
+    "곽승연",
+    "최희원",
+    "이채영",
+    "이주오",
+    "김예린",
+    "김민석",
+    "윤자빈",
+    "임세연",
+    "양가은",
+    "박효준"
+  ]
+}

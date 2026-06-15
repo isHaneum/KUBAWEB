@@ -1,0 +1,811 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>뒷풀이 관리자 – KUBA</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;600;700&display=swap">
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Noto Sans KR', sans-serif; background: #f0f0f4; color: #111; min-height: 100vh; }
+
+        /* ── 헤더 ── */
+        .header {
+            background: linear-gradient(135deg, #8B2635, #c0392b);
+            color: #fff;
+            padding: 16px 20px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .header-title { font-size: 17px; font-weight: 700; flex: 1; }
+        .header-sub { font-size: 11px; opacity: 0.75; }
+        .home-btn { color: rgba(255,255,255,0.8); text-decoration: none; font-size: 14px; }
+
+        /* ── 통계 카드 그리드 ── */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            padding: 16px;
+        }
+        .stat-card {
+            background: #fff;
+            border-radius: 16px;
+            padding: 16px;
+            text-align: center;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+        }
+        .stat-num {
+            font-size: 32px;
+            font-weight: 700;
+            color: #8B2635;
+            line-height: 1;
+            margin-bottom: 4px;
+        }
+        .stat-label { font-size: 12px; color: #666; }
+        .stat-card.green .stat-num { color: #1a7a45; }
+        .stat-card.orange .stat-num { color: #a66b1a; }
+        .stat-card.purple .stat-num { color: #6b1aa6; }
+
+        /* 진행률 바 */
+        .progress-section {
+            margin: 0 16px 16px;
+            background: #fff;
+            border-radius: 16px;
+            padding: 16px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+        }
+        .progress-label {
+            display: flex;
+            justify-content: space-between;
+            font-size: 13px;
+            color: #666;
+            margin-bottom: 8px;
+        }
+        .progress-bar-outer {
+            background: #eee;
+            border-radius: 100px;
+            height: 10px;
+            overflow: hidden;
+        }
+        .progress-bar-inner {
+            height: 100%;
+            border-radius: 100px;
+            background: linear-gradient(90deg, #8B2635, #e74c3c);
+            transition: width 0.4s ease;
+        }
+
+        /* ── 액션 버튼 영역 ── */
+        .action-area {
+            padding: 0 16px 16px;
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .action-btn {
+            flex: 1;
+            min-width: 140px;
+            padding: 12px 16px;
+            border-radius: 12px;
+            border: none;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            font-family: inherit;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            text-decoration: none;
+            color: #fff;
+        }
+        .btn-red    { background: #e74c3c; }
+        .btn-red:hover { background: #c0392b; }
+        .btn-blue   { background: #2980b9; }
+        .btn-blue:hover { background: #2471a3; }
+        .btn-green  { background: #27ae60; }
+        .btn-green:hover { background: #219653; }
+        .btn-gray   { background: #666; }
+        .btn-gray:hover { background: #555; }
+
+        /* ── 필터/검색 ── */
+        .filter-bar {
+            padding: 0 16px 12px;
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .filter-select, .search-input {
+            padding: 9px 12px;
+            border-radius: 10px;
+            border: 1.5px solid #ddd;
+            font-size: 13px;
+            font-family: inherit;
+            background: #fff;
+            color: #111;
+            outline: none;
+        }
+        .filter-select:focus, .search-input:focus { border-color: #8B2635; }
+        .search-input { flex: 1; min-width: 160px; }
+
+        /* ── 명단 테이블 ── */
+        .list-section {
+            padding: 0 16px 80px;
+        }
+        .list-count {
+            font-size: 12px;
+            color: #888;
+            margin-bottom: 8px;
+            padding-left: 2px;
+        }
+
+        .person-card {
+            background: #fff;
+            border-radius: 14px;
+            padding: 14px 16px;
+            margin-bottom: 8px;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            cursor: pointer;
+            transition: box-shadow 0.15s;
+        }
+        .person-card:hover { box-shadow: 0 3px 12px rgba(0,0,0,0.1); }
+        .person-card.checked-in { border-left: 4px solid #27ae60; }
+        .person-card.unpaid { border-left: 4px solid #e67e22; }
+
+        .person-avatar {
+            width: 42px; height: 42px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #8B2635, #c0392b);
+            color: #fff;
+            font-size: 16px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        .person-avatar.buddy-avatar { background: linear-gradient(135deg, #1a6fa6, #2980b9); }
+        .person-avatar.extra-avatar { background: linear-gradient(135deg, #6b1aa6, #9b59b6); }
+
+        .person-info { flex: 1; min-width: 0; }
+        .person-name { font-size: 15px; font-weight: 600; margin-bottom: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .person-detail { font-size: 11px; color: #888; }
+
+        .person-badges { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; flex-shrink: 0; }
+        .badge {
+            font-size: 10px;
+            font-weight: 600;
+            padding: 3px 8px;
+            border-radius: 20px;
+            white-space: nowrap;
+        }
+        .badge-paid     { background: #e8faf0; color: #1a7a45; }
+        .badge-unpaid   { background: #fff3e8; color: #a64d1a; }
+        .badge-checkedin { background: #1a7a45; color: #fff; }
+        .badge-pending  { background: #eee; color: #888; }
+
+        /* 개별 카드 상세 모달 */
+        #detail-modal {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.7);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 200;
+            padding: 24px;
+        }
+        #detail-modal.show { display: flex; }
+        .detail-card {
+            background: #fff;
+            border-radius: 20px;
+            padding: 24px;
+            width: 100%;
+            max-width: 360px;
+        }
+        .detail-name {
+            font-size: 22px;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+        .detail-meta {
+            font-size: 13px;
+            color: #888;
+            margin-bottom: 20px;
+        }
+        .detail-qr {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        .detail-qr img {
+            width: 140px;
+            height: 140px;
+            border-radius: 10px;
+            border: 1px solid #eee;
+        }
+        .detail-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .detail-btn {
+            padding: 12px;
+            border-radius: 12px;
+            border: none;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            font-family: inherit;
+        }
+        .detail-close {
+            background: #f0f0f0;
+            color: #333;
+        }
+
+        /* Excel import 모달 */
+        #import-modal {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.7);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 200;
+            padding: 24px;
+        }
+        #import-modal.show { display: flex; }
+        .import-card {
+            background: #fff;
+            border-radius: 20px;
+            padding: 24px;
+            width: 100%;
+            max-width: 360px;
+        }
+        .import-title { font-size: 18px; font-weight: 700; margin-bottom: 8px; }
+        .import-hint { font-size: 12px; color: #888; margin-bottom: 16px; line-height: 1.5; }
+        .import-file-input {
+            width: 100%;
+            padding: 12px;
+            border: 2px dashed #ccc;
+            border-radius: 12px;
+            background: #f9f9f9;
+            margin-bottom: 16px;
+            font-family: inherit;
+        }
+        .import-result { font-size: 13px; color: #27ae60; margin-bottom: 12px; display: none; }
+        .import-actions { display: flex; gap: 10px; }
+        .import-submit {
+            flex: 1;
+            padding: 12px;
+            border-radius: 12px;
+            border: none;
+            background: #2980b9;
+            color: #fff;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            font-family: inherit;
+        }
+        .import-cancel {
+            padding: 12px 20px;
+            border-radius: 12px;
+            border: none;
+            background: #eee;
+            color: #333;
+            font-size: 14px;
+            cursor: pointer;
+            font-family: inherit;
+        }
+
+        /* 수동 추가 모달 */
+        #add-modal {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.7);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 200;
+            padding: 24px;
+        }
+        #add-modal.show { display: flex; }
+        .add-card {
+            background: #fff;
+            border-radius: 20px;
+            padding: 24px;
+            width: 100%;
+            max-width: 360px;
+        }
+        .add-title { font-size: 18px; font-weight: 700; margin-bottom: 16px; }
+        .form-field { margin-bottom: 14px; }
+        .form-label { font-size: 12px; color: #888; margin-bottom: 4px; }
+        .form-input, .form-select {
+            width: 100%;
+            padding: 11px 12px;
+            border: 1.5px solid #ddd;
+            border-radius: 10px;
+            font-size: 14px;
+            font-family: inherit;
+            outline: none;
+        }
+        .form-input:focus, .form-select:focus { border-color: #8B2635; }
+        .checkbox-row { display: flex; align-items: center; gap: 8px; font-size: 14px; cursor: pointer; }
+        .add-actions { display: flex; gap: 10px; margin-top: 4px; }
+        .add-submit { flex: 1; padding: 12px; border-radius: 12px; border: none; background: #27ae60; color: #fff; font-size: 14px; font-weight: 600; cursor: pointer; font-family: inherit; }
+        .add-cancel { padding: 12px 20px; border-radius: 12px; border: none; background: #eee; color: #333; font-size: 14px; cursor: pointer; font-family: inherit; }
+
+        /* 로딩 */
+        .loading { text-align: center; padding: 40px; color: #888; font-size: 14px; }
+    </style>
+</head>
+<body>
+
+<div class="header">
+    <a class="home-btn" href="/">← 홈</a>
+    <div style="flex:1">
+        <div class="header-title">뒷풀이 참가자 관리</div>
+        <div class="header-sub">KUBA 46기 입실렌티 뒷풀이</div>
+    </div>
+    <a href="/ticket-scanner" style="color:rgba(255,255,255,0.8);font-size:13px;text-decoration:none;font-weight:600">스캐너 →</a>
+</div>
+
+<!-- 통계 -->
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-num" id="s-total">-</div>
+        <div class="stat-label">전체 참가자</div>
+    </div>
+    <div class="stat-card green">
+        <div class="stat-num" id="s-checked">-</div>
+        <div class="stat-label">입장 완료</div>
+    </div>
+    <div class="stat-card orange">
+        <div class="stat-num" id="s-paid">-</div>
+        <div class="stat-label">결제 완료</div>
+    </div>
+    <div class="stat-card purple">
+        <div class="stat-num" id="s-unpaid">-</div>
+        <div class="stat-label">결제 미확인</div>
+    </div>
+</div>
+
+<!-- 진행률 -->
+<div class="progress-section">
+    <div class="progress-label">
+        <span>입장 현황</span>
+        <span id="progress-text">0 / 0</span>
+    </div>
+    <div class="progress-bar-outer">
+        <div class="progress-bar-inner" id="progress-bar" style="width:0%"></div>
+    </div>
+</div>
+
+<!-- 액션 버튼 -->
+<div class="action-area">
+    <button class="action-btn btn-red" onclick="generateAll()">🎟️ 티켓 일괄 발급</button>
+    <button class="action-btn btn-blue" onclick="openImport()">📊 Excel 가져오기</button>
+    <button class="action-btn btn-green" onclick="openAdd()">➕ 수동 추가</button>
+    <button class="action-btn" style="background:#9b59b6;color:#fff;" onclick="openGroupGenerate()">📋 조 전체 발급</button>
+    <button class="action-btn btn-gray" onclick="exportCsv()">⬇️ CSV 내보내기</button>
+</div>
+
+<!-- 필터 / 검색 -->
+<div class="filter-bar">
+    <select class="filter-select" id="filter-group" onchange="applyFilters()">
+        <option value="">모든 조</option>
+    </select>
+    <select class="filter-select" id="filter-status" onchange="applyFilters()">
+        <option value="">전체</option>
+        <option value="checkedin">입장 완료</option>
+        <option value="not-checkedin">미입장</option>
+        <option value="paid">결제 완료</option>
+        <option value="unpaid">결제 미확인</option>
+    </select>
+    <select class="filter-select" id="filter-type" onchange="applyFilters()">
+        <option value="">모든 구분</option>
+        <option value="member">조원</option>
+        <option value="buddy">버디</option>
+        <option value="extra">추가</option>
+    </select>
+    <input class="search-input" id="search-input" type="text" placeholder="이름 검색…" oninput="applyFilters()">
+</div>
+
+<div class="list-section">
+    <div class="list-count" id="list-count"></div>
+    <div id="list-container">
+        <div class="loading">데이터 불러오는 중…</div>
+    </div>
+</div>
+
+<!-- 개인 상세 모달 -->
+<div id="detail-modal">
+    <div class="detail-card">
+        <div class="detail-name" id="d-name"></div>
+        <div class="detail-meta" id="d-meta"></div>
+        <div class="detail-qr"><img id="d-qr" src="" alt="QR"></div>
+        <div class="detail-actions" id="d-actions"></div>
+        <button class="detail-btn detail-close" onclick="closeDetail()" style="margin-top:12px">닫기</button>
+    </div>
+</div>
+
+<!-- Excel 가져오기 모달 -->
+<div id="import-modal">
+    <div class="import-card">
+        <div class="import-title">📊 Excel 가져오기</div>
+        <div class="import-hint">
+            xlsx 파일을 업로드하세요.<br>
+            컬럼 순서: <strong>이름 / 타입(buddy·member) / 조 / 결제(O·X)</strong><br>
+            헤더가 있으면 자동 감지됩니다.
+        </div>
+        <input class="import-file-input" type="file" id="import-file" accept=".xlsx,.xls">
+        <div class="import-result" id="import-result"></div>
+        <div class="import-actions">
+            <button class="import-submit" onclick="doImport()">가져오기</button>
+            <button class="import-cancel" onclick="document.getElementById('import-modal').classList.remove('show')">취소</button>
+        </div>
+    </div>
+</div>
+
+<!-- 수동 추가 모달 -->
+<div id="add-modal">
+    <div class="add-card">
+        <div class="add-title">➕ 참가자 추가</div>
+        <div class="form-field">
+            <div class="form-label">이름 *</div>
+            <input class="form-input" id="add-name" type="text" placeholder="홍길동">
+        </div>
+        <div class="form-field">
+            <div class="form-label">조 *</div>
+            <input class="form-input" id="add-group" type="text" placeholder="7조">
+        </div>
+        <div class="form-field">
+            <div class="form-label">구분</div>
+            <select class="form-select" id="add-type">
+                <option value="member">조원 (한국인)</option>
+                <option value="buddy" selected>버디 (교환학생)</option>
+                <option value="extra">추가 인원</option>
+            </select>
+        </div>
+        <div class="form-field">
+            <label class="checkbox-row">
+                <input type="checkbox" id="add-payment">
+                결제 완료
+            </label>
+        </div>
+        <div class="add-actions">
+            <button class="add-submit" onclick="doAdd()">추가</button>
+            <button class="add-cancel" onclick="document.getElementById('add-modal').classList.remove('show')">취소</button>
+        </div>
+    </div>
+</div>
+
+<!-- 조 전체 발급 모달 -->
+<div id="group-gen-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:100;align-items:center;justify-content:center;">
+    <div class="add-card" style="max-width:360px;width:90%;">
+        <div class="add-title">📋 조 전체 발급</div>
+        <div class="form-field">
+            <div class="form-label">조 번호 (예: 2조)</div>
+            <input class="form-input" id="gen-group" type="text" placeholder="2조">
+        </div>
+        <div class="form-field">
+            <div class="form-label">기본 결제 상태</div>
+            <select class="form-select" id="gen-payment">
+                <option value="false">미결제</option>
+                <option value="true">결제완료</option>
+            </select>
+        </div>
+        <div id="gen-result" style="font-size:13px;padding:8px 0;color:#666;"></div>
+        <div class="add-actions">
+            <button class="add-submit" onclick="doGroupGenerate()">발급</button>
+            <button class="add-cancel" onclick="closeGroupGenerate()">취소</button>
+        </div>
+    </div>
+</div>
+
+<script>
+let allTickets = [];
+let filtered = [];
+
+// ── 데이터 로드 ──
+async function loadData() {
+    try {
+        const res = await fetch('/api/isfl-ticket/list');
+        if (!res.ok) {
+            if (res.status === 403) {
+                document.getElementById('list-container').innerHTML = '<div class="loading">⛔ 스태프 권한이 필요합니다</div>';
+                return;
+            }
+            throw new Error(res.statusText);
+        }
+        const data = await res.json();
+        allTickets = data.tickets || [];
+        updateStats(data.stats);
+        buildGroupFilter();
+        applyFilters();
+    } catch (e) {
+        document.getElementById('list-container').innerHTML = '<div class="loading">오류: ' + e.message + '</div>';
+    }
+}
+
+function updateStats(s) {
+    document.getElementById('s-total').textContent = s.total;
+    document.getElementById('s-checked').textContent = s.checked_in;
+    document.getElementById('s-paid').textContent = s.paid;
+    document.getElementById('s-unpaid').textContent = s.unpaid;
+    document.getElementById('progress-text').textContent = `${s.checked_in} / ${s.total}`;
+    const pct = s.total ? Math.round(s.checked_in / s.total * 100) : 0;
+    document.getElementById('progress-bar').style.width = pct + '%';
+}
+
+function buildGroupFilter() {
+    const groups = [...new Set(allTickets.map(t => t.group).filter(Boolean))].sort();
+    const sel = document.getElementById('filter-group');
+    sel.innerHTML = '<option value="">모든 조</option>' + groups.map(g => `<option value="${g}">${g}</option>`).join('');
+}
+
+// ── 필터 적용 ──
+function applyFilters() {
+    const grp = document.getElementById('filter-group').value;
+    const status = document.getElementById('filter-status').value;
+    const type = document.getElementById('filter-type').value;
+    const q = document.getElementById('search-input').value.toLowerCase();
+
+    filtered = allTickets.filter(t => {
+        if (grp && t.group !== grp) return false;
+        if (type && t.type !== type) return false;
+        if (q && !t.name.toLowerCase().includes(q)) return false;
+        if (status === 'checkedin' && !t.checked_in) return false;
+        if (status === 'not-checkedin' && t.checked_in) return false;
+        if (status === 'paid' && !t.payment) return false;
+        if (status === 'unpaid' && t.payment) return false;
+        return true;
+    });
+
+    renderList();
+}
+
+// ── 목록 렌더링 ──
+function renderList() {
+    document.getElementById('list-count').textContent = `${filtered.length}명 표시 중`;
+    const container = document.getElementById('list-container');
+    if (!filtered.length) {
+        container.innerHTML = '<div class="loading">해당하는 참가자가 없습니다</div>';
+        return;
+    }
+    container.innerHTML = filtered.map(t => `
+        <div class="person-card ${t.checked_in ? 'checked-in' : (!t.payment ? 'unpaid' : '')}"
+             onclick="openDetail('${t.token}')">
+            <div class="person-avatar ${t.type === 'buddy' ? 'buddy-avatar' : t.type === 'extra' ? 'extra-avatar' : ''}">
+                ${t.name.charAt(0)}
+            </div>
+            <div class="person-info">
+                <div class="person-name">${escHtml(t.name)}</div>
+                <div class="person-detail">${t.group} · ${typeLabel(t.type)}${t.checked_in ? ' · ' + (t.checked_in_at ? new Date(t.checked_in_at).toLocaleTimeString('ko-KR', {hour:'2-digit',minute:'2-digit'}) : '') : ''}</div>
+            </div>
+            <div class="person-badges">
+                <span class="badge ${t.payment ? 'badge-paid' : 'badge-unpaid'}">${t.payment ? '결제완료' : '미결제'}</span>
+                <span class="badge ${t.checked_in ? 'badge-checkedin' : 'badge-pending'}">${t.checked_in ? '입장완료' : '미입장'}</span>
+            </div>
+        </div>
+    `).join('');
+}
+
+// ── 상세 모달 ──
+function openDetail(token) {
+    const t = allTickets.find(x => x.token === token);
+    if (!t) return;
+
+    document.getElementById('d-name').textContent = t.name;
+    document.getElementById('d-meta').textContent = `${t.group} · ${typeLabel(t.type)} · ${t.payment ? '결제완료' : '결제미확인'}`;
+    document.getElementById('d-qr').src = `/api/isfl-ticket/qr/${token}`;
+
+    const actions = document.getElementById('d-actions');
+    actions.innerHTML = '';
+
+    // 티켓 링크 열기
+    const linkBtn = document.createElement('button');
+    linkBtn.className = 'detail-btn';
+    linkBtn.style.background = '#8B2635';
+    linkBtn.style.color = '#fff';
+    linkBtn.textContent = '🎫 티켓 페이지 열기';
+    linkBtn.onclick = () => window.open(`/ticket/${token}`, '_blank');
+    actions.appendChild(linkBtn);
+
+    // 링크 복사
+    const copyBtn = document.createElement('button');
+    copyBtn.className = 'detail-btn';
+    copyBtn.style.background = '#2980b9';
+    copyBtn.style.color = '#fff';
+    copyBtn.textContent = '🔗 링크 복사';
+    copyBtn.onclick = () => {
+        navigator.clipboard.writeText(location.origin + `/ticket/${token}`)
+            .then(() => { copyBtn.textContent = '✅ 복사됨'; setTimeout(() => copyBtn.textContent = '🔗 링크 복사', 2000); });
+    };
+    actions.appendChild(copyBtn);
+
+    // 결제 토글
+    const payBtn = document.createElement('button');
+    payBtn.className = 'detail-btn';
+    payBtn.style.background = t.payment ? '#e67e22' : '#27ae60';
+    payBtn.style.color = '#fff';
+    payBtn.textContent = t.payment ? '❌ 결제 취소' : '✅ 결제 확인';
+    payBtn.onclick = async () => {
+        await fetch(`/api/isfl-ticket/update-payment/${token}`, {
+            method: 'POST',
+            headers: {'Content-Type':'application/json'},
+            body: JSON.stringify({payment: !t.payment})
+        });
+        closeDetail();
+        await loadData();
+    };
+    actions.appendChild(payBtn);
+
+    // 체크인 토글
+    if (t.checked_in) {
+        const undoBtn = document.createElement('button');
+        undoBtn.className = 'detail-btn';
+        undoBtn.style.background = '#9b59b6';
+        undoBtn.style.color = '#fff';
+        undoBtn.textContent = '↩️ 체크인 취소';
+        undoBtn.onclick = async () => {
+            if (!confirm('체크인을 취소하시겠습니까?')) return;
+            await fetch(`/api/isfl-ticket/undo-checkin/${token}`, {method:'POST'});
+            closeDetail();
+            await loadData();
+        };
+        actions.appendChild(undoBtn);
+    } else {
+        const ciBtn = document.createElement('button');
+        ciBtn.className = 'detail-btn';
+        ciBtn.style.background = '#27ae60';
+        ciBtn.style.color = '#fff';
+        ciBtn.textContent = '✅ 수동 체크인';
+        ciBtn.onclick = async () => {
+            await fetch(`/api/isfl-ticket/checkin/${token}`, {method:'POST'});
+            closeDetail();
+            await loadData();
+        };
+        actions.appendChild(ciBtn);
+    }
+
+    document.getElementById('detail-modal').classList.add('show');
+}
+function closeDetail() { document.getElementById('detail-modal').classList.remove('show'); }
+
+// ── 티켓 일괄 발급 ──
+async function generateAll() {
+    if (!confirm('buddy_matching 및 isfl_data에서 뒷풀이 체크된 모든 인원에게 티켓을 발급합니다.\n이미 발급된 인원은 결제 상태만 업데이트됩니다.\n\n계속하시겠습니까?')) return;
+    const res = await fetch('/api/isfl-ticket/generate-all', {method:'POST'});
+    const data = await res.json();
+    if (data.success) {
+        alert(`✅ 완료!\n새로 발급: ${data.created}명\n업데이트: ${data.updated}명\n전체: ${data.total}명`);
+        await loadData();
+    } else {
+        alert('오류: ' + (data.error || '알 수 없는 오류'));
+    }
+}
+
+// ── Excel import ──
+function openImport() { document.getElementById('import-modal').classList.add('show'); }
+
+async function doImport() {
+    const file = document.getElementById('import-file').files[0];
+    if (!file) { alert('파일을 선택해 주세요'); return; }
+    const formData = new FormData();
+    formData.append('file', file);
+    const res = await fetch('/api/isfl-ticket/import-excel', {method:'POST', body: formData});
+    const data = await res.json();
+    const result = document.getElementById('import-result');
+    if (data.success) {
+        result.style.display = 'block';
+        result.textContent = `✅ 새로 추가: ${data.created}명, 업데이트: ${data.updated}명 (전체: ${data.total}명)`;
+        if (data.errors && data.errors.length) {
+            result.textContent += '\n오류: ' + data.errors.join(', ');
+        }
+        await loadData();
+    } else {
+        result.style.display = 'block';
+        result.style.color = '#e74c3c';
+        result.textContent = '❌ ' + (data.error || '가져오기 실패');
+    }
+}
+
+// ── 수동 추가 ──
+function openAdd() { document.getElementById('add-modal').classList.add('show'); }
+
+async function doAdd() {
+    const name = document.getElementById('add-name').value.trim();
+    const group = document.getElementById('add-group').value.trim();
+    const type = document.getElementById('add-type').value;
+    const payment = document.getElementById('add-payment').checked;
+    if (!name || !group) { alert('이름과 조를 입력해 주세요'); return; }
+    const res = await fetch('/api/isfl-ticket/add', {
+        method: 'POST',
+        headers: {'Content-Type':'application/json'},
+        body: JSON.stringify({name, group, type, payment})
+    });
+    const data = await res.json();
+    if (data.success) {
+        document.getElementById('add-modal').classList.remove('show');
+        document.getElementById('add-name').value = '';
+        document.getElementById('add-group').value = '';
+        document.getElementById('add-payment').checked = false;
+        await loadData();
+    } else {
+        alert('오류: ' + (data.error || '추가 실패'));
+    }
+}
+
+// ── 조 전체 발급 ──
+function openGroupGenerate() {
+    document.getElementById('group-gen-modal').style.display = 'flex';
+    document.getElementById('gen-result').textContent = '';
+}
+function closeGroupGenerate() {
+    document.getElementById('group-gen-modal').style.display = 'none';
+}
+async function doGroupGenerate() {
+    const group = document.getElementById('gen-group').value.trim();
+    const payment = document.getElementById('gen-payment').value === 'true';
+    if (!group) { alert('조 번호를 입력해 주세요'); return; }
+    const result = document.getElementById('gen-result');
+    result.textContent = '발급 중…';
+    const res = await fetch('/api/isfl-ticket/generate-from-buddy-matching', {
+        method: 'POST',
+        headers: {'Content-Type':'application/json'},
+        body: JSON.stringify({group, payment})
+    });
+    const data = await res.json();
+    if (data.success) {
+        result.style.color = '#27ae60';
+        result.textContent = `✅ ${data.created}명 발급 완료 (중복 ${data.skipped}명 건너뜀)`;
+        await loadData();
+    } else {
+        result.style.color = '#e74c3c';
+        result.textContent = '❌ ' + (data.error || '발급 실패');
+    }
+}
+
+// ── CSV 내보내기 ──
+function exportCsv() {
+    const rows = [['이름','조','구분','결제','입장여부','입장시간','처리자','토큰']];
+    (filtered.length ? filtered : allTickets).forEach(t => {
+        rows.push([
+            t.name, t.group, typeLabel(t.type),
+            t.payment ? 'O' : 'X',
+            t.checked_in ? 'O' : 'X',
+            t.checked_in_at || '',
+            t.checked_in_by || '',
+            t.token
+        ]);
+    });
+    const csv = rows.map(r => r.map(c => `"${String(c).replace(/"/g,'""')}"`).join(',')).join('\n');
+    const blob = new Blob(['\uFEFF' + csv], {type:'text/csv;charset=utf-8'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `뒷풀이_명단_${new Date().toISOString().slice(0,10)}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+}
+
+function typeLabel(t) {
+    return t === 'member' ? '조원' : t === 'buddy' ? '버디' : '추가';
+}
+function escHtml(s) {
+    return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+// 모달 바깥 클릭으로 닫기
+document.getElementById('detail-modal').addEventListener('click', e => { if (e.target === document.getElementById('detail-modal')) closeDetail(); });
+
+loadData();
+// 10초마다 새로고침
+setInterval(loadData, 10000);
+</script>
+</body>
+</html>

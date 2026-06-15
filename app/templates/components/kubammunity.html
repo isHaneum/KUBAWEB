@@ -1,0 +1,1983 @@
+<!-- KUBAmmunity - 전체 공유 커뮤니티 -->
+<div class="kubammunity-container">
+    <div class="section-title" style="font-size:18px;font-weight:700;text-align:center;margin-bottom:var(--space-sm);">
+        KUBA<span style="color:var(--primary)">mmunity</span>
+    </div>
+    <p style="text-align:center;color:var(--text-muted);font-size:12px;margin-bottom:var(--space-md);" data-kr="KUBA 46기 모두가 함께하는 공간" data-en="A space for all KUBA 46th members">KUBA 46기 모두가 함께하는 공간</p>
+    
+    <!-- 메인 탭 -->
+    <div class="sub-tabs">
+        <button class="sub-tab active" onclick="showKmTab('global')" data-kr="전체게시판" data-en="All Board">전체게시판</button>
+        <button class="sub-tab" onclick="showKmTab('group-board')" data-kr="조별게시판" data-en="Group Board">조별게시판</button>
+        <button class="sub-tab" onclick="showKmTab('self-intro')" data-kr="자기소개" data-en="Intro">자기소개</button>
+        <button class="sub-tab" onclick="showKmTab('langex')" data-kr="랭익" data-en="LangEx">{% if user.is_buddy %}LangEx{% else %}랭익{% endif %}</button>
+        <button class="sub-tab" onclick="showKmTab('chat')" data-kr="채팅" data-en="Chat">{% if user.is_buddy %}Chat{% else %}채팅{% endif %}</button>
+    </div>
+    
+    <!-- ===== 전체게시판 ===== -->
+    <div id="km-global" class="km-pane active">
+        <!-- 내부 서브탭 -->
+        <div class="km-inner-tabs">
+            <button class="km-inner-tab" onclick="showKmInnerTab('global', 'staff-intro', this)"
+                data-kr="운영진 소개" data-en="Staff Intro">운영진 소개</button>
+            <button class="km-inner-tab active" onclick="showKmInnerTab('global', 'qna', this)"
+                data-kr="Q&amp;A" data-en="Q&amp;A">Q&amp;A</button>
+            <button class="km-inner-tab" onclick="showKmInnerTab('global', 'suggest', this)"
+                data-kr="활동 제안" data-en="Suggest">활동 제안</button>
+        </div>
+        
+        <!-- 운영진 소개 -->
+        <div id="km-global-staff-intro" class="km-inner-pane">
+            {% include "components/staff_intro.html" %}
+        </div>
+        
+        <!-- 전체 Q&A -->
+        <div id="km-global-qna" class="km-inner-pane active">
+            <details class="km-write-form">
+                <summary class="btn btn-outline btn-full" data-kr="질문하기" data-en="Ask Question">질문하기</summary>
+                <form id="km-qna-form" class="km-form" onsubmit="return submitQnA(event)">
+                    <div class="form-group">
+                        <input type="text" name="title" placeholder="제목을 입력하세요" required class="form-control">
+                    </div>
+                    <div class="form-group">
+                        <textarea name="content" placeholder="궁금한 것을 자유롭게 질문해주세요!" rows="3" required class="form-control"></textarea>
+                    </div>
+                    <div class="km-img-upload" id="km-qna-img-upload">
+                        <label class="km-img-upload-btn" id="km-qna-img-btn" title="사진 추가"><input type="file" accept="image/*" multiple style="display:none" onchange="handleKmImageSelect(this,'qna')"></label>
+                        <span class="km-img-count" id="km-qna-img-count"></span>
+                    </div>
+                    <div style="display:flex;align-items:center;justify-content:space-between;">
+                        <label style="font-size:12px;color:var(--text-muted);display:flex;align-items:center;gap:4px;cursor:pointer;">
+                            <input type="checkbox" name="anonymous"> 익명으로 질문
+                        </label>
+                        <button type="submit" class="btn btn-primary">등록</button>
+                    </div>
+                </form>
+            </details>
+            <div id="km-qna-list"><div class="loading">로딩 중...</div></div>
+        </div>
+        
+        <!-- 전체 활동 제안 -->
+        <div id="km-global-suggest" class="km-inner-pane">
+            <div class="km-category-filters">
+                <button class="km-cat-btn active" data-cat="all" onclick="filterSuggestions('all',this)">전체</button>
+                <button class="km-cat-btn" data-cat="place" onclick="filterSuggestions('place',this)">가고싶은 곳</button>
+                <button class="km-cat-btn" data-cat="food" onclick="filterSuggestions('food',this)">맛집</button>
+                <button class="km-cat-btn" data-cat="activity" onclick="filterSuggestions('activity',this)">활동</button>
+                <button class="km-cat-btn" data-cat="event" onclick="filterSuggestions('event',this)">행사</button>
+                <button class="km-cat-btn" data-cat="general" onclick="filterSuggestions('general',this)">기타</button>
+            </div>
+            <details class="km-write-form">
+                <summary class="btn btn-outline btn-full">제안하기</summary>
+                <form id="km-suggest-form" class="km-form" onsubmit="return submitSuggestion(event)">
+                    <div class="form-group">
+                        <select name="category" class="form-control">
+                            <option value="place">가고싶은 곳</option>
+                            <option value="food">맛집 추천</option>
+                            <option value="activity">활동 제안</option>
+                            <option value="event">행사 아이디어</option>
+                            <option value="general">기타</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <input type="text" name="title" placeholder="제목" required class="form-control">
+                    </div>
+                    <div class="form-group">
+                        <textarea name="content" placeholder="자세한 내용 (장소, 이유, 설명 등)" rows="3" required class="form-control"></textarea>
+                    </div>
+                    <div class="km-img-upload" id="km-suggest-img-upload">
+                        <label class="km-img-upload-btn" id="km-suggest-img-btn" title="사진 추가"><input type="file" accept="image/*" multiple style="display:none" onchange="handleKmImageSelect(this,'suggest')"></label>
+                        <span class="km-img-count" id="km-suggest-img-count"></span>
+                    </div>
+                    <div style="display:flex;align-items:center;justify-content:space-between;">
+                        <label style="font-size:12px;color:var(--text-muted);display:flex;align-items:center;gap:4px;cursor:pointer;">
+                            <input type="checkbox" name="anonymous"> 익명
+                        </label>
+                        <button type="submit" class="btn btn-primary">등록</button>
+                    </div>
+                </form>
+            </details>
+            <div id="km-suggest-list"><div class="loading">로딩 중...</div></div>
+        </div>
+    </div>
+    
+    <!-- ===== 조별게시판 ===== -->
+    <div id="km-group-board" class="km-pane">
+        <!-- 내부 서브탭 -->
+        <div class="km-inner-tabs">
+            <button class="km-inner-tab" onclick="showKmInnerTab('group-board', 'member-intro', this)"
+                data-kr="조원 소개" data-en="Member Intro">조원 소개</button>
+            <button class="km-inner-tab active" onclick="showKmInnerTab('group-board', 'group-qna', this)"
+                data-kr="Q&amp;A" data-en="Q&amp;A">Q&amp;A</button>
+            <button class="km-inner-tab" onclick="showKmInnerTab('group-board', 'group-suggest', this)"
+                data-kr="제안" data-en="Suggest">제안</button>
+        </div>
+        
+        <!-- 조원 소개 -->
+        <div id="km-group-board-member-intro" class="km-inner-pane">
+            <div class="section-title" style="font-size:15px;">
+                <span id="group-board-title">내 조 소개</span>
+            </div>
+            <p style="font-size:12px;color:var(--text-muted);margin-bottom:var(--space-md);">조원들의 자기소개를 확인하고 수정할 수 있어요.</p>
+            <div id="group-member-intro-list">
+                <div class="loading">로딩 중...</div>
+            </div>
+        </div>
+        
+        <!-- 조별 Q&A -->
+        <div id="km-group-board-group-qna" class="km-inner-pane active">
+            <details class="km-write-form">
+                <summary class="btn btn-outline btn-full">조별 질문하기</summary>
+                <form id="km-group-qna-form" class="km-form" onsubmit="return submitGroupQnA(event)">
+                    <div class="form-group">
+                        <input type="text" name="title" placeholder="제목을 입력하세요" required class="form-control">
+                    </div>
+                    <div class="form-group">
+                        <textarea name="content" placeholder="조원들에게 질문해보세요!" rows="3" required class="form-control"></textarea>
+                    </div>
+                    <div style="display:flex;align-items:center;justify-content:space-between;">
+                        <label style="font-size:12px;color:var(--text-muted);display:flex;align-items:center;gap:4px;cursor:pointer;">
+                            <input type="checkbox" name="anonymous"> 익명
+                        </label>
+                        <button type="submit" class="btn btn-primary">등록</button>
+                    </div>
+                </form>
+            </details>
+            <div id="km-group-qna-list"><div class="loading">로딩 중...</div></div>
+        </div>
+        
+        <!-- 조별 제안 -->
+        <div id="km-group-board-group-suggest" class="km-inner-pane">
+            <details class="km-write-form">
+                <summary class="btn btn-outline btn-full">조별 제안하기</summary>
+                <form id="km-group-suggest-form" class="km-form" onsubmit="return submitGroupSuggestion(event)">
+                    <div class="form-group">
+                        <input type="text" name="title" placeholder="제목" required class="form-control">
+                    </div>
+                    <div class="form-group">
+                        <textarea name="content" placeholder="조원들에게 제안해보세요! (모임 장소, 활동 등)" rows="3" required class="form-control"></textarea>
+                    </div>
+                    <div style="display:flex;align-items:center;justify-content:space-between;">
+                        <label style="font-size:12px;color:var(--text-muted);display:flex;align-items:center;gap:4px;cursor:pointer;">
+                            <input type="checkbox" name="anonymous"> 익명
+                        </label>
+                        <button type="submit" class="btn btn-primary">등록</button>
+                    </div>
+                </form>
+            </details>
+            <div id="km-group-suggest-list"><div class="loading">로딩 중...</div></div>
+        </div>
+    </div>
+    
+    <!-- ===== 자기소개 탭 ===== -->
+    <div id="km-self-intro" class="km-pane">
+        <!-- 내 자기소개 작성/수정 -->
+        <details class="km-write-form" id="si-write-form">
+            <summary class="btn btn-outline btn-full" data-kr="자기소개 등록/수정" data-en="Write/Edit Introduction">자기소개 등록/수정</summary>
+            <form id="si-form" class="km-form" onsubmit="return submitSelfIntro(event)">
+                <div class="form-group">
+                    <label style="font-size:12px;font-weight:700;color:var(--text-muted);margin-bottom:4px;display:block;" data-kr="자기소개" data-en="Introduction">자기소개</label>
+                    <textarea name="intro" id="si-intro" placeholder="자신을 소개해주세요!" rows="3" required class="form-control" data-kr-ph="자신을 소개해주세요!" data-en-ph="Introduce yourself!"></textarea>
+                </div>
+                <div class="form-row" style="display:flex;gap:8px;">
+                    <div class="form-group" style="flex:1;">
+                        <label style="font-size:12px;font-weight:700;color:var(--text-muted);margin-bottom:4px;display:block;" data-kr="영어 닉네임" data-en="English Nickname">영어 닉네임</label>
+                        <input type="text" name="english_name" id="si-english-name" class="form-control" placeholder="e.g. Alex, Sarah" maxlength="30">
+                    </div>
+                    <div class="form-group" style="flex:1;">
+                        <label style="font-size:12px;font-weight:700;color:var(--text-muted);margin-bottom:4px;display:block;" data-kr="국적" data-en="Nationality">국적</label>
+                        <select name="nationality" id="si-nationality" class="form-control">
+                            <option value="">선택</option>
+                            <optgroup label="Asia / 아시아">
+                                <option value="South Korea">South Korea (대한민국)</option>
+                                <option value="Japan">Japan (日本)</option>
+                                <option value="China">China (中国)</option>
+                                <option value="Taiwan">Taiwan (台灣)</option>
+                                <option value="Hong Kong">Hong Kong (香港)</option>
+                                <option value="Macau">Macau (澳門)</option>
+                                <option value="Mongolia">Mongolia</option>
+                                <option value="Vietnam">Vietnam</option>
+                                <option value="Thailand">Thailand</option>
+                                <option value="Philippines">Philippines</option>
+                                <option value="Indonesia">Indonesia</option>
+                                <option value="Malaysia">Malaysia</option>
+                                <option value="Singapore">Singapore</option>
+                                <option value="Myanmar">Myanmar</option>
+                                <option value="Cambodia">Cambodia</option>
+                                <option value="Laos">Laos</option>
+                                <option value="Brunei">Brunei</option>
+                                <option value="Timor-Leste">Timor-Leste</option>
+                                <option value="India">India</option>
+                                <option value="Pakistan">Pakistan</option>
+                                <option value="Bangladesh">Bangladesh</option>
+                                <option value="Sri Lanka">Sri Lanka</option>
+                                <option value="Nepal">Nepal</option>
+                                <option value="Bhutan">Bhutan</option>
+                                <option value="Maldives">Maldives</option>
+                                <option value="Afghanistan">Afghanistan</option>
+                                <option value="Kazakhstan">Kazakhstan</option>
+                                <option value="Uzbekistan">Uzbekistan</option>
+                                <option value="Turkmenistan">Turkmenistan</option>
+                                <option value="Kyrgyzstan">Kyrgyzstan</option>
+                                <option value="Tajikistan">Tajikistan</option>
+                            </optgroup>
+                            <optgroup label="Middle East / 중동">
+                                <option value="Turkey">Turkey</option>
+                                <option value="Iran">Iran</option>
+                                <option value="Iraq">Iraq</option>
+                                <option value="Saudi Arabia">Saudi Arabia</option>
+                                <option value="UAE">UAE</option>
+                                <option value="Qatar">Qatar</option>
+                                <option value="Kuwait">Kuwait</option>
+                                <option value="Bahrain">Bahrain</option>
+                                <option value="Oman">Oman</option>
+                                <option value="Yemen">Yemen</option>
+                                <option value="Jordan">Jordan</option>
+                                <option value="Lebanon">Lebanon</option>
+                                <option value="Syria">Syria</option>
+                                <option value="Israel">Israel</option>
+                                <option value="Palestine">Palestine</option>
+                                <option value="Georgia">Georgia</option>
+                                <option value="Armenia">Armenia</option>
+                                <option value="Azerbaijan">Azerbaijan</option>
+                            </optgroup>
+                            <optgroup label="Europe / 유럽">
+                                <option value="UK">United Kingdom</option>
+                                <option value="France">France</option>
+                                <option value="Germany">Germany</option>
+                                <option value="Italy">Italy</option>
+                                <option value="Spain">Spain</option>
+                                <option value="Portugal">Portugal</option>
+                                <option value="Netherlands">Netherlands</option>
+                                <option value="Belgium">Belgium</option>
+                                <option value="Luxembourg">Luxembourg</option>
+                                <option value="Switzerland">Switzerland</option>
+                                <option value="Austria">Austria</option>
+                                <option value="Ireland">Ireland</option>
+                                <option value="Sweden">Sweden</option>
+                                <option value="Norway">Norway</option>
+                                <option value="Denmark">Denmark</option>
+                                <option value="Finland">Finland</option>
+                                <option value="Iceland">Iceland</option>
+                                <option value="Poland">Poland</option>
+                                <option value="Czech Republic">Czech Republic</option>
+                                <option value="Slovakia">Slovakia</option>
+                                <option value="Hungary">Hungary</option>
+                                <option value="Romania">Romania</option>
+                                <option value="Bulgaria">Bulgaria</option>
+                                <option value="Croatia">Croatia</option>
+                                <option value="Serbia">Serbia</option>
+                                <option value="Slovenia">Slovenia</option>
+                                <option value="Bosnia and Herzegovina">Bosnia and Herzegovina</option>
+                                <option value="Montenegro">Montenegro</option>
+                                <option value="North Macedonia">North Macedonia</option>
+                                <option value="Albania">Albania</option>
+                                <option value="Kosovo">Kosovo</option>
+                                <option value="Greece">Greece</option>
+                                <option value="Estonia">Estonia</option>
+                                <option value="Latvia">Latvia</option>
+                                <option value="Lithuania">Lithuania</option>
+                                <option value="Ukraine">Ukraine</option>
+                                <option value="Belarus">Belarus</option>
+                                <option value="Moldova">Moldova</option>
+                                <option value="Russia">Russia</option>
+                                <option value="Malta">Malta</option>
+                                <option value="Cyprus">Cyprus</option>
+                                <option value="Monaco">Monaco</option>
+                                <option value="Liechtenstein">Liechtenstein</option>
+                                <option value="Andorra">Andorra</option>
+                                <option value="San Marino">San Marino</option>
+                            </optgroup>
+                            <optgroup label="Americas / 아메리카">
+                                <option value="USA">United States</option>
+                                <option value="Canada">Canada</option>
+                                <option value="Mexico">Mexico</option>
+                                <option value="Guatemala">Guatemala</option>
+                                <option value="Cuba">Cuba</option>
+                                <option value="Dominican Republic">Dominican Republic</option>
+                                <option value="Haiti">Haiti</option>
+                                <option value="Honduras">Honduras</option>
+                                <option value="El Salvador">El Salvador</option>
+                                <option value="Nicaragua">Nicaragua</option>
+                                <option value="Costa Rica">Costa Rica</option>
+                                <option value="Panama">Panama</option>
+                                <option value="Jamaica">Jamaica</option>
+                                <option value="Trinidad and Tobago">Trinidad and Tobago</option>
+                                <option value="Colombia">Colombia</option>
+                                <option value="Venezuela">Venezuela</option>
+                                <option value="Ecuador">Ecuador</option>
+                                <option value="Peru">Peru</option>
+                                <option value="Bolivia">Bolivia</option>
+                                <option value="Brazil">Brazil</option>
+                                <option value="Chile">Chile</option>
+                                <option value="Argentina">Argentina</option>
+                                <option value="Uruguay">Uruguay</option>
+                                <option value="Paraguay">Paraguay</option>
+                                <option value="Guyana">Guyana</option>
+                                <option value="Suriname">Suriname</option>
+                            </optgroup>
+                            <optgroup label="Africa / 아프리카">
+                                <option value="Egypt">Egypt</option>
+                                <option value="South Africa">South Africa</option>
+                                <option value="Nigeria">Nigeria</option>
+                                <option value="Kenya">Kenya</option>
+                                <option value="Ethiopia">Ethiopia</option>
+                                <option value="Ghana">Ghana</option>
+                                <option value="Tanzania">Tanzania</option>
+                                <option value="Morocco">Morocco</option>
+                                <option value="Algeria">Algeria</option>
+                                <option value="Tunisia">Tunisia</option>
+                                <option value="Libya">Libya</option>
+                                <option value="Sudan">Sudan</option>
+                                <option value="Uganda">Uganda</option>
+                                <option value="Cameroon">Cameroon</option>
+                                <option value="Senegal">Senegal</option>
+                                <option value="Ivory Coast">Ivory Coast</option>
+                                <option value="Madagascar">Madagascar</option>
+                                <option value="Mozambique">Mozambique</option>
+                                <option value="Zambia">Zambia</option>
+                                <option value="Zimbabwe">Zimbabwe</option>
+                                <option value="Rwanda">Rwanda</option>
+                                <option value="Somalia">Somalia</option>
+                                <option value="DR Congo">DR Congo</option>
+                                <option value="Angola">Angola</option>
+                            </optgroup>
+                            <optgroup label="Oceania / 오세아니아">
+                                <option value="Australia">Australia</option>
+                                <option value="New Zealand">New Zealand</option>
+                                <option value="Fiji">Fiji</option>
+                                <option value="Papua New Guinea">Papua New Guinea</option>
+                                <option value="Samoa">Samoa</option>
+                                <option value="Tonga">Tonga</option>
+                                <option value="Guam">Guam</option>
+                            </optgroup>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label style="font-size:12px;font-weight:700;color:var(--text-muted);margin-bottom:4px;display:block;" data-kr="선호 언어 (쉼표 구분)" data-en="Preferred Languages (comma separated)">선호 언어 (쉼표 구분)</label>
+                    <input type="text" name="preferred_languages" id="si-languages" class="form-control" placeholder="한국어, English, 日本語" data-kr-ph="한국어, English, 日本語" data-en-ph="Korean, English, Japanese">
+                </div>
+                <div class="form-row" style="display:flex;gap:8px;">
+                    <div class="form-group" style="flex:1;">
+                        <label style="font-size:12px;font-weight:700;color:var(--text-muted);margin-bottom:4px;display:block;">Instagram</label>
+                        <input type="text" name="instagram" id="si-instagram" class="form-control" placeholder="username (@ 제외)" data-kr-ph="username (@ 제외)" data-en-ph="username (without @)">
+                    </div>
+                    <div class="form-group" style="flex:1;">
+                        <label style="font-size:12px;font-weight:700;color:var(--text-muted);margin-bottom:4px;display:block;" data-kr="카카오톡 ID" data-en="KakaoTalk ID">카카오톡 ID</label>
+                        <input type="text" name="kakao_id" id="si-kakao" class="form-control" placeholder="카카오톡 ID" data-kr-ph="카카오톡 ID" data-en-ph="KakaoTalk ID">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label style="font-size:12px;font-weight:700;color:var(--text-muted);margin-bottom:4px;display:block;" data-kr="전화번호" data-en="Phone">전화번호</label>
+                    <input type="tel" name="phone" id="si-phone" class="form-control" placeholder="010-0000-0000">
+                </div>
+                <div style="display:flex;gap:8px;">
+                    <button type="submit" class="btn btn-primary" style="flex:1;" data-kr="등록/수정" data-en="Save">등록/수정</button>
+                    <button type="button" class="btn" style="background:#ef4444;color:white;border:none;flex:0.4;" onclick="deleteSelfIntro()" data-kr="삭제" data-en="Delete">삭제</button>
+                </div>
+            </form>
+        </details>
+        
+        <!-- 검색 필터 -->
+        <div class="si-search-filters" style="margin-bottom:var(--space-md);">
+            <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;align-items:center;">
+                <input type="text" id="si-search-name" placeholder="이름 검색..." oninput="filterSelfIntros()" style="flex:1;min-width:120px;padding:8px 10px;border:1px solid var(--border-color);border-radius:var(--radius-md);background:var(--bg-input);color:var(--text-primary);font-size:12px;" data-kr-ph="이름 검색..." data-en-ph="Search name...">
+                <select id="si-search-country" onchange="filterSelfIntros()" style="flex:0 0 auto;padding:8px 10px;border:1px solid var(--border-color);border-radius:var(--radius-md);background:var(--bg-input);color:var(--text-primary);font-size:12px;max-width:130px;">
+                    <option value="" data-kr="국가 전체" data-en="All Countries">국가 전체</option>
+                </select>
+                <select id="si-search-lang" onchange="filterSelfIntros()" style="flex:0 0 auto;padding:8px 10px;border:1px solid var(--border-color);border-radius:var(--radius-md);background:var(--bg-input);color:var(--text-primary);font-size:12px;max-width:130px;">
+                    <option value="" data-kr="언어 전체" data-en="All Languages">언어 전체</option>
+                </select>
+            </div>
+            <!-- 조 토글 버튼 (다중 선택) -->
+            <div id="si-group-toggles" style="display:flex;flex-wrap:wrap;gap:4px;margin-bottom:6px;"></div>
+            <!-- 조원/버디 토글 -->
+            <div id="si-role-toggles" style="display:flex;flex-wrap:wrap;gap:4px;margin-bottom:6px;">
+                <button class="si-toggle-btn active" data-role="all" onclick="toggleSiRole(this)" data-kr="전체" data-en="All">전체</button>
+                <button class="si-toggle-btn" data-role="member" onclick="toggleSiRole(this)" data-kr="조원" data-en="Member">조원</button>
+                <button class="si-toggle-btn" data-role="buddy" onclick="toggleSiRole(this)" data-kr="버디" data-en="Buddy">버디</button>
+            </div>
+            <span id="si-filter-count" style="font-size:11px;color:var(--text-muted);"></span>
+        </div>
+        
+        <!-- 자기소개 목록 -->
+        <div id="si-list"><div class="loading" data-kr="로딩 중..." data-en="Loading...">로딩 중...</div></div>
+        <!-- 페이지네이션 -->
+        <div id="si-pagination" style="display:none;"></div>
+    </div>
+    
+    <!-- ===== 랭익 탭 ===== -->
+    <div id="km-langex" class="km-pane">
+        {% include "components/langex.html" %}
+    </div>
+    
+    <!-- ===== 채팅 탭 ===== -->
+    <div id="km-chat" class="km-pane">
+        <!-- 알림 안내 배너 -->
+        <div class="chat-notif-banner" id="chat-notif-banner">
+            <span class="notif-icon"></span>
+            <span class="notif-text" data-kr="채팅 알림을 받으려면 브라우저 알림을 허용해주세요!<br> iPhone: 공유 > 홈 화면에 추가 후 설정에서 알림 허용<br> Android: 브라우저 설정 > 사이트 설정 > 알림 > 허용" data-en="Enable browser notifications for chat alerts!<br> iPhone: Share > Add to Home Screen, then enable notifications in Settings<br> Android: Browser Settings > Site Settings > Notifications > Allow">채팅 알림을 받으려면 브라우저 알림을 허용해주세요!<br> iPhone: 공유 > 홈 화면에 추가 후 설정에서 알림 허용<br> Android: 브라우저 설정 > 사이트 설정 > 알림 > 허용</span>
+            <button class="notif-dismiss" onclick="dismissChatNotifBanner()" title="닫기">&times;</button>
+        </div>
+        
+        <!-- 채팅 서브탭 -->
+        <div class="chat-sub-tabs">
+            <button class="chat-sub-tab active" data-chatmode="lang-rooms" onclick="switchChatSub('lang-rooms')" data-kr="언어별 채팅방" data-en="Language Rooms">언어별 채팅방</button>
+            <button class="chat-sub-tab" data-chatmode="my-chats" onclick="switchChatSub('my-chats')" data-kr="내 랭익 채팅" data-en="My LangEx Chats">내 랭익 채팅</button>
+        </div>
+        
+        <!-- 언어별 채팅방 목록 -->
+        <div id="lang-rooms-list" class="chat-section">
+            <p style="font-size:12px;color:var(--text-muted);margin-bottom:10px;line-height:1.5;" data-kr="언어별 채팅방에서 대화하고, 여기서 랭익을 만들어보세요!" data-en="Chat in language rooms, then create a LangEx meetup from here!">언어별 채팅방에서 대화하고, 여기서 랭익을 만들어보세요!</p>
+            <!-- 검색 -->
+            <div class="lang-room-search-box">
+                <input type="text" id="lang-room-search" oninput="filterLangRooms()" placeholder="언어 검색 (한/영) ..." data-kr-ph="언어 검색 (한/영) ..." data-en-ph="Search language (KR/EN) ...">
+            </div>
+            <div id="lang-rooms-container">
+                <div class="loading-spinner" data-kr="로딩 중..." data-en="Loading...">로딩 중...</div>
+            </div>
+        </div>
+        
+        <!-- 내 랭익 채팅 목록 -->
+        <div id="my-chats-list" class="chat-section" style="display:none;">
+            <div id="chat-room-list">
+                <div class="loading-spinner" data-kr="로딩 중..." data-en="Loading...">로딩 중...</div>
+            </div>
+        </div>
+        
+        <!-- 채팅방 내부 (공용) -->
+        <div id="chat-room-view" style="display:none;">
+            <div class="chat-header">
+                <button class="chat-back-btn" onclick="closeChatRoom()" data-kr="< 목록" data-en="< List">< 목록</button>
+                <span class="chat-room-title" id="chat-room-title"></span>
+                <div style="display:flex;gap:6px;">
+                    <button class="chat-members-btn" onclick="toggleChatMembers()" data-kr="참가자" data-en="Members">참가자</button>
+                    <button class="chat-create-langex-btn" id="chat-create-langex-btn" style="display:none;" onclick="createLangexFromChat()" data-kr="랭익 만들기" data-en="Create LangEx">랭익 만들기</button>
+                </div>
+            </div>
+            <!-- 참가자 패널 -->
+            <div id="chat-members-panel" class="chat-members-panel" style="display:none;">
+                <div id="chat-members-list"></div>
+            </div>
+            <!-- 메시지 영역 -->
+            <div class="chat-messages" id="chat-messages"></div>
+            <!-- 입력 영역 -->
+            <div class="chat-input-area">
+                <input type="text" id="chat-input" placeholder="메시지를 입력하세요..." data-kr-ph="메시지를 입력하세요..." data-en-ph="Type a message..." onkeydown="if(event.key==='Enter')sendChatMsg()">
+                <button class="chat-send-btn" onclick="sendChatMsg()" data-kr="전송" data-en="Send">전송</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Notification banner dismiss
+window.dismissChatNotifBanner = function() {
+    var banner = document.getElementById('chat-notif-banner');
+    if (banner) banner.style.display = 'none';
+    localStorage.setItem('chat_notif_dismissed', 'true');
+};
+// Auto-hide if previously dismissed
+(function() {
+    if (localStorage.getItem('chat_notif_dismissed') === 'true') {
+        var banner = document.getElementById('chat-notif-banner');
+        if (banner) banner.style.display = 'none';
+    }
+})();
+</script>
+
+<style>
+.kubammunity-container{padding-bottom:var(--space-lg)}
+.km-pane{display:none}
+.km-pane.active{display:block}
+.km-write-form{margin-bottom:var(--space-md)}
+.km-form{padding:var(--space-md);background:var(--bg-main);border-radius:var(--radius-md);margin-top:var(--space-sm)}
+.km-form .form-group{margin-bottom:var(--space-sm)}
+.km-form .form-control{width:100%;padding:10px;border:1px solid var(--border-color);border-radius:var(--radius-md);background:var(--bg-input);color:var(--text-primary);font-size:13px;box-sizing:border-box;font-family:inherit}
+.km-form textarea.form-control{resize:vertical;min-height:60px}
+
+/* 이미지 업로드 */
+.km-img-upload{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:var(--space-sm)}
+.km-img-upload-btn{width:56px;height:56px;border:2px dashed var(--border-color);border-radius:var(--radius-sm);display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:20px;color:var(--text-muted);transition:border-color .2s;flex-shrink:0;background:var(--bg-input)}
+.km-img-upload-btn:hover{border-color:var(--primary)}
+.km-img-preview{position:relative;width:56px;height:56px;border-radius:var(--radius-sm);overflow:hidden;flex-shrink:0}
+.km-img-preview img{width:100%;height:100%;object-fit:cover}
+.km-img-preview .km-img-remove{position:absolute;top:1px;right:1px;width:18px;height:18px;border-radius:50%;background:rgba(0,0,0,0.6);color:#fff;border:none;font-size:12px;cursor:pointer;display:flex;align-items:center;justify-content:center;line-height:1}
+.km-img-count{font-size:10px;color:var(--text-muted)}
+.km-post-images{display:flex;gap:6px;flex-wrap:wrap;margin:var(--space-sm) 0}
+.km-post-images img{width:100px;height:100px;object-fit:cover;border-radius:var(--radius-sm);cursor:pointer;border:1px solid var(--border-light);transition:transform .15s}
+.km-post-images img:hover{transform:scale(1.05)}
+.km-img-lightbox{position:fixed;inset:0;background:rgba(0,0,0,0.85);z-index:9999;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.km-img-lightbox img{max-width:90vw;max-height:90vh;border-radius:var(--radius-md)}
+
+/* 내부 서브탭 */
+.km-inner-tabs{display:flex;gap:4px;margin-bottom:var(--space-md);overflow-x:auto}
+.km-inner-tab{padding:6px 14px;font-size:12px;font-weight:600;background:var(--bg-card);border:1px solid var(--border-color);border-radius:var(--radius-full);cursor:pointer;transition:all .2s;color:var(--text-muted);white-space:nowrap}
+.km-inner-tab.active{background:var(--primary);color:white;border-color:var(--primary)}
+.km-inner-pane{display:none}
+.km-inner-pane.active{display:block}
+
+/* 카테고리 필터 */
+.km-category-filters{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:var(--space-md)}
+.km-cat-btn{padding:4px 10px;border:1px solid var(--border-color);border-radius:var(--radius-full);background:var(--bg-card);color:var(--text-muted);font-size:11px;cursor:pointer;transition:all .2s;white-space:nowrap}
+.km-cat-btn.active{background:var(--primary);color:white;border-color:var(--primary)}
+
+/* 조원 소개 카드 */
+.member-intro-card{background:var(--bg-card);border-radius:var(--radius-md);padding:var(--space-md);margin-bottom:var(--space-sm);border:1px solid var(--border-light)}
+.member-intro-card .member-intro-header{display:flex;align-items:center;gap:var(--space-sm);margin-bottom:var(--space-sm)}
+.member-intro-card .member-intro-avatar{width:40px;height:40px;border-radius:50%;background:var(--primary);color:white;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:16px;flex-shrink:0}
+.member-intro-card .member-intro-name{font-weight:700;font-size:14px}
+.member-intro-card .member-intro-role{font-size:11px;color:var(--text-muted)}
+.member-intro-card .member-intro-text{font-size:13px;color:var(--text-secondary);line-height:1.5}
+
+/* 자기소개 페이지네이션 */
+.si-pagination{display:flex;align-items:center;justify-content:center;gap:4px;margin-top:16px;flex-wrap:wrap;padding:8px 0}
+.si-page-btn{min-width:32px;height:32px;padding:0 8px;border:1px solid var(--border-color);border-radius:var(--radius-sm);background:var(--bg-card);color:var(--text-primary);font-size:13px;cursor:pointer;transition:all .2s;display:flex;align-items:center;justify-content:center}
+.si-page-btn:hover{background:var(--bg-hover);border-color:var(--primary)}
+.si-page-btn.active{background:var(--primary);color:#fff;border-color:var(--primary);font-weight:700}
+.si-page-btn.disabled{opacity:.4;cursor:default;pointer-events:none}
+.si-page-btn.nav{font-weight:700;font-size:15px}
+
+/* Q&A 카드 */
+.qna-card{background:var(--bg-card);border-radius:var(--radius-md);padding:var(--space-md);margin-bottom:var(--space-sm);border:1px solid var(--border-light)}
+.qna-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:var(--space-sm)}
+.qna-title{font-weight:700;font-size:14px;color:var(--text-primary);flex:1}
+.qna-meta{font-size:11px;color:var(--text-muted)}
+.qna-content{font-size:13px;color:var(--text-secondary);line-height:1.5;margin-bottom:var(--space-sm)}
+.qna-footer{display:flex;justify-content:space-between;align-items:center}
+.qna-actions{display:flex;gap:var(--space-sm)}
+.qna-btn{border:none;background:transparent;color:var(--text-muted);font-size:12px;cursor:pointer;display:flex;align-items:center;gap:3px;padding:4px 8px;border-radius:var(--radius-sm);transition:all .2s}
+.qna-btn:hover{background:var(--bg-main)}
+.qna-btn.liked{color:var(--primary);font-weight:600}
+.qna-answer-count{font-size:12px;color:var(--primary);font-weight:600}
+
+/* 답변 영역 */
+.qna-answers{margin-top:var(--space-sm);padding-top:var(--space-sm);border-top:1px solid var(--border-light)}
+.qna-answer{padding:var(--space-sm);background:var(--bg-main);border-radius:var(--radius-sm);margin-bottom:6px;font-size:13px}
+.qna-answer-header{display:flex;align-items:center;gap:6px;margin-bottom:4px}
+.qna-answer-author{font-weight:600;font-size:12px}
+.qna-role-badge{font-size:9px;padding:1px 6px;border-radius:var(--radius-full);background:var(--primary);color:white;font-weight:600}
+.qna-answer-time{font-size:10px;color:var(--text-muted)}
+.qna-answer-input{display:flex;gap:6px;margin-top:var(--space-sm)}
+.qna-answer-input input{flex:1;padding:8px;border:1px solid var(--border-color);border-radius:var(--radius-md);background:var(--bg-input);color:var(--text-primary);font-size:12px}
+.qna-answer-input button{padding:8px 14px;font-size:12px}
+
+/* 제안 카드 */
+.suggest-card{background:var(--bg-card);border-radius:var(--radius-md);padding:var(--space-md);margin-bottom:var(--space-sm);border:1px solid var(--border-light)}
+.suggest-header{display:flex;justify-content:space-between;align-items:flex-start}
+.suggest-cat{font-size:10px;padding:2px 8px;border-radius:var(--radius-full);background:rgba(139,38,53,0.1);color:var(--primary);font-weight:600;white-space:nowrap}
+.suggest-title{font-weight:700;font-size:14px;margin:4px 0}
+.suggest-content{font-size:13px;color:var(--text-secondary);line-height:1.5;margin-bottom:var(--space-sm)}
+.suggest-footer{display:flex;justify-content:space-between;align-items:center}
+.suggest-like-count{font-size:16px;font-weight:700;color:var(--primary)}
+
+/* 댓글 */
+.suggest-comments{margin-top:var(--space-sm);padding-top:var(--space-sm);border-top:1px solid var(--border-light)}
+.suggest-comment{font-size:12px;padding:4px 0;color:var(--text-secondary)}
+.suggest-comment strong{color:var(--text-primary)}
+
+/* 자기소개 카드 */
+.si-card{background:var(--bg-card);border-radius:var(--radius-md);padding:var(--space-md);margin-bottom:var(--space-sm);border:1px solid var(--border-light);transition:transform .15s}
+.si-card:active{transform:scale(0.99)}
+.si-header{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.si-avatar{width:42px;height:42px;border-radius:50%;background:var(--primary);color:white;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:18px;flex-shrink:0}
+.si-name-wrap{flex:1;min-width:0}
+.si-name{font-weight:700;font-size:15px;color:var(--text-primary)}
+.si-group{font-size:11px;color:var(--text-muted);margin-top:1px}
+.si-intro-text{font-size:13px;color:var(--text-secondary);line-height:1.6;margin-bottom:10px}
+.si-langs{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:10px}
+.si-lang-tag{font-size:11px;padding:2px 8px;border-radius:var(--radius-full);background:rgba(33,150,243,0.1);color:#2196F3;font-weight:600}
+.si-contacts{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+.si-contact-btn{display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border-radius:var(--radius-full);font-size:12px;font-weight:600;text-decoration:none;border:1px solid var(--border-color);cursor:pointer;transition:all .2s;background:var(--bg-card);color:var(--text-secondary)}
+.si-contact-btn:hover{border-color:var(--primary);color:var(--primary)}
+.si-contact-btn.insta{color:#E4405F;border-color:rgba(228,64,95,0.3)}
+.si-contact-btn.insta:hover{background:rgba(228,64,95,0.1)}
+.si-contact-btn.kakao{color:#3C1E1E;border-color:rgba(254,229,0,0.5);background:rgba(254,229,0,0.1)}
+.si-contact-btn.kakao:hover{background:rgba(254,229,0,0.25)}
+@keyframes kakaoToastIn{from{opacity:0;transform:translateX(-50%) translateY(20px)}to{opacity:1;transform:translateX(-50%) translateY(0)}}
+@keyframes kakaoToastOut{from{opacity:1;transform:translateX(-50%) translateY(0)}to{opacity:0;transform:translateX(-50%) translateY(20px)}}
+.si-contact-btn.phone-btn{color:#38A169;border-color:rgba(56,161,105,0.3)}
+.si-contact-btn.phone-btn:hover{background:rgba(56,161,105,0.1)}
+.si-actions{display:flex;gap:6px;margin-top:4px}
+.si-edit-btn{font-size:11px;color:var(--text-muted);cursor:pointer;border:none;background:none;padding:2px 6px}
+.si-edit-btn:hover{color:var(--primary)}
+.si-meta{font-size:10px;color:var(--text-muted);text-align:right;margin-top:4px}
+
+/* 토글 버튼 */
+.si-toggle-btn{padding:4px 10px;border:1px solid var(--border-color);border-radius:var(--radius-full);background:var(--bg-card);color:var(--text-muted);font-size:11px;cursor:pointer;transition:all .2s;white-space:nowrap;font-weight:600}
+.si-toggle-btn.active{background:var(--primary);color:white;border-color:var(--primary)}
+.si-toggle-btn:hover{border-color:var(--primary)}
+
+/* 수정/삭제/날짜 같은 행 */
+.si-footer-row{display:flex;justify-content:space-between;align-items:center;margin-top:6px}
+.si-actions{display:flex;gap:6px}
+</style>
+
+<script>
+var currentSuggestCat = 'all';
+
+// ===== 이미지 업로드 관리 =====
+var _kmImages = { qna: [], suggest: [] };
+var MAX_IMAGES = 3;
+
+function handleKmImageSelect(input, formType) {
+    var files = Array.from(input.files);
+    var current = _kmImages[formType] || [];
+    var remaining = MAX_IMAGES - current.length;
+    if (remaining <= 0) {
+        alert('최대 ' + MAX_IMAGES + '장까지 업로드 가능합니다');
+        input.value = '';
+        return;
+    }
+    files = files.slice(0, remaining);
+    files.forEach(function(file) {
+        if (file.size > 10 * 1024 * 1024) { alert('파일 크기가 10MB를 초과합니다: ' + file.name); return; }
+        current.push({ file: file, preview: URL.createObjectURL(file), url: null });
+    });
+    _kmImages[formType] = current;
+    input.value = '';
+    renderKmImagePreviews(formType);
+}
+
+function renderKmImagePreviews(formType) {
+    var container = document.getElementById('km-' + formType + '-img-upload');
+    var btn = document.getElementById('km-' + formType + '-img-btn');
+    var countEl = document.getElementById('km-' + formType + '-img-count');
+    var imgs = _kmImages[formType] || [];
+    // Remove old previews
+    container.querySelectorAll('.km-img-preview').forEach(function(el){ el.remove(); });
+    imgs.forEach(function(img, idx) {
+        var div = document.createElement('div');
+        div.className = 'km-img-preview';
+        div.innerHTML = '<img src="' + img.preview + '"><button class="km-img-remove" type="button" onclick="removeKmImage(\'' + formType + '\',' + idx + ')">×</button>';
+        container.insertBefore(div, btn);
+    });
+    countEl.textContent = imgs.length > 0 ? imgs.length + '/' + MAX_IMAGES : '';
+    btn.style.display = imgs.length >= MAX_IMAGES ? 'none' : 'flex';
+}
+
+function removeKmImage(formType, idx) {
+    var imgs = _kmImages[formType] || [];
+    if (imgs[idx] && imgs[idx].preview) URL.revokeObjectURL(imgs[idx].preview);
+    imgs.splice(idx, 1);
+    _kmImages[formType] = imgs;
+    renderKmImagePreviews(formType);
+}
+
+async function uploadKmImages(formType) {
+    var imgs = _kmImages[formType] || [];
+    var urls = [];
+    for (var i = 0; i < imgs.length; i++) {
+        if (imgs[i].url) { urls.push(imgs[i].url); continue; }
+        var fd = new FormData();
+        fd.append('file', imgs[i].file);
+        try {
+            var res = await fetch('/api/kubammunity/upload-image', { method: 'POST', body: fd });
+            if (res.ok) {
+                var data = await res.json();
+                if (data.url) { urls.push(data.url); imgs[i].url = data.url; }
+            }
+        } catch(e) {}
+    }
+    return urls;
+}
+
+function resetKmImages(formType) {
+    (_kmImages[formType] || []).forEach(function(img) { if (img.preview) URL.revokeObjectURL(img.preview); });
+    _kmImages[formType] = [];
+    renderKmImagePreviews(formType);
+}
+
+function openKmLightbox(url) {
+    var overlay = document.createElement('div');
+    overlay.className = 'km-img-lightbox';
+    overlay.onclick = function() { document.body.removeChild(overlay); };
+    overlay.innerHTML = '<img src="' + url + '">';
+    document.body.appendChild(overlay);
+}
+
+function renderPostImages(images) {
+    if (!images || images.length === 0) return '';
+    var html = '<div class="km-post-images">';
+    images.forEach(function(url) {
+        html += '<img src="' + url + '" loading="lazy" onclick="openKmLightbox(\'' + url + '\')">';
+    });
+    html += '</div>';
+    return html;
+}
+
+function showKmTab(tab) {
+    var allSubTabs = document.querySelectorAll('#tab-kubammunity .kubammunity-container > .sub-tabs .sub-tab');
+    allSubTabs.forEach(function(t){ t.classList.remove('active'); });
+    // Try event.target first, then find by onclick content
+    var ev = (typeof event !== 'undefined') ? event : null;
+    if (ev && ev.target && ev.target.classList) {
+        ev.target.classList.add('active');
+    } else {
+        allSubTabs.forEach(function(t){
+            var oc = t.getAttribute('onclick') || '';
+            if (oc.indexOf("'" + tab + "'") >= 0) t.classList.add('active');
+        });
+    }
+    document.querySelectorAll('.km-pane').forEach(function(p){ p.classList.remove('active'); });
+    var el = document.getElementById('km-' + tab);
+    if (el) el.classList.add('active');
+    
+    if (tab === 'global') {
+        loadQnA();
+    }
+    if (tab === 'group-board') {
+        loadGroupQnA();
+    }
+    if (tab === 'langex') {
+        if (typeof window.loadMeetingsList === 'function') window.loadMeetingsList();
+    }
+    if (tab === 'self-intro') loadSelfIntros();
+    if (tab === 'chat') {
+        // Load based on current chat sub-tab mode
+        var currentChatMode = (typeof window.getChatSubMode === 'function') ? window.getChatSubMode() : 'lang-rooms';
+        if (currentChatMode === 'my-chats') {
+            if (typeof window.loadChatRoomList === 'function') window.loadChatRoomList();
+        } else {
+            if (typeof window.loadLangRooms === 'function') window.loadLangRooms();
+        }
+    }
+    if (typeof _updateUrlHash === 'function') _updateUrlHash('kubammunity', tab);
+}
+
+function showKmInnerTab(parentTab, innerTab, btn) {
+    // 버튼 활성화
+    var container = btn.closest('.km-inner-tabs');
+    container.querySelectorAll('.km-inner-tab').forEach(function(t){ t.classList.remove('active'); });
+    btn.classList.add('active');
+    
+    // 패널 전환
+    var parent = document.getElementById('km-' + parentTab);
+    parent.querySelectorAll('.km-inner-pane').forEach(function(p){ p.classList.remove('active'); });
+    var target = document.getElementById('km-' + parentTab + '-' + innerTab);
+    if (target) target.classList.add('active');
+    
+    // 데이터 로드
+    if (innerTab === 'qna') loadQnA();
+    if (innerTab === 'suggest') loadSuggestions();
+    if (innerTab === 'member-intro') loadGroupMemberIntros();
+    if (innerTab === 'group-qna') loadGroupQnA();
+    if (innerTab === 'group-suggest') loadGroupSuggestions();
+    if (typeof _updateUrlHash === 'function') _updateUrlHash('kubammunity', parentTab + '/' + innerTab);
+}
+
+// ===== 조원 소개 (self-intro 연동 버전) =====
+async function loadGroupMemberIntros() {
+    var container = document.getElementById('group-member-intro-list');
+    var titleEl = document.getElementById('group-board-title');
+    if (!container) return;
+    
+    var myGroup = window.USER_GROUP || '';
+    if (titleEl && myGroup) {
+        var isEn = (typeof mainLang !== 'undefined' && mainLang === 'en');
+        titleEl.textContent = isEn ? formatGroupEn(myGroup) + ' Intro' : myGroup + ' 소개';
+    }
+    
+    container.innerHTML = '<div class="loading">로딩 중...</div>';
+    
+    try {
+        // self-intro 데이터를 사용 (조별 필터)
+        var res = await fetch('/api/kubammunity/self-intros?group=' + encodeURIComponent(myGroup));
+        var data = await res.json();
+        var intros = data.intros || [];
+        
+        // 조원 멤버 목록도 가져와서, 자기소개 미등록자도 표시
+        var memberRes = await fetch('/api/admin/group-members');
+        var memberData = await memberRes.json();
+        var allMembers = (memberData.members || []).filter(function(m) { return m.group === myGroup; });
+        
+        // 이미 자기소개 등록된 이름
+        var introNames = intros.map(function(i) { return i.author; });
+        
+        // 미등록 멤버 추가
+        allMembers.forEach(function(m) {
+            if (introNames.indexOf(m.name) === -1) {
+                intros.push({
+                    author: m.name,
+                    group: m.group,
+                    role: m.is_leader ? 'leader' : (m.position || 'member'),
+                    intro: '',
+                    preferred_languages: [],
+                    instagram: '',
+                    kakao_id: '',
+                    phone: '',
+                    english_name: '',
+                    nationality: '',
+                    _no_intro: true
+                });
+            }
+        });
+        
+        renderBoardIntroCards(intros, container, true);
+    } catch(e) {
+        container.innerHTML = '<div class="empty-state">로드 실패: ' + e.message + '</div>';
+    }
+}
+
+function editMyIntro() {
+    // 조원 소개에서 수정하면 자기소개 탭으로 이동
+    showKmTab('self-intro');
+    var details = document.getElementById('si-write-form');
+    if (details) {
+        details.setAttribute('open', '');
+        details.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+}
+
+function cancelMyIntro() {
+    // no-op legacy
+}
+
+async function saveMyIntro() {
+    // legacy - redirect to self-intro tab
+    editMyIntro();
+}
+
+// ===== 조별 Q&A =====
+async function loadGroupQnA() {
+    var list = document.getElementById('km-group-qna-list');
+    list.innerHTML = '<div class="loading">로딩 중...</div>';
+    try {
+        var res = await fetch('/api/kubammunity/group-qna');
+        var data = await res.json();
+        if (!data.posts || data.posts.length === 0) {
+            list.innerHTML = '<div class="empty-state">아직 조별 질문이 없습니다</div>';
+            return;
+        }
+        renderQnAList(data.posts, list, 'group-qna');
+    } catch(e) {
+        list.innerHTML = '<div class="empty-state">로드 실패</div>';
+    }
+}
+
+async function submitGroupQnA(e) {
+    e.preventDefault();
+    var form = e.target;
+    var data = {
+        title: form.title.value,
+        content: form.content.value,
+        anonymous: form.anonymous.checked
+    };
+    try {
+        var res = await fetch('/api/kubammunity/group-qna', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify(data)
+        });
+        if (res.ok) { form.reset(); form.closest('details').open = false; loadGroupQnA(); }
+        else { alert('등록 실패'); }
+    } catch(e) { alert('오류: ' + e.message); }
+}
+
+// ===== 조별 제안 =====
+async function loadGroupSuggestions() {
+    var list = document.getElementById('km-group-suggest-list');
+    list.innerHTML = '<div class="loading">로딩 중...</div>';
+    try {
+        var res = await fetch('/api/kubammunity/group-suggestions');
+        var data = await res.json();
+        if (!data.suggestions || data.suggestions.length === 0) {
+            list.innerHTML = '<div class="empty-state">아직 조별 제안이 없습니다</div>';
+            return;
+        }
+        renderSuggestionList(data.suggestions, list, 'group-suggest');
+    } catch(e) {
+        list.innerHTML = '<div class="empty-state">로드 실패</div>';
+    }
+}
+
+async function submitGroupSuggestion(e) {
+    e.preventDefault();
+    var form = e.target;
+    var data = {
+        title: form.title.value,
+        content: form.content.value,
+        anonymous: form.anonymous.checked
+    };
+    try {
+        var res = await fetch('/api/kubammunity/group-suggestions', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify(data)
+        });
+        if (res.ok) { form.reset(); form.closest('details').open = false; loadGroupSuggestions(); }
+        else { alert('등록 실패'); }
+    } catch(e) { alert('오류: ' + e.message); }
+}
+
+// ===== Q&A =====
+async function loadQnA() {
+    var list = document.getElementById('km-qna-list');
+    list.innerHTML = '<div class="loading">로딩 중...</div>';
+    try {
+        var res = await fetch('/api/kubammunity/qna');
+        var data = await res.json();
+        if (!data.posts || data.posts.length === 0) {
+            list.innerHTML = '<div class="empty-state">아직 질문이 없습니다. 첫 질문을 올려보세요!</div>';
+            return;
+        }
+        var html = '';
+        data.posts.forEach(function(p) {
+            var liked = (p.liked_by || []).indexOf(window.USER_NAME) !== -1;
+            html += '<div class="qna-card" id="qna-' + p.id + '">';
+            html += '<div class="qna-header"><span class="qna-title">' + escKm(p.title) + '</span>';
+              html += '<span class="qna-meta">' + (p.author_group ? p.author_group + ' ' : '') + p.author + '<br>' + p.created_at;
+              if (p.edited_at) html += ' (수정됨)';
+              html += '</span></div>';
+              html += '<div class="qna-content">' + escKm(p.content).replace(/\n/g, '<br>') + '</div>';
+              html += renderPostImages(p.images);
+              html += '<div class="qna-footer"><div class="qna-actions">';
+              html += '<button class="qna-btn' + (liked ? ' liked' : '') + '" onclick="likeQnA(\'' + p.id + '\')">Like ' + (p.likes || 0) + '</button>';
+              html += '<button class="qna-btn" onclick="toggleQnAAnswers(\'' + p.id + '\')" data-kr="답변" data-en="Reply">답변 ' + (p.answers ? p.answers.length : 0) + '</button>';
+              if (p.can_edit) {
+                  html += '<button class="qna-btn" onclick="editQnA(\'' + p.id + '\',this)" data-kr="수정" data-en="Edit">수정</button>';
+                  html += '<button class="qna-btn" onclick="deleteQnA(\'' + p.id + '\')" style="color:#DC3545;" data-kr="삭제" data-en="Delete">삭제</button>';
+              }
+            html += '</div></div>';
+            // 답변 영역 (접힘)
+            html += '<div class="qna-answers" id="qna-answers-' + p.id + '" style="display:none;">';
+            if (p.answers) {
+                p.answers.forEach(function(a) {
+                    html += '<div class="qna-answer"><div class="qna-answer-header">';
+                    html += '<span class="qna-answer-author">' + a.author + '</span>';
+                    if (a.role_badge) html += '<span class="qna-role-badge">' + a.role_badge + '</span>';
+                    html += '<span class="qna-answer-time">' + a.created_at + '</span></div>';
+                    html += '<div>' + escKm(a.content).replace(/\n/g, '<br>') + '</div></div>';
+                });
+            }
+            html += '<div class="qna-answer-input">';
+            html += '<input type="text" id="qna-input-' + p.id + '" placeholder="답변을 입력하세요...">';
+            html += '<label style="display:flex;align-items:center;gap:4px;font-size:11px;color:var(--text-muted);margin:0 4px;white-space:nowrap;cursor:pointer;"><input type="checkbox" id="qna-anon-' + p.id + '" style="width:14px;height:14px;"> <span data-kr="익명" data-en="Anon">익명</span></label>';
+            html += '<button class="btn btn-primary btn-small" onclick="submitQnAAnswer(\'' + p.id + '\')">답변</button>';
+            html += '</div></div>';
+            html += '</div>';
+        });
+        list.innerHTML = html;
+    } catch(e) {
+        list.innerHTML = '<div class="empty-state">로드 실패</div>';
+    }
+}
+
+function toggleQnAAnswers(id) {
+    var el = document.getElementById('qna-answers-' + id);
+    el.style.display = el.style.display === 'none' ? 'block' : 'none';
+}
+
+async function submitQnA(e) {
+    e.preventDefault();
+    var form = e.target;
+    var submitBtn = form.querySelector('[type="submit"]');
+    if (submitBtn && submitBtn.disabled) return;
+    if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = '업로드 중...'; }
+    
+    // 이미지 먼저 업로드
+    var imageUrls = await uploadKmImages('qna');
+    
+    var data = {
+        title: form.title.value,
+        content: form.content.value,
+        anonymous: form.anonymous.checked,
+        images: imageUrls
+    };
+    try {
+        var res = await fetch('/api/kubammunity/qna', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            credentials: 'same-origin',
+            body: JSON.stringify(data)
+        });
+        if (res.ok) {
+            form.reset();
+            resetKmImages('qna');
+            form.closest('details').open = false;
+            loadQnA();
+        } else {
+            var err = await res.json().catch(function() { return {}; });
+            alert(err.detail || '등록 실패');
+        }
+    } catch(e) { alert('오류: ' + e.message); }
+    if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = '등록'; }
+}
+
+async function submitQnAAnswer(postId) {
+    var input = document.getElementById('qna-input-' + postId);
+    var anonCheck = document.getElementById('qna-anon-' + postId);
+    var content = input.value.trim();
+    if (!content) return;
+    try {
+        var res = await fetch('/api/kubammunity/qna/' + postId + '/answer', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({ content: content, anonymous: anonCheck ? anonCheck.checked : false })
+        });
+        if (res.ok) { input.value = ''; loadQnA(); }
+        else { alert('답변 등록 실패'); }
+    } catch(e) { alert('오류: ' + e.message); }
+}
+
+async function likeQnA(postId) {
+    try {
+        var res = await fetch('/api/kubammunity/qna/' + postId + '/like', { method: 'POST' });
+        if (res.ok) loadQnA();
+    } catch(e) {}
+}
+
+// ===== Suggestions =====
+async function loadSuggestions() {
+    var list = document.getElementById('km-suggest-list');
+    list.innerHTML = '<div class="loading">로딩 중...</div>';
+    try {
+        var res = await fetch('/api/kubammunity/suggestions?category=' + currentSuggestCat);
+        var data = await res.json();
+        if (!data.suggestions || data.suggestions.length === 0) {
+            list.innerHTML = '<div class="empty-state">아직 제안이 없습니다. 가고싶은 곳이나 활동을 제안해보세요!</div>';
+            return;
+        }
+        var catNames = { place: '장소', food: '맛집', activity: '활동', event: '행사', general: '기타' };
+        var html = '';
+        data.suggestions.forEach(function(s) {
+            var liked = (s.liked_by || []).indexOf(window.USER_NAME) !== -1;
+            html += '<div class="suggest-card" id="suggest-' + s.id + '">';
+            html += '<div class="suggest-header"><span class="suggest-cat">' + (catNames[s.category] || s.category) + '</span>';
+            html += '<span class="qna-meta">' + (s.author_group ? s.author_group + ' ' : '') + s.author;
+            if (s.edited_at) html += ' (수정됨)';
+            html += '</span></div>';
+            html += '<div class="suggest-title">' + escKm(s.title) + '</div>';
+            html += '<div class="suggest-content">' + escKm(s.content).replace(/\n/g, '<br>') + '</div>';
+            html += renderPostImages(s.images);
+            html += '<div class="suggest-footer"><div class="qna-actions">';
+            html += '<button class="qna-btn' + (liked ? ' liked' : '') + '" onclick="likeSuggestion(\'' + s.id + '\')">Like ' + (s.likes || 0) + '</button>';
+            html += '<button class="qna-btn" onclick="toggleSuggestComments(\'' + s.id + '\')">' + (s.comments ? s.comments.length : 0) + '</button>';
+            if (s.can_edit) {
+                html += '<button class="qna-btn" onclick="editSuggestion(\'' + s.id + '\',this)" data-kr="수정" data-en="Edit">수정</button>';
+                html += '<button class="qna-btn" onclick="deleteSuggestion(\'' + s.id + '\')" style="color:#DC3545;" data-kr="삭제" data-en="Delete">삭제</button>';
+            }
+            html += '</div></div>';
+            // 댓글
+            html += '<div class="suggest-comments" id="suggest-comments-' + s.id + '" style="display:none;">';
+            if (s.comments) {
+                s.comments.forEach(function(c) {
+                    html += '<div class="suggest-comment"><strong>' + c.author + '</strong> ' + escKm(c.content) + ' <span style="color:var(--text-muted);font-size:10px;">' + c.created_at + '</span></div>';
+                });
+            }
+            html += '<div class="qna-answer-input">';
+            html += '<input type="text" id="suggest-input-' + s.id + '" placeholder="댓글...">';
+            html += '<label style="font-size:12px;display:flex;align-items:center;gap:2px;white-space:nowrap;"><input type="checkbox" id="sug-anon-' + s.id + '"> 익명</label>';
+            html += '<button class="btn btn-primary btn-small" onclick="submitSuggestComment(\'' + s.id + '\')">댓글</button>';
+            html += '</div></div>';
+            html += '</div>';
+        });
+        list.innerHTML = html;
+    } catch(e) {
+        list.innerHTML = '<div class="empty-state">로드 실패</div>';
+    }
+}
+
+function filterSuggestions(cat, btn) {
+    currentSuggestCat = cat;
+    document.querySelectorAll('.km-cat-btn').forEach(function(b){ b.classList.remove('active'); });
+    btn.classList.add('active');
+    loadSuggestions();
+}
+
+function toggleSuggestComments(id) {
+    var el = document.getElementById('suggest-comments-' + id);
+    el.style.display = el.style.display === 'none' ? 'block' : 'none';
+}
+
+async function submitSuggestion(e) {
+    e.preventDefault();
+    var form = e.target;
+    var submitBtn = form.querySelector('[type="submit"]');
+    if (submitBtn && submitBtn.disabled) return;
+    if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = '업로드 중...'; }
+    
+    // 이미지 먼저 업로드
+    var imageUrls = await uploadKmImages('suggest');
+    
+    var data = {
+        title: form.title.value,
+        content: form.content.value,
+        category: form.category.value,
+        anonymous: form.anonymous.checked,
+        images: imageUrls
+    };
+    try {
+        var res = await fetch('/api/kubammunity/suggestions', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            credentials: 'same-origin',
+            body: JSON.stringify(data)
+        });
+        if (res.ok) {
+            form.reset();
+            resetKmImages('suggest');
+            form.closest('details').open = false;
+            loadSuggestions();
+        } else {
+            var err = await res.json().catch(function() { return {}; });
+            alert(err.detail || '등록 실패');
+        }
+    } catch(e) { alert('오류: ' + e.message); }
+    if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = '등록'; }
+}
+
+async function likeSuggestion(postId) {
+    try {
+        var res = await fetch('/api/kubammunity/suggestions/' + postId + '/like', { method: 'POST' });
+        if (res.ok) loadSuggestions();
+    } catch(e) {}
+}
+
+async function submitSuggestComment(postId) {
+    var input = document.getElementById('suggest-input-' + postId);
+    var anonCheck = document.getElementById('sug-anon-' + postId);
+    var content = input.value.trim();
+    if (!content) return;
+    try {
+        var res = await fetch('/api/kubammunity/suggestions/' + postId + '/comment', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({ content: content, anonymous: anonCheck ? anonCheck.checked : false })
+        });
+        if (res.ok) { input.value = ''; loadSuggestions(); }
+        else { alert('댓글 등록 실패'); }
+    } catch(e) { alert('오류: ' + e.message); }
+}
+
+function escKm(s) {
+    if (!s) return '';
+    return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// ===== Edit/Delete Q&A =====
+async function deleteQnA(postId) {
+    if (!confirm('이 질문을 삭제하시겠습니까?')) return;
+    try {
+        var res = await fetch('/api/kubammunity/qna/' + postId, { method: 'DELETE' });
+        if (res.ok) loadQnA();
+        else alert('삭제 실패');
+    } catch(e) { alert('오류: ' + e.message); }
+}
+
+function editQnA(postId, btn) {
+    var card = document.getElementById('qna-' + postId);
+    if (!card) return;
+    var titleEl = card.querySelector('.qna-title');
+    var contentEl = card.querySelector('.qna-content');
+    var oldTitle = titleEl.textContent;
+    var oldContent = contentEl.textContent;
+    
+    titleEl.innerHTML = '<input type="text" class="form-control" value="' + escKm(oldTitle) + '" style="width:100%;padding:4px;font-size:14px;font-weight:700;">';
+    contentEl.innerHTML = '<textarea class="form-control" style="width:100%;padding:4px;font-size:13px;min-height:60px;">' + escKm(oldContent) + '</textarea>';
+    btn.textContent = '저장';
+    btn.onclick = async function() {
+        var newTitle = titleEl.querySelector('input').value.trim();
+        var newContent = contentEl.querySelector('textarea').value.trim();
+        if (!newTitle || !newContent) return alert('제목과 내용을 입력하세요.');
+        try {
+            var res = await fetch('/api/kubammunity/qna/' + postId, {
+                method: 'PUT',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({ title: newTitle, content: newContent })
+            });
+            if (res.ok) loadQnA();
+            else alert('수정 실패');
+        } catch(e) { alert('오류: ' + e.message); }
+    };
+}
+
+// ===== Edit/Delete Suggestions =====
+async function deleteSuggestion(postId) {
+    if (!confirm('이 제안을 삭제하시겠습니까?')) return;
+    try {
+        var res = await fetch('/api/kubammunity/suggestions/' + postId, { method: 'DELETE' });
+        if (res.ok) loadSuggestions();
+        else alert('삭제 실패');
+    } catch(e) { alert('오류: ' + e.message); }
+}
+
+function editSuggestion(postId, btn) {
+    var card = document.getElementById('suggest-' + postId);
+    if (!card) return;
+    var titleEl = card.querySelector('.suggest-title');
+    var contentEl = card.querySelector('.suggest-content');
+    var oldTitle = titleEl.textContent;
+    var oldContent = contentEl.textContent;
+    var catEl = card.querySelector('.suggest-cat');
+    var oldCat = catEl ? catEl.textContent : 'general';
+    var catMap = {'장소':'place','맛집':'food','활동':'activity','행사':'event','기타':'general'};
+    var catVal = catMap[oldCat] || 'general';
+    
+    titleEl.innerHTML = '<input type="text" class="form-control" value="' + escKm(oldTitle) + '" style="width:100%;padding:4px;font-size:14px;font-weight:700;">';
+    contentEl.innerHTML = '<textarea class="form-control" style="width:100%;padding:4px;font-size:13px;min-height:60px;">' + escKm(oldContent) + '</textarea>';
+    btn.textContent = '저장';
+    btn.onclick = async function() {
+        var newTitle = titleEl.querySelector('input').value.trim();
+        var newContent = contentEl.querySelector('textarea').value.trim();
+        if (!newTitle || !newContent) return alert('제목과 내용을 입력하세요.');
+        try {
+            var res = await fetch('/api/kubammunity/suggestions/' + postId, {
+                method: 'PUT',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({ title: newTitle, content: newContent, category: catVal })
+            });
+            if (res.ok) loadSuggestions();
+            else alert('수정 실패');
+        } catch(e) { alert('오류: ' + e.message); }
+    };
+}
+
+// Helper: render Q&A list (reusable for global and group)
+function renderQnAList(posts, container, prefix) {
+    var html = '';
+    posts.forEach(function(p) {
+        var liked = (p.liked_by || []).indexOf(window.USER_NAME) !== -1;
+        html += '<div class="qna-card" id="' + prefix + '-' + p.id + '">';
+        html += '<div class="qna-header"><span class="qna-title">' + escKm(p.title) + '</span>';
+        html += '<span class="qna-meta">' + (p.author_group ? p.author_group + ' ' : '') + p.author + '<br>' + p.created_at;
+        if (p.edited_at) html += ' (수정됨)';
+        html += '</span></div>';
+        html += '<div class="qna-content">' + escKm(p.content).replace(/\n/g, '<br>') + '</div>';
+        html += '<div class="qna-footer"><div class="qna-actions">';
+        html += '<button class="qna-btn' + (liked ? ' liked' : '') + '" onclick="likeQnA(\'' + p.id + '\')">Like ' + (p.likes || 0) + '</button>';
+        html += '<button class="qna-btn" onclick="toggleQnAAnswers(\'' + p.id + '\')">답변 ' + (p.answers ? p.answers.length : 0) + '</button>';
+        if (p.can_edit) {
+            html += '<button class="qna-btn" onclick="editQnA(\'' + p.id + '\',this)">수정</button>';
+            html += '<button class="qna-btn" onclick="deleteQnA(\'' + p.id + '\')" style="color:#DC3545;">삭제</button>';
+        }
+        html += '</div></div>';
+        html += '<div class="qna-answers" id="qna-answers-' + p.id + '" style="display:none;">';
+        if (p.answers) {
+            p.answers.forEach(function(a) {
+                html += '<div class="qna-answer"><div class="qna-answer-header">';
+                html += '<span class="qna-answer-author">' + a.author + '</span>';
+                if (a.role_badge) html += '<span class="qna-role-badge">' + a.role_badge + '</span>';
+                html += '<span class="qna-answer-time">' + a.created_at + '</span></div>';
+                html += '<div>' + escKm(a.content).replace(/\n/g, '<br>') + '</div></div>';
+            });
+        }
+        html += '<div class="qna-answer-input">';
+        html += '<input type="text" id="qna-input-' + p.id + '" placeholder="답변을 입력하세요...">';
+        html += '<button class="btn btn-primary btn-small" onclick="submitQnAAnswer(\'' + p.id + '\')">답변</button>';
+        html += '</div></div>';
+        html += '</div>';
+    });
+    container.innerHTML = html;
+}
+
+function renderSuggestionList(suggestions, container, prefix) {
+    var catNames = { place: '장소', food: '맛집', activity: '활동', event: '행사', general: '기타' };
+    var html = '';
+    suggestions.forEach(function(s) {
+        var liked = (s.liked_by || []).indexOf(window.USER_NAME) !== -1;
+        html += '<div class="suggest-card" id="' + prefix + '-' + s.id + '">';
+        html += '<div class="suggest-header"><span class="suggest-cat">' + (catNames[s.category] || s.category || '제안') + '</span>';
+        html += '<span class="qna-meta">' + (s.author_group ? s.author_group + ' ' : '') + s.author;
+        if (s.edited_at) html += ' (수정됨)';
+        html += '</span></div>';
+        html += '<div class="suggest-title">' + escKm(s.title) + '</div>';
+        html += '<div class="suggest-content">' + escKm(s.content).replace(/\n/g, '<br>') + '</div>';
+        html += renderPostImages(s.images);
+        html += '<div class="suggest-footer"><div class="qna-actions">';
+        html += '<button class="qna-btn' + (liked ? ' liked' : '') + '" onclick="likeSuggestion(\'' + s.id + '\')">Like ' + (s.likes || 0) + '</button>';
+        html += '<button class="qna-btn" onclick="toggleSuggestComments(\'' + s.id + '\')">' + (s.comments ? s.comments.length : 0) + '</button>';
+        if (s.can_edit) {
+            html += '<button class="qna-btn" onclick="editSuggestion(\'' + s.id + '\',this)">수정</button>';
+            html += '<button class="qna-btn" onclick="deleteSuggestion(\'' + s.id + '\')" style="color:#DC3545;">삭제</button>';
+        }
+        html += '</div></div>';
+        html += '<div class="suggest-comments" id="suggest-comments-' + s.id + '" style="display:none;">';
+        if (s.comments) {
+            s.comments.forEach(function(c) {
+                html += '<div class="suggest-comment"><strong>' + c.author + '</strong> ' + escKm(c.content) + ' <span style="color:var(--text-muted);font-size:10px;">' + c.created_at + '</span></div>';
+            });
+        }
+        html += '<div class="qna-answer-input">';
+        html += '<input type="text" id="suggest-input-' + s.id + '" placeholder="댓글...">';
+        html += '<label style="font-size:12px;display:flex;align-items:center;gap:2px;white-space:nowrap;"><input type="checkbox" id="sug-anon-' + s.id + '"> 익명</label>';
+        html += '<button class="btn btn-primary btn-small" onclick="submitSuggestComment(\'' + s.id + '\')">댓글</button>';
+        html += '</div></div>';
+        html += '</div>';
+    });
+    container.innerHTML = html;
+}
+
+// 초기 로드
+document.addEventListener('DOMContentLoaded', function() {
+    // 탭이 활성화될 때 현재 보이는 서브탭의 데이터를 로드
+    var tabBtn = document.querySelector('.tab-btn[data-tab="kubammunity"]');
+    if (tabBtn) {
+        tabBtn.addEventListener('click', function() {
+            // 현재 활성 서브탭 확인
+            var activePane = document.querySelector('#tab-kubammunity .km-pane.active');
+            if (activePane) {
+                var paneId = activePane.id || '';
+                if (paneId === 'km-global') loadQnA();
+                else if (paneId === 'km-group-board') loadGroupQnA();
+                else if (paneId === 'km-self-intro') loadSelfIntros();
+                else if (paneId === 'km-langex' && typeof window.loadMeetingsList === 'function') window.loadMeetingsList();
+                else if (paneId === 'km-chat') {
+                    var cm = (typeof window.getChatSubMode === 'function') ? window.getChatSubMode() : 'lang-rooms';
+                    if (cm === 'my-chats' && typeof window.loadChatRoomList === 'function') window.loadChatRoomList();
+                    else if (typeof window.loadLangRooms === 'function') window.loadLangRooms();
+                }
+            }
+        });
+    }
+});
+
+// ===== 자기소개 (Self Introduction) =====
+var siDataLoaded = false;
+var siAllData = []; // 전체 데이터 캐시
+var siFilteredData = []; // 필터링된 데이터
+var siCurrentPage = 1;
+var SI_PER_PAGE = 10;
+
+async function loadSelfIntros() {
+    var list = document.getElementById('si-list');
+    if (!list) return;
+    list.innerHTML = '<div class="loading">로딩 중...</div>';
+
+    try {
+        var res = await fetch('/api/kubammunity/self-intros');
+        if (!res.ok) throw new Error('Load failed');
+        var data = await res.json();
+        var intros = data.intros || [];
+        
+        // 클라이언트 측에서도 english_name 보강 (현재 사용자)
+        var myName = window.USER_NAME || '';
+        var profileEnName = document.getElementById('profile-english-name');
+        if (myName && profileEnName && profileEnName.value) {
+            intros.forEach(function(item) {
+                if (item.author === myName && !item.english_name) {
+                    item.english_name = profileEnName.value.trim();
+                }
+            });
+        }
+        
+        siAllData = intros;
+        siFilteredData = intros;
+        siCurrentPage = 1;
+        
+        // 필터 드롭다운 채우기
+        populateSiFilters(data.groups || [], data.countries || [], data.languages || []);
+        
+        renderSelfIntrosPage();
+        updateSiFilterCount(intros.length, siAllData.length);
+    } catch(e) {
+        list.innerHTML = '<div class="empty-state">로드 실패</div>';
+    }
+
+    // 프로필 자동 입력 (최초 1회)
+    if (!siDataLoaded) {
+        siDataLoaded = true;
+        loadMySelfIntro();
+    }
+}
+
+function populateSiFilters(groups, countries, languages) {
+    var isEn = (typeof mainLang !== 'undefined' && mainLang === 'en');
+    
+    // 그룹 토글 버튼 - 항상 1조~7조 + 운영진 표시
+    var fixedGroups = ['1조','2조','3조','4조','5조','6조','7조','운영진'];
+    // API에서 추가 그룹이 있으면 합침
+    (groups || []).forEach(function(g) {
+        if (fixedGroups.indexOf(g) === -1) fixedGroups.push(g);
+    });
+    
+    var groupContainer = document.getElementById('si-group-toggles');
+    if (groupContainer) {
+        var html = '<button class="si-toggle-btn active" data-group="all" onclick="toggleSiGroup(this)">' + (isEn ? 'All' : '전체') + '</button>';
+        fixedGroups.forEach(function(g) {
+            var label = isEn ? formatGroupEn(g) : g;
+            html += '<button class="si-toggle-btn" data-group="' + g + '" onclick="toggleSiGroup(this)">' + label + '</button>';
+        });
+        groupContainer.innerHTML = html;
+    }
+    
+    // 국가 드롭다운 - 자기소개 데이터에서 수집한 국가 + 국적 드롭다운의 모든 옵션 합침
+    var countrySel = document.getElementById('si-search-country');
+    if (countrySel) {
+        var curVal2 = countrySel.value;
+        // 국적 입력 드롭다운에서 모든 국가 수집
+        var allCountryOptions = [];
+        var natSelect = document.getElementById('si-nationality');
+        if (natSelect) {
+            natSelect.querySelectorAll('option').forEach(function(opt) {
+                if (opt.value) allCountryOptions.push(opt.value);
+            });
+        }
+        // API에서 온 국가 추가
+        (countries || []).forEach(function(c) {
+            if (allCountryOptions.indexOf(c) === -1) allCountryOptions.push(c);
+        });
+        
+        countrySel.innerHTML = '<option value="">' + (isEn ? 'All Countries' : '국가 전체') + '</option>';
+        allCountryOptions.forEach(function(c) {
+            var opt = document.createElement('option');
+            opt.value = c;
+            opt.textContent = c;
+            countrySel.appendChild(opt);
+        });
+        countrySel.value = curVal2;
+    }
+    
+    // 언어 드롭다운 - 기본 언어 목록 + 데이터에서 수집한 언어 합침
+    var defaultLangs = ['Korean', 'English', 'Japanese', 'Chinese', 'French', 'Spanish', 'German', 'Russian', 'Portuguese', 'Italian', 'Vietnamese', 'Thai', 'Indonesian', 'Arabic', 'Hindi', 'Turkish', 'Dutch', 'Swedish', 'Polish', 'Francais', '한국어', '日本語', '中文'];
+    var allLangs = defaultLangs.slice();
+    (languages || []).forEach(function(l) {
+        if (allLangs.indexOf(l) === -1) allLangs.push(l);
+    });
+    
+    var langSel = document.getElementById('si-search-lang');
+    if (langSel) {
+        var curVal3 = langSel.value;
+        langSel.innerHTML = '<option value="">' + (isEn ? 'All Languages' : '언어 전체') + '</option>';
+        allLangs.forEach(function(l) {
+            var opt = document.createElement('option');
+            opt.value = l;
+            opt.textContent = l;
+            langSel.appendChild(opt);
+        });
+        langSel.value = curVal3;
+    }
+}
+
+function toggleSiGroup(btn) {
+    var groupVal = btn.getAttribute('data-group');
+    var container = document.getElementById('si-group-toggles');
+    var allBtn = container.querySelector('[data-group="all"]');
+    
+    if (groupVal === 'all') {
+        // 전체 클릭 -> 나머지 해제
+        container.querySelectorAll('.si-toggle-btn').forEach(function(b) { b.classList.remove('active'); });
+        allBtn.classList.add('active');
+    } else {
+        // 개별 토글
+        allBtn.classList.remove('active');
+        btn.classList.toggle('active');
+        // 아무것도 선택 안되면 전체로
+        var anyActive = container.querySelector('.si-toggle-btn.active:not([data-group="all"])');
+        if (!anyActive) allBtn.classList.add('active');
+    }
+    filterSelfIntros();
+}
+
+function toggleSiRole(btn) {
+    var roleVal = btn.getAttribute('data-role');
+    var container = document.getElementById('si-role-toggles');
+    
+    // 이것은 단일 선택
+    container.querySelectorAll('.si-toggle-btn').forEach(function(b) { b.classList.remove('active'); });
+    btn.classList.add('active');
+    filterSelfIntros();
+}
+
+function filterSelfIntros() {
+    var nameVal = (document.getElementById('si-search-name').value || '').toLowerCase();
+    var countryVal = document.getElementById('si-search-country').value;
+    var langVal = document.getElementById('si-search-lang').value;
+    
+    // 그룹 토글에서 선택된 조 목록
+    var groupContainer = document.getElementById('si-group-toggles');
+    var allGroupActive = groupContainer ? groupContainer.querySelector('[data-group="all"].active') : null;
+    var selectedGroups = [];
+    if (!allGroupActive && groupContainer) {
+        groupContainer.querySelectorAll('.si-toggle-btn.active').forEach(function(b) {
+            var g = b.getAttribute('data-group');
+            if (g && g !== 'all') selectedGroups.push(g);
+        });
+    }
+    
+    // 역할 토글
+    var roleContainer = document.getElementById('si-role-toggles');
+    var activeRole = roleContainer ? roleContainer.querySelector('.si-toggle-btn.active') : null;
+    var roleVal = activeRole ? activeRole.getAttribute('data-role') : 'all';
+    
+    var filtered = siAllData.filter(function(item) {
+        if (nameVal && (item.author || '').toLowerCase().indexOf(nameVal) === -1 && ((item.english_name || '').toLowerCase().indexOf(nameVal) === -1)) return false;
+        if (selectedGroups.length > 0 && selectedGroups.indexOf(item.group || '') === -1) return false;
+        if (countryVal && (item.nationality || '') !== countryVal) return false;
+        if (langVal && !(item.preferred_languages || []).some(function(l) { return l === langVal; })) return false;
+        // 역할 필터
+        if (roleVal === 'member' && (item.role === 'buddy')) return false;
+        if (roleVal === 'buddy' && (item.role !== 'buddy')) return false;
+        return true;
+    });
+    
+    siFilteredData = filtered;
+    siCurrentPage = 1;
+    renderSelfIntrosPage();
+    updateSiFilterCount(filtered.length, siAllData.length);
+}
+
+function updateSiFilterCount(shown, total) {
+    var el = document.getElementById('si-filter-count');
+    if (el) {
+        var isEn = (typeof mainLang !== 'undefined' && mainLang === 'en');
+        el.textContent = isEn ? (shown + ' of ' + total + ' shown') : (total + '명 중 ' + shown + '명 표시');
+    }
+}
+
+async function loadMySelfIntro() {
+    try {
+        var res = await fetch('/api/kubammunity/self-intros/mine');
+        if (!res.ok) return;
+        var data = await res.json();
+        var mine = data.intro;
+        if (mine) {
+            var introEl = document.getElementById('si-intro');
+            var langEl = document.getElementById('si-languages');
+            var instaEl = document.getElementById('si-instagram');
+            var kakaoEl = document.getElementById('si-kakao');
+            var phoneEl = document.getElementById('si-phone');
+            var enNameEl = document.getElementById('si-english-name');
+            var natEl = document.getElementById('si-nationality');
+            if (introEl) introEl.value = mine.intro || '';
+            if (langEl) langEl.value = (mine.preferred_languages || []).join(', ');
+            if (instaEl) instaEl.value = mine.instagram || '';
+            if (kakaoEl) kakaoEl.value = mine.kakao_id || '';
+            if (phoneEl) phoneEl.value = mine.phone || '';
+            if (enNameEl) enNameEl.value = mine.english_name || '';
+            if (natEl) {
+                var natValue = mine.nationality || '';
+                natEl.value = natValue;
+                // 목록에 없는 국가면 옵션 추가
+                if (natValue && natEl.value !== natValue) {
+                    var opt = document.createElement('option');
+                    opt.value = natValue;
+                    opt.textContent = natValue;
+                    natEl.appendChild(opt);
+                    natEl.value = natValue;
+                }
+            }
+        } else {
+            autoFillFromProfile();
+        }
+    } catch(e) {
+        autoFillFromProfile();
+    }
+}
+
+function autoFillFromProfile() {
+    var profileInsta = document.getElementById('profile-instagram');
+    var profilePhone = document.getElementById('profile-phone');
+    var profileBio = document.getElementById('profile-bio');
+    var profileEnName = document.getElementById('profile-english-name');
+
+    if (profileInsta && profileInsta.value) {
+        var siInsta = document.getElementById('si-instagram');
+        if (siInsta && !siInsta.value) siInsta.value = profileInsta.value;
+    }
+    if (profilePhone && profilePhone.value) {
+        var siPhone = document.getElementById('si-phone');
+        if (siPhone && !siPhone.value) siPhone.value = profilePhone.value;
+    }
+    if (profileBio && profileBio.value) {
+        var siIntro = document.getElementById('si-intro');
+        if (siIntro && !siIntro.value) siIntro.value = profileBio.value;
+    }
+    if (profileEnName && profileEnName.value) {
+        var siEnName = document.getElementById('si-english-name');
+        if (siEnName && !siEnName.value) siEnName.value = profileEnName.value;
+    }
+}
+
+// === 영어 변환 헬퍼 ===
+function formatGroupEn(groupStr) {
+    if (!groupStr) return '';
+    // "7조" -> "Group 7", "운영진" -> "Staff"
+    var match = groupStr.match(/(\d+)\s*조/);
+    if (match) return 'Group ' + match[1];
+    if (groupStr === '운영진') return 'Staff';
+    return groupStr;
+}
+
+function formatRoleEn(roleStr) {
+    if (!roleStr) return 'Member';
+    if (roleStr === '조장' || roleStr === 'leader') return 'Leader';
+    if (roleStr === 'admin') return 'Admin';
+    if (roleStr === 'buddy') return 'Buddy';
+    if (roleStr.includes('부장')) return 'Vice Leader';
+    return 'Member';
+}
+
+function formatRoleKr(roleStr) {
+    if (!roleStr) return '조원';
+    if (roleStr === '조장' || roleStr === 'leader') return '조장';
+    if (roleStr === 'admin') return '운영진';
+    if (roleStr === 'buddy') return 'BUDDY';
+    if (roleStr.includes('부장')) return roleStr;
+    return '조원';
+}
+
+function renderSelfIntrosPage() {
+    var list = document.getElementById('si-list');
+    var total = siFilteredData.length;
+    var totalPages = Math.ceil(total / SI_PER_PAGE) || 1;
+    if (siCurrentPage > totalPages) siCurrentPage = totalPages;
+    if (siCurrentPage < 1) siCurrentPage = 1;
+    
+    var start = (siCurrentPage - 1) * SI_PER_PAGE;
+    var end = Math.min(start + SI_PER_PAGE, total);
+    var pageItems = siFilteredData.slice(start, end);
+    
+    renderSelfIntros(pageItems, list);
+    renderSiPagination(totalPages);
+}
+
+function renderSiPagination(totalPages) {
+    var container = document.getElementById('si-pagination');
+    if (!container) return;
+    if (totalPages <= 1) { container.style.display = 'none'; return; }
+    container.style.display = 'block';
+    
+    var isEn = (typeof mainLang !== 'undefined' && mainLang === 'en');
+    var html = '<div class="si-pagination">';
+    
+    // ◀ 이전 10페이지 버튼
+    var prevBlock = Math.floor((siCurrentPage - 1) / 10) * 10;
+    if (prevBlock > 0) {
+        html += '<button class="si-page-btn nav" onclick="goSiPage(' + prevBlock + ')" title="' + (isEn ? 'Previous' : '이전') + '">◀</button>';
+    } else {
+        html += '<button class="si-page-btn nav disabled">◀</button>';
+    }
+    
+    // 현재 블록의 페이지 번호들 (10단위)
+    var blockStart = Math.floor((siCurrentPage - 1) / 10) * 10 + 1;
+    var blockEnd = Math.min(blockStart + 9, totalPages);
+    for (var p = blockStart; p <= blockEnd; p++) {
+        var cls = (p === siCurrentPage) ? 'si-page-btn active' : 'si-page-btn';
+        html += '<button class="' + cls + '" onclick="goSiPage(' + p + ')">' + p + '</button>';
+    }
+    
+    // ▶ 다음 10페이지 버튼
+    var nextBlock = blockStart + 10;
+    if (nextBlock <= totalPages) {
+        html += '<button class="si-page-btn nav" onclick="goSiPage(' + nextBlock + ')" title="' + (isEn ? 'Next' : '다음') + '">▶</button>';
+    } else {
+        html += '<button class="si-page-btn nav disabled">▶</button>';
+    }
+    
+    html += '</div>';
+    container.innerHTML = html;
+}
+
+function goSiPage(page) {
+    siCurrentPage = page;
+    renderSelfIntrosPage();
+    // 목록 상단으로 스크롤
+    var list = document.getElementById('si-list');
+    if (list) list.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function renderSelfIntros(intros, container) {
+    if (!intros.length) {
+        container.innerHTML = '<div style="text-align:center;padding:30px;color:var(--text-muted);">' +
+            '<div style="font-size:28px;margin-bottom:8px;">&#x1F44B;</div>' +
+            '<div data-kr="아직 자기소개가 없습니다. 첫 번째로 등록해보세요!" data-en="No introductions yet. Be the first!">아직 자기소개가 없습니다. 첫 번째로 등록해보세요!</div></div>';
+        return;
+    }
+
+    var isEn = (typeof mainLang !== 'undefined' && mainLang === 'en');
+    var html = '';
+    intros.forEach(function(item) {
+        html += renderSiCard(item, isEn);
+    });
+
+    container.innerHTML = html;
+    if (typeof applyLanguage === 'function') applyLanguage(typeof mainLang !== 'undefined' ? mainLang : 'ko');
+}
+
+function renderSiCard(item, isEn) {
+    var initials = (item.author || '?').charAt(0).toUpperCase();
+    var roleBadge = '';
+    var roleRaw = item.role || '';
+    if (roleRaw === 'admin' || roleRaw === 'leader' || roleRaw === '조장') {
+        var roleLabel = isEn ? formatRoleEn(roleRaw) : formatRoleKr(roleRaw);
+        roleBadge = '<span class="qna-role-badge">' + roleLabel + '</span>';
+    } else if (roleRaw.includes('부장')) {
+        var roleLabel2 = isEn ? 'Vice Leader' : roleRaw;
+        roleBadge = '<span class="qna-role-badge" style="background:#DD6B20;">' + roleLabel2 + '</span>';
+    }
+
+    // 이름 표시: 한국이름 (영어닉네임)
+    var displayName = escKm(item.author);
+    if (item.english_name) {
+        displayName += ' <span style="color:var(--text-muted);font-size:13px;">(' + escKm(item.english_name) + ')</span>';
+    }
+
+    // 그룹 표시
+    var groupDisplay = isEn ? formatGroupEn(item.group || '') : (item.group || '');
+    if (item.nationality) {
+        groupDisplay += ' · ' + escKm(item.nationality);
+    }
+
+    var html = '<div class="si-card">';
+    html += '<div class="si-header">';
+    html += '<div class="si-avatar">' + initials + '</div>';
+    html += '<div class="si-name-wrap">';
+    html += '<div class="si-name">' + displayName + ' ' + roleBadge + '</div>';
+    html += '<div class="si-group">' + groupDisplay + '</div>';
+    html += '</div></div>';
+
+    // 자기소개 텍스트
+    if (item.intro) {
+        html += '<div class="si-intro-text">' + escKm(item.intro).replace(/\n/g, '<br>') + '</div>';
+    }
+
+    // 선호 언어
+    if (item.preferred_languages && item.preferred_languages.length > 0) {
+        html += '<div class="si-langs">';
+        item.preferred_languages.forEach(function(lang) {
+            html += '<span class="si-lang-tag">' + escKm(lang) + '</span>';
+        });
+        html += '</div>';
+    }
+
+    // 연락처 (인스타, 카톡, 전화번호)
+    var hasContact = item.instagram || item.kakao_id || item.phone;
+    if (hasContact) {
+        html += '<div class="si-contacts">';
+        if (item.instagram) {
+            html += '<a href="https://www.instagram.com/' + encodeURIComponent(item.instagram) + '/" target="_blank" class="si-contact-btn insta" title="Instagram">' +
+                '<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z"/></svg>' +
+                ' @' + escKm(item.instagram) + '</a>';
+        }
+        if (item.kakao_id) {
+            html += '<a href="#" class="si-contact-btn kakao" title="KakaoTalk" onclick="event.preventDefault();copyKakaoId(\'' + escKm(item.kakao_id).replace(/'/g, "\\'") + '\')">' +
+                '<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3c-5.523 0-10 3.582-10 8 0 2.836 1.89 5.325 4.736 6.728-.209.788-.757 2.86-.868 3.304-.148.583.213.576.448.418.184-.123 2.921-1.987 4.11-2.797.51.073 1.035.112 1.574.112 5.523 0 10-3.582 10-8s-4.477-8-10-8z"/></svg>' +
+                ' ' + escKm(item.kakao_id) + '</a>';
+        }
+        if (item.phone) {
+            html += '<a href="tel:' + item.phone + '" class="si-contact-btn phone-btn" title="Phone">' +
+                '<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg>' +
+                ' ' + escKm(item.phone) + '</a>';
+        }
+        html += '</div>';
+    }
+
+    // 수정/삭제 + 날짜 (같은 행)
+    var hasActions = item.can_edit;
+    var hasDate = item.updated_at || item.created_at;
+    if (hasActions || hasDate) {
+        html += '<div class="si-footer-row">';
+        if (hasActions) {
+            html += '<div class="si-actions">';
+            html += '<button class="si-edit-btn" onclick="editSelfIntroCard(\'' + item.id + '\')" data-kr="수정" data-en="Edit">수정</button>';
+            html += '<button class="si-edit-btn" onclick="deleteSelfIntro()" style="color:#DC3545;" data-kr="삭제" data-en="Delete">삭제</button>';
+            html += '</div>';
+        } else {
+            html += '<div></div>';
+        }
+        if (hasDate) {
+            html += '<div class="si-meta">' + (item.updated_at || item.created_at || '') + '</div>';
+        }
+        html += '</div>';
+    }
+
+    html += '</div>';
+    return html;
+}
+
+// === 전체/조별 게시판의 소개탭에 표시 ===
+function renderBoardIntroCards(intros, container, showEditForSelf) {
+    var isEn = (typeof mainLang !== 'undefined' && mainLang === 'en');
+    var html = '';
+    intros.forEach(function(item) {
+        html += renderSiCard(item, isEn);
+    });
+    container.innerHTML = html || '<div class="empty-state">' + (isEn ? 'No introductions yet.' : '아직 소개가 없습니다.') + '</div>';
+    if (typeof applyLanguage === 'function') applyLanguage(typeof mainLang !== 'undefined' ? mainLang : 'ko');
+}
+
+function copyKakaoId(kakaoId) {
+    // 1) Copy ID to clipboard
+    var copied = false;
+    if (navigator.clipboard) {
+        navigator.clipboard.writeText(kakaoId).then(function() {
+            copied = true;
+            openKakaoAfterCopy(kakaoId);
+        }).catch(function() {
+            fallbackCopyKakao(kakaoId);
+        });
+    } else {
+        fallbackCopyKakao(kakaoId);
+    }
+}
+
+function fallbackCopyKakao(kakaoId) {
+    // Fallback: textarea copy
+    var ta = document.createElement('textarea');
+    ta.value = kakaoId;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); } catch(e) {}
+    document.body.removeChild(ta);
+    openKakaoAfterCopy(kakaoId);
+}
+
+function openKakaoAfterCopy(kakaoId) {
+    // 2) Show toast notification
+    showKakaoToast(' 카카오톡 ID "' + kakaoId + '" 복사 완료!<br><small>카카오톡 열기를 시도합니다...</small>');
+    // 3) Try to open KakaoTalk app (works on mobile)
+    setTimeout(function() {
+        var start = Date.now();
+        var iframe = document.createElement('iframe');
+        iframe.style.display = 'none';
+        iframe.src = 'kakaotalk://main';
+        document.body.appendChild(iframe);
+        setTimeout(function() {
+            document.body.removeChild(iframe);
+            // If still here after 1.5s, app didn't open
+            if (Date.now() - start < 2000) {
+                showKakaoToast(' ID "' + kakaoId + '" 복사됨 <br><small>카카오톡 → 친구 → 친구추가 → ID로 검색</small>', 4000);
+            }
+        }, 1500);
+    }, 300);
+}
+
+function showKakaoToast(msg, duration) {
+    duration = duration || 3000;
+    var existing = document.getElementById('kakao-toast');
+    if (existing) existing.remove();
+    var toast = document.createElement('div');
+    toast.id = 'kakao-toast';
+    toast.innerHTML = msg;
+    toast.style.cssText = 'position:fixed;bottom:80px;left:50%;transform:translateX(-50%);z-index:99999;background:#3C1E1E;color:#FEE500;padding:12px 20px;border-radius:16px;font-size:14px;font-weight:600;text-align:center;box-shadow:0 4px 20px rgba(0,0,0,0.3);animation:kakaoToastIn .3s ease;max-width:90vw;line-height:1.5;';
+    document.body.appendChild(toast);
+    setTimeout(function() {
+        toast.style.animation = 'kakaoToastOut .3s ease forwards';
+        setTimeout(function() { toast.remove(); }, 300);
+    }, duration);
+}
+
+async function submitSelfIntro(e) {
+    e.preventDefault();
+    var intro = document.getElementById('si-intro').value.trim();
+    var langsStr = document.getElementById('si-languages').value.trim();
+    var instagram = document.getElementById('si-instagram').value.trim();
+    var kakaoId = document.getElementById('si-kakao').value.trim();
+    var phone = document.getElementById('si-phone').value.trim();
+    var englishName = (document.getElementById('si-english-name') || {}).value || '';
+    englishName = englishName.trim();
+    // 프로필에서 english_name 보강
+    if (!englishName) {
+        var profileEnName = document.getElementById('profile-english-name');
+        if (profileEnName && profileEnName.value) englishName = profileEnName.value.trim();
+    }
+    var nationality = (document.getElementById('si-nationality') || {}).value || '';
+    nationality = nationality.trim();
+
+    if (!intro) { alert('자기소개를 입력해주세요.'); return false; }
+
+    var langs = langsStr ? langsStr.split(',').map(function(s) { return s.trim(); }).filter(Boolean) : [];
+
+    var bodyData = {
+        intro: intro,
+        preferred_languages: langs,
+        instagram: instagram,
+        kakao_id: kakaoId,
+        phone: phone,
+        english_name: englishName,
+        nationality: nationality
+    };
+
+    try {
+        var url = '/api/kubammunity/self-intros';
+        var method = 'POST';
+        // 관리자(유한음)가 타인의 소개를 수정할 경우
+        if (window._adminEditIntroId) {
+            url = '/api/kubammunity/self-intros/' + window._adminEditIntroId;
+            method = 'PUT';
+        }
+        var res = await fetch(url, {
+            method: method,
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(bodyData)
+        });
+        if (res.ok) {
+            window._adminEditIntroId = null;
+            // 폼 접기
+            var details = document.getElementById('si-write-form');
+            if (details) details.removeAttribute('open');
+            loadSelfIntros();
+            
+            // 프로필에도 동기화 (english_name, instagram, phone) - 본인 수정시만
+            if (method === 'POST') {
+                syncToProfileFields(englishName, instagram, phone);
+            }
+        } else {
+            alert('저장 실패');
+        }
+    } catch(err) { alert('오류: ' + err.message); }
+    return false;
+}
+
+function syncToProfileFields(englishName, instagram, phone) {
+    // 프로필 폼 필드에도 값 반영 (UI 동기화)
+    var profileEnName = document.getElementById('profile-english-name');
+    var profileInsta = document.getElementById('profile-instagram');
+    var profilePhone = document.getElementById('profile-phone');
+    if (profileEnName && englishName) profileEnName.value = englishName;
+    if (profileInsta && instagram) profileInsta.value = instagram;
+    if (profilePhone && phone) profilePhone.value = phone;
+}
+
+async function deleteSelfIntro() {
+    if (!confirm('자기소개를 삭제하시겠습니까?')) return;
+    try {
+        var res = await fetch('/api/kubammunity/self-intros', { method: 'DELETE' });
+        if (res.ok) {
+            // 폼 초기화
+            document.getElementById('si-intro').value = '';
+            document.getElementById('si-languages').value = '';
+            document.getElementById('si-instagram').value = '';
+            document.getElementById('si-kakao').value = '';
+            document.getElementById('si-phone').value = '';
+            var enEl = document.getElementById('si-english-name');
+            var natEl = document.getElementById('si-nationality');
+            if (enEl) enEl.value = '';
+            if (natEl) natEl.value = '';
+            loadSelfIntros();
+        } else {
+            alert('삭제 실패');
+        }
+    } catch(err) { alert('오류: ' + err.message); }
+}
+
+function editSelfIntroCard(id) {
+    // 타인의 소개 수정 시 (관리자) 해당 데이터를 폼에 채움
+    window._adminEditIntroId = null;
+    var myName = window.USER_NAME || '';
+    var target = siAllData.find(function(item) { return item.id === id; });
+    if (target && target.author !== myName) {
+        // 관리자가 타인의 소개를 수정
+        window._adminEditIntroId = id;
+        document.getElementById('si-intro').value = target.intro || '';
+        document.getElementById('si-languages').value = (target.preferred_languages || []).join(', ');
+        document.getElementById('si-instagram').value = target.instagram || '';
+        document.getElementById('si-kakao').value = target.kakao_id || '';
+        document.getElementById('si-phone').value = target.phone || '';
+        var enEl = document.getElementById('si-english-name');
+        if (enEl) enEl.value = target.english_name || '';
+        var natEl = document.getElementById('si-nationality');
+        if (natEl) natEl.value = target.nationality || '';
+    }
+    // 폼 열고 스크롤
+    var details = document.getElementById('si-write-form');
+    if (details) {
+        details.setAttribute('open', '');
+        details.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+}
+</script>

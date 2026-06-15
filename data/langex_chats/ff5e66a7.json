@@ -1,0 +1,26 @@
+[
+  {
+    "id": 1,
+    "sender": "유한음",
+    "sender_english_name": "Haneum",
+    "sender_type": "korean",
+    "text": "気になることがあったらここで話してください",
+    "timestamp": "2026-03-09 10:49:48"
+  },
+  {
+    "id": 2,
+    "sender": "Mika Okuno",
+    "sender_english_name": "Mika",
+    "sender_type": "buddy",
+    "text": "明日はなにかありますか？？",
+    "timestamp": "2026-03-13 00:51:08"
+  },
+  {
+    "id": 3,
+    "sender": "Mika Okuno",
+    "sender_english_name": "Mika",
+    "sender_type": "buddy",
+    "text": "集まりなど",
+    "timestamp": "2026-03-13 00:51:20"
+  }
+]

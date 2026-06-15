@@ -1,0 +1,1151 @@
+<!-- 운영진 일괄 활동인증 컴포넌트 -->
+<div class="activities-section staff-batch-section">
+    <!-- 상단 타이틀 -->
+    <div class="section-title" data-kr="조원 일괄 활동 인증" data-en="Batch Activity Verification">조원 일괄 활동 인증</div>
+    <p class="batch-desc" data-kr="사진 한 장으로 선택한 조원 전원의 활동을 자동 승인합니다." data-en="Auto-approve all selected members with one photo.">사진 한 장으로 선택한 조원 전원의 활동을 자동 승인합니다.</p>
+    
+    <form id="batch-activity-form" class="activity-form">
+        <!-- 1. 활동 유형 선택 -->
+        <div class="form-group">
+            <label class="form-label" data-kr="활동 유형" data-en="Activity Type">활동 유형</label>
+            <div class="batch-type-selector">
+                <label class="batch-type-chip">
+                    <input type="radio" name="batch_activity_type" value="밥조" checked>
+                    <span>밥조</span>
+                </label>
+                <label class="batch-type-chip">
+                    <input type="radio" name="batch_activity_type" value="주말 조모임">
+                    <span>조모임</span>
+                </label>
+                <label class="batch-type-chip">
+                    <input type="radio" name="batch_activity_type" value="필수행사" onchange="toggleBatchRequiredEvent(true)">
+                    <span>필수 행사</span>
+                </label>
+            </div>
+        </div>
+        
+        <!-- 필수 행사 선택 -->
+        <div class="form-group" id="batch-required-event-group" style="display:none;">
+            <label class="form-label" data-kr="필수 행사 선택" data-en="Select Required Event">필수 행사 선택</label>
+            <select id="batch-required-event-select" class="form-control" onchange="onBatchRequiredEventSelect()">
+                <option value="" data-kr="행사를 선택하세요" data-en="Select an event">행사를 선택하세요</option>
+                <option value="조원 OT|2026-02-20">02.20 조원 OT</option>
+                <option value="전체 OT|2026-02-26">02.26 전체 OT</option>
+                <option value="City Tour|2026-02-27">02.27 City Tour</option>
+                <option value="응원 OT|2026-03-07">03.07 응원 OT</option>
+                <option value="Field Day|2026-04-05">04.05 Field Day</option>
+                <option value="ISF|2026-05-16">05.16 ISF</option>
+                <option value="입실렌티|2026-05-29">05.29 입실렌티</option>
+            </select>
+            <input type="hidden" id="batch-required-event-name" name="required_event">
+        </div>
+        
+        <!-- 2. 날짜 선택 -->
+        <div class="form-group">
+            <label class="form-label" data-kr="날짜 선택" data-en="Select Date">날짜 선택</label>
+            <div class="date-picker-wrapper">
+                <input type="text" id="batch-date-display" class="form-control" readonly placeholder="날짜를 선택하세요" data-kr-ph="날짜를 선택하세요" data-en-ph="Select a date" onclick="toggleBatchCalendar()">
+                <input type="hidden" id="batch-date" name="date" required>
+            </div>
+            <div id="batch-calendar" class="inline-calendar hidden">
+                <div class="mini-calendar-header">
+                    <button type="button" class="nav-btn" onclick="changeBatchMonth(-1)">&lt;</button>
+                    <span id="batch-cal-title">2026.03</span>
+                    <button type="button" class="nav-btn" onclick="changeBatchMonth(1)">&gt;</button>
+                </div>
+                <div class="mini-calendar-grid" id="batch-cal-grid"></div>
+            </div>
+        </div>
+        
+        <!-- 3. 조원 선택 -->
+        <div class="form-group">
+            <label class="form-label" data-kr="참여 조원 선택" data-en="Select Members">참여 조원 선택</label>
+            <div class="batch-member-toolbar">
+                <button type="button" class="batch-action-btn" onclick="batchSelectAll()">전체 선택</button>
+                <button type="button" class="batch-action-btn" onclick="batchDeselectAll()">전체 해제</button>
+                <div class="batch-count-badge" id="batch-selected-count">0명 선택</div>
+            </div>
+            <div class="batch-member-grid" id="batch-member-grid">
+                <div class="batch-loading-placeholder">
+                    <div class="loading-spinner-small"></div>
+                    <span>조원 불러오는 중...</span>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 4. 장소 -->
+        <div class="form-group">
+            <label class="form-label" for="batch-place" data-kr="장소" data-en="Place">장소 <span class="form-optional">(선택)</span></label>
+            <input type="text" id="batch-place" name="place" class="form-control" placeholder="예: 안암, 학생식당" data-kr-ph="예: 안암, 학생식당" data-en-ph="e.g. Anam, Cafeteria">
+        </div>
+        
+        <!-- 4-1. 스태프 출석 토글 -->
+        <style>
+            .batch-staff-switch { position:relative; display:inline-block; width:44px; height:24px; flex-shrink:0; }
+            .batch-staff-switch input { opacity:0; width:0; height:0; }
+            .batch-staff-slider { position:absolute; cursor:pointer; top:0; left:0; right:0; bottom:0; background-color:var(--border-color); transition:.3s; border-radius:24px; }
+            .batch-staff-slider:before { content:""; position:absolute; height:18px; width:18px; left:3px; bottom:3px; background:white; transition:.3s; border-radius:50%; }
+            .batch-staff-switch input:checked + .batch-staff-slider { background-color:#E53E3E; }
+            .batch-staff-switch input:checked + .batch-staff-slider:before { transform:translateX(20px); }
+        </style>
+        <div class="form-group">
+            <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 14px;background:var(--bg-main);border:1px solid var(--border-color);border-radius:var(--radius-md);">
+                <div>
+                    <span style="font-weight:600;font-size:13px;" data-kr="스태프 출석" data-en="Staff Attendance">스태프 출석</span>
+                    <div style="font-size:11px;color:var(--text-muted);margin-top:2px;" data-kr="스태프로 인증 시 0.5점 가점" data-en="+0.5 bonus for staff attendance">스태프로 인증 시 0.5점 가점</div>
+                </div>
+                <label class="batch-staff-switch">
+                    <input type="checkbox" id="batch-staff-toggle">
+                    <span class="batch-staff-slider"></span>
+                </label>
+            </div>
+        </div>
+        
+        <!-- 5. 인증 사진 -->
+        <div class="form-group">
+            <label class="form-label" for="batch-photo" data-kr="인증 사진" data-en="Proof Photo">인증 사진 <span class="required">*필수</span></label>
+            <div class="photo-upload-area" id="batch-photo-area" onclick="document.getElementById('batch-photo').click()">
+                <div class="photo-upload-placeholder" id="batch-photo-placeholder">
+                    <span class="photo-upload-icon" style="font-size:28px;">+</span>
+                    <span class="photo-upload-text" data-kr="사진을 선택하세요" data-en="Select a photo">사진을 선택하세요</span>
+                </div>
+                <img id="batch-photo-preview" class="photo-preview-img" style="display:none;">
+            </div>
+            <input type="file" id="batch-photo" name="photo" accept="image/*,.heic,.heif,.webp,.bmp,.gif,.tiff,.tif" required style="display:none;" onchange="onBatchPhotoSelected(this)">
+        </div>
+        
+        <!-- 제출 버튼 -->
+        <button type="submit" class="btn btn-primary btn-full batch-submit-btn" id="batch-submit-btn">
+            <span id="batch-submit-text" data-kr="일괄 인증 제출" data-en="Submit Batch Verification">일괄 인증 제출</span>
+        </button>
+    </form>
+    
+    <!-- 최근 인증 내역 -->
+    <div style="margin-top: 32px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px;">
+        <div class="section-title" style="margin:0;" data-kr="최근 인증 내역" data-en="Recent Verifications">최근 인증 내역</div>
+        {% if user.name in ["유한음", "박효빈", "오여름"] %}
+        <div class="batch-group-toggle" id="batch-group-toggle">
+            <button type="button" class="batch-group-btn active" data-group="" onclick="switchBatchGroup(this, '')">전체</button>
+            <button type="button" class="batch-group-btn" data-group="1조" onclick="switchBatchGroup(this, '1조')">1조</button>
+            <button type="button" class="batch-group-btn" data-group="2조" onclick="switchBatchGroup(this, '2조')">2조</button>
+            <button type="button" class="batch-group-btn" data-group="3조" onclick="switchBatchGroup(this, '3조')">3조</button>
+            <button type="button" class="batch-group-btn" data-group="4조" onclick="switchBatchGroup(this, '4조')">4조</button>
+            <button type="button" class="batch-group-btn" data-group="5조" onclick="switchBatchGroup(this, '5조')">5조</button>
+            <button type="button" class="batch-group-btn" data-group="6조" onclick="switchBatchGroup(this, '6조')">6조</button>
+            <button type="button" class="batch-group-btn" data-group="7조" onclick="switchBatchGroup(this, '7조')">7조</button>
+        </div>
+        {% endif %}
+    </div>
+    <div id="batch-recent-list" class="activities-list">
+        <div class="loading" data-kr="로딩 중..." data-en="Loading...">로딩 중...</div>
+    </div>
+</div>
+
+<!-- 활동 수정 모달 (유한음 전용) -->
+{% if user.name == "유한음" %}
+<div id="edit-activity-modal" class="modal-overlay" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; z-index:1000; justify-content:center; align-items:center; background:rgba(0,0,0,0.5);" onclick="if(event.target===this)closeActEditModal()">
+    <div class="modal-content" style="max-width:400px; padding:20px; overflow-y:auto;">
+        <h3 class="modal-title">활동 기록 수정</h3>
+        <input type="hidden" id="edit-act-id">
+        <div class="form-group" style="margin-bottom:12px;">
+            <label class="form-label">이름</label>
+            <input type="text" id="edit-act-name" class="form-control">
+        </div>
+        <div class="form-group" style="margin-bottom:12px;">
+            <label class="form-label">조</label>
+            <input type="text" id="edit-act-group" class="form-control">
+        </div>
+        <div class="form-group" style="margin-bottom:12px;">
+            <label class="form-label">활동일</label>
+            <input type="date" id="edit-act-date" class="form-control">
+        </div>
+        <div class="form-group" style="margin-bottom:12px;">
+            <label class="form-label">유형</label>
+            <select id="edit-act-type" class="form-control" onchange="toggleEditRequiredEvent()">
+                <option value="밥조">밥조</option>
+                <option value="주말 조모임">주말 조모임</option>
+                <option value="필수행사">필수행사</option>
+            </select>
+        </div>
+        <div class="form-group" id="edit-required-event-group" style="margin-bottom:12px;display:none;">
+            <label class="form-label">행사명</label>
+            <select id="edit-act-event" class="form-control">
+                <option value="">선택</option>
+                <option value="조원 OT">조원 OT</option>
+                <option value="전체 OT">전체 OT</option>
+                <option value="City Tour">City Tour</option>
+                <option value="응원 OT">응원 OT</option>
+                <option value="Field Day">Field Day</option>
+                <option value="ISF">ISF</option>
+                <option value="입실렌티">입실렌티</option>
+            </select>
+        </div>
+        <div class="form-group" style="margin-bottom:12px;">
+            <label class="form-label">승인 상태</label>
+            <select id="edit-act-status" class="form-control">
+                <option value="승인">승인</option>
+                <option value="대기">대기</option>
+                <option value="지각">지각</option>
+                <option value="반려">반려</option>
+            </select>
+        </div>
+        <div class="form-group" style="margin-bottom:12px;">
+            <label class="form-label">제출 시간</label>
+            <input type="text" id="edit-act-submitted" class="form-control" placeholder="YYYY-MM-DD HH:MM:SS">
+        </div>
+        <div class="form-group" style="margin-bottom:16px;">
+            <label class="form-label">내용</label>
+            <input type="text" id="edit-act-content" class="form-control">
+        </div>
+        <div style="display:flex; gap:8px;">
+            <button type="button" class="btn btn-primary" style="flex:1;" onclick="submitEditActivity()">저장</button>
+            <button type="button" class="btn" style="flex:1; background:var(--bg-main); border:1px solid var(--border-color);" onclick="closeEditModal()">취소</button>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<style>
+/* === 인라인 캘린더 (mini calendar) === */
+.date-picker-wrapper {
+    position: relative;
+}
+.inline-calendar {
+    background: var(--bg-card);
+    border-radius: var(--radius-md);
+    padding: var(--space-sm);
+    margin-top: var(--space-sm);
+    border: 1px solid var(--border-color);
+}
+.inline-calendar.hidden {
+    display: none;
+}
+.mini-calendar-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: var(--space-sm);
+    font-weight: 600;
+}
+.mini-calendar-header .nav-btn {
+    width: 36px;
+    height: 36px;
+    border: none;
+    background: var(--primary);
+    color: white;
+    font-size: 14px;
+    border-radius: var(--radius-md);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.mini-calendar-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 2px;
+}
+.mini-cal-day {
+    aspect-ratio: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: background 0.15s;
+}
+.mini-cal-day:hover {
+    background: var(--primary-light, rgba(139, 0, 0, 0.08));
+}
+.mini-cal-day.selected {
+    background: var(--primary);
+    color: white;
+}
+.mini-cal-day.today {
+    font-weight: 700;
+    color: var(--primary);
+}
+.mini-cal-day.empty {
+    pointer-events: none;
+}
+.mini-cal-day.mini-cal-header {
+    font-size: 11px;
+    color: var(--text-muted);
+    font-weight: 500;
+    cursor: default;
+    aspect-ratio: auto;
+    padding: 4px 0;
+}
+.mini-cal-day.mini-cal-header:hover {
+    background: transparent;
+}
+.mini-cal-day.mini-cal-header.sun { color: #DC3545; }
+.mini-cal-day.mini-cal-header.sat { color: #0D6EFD; }
+
+.staff-batch-section {
+    max-width: 560px;
+    margin: 0 auto;
+    padding-bottom: 40px;
+}
+
+.batch-desc {
+    color: var(--text-muted);
+    font-size: 13px;
+    margin: -4px 0 20px;
+    line-height: 1.5;
+}
+
+.form-label {
+    display: block;
+    font-weight: 600;
+    font-size: 14px;
+    margin-bottom: 8px;
+    color: var(--text-primary);
+}
+
+.form-optional {
+    color: var(--text-muted);
+    font-size: 11px;
+    font-weight: 400;
+}
+
+/* === 활동 유형 선택 칩 === */
+.batch-type-selector {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.batch-type-chip {
+    flex: 1;
+    min-width: 90px;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.batch-type-chip input { display: none; }
+
+.batch-type-chip span {
+    display: block;
+    padding: 12px 8px;
+    text-align: center;
+    background: var(--bg-main);
+    border: 2px solid var(--border-color);
+    border-radius: 12px;
+    font-size: 14px;
+    font-weight: 600;
+    transition: all 0.2s ease;
+    white-space: nowrap;
+}
+
+.batch-type-chip input:checked + span {
+    background: var(--primary-light, rgba(139, 0, 0, 0.08));
+    border-color: var(--primary);
+    color: var(--primary);
+    box-shadow: 0 2px 8px rgba(139, 0, 0, 0.12);
+}
+
+/* === 조원 선택 영역 === */
+.batch-member-toolbar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 10px;
+}
+
+.batch-action-btn {
+    padding: 5px 12px;
+    border: 1.5px solid var(--border-color);
+    border-radius: 8px;
+    background: var(--bg-card);
+    color: var(--text-secondary);
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.15s;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.batch-action-btn:active {
+    background: var(--bg-main);
+    transform: scale(0.96);
+}
+
+.batch-count-badge {
+    margin-left: auto;
+    padding: 4px 12px;
+    background: var(--primary-light, rgba(139, 0, 0, 0.08));
+    color: var(--primary);
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 700;
+    transition: all 0.2s;
+}
+
+.batch-count-badge.has-selection {
+    background: var(--primary);
+    color: white;
+}
+
+.batch-member-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    min-height: 60px;
+}
+
+@media (max-width: 480px) {
+    .batch-member-grid {
+        grid-template-columns: repeat(3, 1fr);
+    }
+}
+
+@media (max-width: 340px) {
+    .batch-member-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+.batch-member-btn {
+    position: relative;
+    padding: 14px 6px;
+    border: 2px solid var(--border-color);
+    border-radius: 12px;
+    background: var(--bg-card);
+    cursor: pointer;
+    text-align: center;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-primary);
+    transition: all 0.18s ease;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    overflow: hidden;
+}
+
+.batch-member-btn:active {
+    transform: scale(0.93);
+}
+
+.batch-member-btn .member-check {
+    position: absolute;
+    top: 4px;
+    right: 6px;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    border: 2px solid var(--border-color);
+    background: var(--bg-main);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 10px;
+    transition: all 0.15s;
+    color: transparent;
+}
+
+.batch-member-btn.selected {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: white;
+    box-shadow: 0 3px 12px rgba(139, 0, 0, 0.25);
+}
+
+.batch-member-btn.selected .member-check {
+    background: white;
+    border-color: white;
+    color: var(--primary);
+}
+
+.batch-member-btn .member-name {
+    display: block;
+    line-height: 1.3;
+}
+
+/* === 사진 업로드 영역 === */
+.photo-upload-area {
+    border: 2px dashed var(--border-color);
+    border-radius: 12px;
+    padding: 24px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s;
+    background: var(--bg-main);
+    overflow: hidden;
+}
+
+.photo-upload-area:active {
+    border-color: var(--primary);
+    background: var(--primary-light, rgba(139, 0, 0, 0.04));
+}
+
+.photo-upload-area.has-photo {
+    padding: 0;
+    border-style: solid;
+    border-color: var(--primary);
+}
+
+.photo-upload-placeholder {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+}
+
+.photo-upload-icon {
+    font-size: 32px;
+}
+
+.photo-upload-text {
+    color: var(--text-muted);
+    font-size: 13px;
+}
+
+.photo-preview-img {
+    width: 100%;
+    max-height: 200px;
+    object-fit: cover;
+    border-radius: 10px;
+}
+
+/* === 제출 버튼 === */
+.batch-submit-btn {
+    margin-top: 8px;
+    padding: 16px;
+    font-size: 16px;
+    font-weight: 700;
+    border-radius: 12px;
+    letter-spacing: 0.5px;
+}
+
+/* === 로딩 플레이스홀더 === */
+.batch-loading-placeholder {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 24px;
+    color: var(--text-muted);
+    font-size: 13px;
+}
+
+.loading-spinner-small {
+    width: 18px;
+    height: 18px;
+    border: 2px solid var(--border-color);
+    border-top-color: var(--primary);
+    border-radius: 50%;
+    animation: batchSpin 0.8s linear infinite;
+}
+
+@keyframes batchSpin {
+    to { transform: rotate(360deg); }
+}
+
+/* === 최근 인증 카드 === */
+.batch-result-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    padding: 14px 16px;
+    margin-bottom: 8px;
+}
+
+.batch-result-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+}
+
+.batch-result-type {
+    font-weight: 700;
+    font-size: 14px;
+    color: var(--text-primary);
+}
+
+.batch-result-date {
+    color: var(--text-muted);
+    font-size: 12px;
+    font-weight: 500;
+}
+
+.batch-result-members {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.batch-result-member {
+    font-size: 12px;
+    padding: 3px 10px;
+    background: var(--primary-light, rgba(139, 0, 0, 0.08));
+    color: var(--primary);
+    border-radius: 20px;
+    font-weight: 600;
+}
+
+/* === 조 토글 버튼 === */
+.batch-group-toggle {
+    display: flex;
+    gap: 4px;
+    flex-wrap: wrap;
+}
+.batch-group-btn {
+    padding: 4px 10px;
+    border: 1.5px solid var(--border-color);
+    border-radius: 8px;
+    background: var(--bg-card);
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    cursor: pointer;
+    transition: all 0.15s;
+    -webkit-tap-highlight-color: transparent;
+}
+.batch-group-btn.active {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #fff;
+}
+.batch-group-btn:active { transform: scale(0.95); }
+
+/* === 활동 수정 (유한음 전용) === */
+.batch-edit-btn {
+    padding: 2px 8px;
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    background: var(--bg-main);
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--text-secondary);
+    cursor: pointer;
+    transition: all 0.15s;
+}
+.batch-edit-btn:hover {
+    background: var(--primary-light, rgba(139,0,0,0.08));
+    border-color: var(--primary);
+    color: var(--primary);
+}
+
+/* === 개별 활동 카드 (상세뷰) === */
+.batch-act-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--border-color);
+    gap: 8px;
+}
+.batch-act-item:last-child { border-bottom: none; }
+.batch-act-info {
+    flex: 1;
+    min-width: 0;
+}
+.batch-act-type-badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 700;
+    color: #fff;
+    background: var(--primary);
+    margin-right: 6px;
+}
+.batch-act-name {
+    font-weight: 700;
+    font-size: 14px;
+    margin-left: 4px;
+}
+.batch-act-time {
+    color: var(--text-muted);
+    font-size: 12px;
+    white-space: nowrap;
+}
+</style>
+
+<script>
+// ============================================================
+// 운영진 일괄 활동 인증 로직
+// ============================================================
+
+var batchCalYear = 2026;
+var batchCalMonth = new Date().getMonth() + 1;
+var selectedBatchDate = null;
+var _batchMembers = [];
+var _currentBatchGroup = '';  // 조 필터 (super user용)
+
+// --- 필수행사 드롭다운 ---
+function toggleBatchRequiredEvent(show) {
+    var g = document.getElementById('batch-required-event-group');
+    if (g) g.style.display = show ? 'block' : 'none';
+}
+
+// 일반 유형 클릭 시 필수행사 숨기기
+document.querySelectorAll('#batch-activity-form .batch-type-selector input[name="batch_activity_type"]').forEach(function(r) {
+    r.addEventListener('change', function() {
+        if (this.value !== '필수행사') {
+            toggleBatchRequiredEvent(false);
+            var sel = document.getElementById('batch-required-event-select');
+            if (sel) sel.value = '';
+            var hid = document.getElementById('batch-required-event-name');
+            if (hid) hid.value = '';
+        }
+    });
+});
+
+function onBatchRequiredEventSelect() {
+    var sel = document.getElementById('batch-required-event-select');
+    var val = sel.value;
+    if (val) {
+        var parts = val.split('|');
+        document.getElementById('batch-required-event-name').value = parts[0];
+        document.getElementById('batch-date').value = parts[1];
+        document.getElementById('batch-date-display').value = parts[1];
+        selectedBatchDate = parts[1];
+    } else {
+        document.getElementById('batch-required-event-name').value = '';
+    }
+}
+
+// --- 캘린더 ---
+function toggleBatchCalendar() {
+    var cal = document.getElementById('batch-calendar');
+    cal.classList.toggle('hidden');
+    if (!cal.classList.contains('hidden')) renderBatchCalendar();
+}
+
+function changeBatchMonth(d) {
+    batchCalMonth += d;
+    if (batchCalMonth < 1) { batchCalMonth = 12; batchCalYear--; }
+    if (batchCalMonth > 12) { batchCalMonth = 1; batchCalYear++; }
+    renderBatchCalendar();
+}
+
+function renderBatchCalendar() {
+    document.getElementById('batch-cal-title').textContent = batchCalYear + '.' + String(batchCalMonth).padStart(2, '0');
+    var grid = document.getElementById('batch-cal-grid');
+    var html = '';
+    var dayNames = ['일','월','화','수','목','금','토'];
+    for (var i = 0; i < 7; i++) {
+        var cls = i === 0 ? 'sun' : (i === 6 ? 'sat' : '');
+        html += '<div class="mini-cal-day mini-cal-header ' + cls + '">' + dayNames[i] + '</div>';
+    }
+    var firstDay = new Date(batchCalYear, batchCalMonth - 1, 1).getDay();
+    var lastDate = new Date(batchCalYear, batchCalMonth, 0).getDate();
+    var today = new Date().toISOString().split('T')[0];
+    for (var j = 0; j < firstDay; j++) html += '<div class="mini-cal-day empty"></div>';
+    for (var d = 1; d <= lastDate; d++) {
+        var ds = batchCalYear + '-' + String(batchCalMonth).padStart(2, '0') + '-' + String(d).padStart(2, '0');
+        var c = 'mini-cal-day';
+        if (ds === today) c += ' today';
+        if (ds === selectedBatchDate) c += ' selected';
+        html += '<div class="' + c + '" onclick="selectBatchDate(\'' + ds + '\')">' + d + '</div>';
+    }
+    grid.innerHTML = html;
+}
+
+function selectBatchDate(ds) {
+    selectedBatchDate = ds;
+    document.getElementById('batch-date').value = ds;
+    document.getElementById('batch-date-display').value = ds;
+    document.getElementById('batch-calendar').classList.add('hidden');
+    renderBatchCalendar();
+}
+
+// --- 사진 미리보기 ---
+function onBatchPhotoSelected(input) {
+    var area = document.getElementById('batch-photo-area');
+    var placeholder = document.getElementById('batch-photo-placeholder');
+    var preview = document.getElementById('batch-photo-preview');
+    
+    if (input.files && input.files[0]) {
+        var reader = new FileReader();
+        reader.onload = function(e) {
+            preview.src = e.target.result;
+            preview.style.display = 'block';
+            placeholder.style.display = 'none';
+            area.classList.add('has-photo');
+        };
+        reader.readAsDataURL(input.files[0]);
+    } else {
+        preview.style.display = 'none';
+        placeholder.style.display = 'flex';
+        area.classList.remove('has-photo');
+    }
+}
+
+// --- 조원 목록 로드 ---
+async function loadBatchMembers() {
+    var grid = document.getElementById('batch-member-grid');
+    try {
+        var res = await fetch('/api/activities/my-group-members');
+        var data = await res.json();
+        _batchMembers = data.members || [];
+        
+        if (_batchMembers.length === 0) {
+            grid.innerHTML = '<div class="batch-loading-placeholder"><span>조원 정보가 없습니다.</span></div>';
+            return;
+        }
+        
+        var html = '';
+        for (var i = 0; i < _batchMembers.length; i++) {
+            var name = _batchMembers[i];
+            html += '<button type="button" class="batch-member-btn" data-name="' + name + '" onclick="toggleBatchMember(this)">';
+            html += '<span class="member-check">V</span>';
+            html += '<span class="member-name">' + name + '</span>';
+            html += '</button>';
+        }
+        grid.innerHTML = html;
+        updateBatchCount();
+    } catch (e) {
+        grid.innerHTML = '<div class="batch-loading-placeholder"><span>조원 목록을 불러올 수 없습니다.</span></div>';
+        console.error('loadBatchMembers error:', e);
+    }
+}
+
+function toggleBatchMember(btn) {
+    btn.classList.toggle('selected');
+    updateBatchCount();
+}
+
+function batchSelectAll() {
+    document.querySelectorAll('.batch-member-btn').forEach(function(b) { b.classList.add('selected'); });
+    updateBatchCount();
+}
+
+function batchDeselectAll() {
+    document.querySelectorAll('.batch-member-btn').forEach(function(b) { b.classList.remove('selected'); });
+    updateBatchCount();
+}
+
+function updateBatchCount() {
+    var cnt = document.querySelectorAll('.batch-member-btn.selected').length;
+    var el = document.getElementById('batch-selected-count');
+    if (el) {
+        el.textContent = cnt + '명 선택';
+        if (cnt > 0) {
+            el.classList.add('has-selection');
+        } else {
+            el.classList.remove('has-selection');
+        }
+    }
+}
+
+function getSelectedMembers() {
+    var names = [];
+    document.querySelectorAll('.batch-member-btn.selected').forEach(function(b) {
+        names.push(b.getAttribute('data-name'));
+    });
+    return names;
+}
+
+// --- 제출 ---
+var _batchSubmitting = false;
+document.getElementById('batch-activity-form').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    if (_batchSubmitting) return;
+    
+    var form = e.target;
+    var submitBtn = document.getElementById('batch-submit-btn');
+    var submitText = document.getElementById('batch-submit-text');
+    
+    var selectedNames = getSelectedMembers();
+    if (selectedNames.length === 0) {
+        alert('인증할 조원을 선택하세요.');
+        return;
+    }
+    
+    var dateVal = document.getElementById('batch-date').value;
+    if (!dateVal) {
+        alert('날짜를 선택하세요.');
+        return;
+    }
+    
+    var photoInput = document.getElementById('batch-photo');
+    if (!photoInput.files || photoInput.files.length === 0) {
+        alert('인증 사진을 첨부하세요.');
+        return;
+    }
+    
+    var actType = form.querySelector('input[name="batch_activity_type"]:checked').value;
+    var reqEvent = document.getElementById('batch-required-event-name').value || '';
+    var place = document.getElementById('batch-place').value || '';
+    
+    var confirmMsg = selectedNames.length + '명의 ' + actType;
+    if (actType === '필수행사' && reqEvent) confirmMsg += ' (' + reqEvent + ')';
+    confirmMsg += ' 인증을 제출합니다.\n\n참여자: ' + selectedNames.join(', ') + '\n\n진행하시겠습니까?';
+    if (!confirm(confirmMsg)) return;
+    
+    _batchSubmitting = true;
+    if (submitBtn) submitBtn.disabled = true;
+    if (submitText) submitText.textContent = '제출 중...';
+    
+    var formData = new FormData();
+    formData.append('activity_type', actType);
+    formData.append('date', dateVal);
+    formData.append('selected_members', selectedNames.join(','));
+    formData.append('place', place);
+    formData.append('photo', photoInput.files[0]);
+    if (reqEvent) formData.append('required_event', reqEvent);
+    
+    // 스태프 출석 토글 값
+    var staffChecked = document.getElementById('batch-staff-toggle') && document.getElementById('batch-staff-toggle').checked;
+    if (staffChecked) formData.append('is_staff', 'true');
+    
+    try {
+        var res = await fetch('/api/activities/batch', { method: 'POST', body: formData });
+        var data = await res.json();
+        
+        if (res.ok && data.success) {
+            alert(data.message);
+            form.reset();
+            selectedBatchDate = null;
+            document.getElementById('batch-date-display').value = '';
+            toggleBatchRequiredEvent(false);
+            batchDeselectAll();
+            document.getElementById('batch-photo-preview').style.display = 'none';
+            document.getElementById('batch-photo-placeholder').style.display = 'flex';
+            document.getElementById('batch-photo-area').classList.remove('has-photo');
+            loadBatchRecentList();
+        } else {
+            alert(data.error || data.message || data.detail || '오류가 발생했습니다.');
+        }
+    } catch (err) {
+        alert('네트워크 오류가 발생했습니다. 다시 시도해주세요.');
+    }
+    
+    setTimeout(function() {
+        _batchSubmitting = false;
+        if (submitBtn) submitBtn.disabled = false;
+        if (submitText) submitText.textContent = '일괄 인증 제출';
+    }, 3000);
+});
+
+// --- 조 필터 토글 (super user용) ---
+function switchBatchGroup(btn, group) {
+    _currentBatchGroup = group;
+    document.querySelectorAll('.batch-group-btn').forEach(function(b) { b.classList.remove('active'); });
+    btn.classList.add('active');
+    loadBatchRecentList();
+}
+
+// --- 최근 인증 내역 ---
+var _cachedRecentActs = null;
+
+async function loadBatchRecentList() {
+    var listEl = document.getElementById('batch-recent-list');
+    try {
+        var url = '/api/activities/approved?activity_type=';
+        if (_currentBatchGroup) url += '&group=' + encodeURIComponent(_currentBatchGroup);
+        var res = await fetch(url);
+        var data = await res.json();
+        var acts = (data.activities || []);
+        _cachedRecentActs = acts;
+        
+        if (acts.length === 0) {
+            listEl.innerHTML = '<div class="empty-state" data-kr="최근 인증 내역이 없습니다." data-en="No recent verifications.">최근 인증 내역이 없습니다.</div>';
+            return;
+        }
+        
+        // 주차별로 그룹핑
+        var weekGroups = {};
+        var weekOrder = [];
+        for (var i = 0; i < acts.length; i++) {
+            var a = acts[i];
+            var wk = getWeekKey(a.date);
+            if (!weekGroups[wk]) {
+                weekGroups[wk] = [];
+                weekOrder.push(wk);
+            }
+            weekGroups[wk].push(a);
+        }
+        // 최근 순 정렬
+        weekOrder.sort(function(a, b) { return b.localeCompare(a); });
+        
+        var canEdit = (window.USER_NAME === '유한음');
+        var html = '';
+        for (var w = 0; w < weekOrder.length; w++) {
+            var wkey = weekOrder[w];
+            var weekActs = weekGroups[wkey];
+            // 제출시간 기준 내림차순
+            weekActs.sort(function(a, b) { return (b.submitted_at || '').localeCompare(a.submitted_at || ''); });
+            
+            var weekLabel = getWeekLabel(wkey);
+            
+            // Merge batch records (same photo, date, type, submitted_at)
+            var merged = _mergeBatchRecentRecords(weekActs);
+            
+            html += '<div class="batch-result-card">';
+            html += '<div class="batch-result-header">';
+            html += '<span class="batch-result-type">' + weekLabel + ' (' + merged.length + '건)</span>';
+            html += '</div>';
+            
+            for (var j = 0; j < merged.length; j++) {
+                var act = merged[j];
+                html += '<div class="batch-act-item">';
+                html += '<div class="batch-act-info">';
+                html += '<span class="batch-act-type-badge">' + act.type + '</span>';
+                if (act._batchNames) {
+                    html += '<span class="batch-act-name">' + act._batchNames.join(', ') + ' (' + act._batchNames.length + '명)</span>';
+                } else {
+                    html += '<span class="batch-act-name">' + act.name + '</span>';
+                }
+                html += '</div>';
+                html += '<span class="batch-act-time">' + (act.submitted_at || act.date) + '</span>';
+                if (canEdit) {
+                    html += ' <button type="button" class="batch-edit-btn" onclick="openActEditModal(' + act.id + ')">수정</button>';
+                }
+                html += '</div>';
+            }
+            
+            html += '</div>';
+        }
+        
+        listEl.innerHTML = html;
+    } catch (e) {
+        listEl.innerHTML = '<div class="empty-state">내역을 불러올 수 없습니다.</div>';
+    }
+}
+
+function _mergeBatchRecentRecords(records) {
+    var result = [];
+    var used = {};
+    for (var i = 0; i < records.length; i++) {
+        if (used[i]) continue;
+        var a = records[i];
+        var photo = a.photo || '';
+        var subAt = a.submitted_at || '';
+        if (photo && subAt && photo.indexOf('batch/') >= 0) {
+            var batchKey = photo + '|' + a.date + '|' + a.type + '|' + subAt;
+            var batchNames = [a.name];
+            for (var j = i + 1; j < records.length; j++) {
+                if (used[j]) continue;
+                var b = records[j];
+                var bKey = (b.photo || '') + '|' + b.date + '|' + b.type + '|' + (b.submitted_at || '');
+                if (bKey === batchKey) {
+                    batchNames.push(b.name);
+                    used[j] = true;
+                }
+            }
+            if (batchNames.length > 1) {
+                batchNames.sort(function(x, y) { return x.localeCompare(y, 'ko'); });
+                var merged = {};
+                for (var k in a) merged[k] = a[k];
+                merged._batchNames = batchNames;
+                result.push(merged);
+            } else {
+                result.push(a);
+            }
+        } else {
+            result.push(a);
+        }
+    }
+    return result;
+}
+
+function getWeekKey(dateStr) {
+    // "2026-02" + week number
+    try {
+        var d = new Date(dateStr);
+        var m = d.getMonth() + 1;
+        var wk = Math.ceil(d.getDate() / 7);
+        return String(d.getFullYear()) + '-' + String(m).padStart(2,'0') + '-W' + wk;
+    } catch(e) { return dateStr; }
+}
+
+function getWeekLabel(wkey) {
+    // "2026-02-W3" → "2월 3주차"
+    var parts = wkey.split('-');
+    if (parts.length < 3) return wkey;
+    var mon = parseInt(parts[1], 10);
+    var wk = parts[2].replace('W', '');
+    return mon + '월 ' + wk + '주차';
+}
+
+// ============================================================
+// 활동 수정 (유한음 전용)
+// ============================================================
+function openActEditModal(actId) {
+    if (!_cachedRecentActs) return;
+    var act = null;
+    for (var i = 0; i < _cachedRecentActs.length; i++) {
+        if (_cachedRecentActs[i].id === actId) { act = _cachedRecentActs[i]; break; }
+    }
+    if (!act) { alert('활동을 찾을 수 없습니다.'); return; }
+    
+    document.getElementById('edit-act-id').value = act.id;
+    document.getElementById('edit-act-name').value = act.name || '';
+    document.getElementById('edit-act-group').value = act.group || '';
+    document.getElementById('edit-act-date').value = act.date || '';
+    document.getElementById('edit-act-type').value = act.raw_type || act.type || '';
+    document.getElementById('edit-act-status').value = act.status || '승인';
+    document.getElementById('edit-act-submitted').value = act.submitted_at || '';
+    document.getElementById('edit-act-content').value = act.content || '';
+    
+    var evtEl = document.getElementById('edit-act-event');
+    if (evtEl) evtEl.value = act.required_event || '';
+    toggleEditRequiredEvent();
+    
+    document.getElementById('edit-activity-modal').style.display = 'flex';
+}
+
+function closeActEditModal() {
+    document.getElementById('edit-activity-modal').style.display = 'none';
+}
+
+function toggleEditRequiredEvent() {
+    var t = document.getElementById('edit-act-type');
+    var g = document.getElementById('edit-required-event-group');
+    if (g) g.style.display = (t && t.value === '필수행사') ? 'block' : 'none';
+}
+
+async function submitEditActivity() {
+    var actId = document.getElementById('edit-act-id').value;
+    var body = {
+        name: document.getElementById('edit-act-name').value,
+        group: document.getElementById('edit-act-group').value,
+        date: document.getElementById('edit-act-date').value,
+        activity_type: document.getElementById('edit-act-type').value,
+        status: document.getElementById('edit-act-status').value,
+        submitted_at: document.getElementById('edit-act-submitted').value,
+        content: document.getElementById('edit-act-content').value,
+        required_event: ''
+    };
+    var evtEl = document.getElementById('edit-act-event');
+    if (evtEl && body.activity_type === '필수행사') {
+        body.required_event = evtEl.value;
+    }
+    
+    try {
+        var res = await fetch('/api/activities/' + actId + '/edit', {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(body)
+        });
+        var data = await res.json();
+        if (res.ok && data.success) {
+            alert(data.message || '수정 완료');
+            closeActEditModal();
+            loadBatchRecentList();
+        } else {
+            alert(data.detail || data.message || '수정 실패');
+        }
+    } catch(e) {
+        alert('네트워크 오류');
+    }
+}
+
+// --- 초기화 ---
+document.addEventListener('DOMContentLoaded', function() {
+    // 기본 그룹 초기화: super user가 아닌 경우 자기 조로 자동 설정
+    var isSuperUser = ['유한음','박효빈','오여름'].indexOf(window.USER_NAME) >= 0;
+    if (!isSuperUser) {
+        _currentBatchGroup = window.USER_GROUP || '';
+    }
+    loadBatchMembers();
+    loadBatchRecentList();
+});
+</script>

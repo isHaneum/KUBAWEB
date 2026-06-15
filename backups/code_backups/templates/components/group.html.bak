@@ -1,0 +1,741 @@
+<!-- 조관리 컴포넌트 (조장용) -->
+<div class="group-section">
+    <!-- 서브 탭 -->
+    <div class="sub-tabs">
+        {% if user.group != "운영진" or user.name == "유한음" %}
+        <button class="sub-tab active" data-subtab="members">조원 관리</button>
+        <button class="sub-tab" data-subtab="member-scores">조원 점수</button>
+        <button class="sub-tab" data-subtab="approval">활동 승인</button>
+        {% endif %}
+        {% if user.is_admin %}
+        <button class="sub-tab{% if user.group == '운영진' and user.name != '유한음' %} active{% endif %}" data-subtab="all-members">전체 인원</button>
+        {% endif %}
+    </div>
+    
+    {% if user.group != "운영진" or user.name == "유한음" %}
+    <!-- 조원 관리 -->
+    <div id="subtab-members" class="sub-pane active">
+        <div class="section-title">{% if user.is_admin %}전체{% else %}{{ user.group }}{% endif %} 조원 목록</div>
+        
+        {% if user.is_leader or user.is_admin %}
+        <details class="member-add-form">
+            <summary class="btn btn-outline btn-full">+ 조원 추가</summary>
+            <form id="add-member-form" class="member-form">
+                <div class="form-group">
+                    <input type="text" name="name" placeholder="이름" required>
+                </div>
+                <div class="form-row">
+                    <input type="text" name="student_id" placeholder="학번">
+                    <input type="text" name="department" placeholder="학과">
+                </div>
+                <div class="form-row">
+                    <select name="gender">
+                        <option value="">성별</option>
+                        <option value="남">남</option>
+                        <option value="여">여</option>
+                    </select>
+                    <input type="tel" name="phone" placeholder="전화번호">
+                </div>
+                <div class="form-row">
+                    <input type="text" name="kakao_id" placeholder="카카오톡 ID">
+                    <input type="text" name="instagram_id" placeholder="인스타그램 ID">
+                </div>
+                <button type="submit" class="btn btn-primary btn-full">추가</button>
+            </form>
+        </details>
+        {% endif %}
+        
+        <div id="members-list">
+            <div class="loading">로딩 중...</div>
+        </div>
+    </div>
+    
+    <!-- 조원 점수 -->
+    <div id="subtab-member-scores" class="sub-pane">
+        <div class="section-title">{% if user.is_admin %}전체{% else %}{{ user.group }}{% endif %} 조원 점수</div>
+        <div id="member-scores-list">
+            <div class="loading">로딩 중...</div>
+        </div>
+    </div>
+    
+    <!-- 활동 승인 -->
+    <div id="subtab-approval" class="sub-pane">
+        <div class="section-title">승인 대기 활동</div>
+        <div id="pending-approval-list">
+            <div class="loading">로딩 중...</div>
+        </div>
+    </div>
+    {% endif %}
+    
+    {% if user.is_admin %}
+    <!-- 전체 인원 관리 (운영진 전용) -->
+    <div id="subtab-all-members" class="sub-pane{% if user.group == '운영진' and user.name != '유한음' %} active{% endif %}">
+        <div class="section-title">KUBA 46기 전체 인원</div>
+        
+        <details class="excel-upload-form">
+            <summary class="btn btn-outline btn-full">엑셀 파일로 일괄 추가</summary>
+            <form id="excel-upload-form" enctype="multipart/form-data">
+                <div class="form-group">
+                    <label>엑셀 파일 업로드</label>
+                    <input type="file" name="file" accept=".xlsx,.xls,.csv" required>
+                    <small class="text-muted">컬럼: 이름, 조, 학번 (선택)</small>
+                </div>
+                <button type="submit" class="btn btn-primary btn-full">업로드 및 분석</button>
+            </form>
+        </details>
+        
+        <div id="all-members-list">
+            <div class="loading">로딩 중...</div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<!-- 조원 상세정보 모달 -->
+<div id="member-detail-modal" class="modal" style="display:none;">
+    <div class="modal-overlay" onclick="closeMemberModal()"></div>
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3 class="modal-title">조원 정보</h3>
+            <button class="modal-close" onclick="closeMemberModal()">×</button>
+        </div>
+        <div class="modal-body" id="member-detail-body">
+        </div>
+    </div>
+</div>
+
+<style>
+.member-add-form, .excel-upload-form {
+    margin-bottom: var(--space-md);
+}
+
+.member-form {
+    padding: var(--space-md);
+    background: var(--bg-main);
+    border-radius: var(--radius-md);
+    margin-top: var(--space-sm);
+}
+
+.form-row {
+    display: flex;
+    gap: var(--space-sm);
+    margin-bottom: var(--space-sm);
+}
+
+.form-row input, .form-row select {
+    flex: 1;
+    padding: 10px;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    background: var(--bg-input);
+    color: var(--text-primary);
+}
+
+.member-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: var(--space-md);
+    background: var(--bg-card);
+    border-radius: var(--radius-md);
+    margin-bottom: var(--space-sm);
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.member-item:hover {
+    background: var(--bg-main);
+}
+
+.member-info {
+    display: flex;
+    flex-direction: column;
+}
+
+.member-name {
+    font-weight: 600;
+    font-size: 14px;
+}
+
+.member-meta {
+    font-size: 12px;
+    color: var(--text-muted);
+}
+
+.member-badge {
+    font-size: 10px;
+    padding: 2px 8px;
+    border-radius: var(--radius-full);
+    background: var(--primary);
+    color: white;
+}
+
+.member-badge.leader {
+    background: #8B2635;
+}
+
+.member-actions {
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+}
+
+.member-actions .arrow {
+    color: var(--text-muted);
+    font-size: 12px;
+}
+
+.form-actions {
+    display: flex;
+    gap: var(--space-sm);
+    margin-top: var(--space-md);
+}
+
+.form-actions .btn {
+    flex: 1;
+}
+
+/* 점수 목록 스타일 */
+.score-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-sm);
+}
+
+.score-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: var(--space-md);
+    background: var(--bg-card);
+    border-radius: var(--radius-md);
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.score-item:hover {
+    background: var(--bg-main);
+}
+
+.score-info {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.score-name {
+    font-weight: 600;
+}
+
+.score-status {
+    font-size: 12px;
+    padding: 2px 8px;
+    border-radius: var(--radius-full);
+}
+
+.score-status.pass {
+    background: rgba(25, 135, 84, 0.15);
+    color: #198754;
+}
+
+.score-status.fail {
+    background: rgba(220, 53, 69, 0.15);
+    color: #DC3545;
+}
+
+.score-status.pending {
+    background: rgba(255, 193, 7, 0.15);
+    color: #FFC107;
+}
+
+.score-value {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--primary);
+}
+
+/* 점수 상세 */
+.score-detail .score-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: var(--space-md);
+    padding-bottom: var(--space-md);
+    border-bottom: 1px solid var(--border-color);
+}
+
+.score-detail .total-score {
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--primary);
+}
+
+.score-section {
+    margin-bottom: var(--space-md);
+}
+
+.score-section h5 {
+    font-size: 13px;
+    color: var(--text-muted);
+    margin-bottom: var(--space-sm);
+}
+
+.score-row {
+    display: flex;
+    justify-content: space-between;
+    padding: var(--space-sm) 0;
+    border-bottom: 1px solid var(--border-light);
+}
+
+.score-row .negative {
+    color: #DC3545;
+}
+
+.score-row .positive {
+    color: #198754;
+}
+</style>
+
+<script>
+// 서브탭 전환
+document.querySelectorAll('#tab-group .sub-tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+        const subtab = tab.dataset.subtab;
+        
+        document.querySelectorAll('#tab-group .sub-tab').forEach(t => t.classList.remove('active'));
+        tab.classList.add('active');
+        
+        document.querySelectorAll('#tab-group .sub-pane').forEach(p => p.classList.remove('active'));
+        document.getElementById(`subtab-${subtab}`).classList.add('active');
+        
+        if (subtab === 'approval') loadPendingActivities();
+        if (subtab === 'members') loadGroupMembers();
+        if (subtab === 'member-scores') loadMemberScores();
+        if (subtab === 'all-members') loadAllMembers();
+    });
+});
+
+// 조원 목록 로드
+async function loadGroupMembers() {
+    try {
+        const res = await fetch('/api/admin/group-members');
+        const data = await res.json();
+        
+        const list = document.getElementById('members-list');
+        
+        if (!data.members || data.members.length === 0) {
+            list.innerHTML = '<div class="empty-state">조원이 없습니다.</div>';
+            return;
+        }
+        
+        // admin인 경우 조별로 그룹핑해서 표시
+        const isAdmin = window.USER_ROLE === 'admin';
+        
+        if (isAdmin) {
+            const byGroup = {};
+            data.members.forEach(m => {
+                const grp = m.group || '미정';
+                if (!byGroup[grp]) byGroup[grp] = [];
+                byGroup[grp].push(m);
+            });
+            
+            let html = '';
+            Object.keys(byGroup).sort().forEach(grp => {
+                html += `<div class="section-title" style="margin-top: var(--space-md); font-size: 14px; font-weight: 700;">${grp} (${byGroup[grp].length}명)</div>`;
+                html += byGroup[grp].map(m => `
+                    <div class="member-item" onclick="showMemberDetail('${m.name}')">
+                        <div class="member-info">
+                            <span class="member-name">${m.name}</span>
+                            <span class="member-meta">${m.department || ''} ${m.student_id || ''}</span>
+                        </div>
+                        <div class="member-actions">
+                            ${m.is_leader ? '<span class="member-badge leader">조장</span>' : ''}
+                            <span class="arrow">▶</span>
+                        </div>
+                    </div>
+                `).join('');
+            });
+            list.innerHTML = html;
+        } else {
+            list.innerHTML = data.members.map(m => `
+                <div class="member-item" onclick="showMemberDetail('${m.name}')">
+                    <div class="member-info">
+                        <span class="member-name">${m.name}</span>
+                        <span class="member-meta">${m.department || ''} ${m.student_id || ''}</span>
+                    </div>
+                    <div class="member-actions">
+                        ${m.is_leader ? '<span class="member-badge leader">조장</span>' : ''}
+                        <span class="arrow">▶</span>
+                    </div>
+                </div>
+            `).join('');
+        }
+    } catch (e) {
+        document.getElementById('members-list').innerHTML = '<div class="empty-state">조원을 불러올 수 없습니다.</div>';
+    }
+}
+
+// 조원 상세정보 표시
+async function showMemberDetail(name) {
+    try {
+        // 조원 기본 정보와 프로필 정보 모두 가져오기
+        const [membersRes, profileRes] = await Promise.all([
+            fetch('/api/admin/group-members'),
+            fetch('/api/community/profile?name=' + encodeURIComponent(name))
+        ]);
+        
+        const membersData = await membersRes.json();
+        const member = membersData.members.find(m => m.name === name);
+        if (!member) return;
+        
+        // 프로필 정보 병합
+        let profile = {};
+        if (profileRes.ok) {
+            const profileData = await profileRes.json();
+            profile = profileData.profile || {};
+        }
+        
+        const body = document.getElementById('member-detail-body');
+        body.innerHTML = `
+            <form id="member-edit-form">
+                <input type="hidden" name="original_name" value="${member.name}">
+                
+                <div class="form-group">
+                    <label>이름</label>
+                    <input type="text" name="name" value="${member.name}" required>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>학과</label>
+                        <input type="text" name="department" value="${member.department || ''}">
+                    </div>
+                    <div class="form-group">
+                        <label>학번</label>
+                        <input type="text" name="student_id" value="${member.student_id || ''}">
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>성별</label>
+                        <select name="gender">
+                            <option value="">선택</option>
+                            <option value="남" ${(profile.gender || member.gender) === '남' ? 'selected' : ''}>남</option>
+                            <option value="여" ${(profile.gender || member.gender) === '여' ? 'selected' : ''}>여</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>전화번호</label>
+                        <input type="tel" name="phone" value="${profile.phone || member.phone || ''}">
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>카카오톡 ID</label>
+                        <input type="text" name="kakao_id" value="${profile.kakao_id || member.kakao_id || ''}">
+                    </div>
+                    <div class="form-group">
+                        <label>인스타그램 ID</label>
+                        <input type="text" name="instagram_id" value="${profile.instagram || member.instagram_id || ''}">
+                    </div>
+                </div>
+                
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary">저장</button>
+                    <button type="button" class="btn btn-danger" onclick="deleteMember('${member.name}')">삭제</button>
+                </div>
+            </form>
+        `;
+        
+        document.getElementById('member-detail-modal').style.display = 'flex';
+        
+        // 폼 제출 이벤트
+        document.getElementById('member-edit-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const formData = new FormData(e.target);
+            
+            const res = await fetch('/api/admin/update-member', {
+                method: 'POST',
+                body: formData
+            });
+            
+            if (res.ok) {
+                closeMemberModal();
+                loadGroupMembers();
+            } else {
+                const err = await res.json();
+                alert(err.error || '수정에 실패했습니다.');
+            }
+        });
+    } catch (e) {
+        console.error(e);
+    }
+}
+
+// 조원 삭제
+async function deleteMember(name) {
+    if (!confirm(`${name}님을 정말 삭제하시겠습니까?`)) return;
+    
+    const res = await fetch(`/api/admin/delete-member/${encodeURIComponent(name)}`, {
+        method: 'DELETE'
+    });
+    
+    if (res.ok) {
+        closeMemberModal();
+        loadGroupMembers();
+    } else {
+        const err = await res.json();
+        alert(err.error || '삭제에 실패했습니다.');
+    }
+}
+
+// 모달 닫기
+function closeMemberModal() {
+    document.getElementById('member-detail-modal').style.display = 'none';
+}
+
+// 조원 점수 목록 로드
+async function loadMemberScores() {
+    try {
+        const res = await fetch('/api/admin/group-members');
+        const data = await res.json();
+        
+        const list = document.getElementById('member-scores-list');
+        
+        if (!data.members || data.members.length === 0) {
+            list.innerHTML = '<div class="empty-state">조원이 없습니다.</div>';
+            return;
+        }
+        
+        // 각 조원의 점수 로드
+        let html = '<div class="score-list">';
+        for (const m of data.members) {
+            try {
+                const scoreRes = await fetch(`/api/admin/member-score/${encodeURIComponent(m.name)}`);
+                const scoreData = await scoreRes.json();
+                
+                const score = scoreData.score || {};
+                const totalScore = score.total_score || 0;
+                const status = score.status || '계산중';
+                const statusClass = status === '수료' ? 'pass' : (status === '미수료' ? 'fail' : 'pending');
+                
+                html += `
+                    <div class="score-item" onclick="showMemberScoreDetail('${m.name}')">
+                        <div class="score-info">
+                            <span class="score-name">${m.name}</span>
+                            <span class="score-status ${statusClass}">${status}</span>
+                        </div>
+                        <div class="score-value">${totalScore.toFixed(2)}</div>
+                    </div>
+                `;
+            } catch (e) {
+                html += `
+                    <div class="score-item">
+                        <div class="score-info">
+                            <span class="score-name">${m.name}</span>
+                        </div>
+                        <div class="score-value">-</div>
+                    </div>
+                `;
+            }
+        }
+        html += '</div>';
+        list.innerHTML = html;
+    } catch (e) {
+        document.getElementById('member-scores-list').innerHTML = '<div class="empty-state">점수를 불러올 수 없습니다.</div>';
+    }
+}
+
+// 조원 점수 상세보기
+async function showMemberScoreDetail(name) {
+    try {
+        const res = await fetch(`/api/admin/member-score/${encodeURIComponent(name)}`);
+        const data = await res.json();
+        
+        const score = data.score;
+        if (!score) return;
+        
+        let detailHtml = `
+            <div class="score-detail">
+                <div class="score-header">
+                    <h4>${name}</h4>
+                    <div class="total-score">${score.total_score.toFixed(2)}점</div>
+                </div>
+                
+                <div class="score-section">
+                    <div class="score-row">
+                        <span>기본 점수</span>
+                        <span>${score.base_score}</span>
+                    </div>
+                    <div class="score-row">
+                        <span>출석 감점</span>
+                        <span class="${score.attendance_penalty < 0 ? 'negative' : ''}">${score.attendance_penalty}</span>
+                    </div>
+                    <div class="score-row">
+                        <span>미션 감점</span>
+                        <span class="${score.mission_penalty < 0 ? 'negative' : ''}">${score.mission_penalty}</span>
+                    </div>
+                    <div class="score-row">
+                        <span>밥조 가점</span>
+                        <span class="positive">${score.weekday_meeting_bonus}</span>
+                    </div>
+                </div>
+                
+                <div class="score-section">
+                    <h5>밥조 현황</h5>
+                    <div class="score-row">
+                        <span>참여 횟수</span>
+                        <span>${score.details.weekday_meetings.count} / 16</span>
+                    </div>
+                </div>
+            </div>
+        `;
+        
+        const body = document.getElementById('member-detail-body');
+        body.innerHTML = detailHtml;
+        document.getElementById('member-detail-modal').style.display = 'flex';
+    } catch (e) {
+        console.error(e);
+    }
+}
+
+// 전체 인원 로드 (운영진 전용)
+async function loadAllMembers() {
+    try {
+        const res = await fetch('/api/admin/all-members');
+        const data = await res.json();
+        
+        const list = document.getElementById('all-members-list');
+        if (!list) return;
+        
+        if (!data.members || data.members.length === 0) {
+            list.innerHTML = '<div class="empty-state">등록된 인원이 없습니다.</div>';
+            return;
+        }
+        
+        // 조별로 그룹핑
+        const byGroup = {};
+        data.members.forEach(m => {
+            if (!byGroup[m.group]) byGroup[m.group] = [];
+            byGroup[m.group].push(m);
+        });
+        
+        let html = '';
+        Object.keys(byGroup).sort().forEach(group => {
+            html += `<div class="section-title" style="margin-top: var(--space-md);">${group} (${byGroup[group].length}명)</div>`;
+            html += byGroup[group].map(m => `
+                <div class="member-item">
+                    <div class="member-info">
+                        <span class="member-name">${m.name}</span>
+                        <span class="member-meta">${m.student_id || ''}</span>
+                    </div>
+                    ${m.is_leader ? '<span class="member-badge leader">조장</span>' : ''}
+                </div>
+            `).join('');
+        });
+        
+        list.innerHTML = html;
+    } catch (e) {
+        const list = document.getElementById('all-members-list');
+        if (list) list.innerHTML = '<div class="empty-state">인원을 불러올 수 없습니다.</div>';
+    }
+}
+
+// 승인 대기 활동 로드
+async function loadPendingActivities() {
+    try {
+        const res = await fetch('/api/activities/pending');
+        const data = await res.json();
+        
+        const list = document.getElementById('pending-approval-list');
+        
+        if (!data.activities || data.activities.length === 0) {
+            list.innerHTML = '<div class="empty-state">승인 대기 중인 활동이 없습니다.</div>';
+            return;
+        }
+        
+        list.innerHTML = data.activities.map(act => `
+            <div class="pending-item">
+                <div class="pending-header">
+                    <span><strong>${act.name}</strong> · ${act.type} · ${act.date}</span>
+                </div>
+                <div class="pending-content">${act.content || act.place || ''}</div>
+                ${act.photo ? `<img src="/${act.photo}" class="pending-photo thumbnail" alt="사진" onclick="showImageModal(this.src)">` : ''}
+                <div class="pending-actions">
+                    <button class="btn btn-small btn-primary" onclick="approveActivity(${act.id})">승인</button>
+                    <button class="btn btn-small btn-danger" onclick="rejectActivity(${act.id})">반려</button>
+                </div>
+            </div>
+        `).join('');
+    } catch (e) {
+        document.getElementById('pending-approval-list').innerHTML = '<div class="empty-state">활동을 불러올 수 없습니다.</div>';
+    }
+}
+
+// 활동 승인
+async function approveActivity(id) {
+    const res = await fetch(`/api/activities/${id}/approve`, { method: 'POST' });
+    if (res.ok) loadPendingActivities();
+}
+
+// 활동 반려
+async function rejectActivity(id) {
+    const reason = prompt('반려 사유를 입력하세요:');
+    if (reason === null) return;
+    
+    const formData = new FormData();
+    formData.append('reason', reason);
+    
+    const res = await fetch(`/api/activities/${id}/reject`, { 
+        method: 'POST',
+        body: formData
+    });
+    if (res.ok) loadPendingActivities();
+}
+
+// 조원 추가
+document.getElementById('add-member-form')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const form = e.target;
+    const formData = new FormData(form);
+    
+    const res = await fetch('/api/admin/add-member', {
+        method: 'POST',
+        body: formData
+    });
+    
+    if (res.ok) {
+        form.reset();
+        form.closest('details').open = false;
+        loadGroupMembers();
+    } else {
+        alert('추가에 실패했습니다.');
+    }
+});
+
+// 엑셀 업로드
+document.getElementById('excel-upload-form')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const form = e.target;
+    const formData = new FormData(form);
+    
+    const res = await fetch('/api/admin/upload-members', {
+        method: 'POST',
+        body: formData
+    });
+    
+    if (res.ok) {
+        const data = await res.json();
+        alert(`${data.count}명의 인원이 추가되었습니다.`);
+        form.reset();
+        loadAllMembers();
+    } else {
+        alert('업로드에 실패했습니다.');
+    }
+});
+
+// 페이지 로드 시
+document.addEventListener('DOMContentLoaded', loadGroupMembers);
+</script>

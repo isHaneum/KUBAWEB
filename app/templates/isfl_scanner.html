@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>뒷풀이 입장 스캐너 – KUBA</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&display=swap">
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Noto Sans KR', sans-serif;
+            background: #0f0f0f;
+            color: #fff;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* ── 상단 헤더 ── */
+        .header {
+            background: #1a1a1a;
+            padding: 14px 20px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border-bottom: 1px solid #2a2a2a;
+        }
+        .header-title { font-size: 16px; font-weight: 700; flex: 1; }
+        .header-sub { font-size: 11px; color: #888; }
+        .home-btn {
+            background: none; border: none; color: #aaa; font-size: 22px;
+            cursor: pointer; padding: 4px; line-height: 1;
+            text-decoration: none;
+        }
+
+        /* ── 탭 ── */
+        .tabs {
+            display: flex;
+            background: #1a1a1a;
+            border-bottom: 1px solid #2a2a2a;
+        }
+        .tab-btn {
+            flex: 1;
+            padding: 12px 0;
+            text-align: center;
+            font-size: 13px;
+            font-weight: 500;
+            color: #666;
+            background: none;
+            border: none;
+            cursor: pointer;
+            border-bottom: 2px solid transparent;
+            font-family: inherit;
+            transition: color 0.15s, border-color 0.15s;
+        }
+        .tab-btn.active { color: #fff; border-bottom-color: #e74c3c; }
+
+        /* ── 카메라 뷰 ── */
+        #camera-section {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px 16px;
+        }
+        .camera-wrapper {
+            position: relative;
+            width: 100%;
+            max-width: 360px;
+            aspect-ratio: 1;
+            border-radius: 20px;
+            overflow: hidden;
+            background: #000;
+            border: 2px solid #333;
+        }
+        #scanner-video {
+            width: 100%; height: 100%;
+            object-fit: cover;
+            transform: scaleX(-1); /* 셀피 미러 */
+        }
+        .scan-overlay {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            pointer-events: none;
+        }
+        .scan-frame {
+            width: 55%;
+            aspect-ratio: 1;
+            border: 2px solid rgba(255,255,255,0.8);
+            border-radius: 12px;
+            box-shadow: 0 0 0 2000px rgba(0,0,0,0.45);
+        }
+        .scan-line {
+            position: absolute;
+            left: 22.5%;
+            width: 55%;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, #e74c3c, transparent);
+            animation: scanline 2s ease-in-out infinite;
+        }
+        @keyframes scanline {
+            0%   { top: 22.5%; }
+            50%  { top: 77.5%; }
+            100% { top: 22.5%; }
+        }
+
+        .camera-hint {
+            margin-top: 14px;
+            font-size: 13px;
+            color: #888;
+            text-align: center;
+        }
+
+        .start-btn {
+            margin-top: 20px;
+            padding: 14px 36px;
+            border-radius: 100px;
+            border: none;
+            background: #e74c3c;
+            color: #fff;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            font-family: inherit;
+        }
+        .start-btn:disabled { background: #444; color: #888; cursor: not-allowed; }
+
+        /* ── 수동 입력 탭 ── */
+        #manual-section {
+            flex: 1;
+            padding: 24px 16px;
+            display: none;
+            flex-direction: column;
+            gap: 16px;
+        }
+        .manual-label {
+            font-size: 14px;
+            color: #aaa;
+            margin-bottom: 6px;
+        }
+        .manual-input {
+            width: 100%;
+            padding: 14px 16px;
+            border-radius: 12px;
+            background: #1e1e1e;
+            border: 1.5px solid #333;
+            color: #fff;
+            font-size: 15px;
+            font-family: inherit;
+            outline: none;
+        }
+        .manual-input:focus { border-color: #e74c3c; }
+        .manual-submit {
+            padding: 14px;
+            border-radius: 12px;
+            border: none;
+            background: #e74c3c;
+            color: #fff;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            font-family: inherit;
+        }
+        .manual-submit:hover { background: #c0392b; }
+
+        /* ── 결과 패널 ── */
+        #result-panel {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.85);
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            z-index: 100;
+        }
+        #result-panel.show { display: flex; }
+
+        .result-card {
+            background: #1e1e1e;
+            border-radius: 24px;
+            padding: 28px 24px;
+            width: 100%;
+            max-width: 340px;
+            text-align: center;
+            border: 2px solid transparent;
+        }
+        .result-card.ok    { border-color: #27ae60; }
+        .result-card.warn  { border-color: #e67e22; }
+        .result-card.err   { border-color: #e74c3c; }
+        .result-card.dup   { border-color: #9b59b6; }
+
+        .result-icon { font-size: 52px; margin-bottom: 12px; }
+        .result-name { font-size: 26px; font-weight: 700; margin-bottom: 4px; }
+        .result-meta { font-size: 14px; color: #aaa; margin-bottom: 16px; }
+        .result-status {
+            font-size: 16px;
+            font-weight: 600;
+            padding: 12px 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+        }
+        .status-ok    { background: #1a3d28; color: #4caf83; }
+        .status-warn  { background: #3d2d1a; color: #e09840; }
+        .status-dup   { background: #2d1a3d; color: #b072e0; }
+        .status-err   { background: #3d1a1a; color: #e07070; }
+
+        .result-actions { display: flex; gap: 10px; justify-content: center; }
+        .result-btn {
+            padding: 12px 24px;
+            border-radius: 100px;
+            border: none;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            font-family: inherit;
+        }
+        .btn-close  { background: #333; color: #fff; }
+        .btn-undo   { background: #444; color: #ccc; }
+        .btn-checkin { background: #27ae60; color: #fff; }
+
+        /* 통계 바 (상단 고정) */
+        .stats-bar {
+            background: #1a1a1a;
+            padding: 8px 20px;
+            display: flex;
+            gap: 16px;
+            font-size: 12px;
+            color: #aaa;
+            border-bottom: 1px solid #2a2a2a;
+        }
+        .stats-bar span { color: #fff; font-weight: 600; }
+    </style>
+</head>
+<body>
+
+<div class="header">
+    <a class="home-btn" href="/">←</a>
+    <div>
+        <div class="header-title">뒷풀이 입장 스캐너</div>
+        <div class="header-sub">KUBA 46기 입실렌티 뒷풀이</div>
+    </div>
+    <a href="/ticket-admin" style="font-size:12px;color:#aaa;text-decoration:none;">명단 →</a>
+</div>
+
+<div class="stats-bar" id="stats-bar">
+    로딩 중…
+</div>
+
+<div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('camera')" id="tab-camera">📷 카메라 스캔</button>
+    <button class="tab-btn" onclick="switchTab('manual')" id="tab-manual">✏️ 수동 입력</button>
+</div>
+
+<!-- 카메라 섹션 -->
+<div id="camera-section">
+    <div class="camera-wrapper" id="camera-wrapper" style="display:none">
+        <video id="scanner-video" autoplay playsinline muted></video>
+        <div class="scan-overlay">
+            <div class="scan-frame"></div>
+            <div class="scan-line"></div>
+        </div>
+    </div>
+    <p class="camera-hint" id="camera-hint">카메라를 켜고 QR 코드를 스캔하세요</p>
+    <button class="start-btn" id="start-btn" onclick="startCamera()">카메라 켜기</button>
+    <button class="start-btn" id="stop-btn" style="display:none;background:#333" onclick="stopCamera()">카메라 끄기</button>
+</div>
+
+<!-- 수동 입력 섹션 -->
+<div id="manual-section">
+    <div>
+        <div class="manual-label">티켓 토큰 (UUID) 입력</div>
+        <input class="manual-input" id="manual-token-input" type="text" placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx" autocomplete="off" spellcheck="false">
+    </div>
+    <button class="manual-submit" onclick="verifyAndCheckin(document.getElementById('manual-token-input').value.trim())">확인 및 체크인</button>
+</div>
+
+<!-- 결과 패널 -->
+<div id="result-panel">
+    <div class="result-card" id="result-card">
+        <div class="result-icon" id="result-icon"></div>
+        <div class="result-name" id="result-name"></div>
+        <div class="result-meta" id="result-meta"></div>
+        <div class="result-status" id="result-status"></div>
+        <div class="result-actions">
+            <button class="result-btn btn-close" onclick="closeResult()">닫기</button>
+            <button class="result-btn btn-undo" id="undo-btn" style="display:none" onclick="undoCheckin()">체크인 취소</button>
+        </div>
+    </div>
+</div>
+
+<!-- jsQR 라이브러리 (CDN, 오프라인 폴백 없음) -->
+<script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
+
+<script>
+let stream = null;
+let scanInterval = null;
+let currentToken = null;
+let scanning = false;
+
+// ── 탭 전환 ──
+function switchTab(tab) {
+    document.getElementById('tab-camera').classList.toggle('active', tab === 'camera');
+    document.getElementById('tab-manual').classList.toggle('active', tab === 'manual');
+    document.getElementById('camera-section').style.display = tab === 'camera' ? 'flex' : 'none';
+    document.getElementById('manual-section').style.display = tab === 'manual' ? 'flex' : 'none';
+}
+
+// ── 통계 로드 ──
+async function loadStats() {
+    try {
+        const res = await fetch('/api/isfl-ticket/list');
+        if (!res.ok) return;
+        const data = await res.json();
+        const s = data.stats;
+        document.getElementById('stats-bar').innerHTML =
+            `총 <span>${s.total}</span>명 &nbsp;|&nbsp; 결제 <span>${s.paid}</span> &nbsp;|&nbsp; 입장 <span>${s.checked_in}</span> / ${s.total}`;
+    } catch (e) {}
+}
+loadStats();
+
+// ── 카메라 ──
+async function startCamera() {
+    try {
+        stream = await navigator.mediaDevices.getUserMedia({
+            video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } }
+        });
+        const video = document.getElementById('scanner-video');
+        video.srcObject = stream;
+        document.getElementById('camera-wrapper').style.display = 'block';
+        document.getElementById('start-btn').style.display = 'none';
+        document.getElementById('stop-btn').style.display = 'block';
+        document.getElementById('camera-hint').textContent = 'QR 코드를 프레임 안에 맞춰주세요';
+        startScan(video);
+    } catch (e) {
+        document.getElementById('camera-hint').textContent = '카메라 권한이 필요합니다. 브라우저 설정에서 허용해 주세요.';
+    }
+}
+
+function stopCamera() {
+    if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; }
+    if (scanInterval) { clearInterval(scanInterval); scanInterval = null; }
+    document.getElementById('camera-wrapper').style.display = 'none';
+    document.getElementById('start-btn').style.display = 'block';
+    document.getElementById('stop-btn').style.display = 'none';
+    document.getElementById('camera-hint').textContent = '카메라를 켜고 QR 코드를 스캔하세요';
+}
+
+function startScan(video) {
+    const canvas = document.createElement('canvas');
+    const ctx = canvas.getContext('2d');
+    scanning = false;
+
+    scanInterval = setInterval(() => {
+        if (scanning) return;
+        if (video.readyState !== video.HAVE_ENOUGH_DATA) return;
+
+        canvas.width = video.videoWidth;
+        canvas.height = video.videoHeight;
+        // 미러 반전 복원해서 QR 정상 읽기
+        ctx.translate(canvas.width, 0);
+        ctx.scale(-1, 1);
+        ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+
+        const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+        const code = jsQR(imageData.data, imageData.width, imageData.height, { inversionAttempts: 'dontInvert' });
+
+        if (code && code.data) {
+            const url = code.data;
+            // 티켓 URL에서 token 추출
+            const m = url.match(/\/ticket\/([0-9a-f-]{36})$/i);
+            if (m) {
+                scanning = true;
+                verifyAndCheckin(m[1]);
+            } else if (/^[0-9a-f-]{36}$/i.test(url)) {
+                // URL 없이 토큰만 있는 경우
+                scanning = true;
+                verifyAndCheckin(url);
+            }
+        }
+    }, 300);
+}
+
+// ── 티켓 검증 및 체크인 ──
+async function verifyAndCheckin(token) {
+    if (!token) return;
+    currentToken = token;
+
+    try {
+        // 1) 검증
+        const vRes = await fetch(`/api/isfl-ticket/verify/${token}`);
+        const vData = await vRes.json();
+
+        if (!vRes.ok || !vData.valid) {
+            showResult('err', '❌', '유효하지 않은 티켓', '', '이 QR 코드는 등록되지 않았습니다', false);
+            return;
+        }
+
+        // 2) 이미 체크인된 경우
+        if (vData.checked_in) {
+            const when = vData.checked_in_at ? new Date(vData.checked_in_at).toLocaleString('ko-KR', {hour:'2-digit',minute:'2-digit'}) : '';
+            showResult('dup', '🔄', vData.name, `${vData.group} · ${typeLabel(vData.type)}`,
+                `이미 입장 처리됨 ${when ? `(${when})` : ''}`, true);
+            loadStats();
+            return;
+        }
+
+        // 3) 결제 미확인
+        if (!vData.payment) {
+            // 결제 미확인이어도 체크인은 가능 – 스태프 판단
+            showResult('warn', '⚠️', vData.name, `${vData.group} · ${typeLabel(vData.type)}`,
+                '결제 미확인 – 확인 후 입장 처리', false, true);
+            return;
+        }
+
+        // 4) 정상 체크인
+        await doCheckin(token, vData);
+
+    } catch (e) {
+        showResult('err', '❌', '오류', '', '네트워크 오류가 발생했습니다', false);
+    }
+}
+
+async function doCheckin(token, vData) {
+    const cRes = await fetch(`/api/isfl-ticket/checkin/${token}`, { method: 'POST' });
+    const cData = await cRes.json();
+    if (cData.success) {
+        showResult('ok', '✅', cData.name || vData?.name, `${cData.group || vData?.group} · ${typeLabel(vData?.type)}`,
+            '입장 처리 완료!', true);
+        loadStats();
+    } else if (cData.already_checked_in) {
+        const when = cData.checked_in_at ? new Date(cData.checked_in_at).toLocaleString('ko-KR', {hour:'2-digit',minute:'2-digit'}) : '';
+        showResult('dup', '🔄', cData.name, `${cData.group} · ${typeLabel(vData?.type)}`,
+            `이미 입장 처리됨 ${when ? `(${when})` : ''}`, true);
+    } else {
+        showResult('err', '❌', '오류', '', cData.error || '체크인 실패', false);
+    }
+}
+
+async function undoCheckin() {
+    if (!currentToken) return;
+    if (!confirm('체크인을 취소하시겠습니까?')) return;
+    try {
+        await fetch(`/api/isfl-ticket/undo-checkin/${currentToken}`, { method: 'POST' });
+        closeResult();
+        loadStats();
+    } catch (e) { alert('오류가 발생했습니다'); }
+}
+
+// ── 결과 UI ──
+function showResult(type, icon, name, meta, statusMsg, showUndo, showCheckinBtn) {
+    const panel = document.getElementById('result-panel');
+    const card = document.getElementById('result-card');
+    panel.classList.add('show');
+
+    card.className = 'result-card ' + type;
+    document.getElementById('result-icon').textContent = icon;
+    document.getElementById('result-name').textContent = name;
+    document.getElementById('result-meta').textContent = meta;
+
+    const statusEl = document.getElementById('result-status');
+    const clsMap = { ok: 'status-ok', warn: 'status-warn', dup: 'status-dup', err: 'status-err' };
+    statusEl.className = 'result-status ' + (clsMap[type] || 'status-err');
+    statusEl.textContent = statusMsg;
+
+    document.getElementById('undo-btn').style.display = showUndo ? 'block' : 'none';
+
+    // 결제 미확인 → 강제 체크인 버튼
+    let forceBtn = document.getElementById('force-checkin-btn');
+    if (showCheckinBtn) {
+        if (!forceBtn) {
+            forceBtn = document.createElement('button');
+            forceBtn.id = 'force-checkin-btn';
+            forceBtn.className = 'result-btn btn-checkin';
+            forceBtn.textContent = '입장 처리';
+            document.querySelector('.result-actions').appendChild(forceBtn);
+        }
+        forceBtn.style.display = 'block';
+        forceBtn.onclick = async () => {
+            if (currentToken) await doCheckin(currentToken, null);
+        };
+    } else if (forceBtn) {
+        forceBtn.style.display = 'none';
+    }
+}
+
+function closeResult() {
+    document.getElementById('result-panel').classList.remove('show');
+    currentToken = null;
+    scanning = false;
+}
+
+function typeLabel(t) {
+    return t === 'member' ? '조원' : t === 'buddy' ? '버디' : '추가';
+}
+
+// ESC 키로 결과 닫기
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeResult(); });
+</script>
+</body>
+</html>

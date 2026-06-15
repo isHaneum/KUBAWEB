@@ -1,0 +1,408 @@
+<!-- 호이 AI 챗봇 컴포넌트 -->
+<style>
+.hoi-container {
+    display: flex;
+    flex-direction: column;
+    height: calc(100vh - 140px);
+    max-height: 700px;
+    background: var(--bg-main);
+}
+
+/* 헤더 */
+.hoi-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 16px;
+    background: var(--bg-card);
+    border-bottom: 1px solid var(--border-color);
+    flex-shrink: 0;
+}
+.hoi-header-avatar {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    object-fit: contain;
+    border: 2px solid #F4A100;
+    flex-shrink: 0;
+    background: #FFF8EE;
+    padding: 3px;
+}
+.hoi-header-info {
+    flex: 1;
+}
+.hoi-header-name {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text-primary);
+    line-height: 1.2;
+}
+.hoi-header-status {
+    font-size: 11px;
+    color: #22C55E;
+    font-weight: 500;
+}
+.hoi-clear-btn {
+    padding: 6px 12px;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    background: var(--bg-card);
+    color: var(--text-muted);
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s;
+}
+.hoi-clear-btn:hover {
+    border-color: var(--primary);
+    color: var(--primary);
+}
+
+/* 채팅 영역 */
+.hoi-chat-area {
+    flex: 1;
+    overflow-y: auto;
+    padding: 12px 12px 4px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    -webkit-overflow-scrolling: touch;
+}
+.hoi-chat-spacer {
+    flex: 1;
+}
+
+/* 메시지 행 */
+.hoi-msg-row {
+    display: flex;
+    gap: 6px;
+    max-width: 85%;
+    align-items: flex-end;
+}
+.hoi-msg-row.user {
+    align-self: flex-end;
+    flex-direction: row-reverse;
+}
+.hoi-msg-row.bot {
+    align-self: flex-start;
+}
+.hoi-msg-avatar {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    object-fit: contain;
+    border: 1.5px solid #F4A100;
+    flex-shrink: 0;
+    align-self: flex-start;
+    margin-top: 2px;
+    background: #FFF8EE;
+    padding: 2px;
+}
+.hoi-msg-body {
+    display: flex;
+    flex-direction: column;
+}
+.hoi-msg-sender {
+    font-size: 10px;
+    color: var(--text-muted);
+    margin-bottom: 2px;
+    padding: 0 4px;
+}
+.hoi-msg-sender.right {
+    text-align: right;
+}
+.hoi-msg-bubble {
+    padding: 9px 13px;
+    border-radius: 14px;
+    font-size: 14px;
+    line-height: 1.5;
+    word-break: break-word;
+    white-space: pre-wrap;
+}
+.hoi-msg-bubble.user-bubble {
+    background: var(--primary);
+    color: #fff;
+    border-bottom-right-radius: 4px;
+}
+.hoi-msg-bubble.bot-bubble {
+    background: var(--bg-card);
+    color: var(--text-primary);
+    border: 1px solid var(--border-color);
+    border-bottom-left-radius: 4px;
+}
+.hoi-msg-time {
+    font-size: 9px;
+    color: var(--text-muted);
+    margin-top: 2px;
+    padding: 0 4px;
+    opacity: 0.7;
+}
+.hoi-msg-time.right {
+    text-align: right;
+}
+
+/* 타이핑 인디케이터 */
+.hoi-typing {
+    display: none;
+    align-self: flex-start;
+    max-width: 85%;
+    gap: 6px;
+    align-items: flex-end;
+}
+.hoi-typing.show {
+    display: flex;
+}
+.hoi-typing-bubble {
+    padding: 10px 16px;
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 14px;
+    border-bottom-left-radius: 4px;
+    font-size: 13px;
+    color: var(--text-muted);
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+.hoi-typing-dots {
+    display: flex;
+    gap: 3px;
+    align-items: center;
+}
+.hoi-typing-dots span {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--text-muted);
+    animation: hoiDotBounce 1.2s infinite;
+}
+.hoi-typing-dots span:nth-child(2) { animation-delay: 0.2s; }
+.hoi-typing-dots span:nth-child(3) { animation-delay: 0.4s; }
+@keyframes hoiDotBounce {
+    0%, 60%, 100% { transform: translateY(0); opacity: 0.4; }
+    30% { transform: translateY(-4px); opacity: 1; }
+}
+
+/* 빠른 질문 */
+.hoi-quick-area {
+    padding: 8px 12px 4px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    flex-shrink: 0;
+}
+.hoi-quick-btn {
+    padding: 7px 14px;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-full);
+    background: var(--bg-card);
+    color: var(--text-secondary);
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.15s;
+    white-space: nowrap;
+}
+.hoi-quick-btn:hover {
+    border-color: #F4A100;
+    color: #D4860A;
+    background: #FFF8EE;
+}
+
+/* 입력 영역 */
+.hoi-input-area {
+    display: flex;
+    gap: 8px;
+    padding: 10px 12px;
+    background: var(--bg-card);
+    border-top: 1px solid var(--border-color);
+    flex-shrink: 0;
+}
+.hoi-input {
+    flex: 1;
+    padding: 10px 14px;
+    border: 1.5px solid var(--border-color);
+    border-radius: var(--radius-full);
+    background: var(--bg-main);
+    color: var(--text-primary);
+    font-size: 14px;
+    outline: none;
+    font-family: var(--font-family);
+    transition: border-color 0.15s;
+}
+.hoi-input:focus {
+    border-color: #F4A100;
+}
+.hoi-input::placeholder {
+    color: var(--text-muted);
+}
+.hoi-send-btn {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    border: none;
+    background: #F4A100;
+    color: #fff;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: background 0.15s;
+}
+.hoi-send-btn:hover {
+    background: #D4860A;
+}
+.hoi-send-btn:disabled {
+    background: var(--border-color);
+    cursor: not-allowed;
+}
+
+/* 서버 리로드 버튼 (유한음만) */
+.hoi-reload-btn {
+    padding: 4px 8px;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    background: var(--bg-card);
+    color: var(--text-muted);
+    font-size: 10px;
+    cursor: pointer;
+    margin-right: 4px;
+    transition: all 0.15s;
+}
+.hoi-reload-btn:hover {
+    border-color: #22C55E;
+    color: #22C55E;
+}
+.hoi-reload-btn.loading {
+    pointer-events: none;
+    opacity: 0.5;
+}
+
+/* ===== 흑화모드 스타일 ===== */
+.hoi-container.dark-mode {
+    background: #1a1a1a;
+}
+.hoi-container.dark-mode .hoi-header {
+    background: #1f1f1f;
+    border-bottom-color: #3a1515;
+}
+.hoi-container.dark-mode .hoi-header-avatar {
+    border-color: #C62828;
+    background: #2a1010;
+}
+.hoi-container.dark-mode .hoi-header-name {
+    color: #E53935;
+}
+.hoi-container.dark-mode .hoi-header-status {
+    color: #C62828;
+}
+.hoi-container.dark-mode .hoi-chat-area {
+    background: #111;
+}
+.hoi-container.dark-mode .hoi-msg-avatar {
+    border-color: #C62828;
+    background: #2a1010;
+}
+.hoi-container.dark-mode .hoi-msg-bubble.bot-bubble {
+    background: #1f1f1f;
+    color: #ddd;
+    border-color: #3a1515;
+}
+.hoi-container.dark-mode .hoi-msg-bubble.user-bubble {
+    background: #8B0000;
+}
+.hoi-container.dark-mode .hoi-msg-sender {
+    color: #C62828;
+}
+.hoi-container.dark-mode .hoi-msg-time {
+    color: #666;
+}
+.hoi-container.dark-mode .hoi-typing-bubble {
+    background: #1f1f1f;
+    border-color: #3a1515;
+    color: #C62828;
+}
+.hoi-container.dark-mode .hoi-typing-dots span {
+    background: #C62828;
+}
+.hoi-container.dark-mode .hoi-quick-btn {
+    background: #1f1f1f;
+    color: #C62828;
+    border-color: #3a1515;
+}
+.hoi-container.dark-mode .hoi-quick-btn:hover {
+    background: #2a1010;
+    border-color: #C62828;
+}
+.hoi-container.dark-mode .hoi-input-area {
+    background: #1f1f1f;
+    border-top-color: #3a1515;
+}
+.hoi-container.dark-mode .hoi-input {
+    background: #111;
+    color: #ddd;
+    border-color: #3a1515;
+}
+.hoi-container.dark-mode .hoi-input:focus {
+    border-color: #C62828;
+}
+.hoi-container.dark-mode .hoi-input::placeholder {
+    color: #555;
+}
+.hoi-container.dark-mode .hoi-send-btn {
+    background: #C62828;
+}
+.hoi-container.dark-mode .hoi-send-btn:hover {
+    background: #8B0000;
+}
+.hoi-container.dark-mode .hoi-clear-btn {
+    background: #1f1f1f;
+    color: #888;
+    border-color: #3a1515;
+}
+.hoi-container.dark-mode .hoi-clear-btn:hover {
+    border-color: #C62828;
+    color: #C62828;
+}
+</style>
+
+<div class="hoi-container" id="hoi-container">
+    <!-- 헤더 -->
+    <div class="hoi-header">
+        <img src="/uploads/Hoi.png" alt="호이" class="hoi-header-avatar" id="hoi-avatar">
+        <div class="hoi-header-info">
+            <div class="hoi-header-name" id="hoi-name-label">호이</div>
+            <div class="hoi-header-status" id="hoi-status-label">online</div>
+        </div>
+        {% if user.name == '유한음' %}
+        <button class="hoi-reload-btn" id="hoi-reload-btn" onclick="hoiReloadServer()" title="서버 리로드">reload</button>
+        {% endif %}
+        <button class="hoi-clear-btn" onclick="hoiClearChat()">초기화</button>
+    </div>
+
+    <!-- 채팅 영역 -->
+    <div class="hoi-chat-area" id="hoi-chat-area">
+        <!-- JS로 렌더링 -->
+    </div>
+
+    <!-- 빠른 질문 -->
+    <div class="hoi-quick-area" id="hoi-quick-area">
+        <button class="hoi-quick-btn" onclick="hoiSend('오늘 기분이 좋아!')">오늘 기분이 좋아!</button>
+        <button class="hoi-quick-btn" onclick="hoiSend('KUBA가 뭐야?')">KUBA가 뭐야?</button>
+        <button class="hoi-quick-btn" onclick="hoiSend('다음 행사가 달야?')">다음 행사가 달야?</button>
+        <button class="hoi-quick-btn" onclick="hoiSend('오늘 뭐 하면 좋을까?')">오늘 뭐 하면 좋을까?</button>
+    </div>
+
+    <!-- 입력 영역 -->
+    <div class="hoi-input-area">
+        <input type="text" class="hoi-input" id="hoi-input" placeholder="호이에게 말해보세요..." autocomplete="off" onkeydown="if(event.key==='Enter'&&!event.isComposing)hoiSendInput()">
+        <button class="hoi-send-btn" id="hoi-send-btn" onclick="hoiSendInput()">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z" fill="currentColor"/></svg>
+        </button>
+    </div>
+</div>
+
+<script src="/static/js/hoi.js?v=20260326b"></script>

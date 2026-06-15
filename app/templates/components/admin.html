@@ -1,0 +1,3351 @@
+<!-- 운영진 관리 -->
+<div class="admin-container">
+    <!-- 역할 안내 -->
+    <div class="role-banner" id="role-banner">
+        <span class="role-title" data-kr="운영진 패널" data-en="Admin Panel">운영진 패널</span>
+        <span class="role-info" id="role-info">권한 확인 중...</span>
+    </div>
+    
+    <!-- 회장단/관리자 전용 탭 -->
+    <div id="admin-president-tabs" class="admin-role-section hidden">
+        <div class="sub-tabs scrollable">
+            <button class="sub-tab active" onclick="showAdminSubTab('tasks')" data-kr="운영진 작업" data-en="Tasks">운영진 작업</button>
+            <button class="sub-tab" onclick="showAdminSubTab('official-events')" data-kr="공식행사" data-en="Events">공식행사</button>
+            <button class="sub-tab" onclick="showAdminSubTab('isf')" data-kr="ISF" data-en="ISF">ISF</button>
+            <button class="sub-tab" onclick="showAdminSubTab('attendance')" data-kr="미션/랭익" data-en="Mission/LangEx">미션/랭익</button>
+            <button class="sub-tab" onclick="showAdminSubTab('att-manage')" data-kr="출석관리" data-en="Attendance">출석관리</button>
+            <button class="sub-tab" onclick="showAdminSubTab('score')" data-kr="점수관리" data-en="Score">점수관리</button>
+            <button class="sub-tab" onclick="showAdminSubTab('interview')" data-kr="면접 기록" data-en="Interview">면접 기록</button>
+        </div>
+    </div>
+    
+    <!-- 조장 전용 탭 -->
+    <div id="admin-leader-tabs" class="admin-role-section hidden">
+        <div class="sub-tabs scrollable">
+            <button class="sub-tab active" onclick="showAdminSubTab('tasks')" data-kr="운영진 작업" data-en="Tasks">운영진 작업</button>
+            <button class="sub-tab" onclick="showAdminSubTab('official-events')" data-kr="공식행사" data-en="Events">공식행사</button>
+            <button class="sub-tab" onclick="showAdminSubTab('isf')" data-kr="ISF" data-en="ISF">ISF</button>
+            <button class="sub-tab" onclick="showAdminSubTab('attendance')" data-kr="미션/랭익" data-en="Mission/LangEx">미션/랭익</button>
+            <button class="sub-tab" onclick="showAdminSubTab('att-manage')" data-kr="출석관리" data-en="Attendance">출석관리</button>
+            <button class="sub-tab" onclick="showAdminSubTab('score')" data-kr="점수관리" data-en="Score">점수관리</button>
+            <button class="sub-tab" onclick="showAdminSubTab('interview')" data-kr="면접 기록" data-en="Interview">면접 기록</button>
+        </div>
+    </div>
+    
+    <!-- 부장 전용 탭 (동일 기능 제공) -->
+    <div id="admin-deputy-tabs" class="admin-role-section hidden">
+        <div class="sub-tabs scrollable">
+            <button class="sub-tab active" onclick="showAdminSubTab('tasks')" data-kr="운영진 작업" data-en="Tasks">운영진 작업</button>
+            <button class="sub-tab" onclick="showAdminSubTab('official-events')" data-kr="공식행사" data-en="Events">공식행사</button>
+            <button class="sub-tab" onclick="showAdminSubTab('isf')" data-kr="ISF" data-en="ISF">ISF</button>
+            <button class="sub-tab" onclick="showAdminSubTab('attendance')" data-kr="미션/랭익" data-en="Mission/LangEx">미션/랭익</button>
+            <button class="sub-tab" onclick="showAdminSubTab('att-manage')" data-kr="출석관리" data-en="Attendance">출석관리</button>
+            <button class="sub-tab" onclick="showAdminSubTab('score')" data-kr="점수관리" data-en="Score">점수관리</button>
+            <button class="sub-tab" onclick="showAdminSubTab('interview')" data-kr="면접 기록" data-en="Interview">면접 기록</button>
+        </div>
+    </div>
+    
+    <!-- ===== 공식행사 관리 ===== -->
+    <div id="admin-sub-official-events" class="sub-pane hidden">
+        {% include "components/official_events.html" %}
+    </div>
+
+    <!-- ===== 출석관리 (행사별) ===== -->
+    <div id="admin-sub-att-manage" class="sub-pane hidden">
+        <div class="section-title" data-kr="공식행사 / 주말조모임 출석관리" data-en="Event & Weekend Attendance">공식행사 / 주말조모임 출석관리</div>
+        <p style="font-size:12px;color:var(--text-muted);margin-bottom:var(--space-sm);">행사별 조원 출석을 버튼으로 바로 변경할 수 있습니다. 변경 즉시 점수에 반영됩니다.</p>
+        <button onclick="openDownloadModal('attendance')" class="btn btn-outline btn-full" style="margin-bottom:12px;font-size:13px;" data-kr="출석 Excel 다운로드" data-en="Download Attendance Excel">출석 Excel 다운로드</button>
+        <!-- 공식행사 -->
+        <div style="font-size:12px;font-weight:600;color:var(--text-secondary);margin-bottom:4px;">공식행사</div>
+        <div id="ev-att-official-tabs" class="ev-att-tabs" style="display:flex;gap:4px;overflow-x:auto;margin-bottom:10px;padding-bottom:4px;"></div>
+        <!-- 주말 조모임 / 버디쉽 회의 -->
+        <div style="font-size:12px;font-weight:600;color:var(--text-secondary);margin-bottom:4px;">주말 조모임 / 버디쉽 회의</div>
+        <div id="ev-att-weekend-tabs" class="ev-att-tabs" style="display:flex;gap:4px;overflow-x:auto;margin-bottom:10px;padding-bottom:4px;"></div>
+        <!-- 조별 탭 -->
+        <div id="ev-att-group-tabs" class="ev-att-tabs" style="display:flex;gap:4px;overflow-x:auto;margin-bottom:10px;padding-bottom:4px;"></div>
+        <!-- 일괄 결석 처리 버튼 -->
+        <button id="ev-att-bulk-absent-btn" onclick="bulkMarkAbsent()" class="btn btn-outline btn-full" style="margin-bottom:8px;font-size:12px;color:red;border-color:red;display:none;" data-kr="미체크 인원 결석 처리" data-en="Mark unchecked as absent">⚠ 미체크 인원 결석 처리</button>
+        <!-- 출석 내용 -->
+        <div id="event-att-container">
+            <div class="loading">로딩 중...</div>
+        </div>
+    </div>
+
+    <!-- ===== ISF 관리 ===== -->
+    <div id="admin-sub-isf" class="sub-pane hidden">
+        {% include "components/isf.html" %}
+    </div>
+
+    <!-- ===== 지원자 관리 (면접 지원자 전체 현황) ===== -->
+    <div id="admin-sub-applicants" class="sub-pane hidden">
+        <div class="section-title">46기 면접 지원자 전체 현황</div>
+        <div class="admin-applicants-search">
+            <input type="text" id="admin-applicant-search" placeholder="이름 검색..." oninput="filterAdminApplicants(this.value)" style="width:100%;box-sizing:border-box;padding:10px 14px;font-size:14px;border:2px solid var(--border-color);border-radius:8px;background:var(--bg-card);color:var(--text-primary);outline:none;margin-bottom:10px;">
+        </div>
+        <div class="admin-applicants-stats" id="admin-applicants-stats" style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px;"></div>
+        <div id="admin-applicants-list" style="display:flex;flex-direction:column;gap:6px;">
+            <div class="loading">로딩 중...</div>
+        </div>
+    </div>
+    
+    <!-- ===== 전체 현황 (회장단) ===== -->
+    <div id="admin-sub-overview" class="sub-pane hidden">
+        <div class="section-title">오늘 할 일</div>
+        <div class="todo-list" id="admin-todo-list">
+            <div class="todo-item">
+                <span class="todo-check pending"></span>
+                <span class="todo-text">활동 승인 대기: <strong id="todo-pending-count">0</strong>건</span>
+            </div>
+            <div class="todo-item">
+                <span class="todo-check pending"></span>
+                <span class="todo-text">이번 주 행사 준비 확인</span>
+            </div>
+            <div class="todo-item">
+                <span class="todo-check done"></span>
+                <span class="todo-text">공지사항 확인</span>
+            </div>
+        </div>
+        
+        <div class="section-title" style="margin-top: var(--space-lg);">빠른 통계</div>
+        <div class="stats-grid" id="admin-stats">
+            <div class="stat-card">
+                <div class="stat-value" id="stat-members">-</div>
+                <div class="stat-label">총 부원</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="stat-activities">-</div>
+                <div class="stat-label">이번달 활동</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="stat-pending">-</div>
+                <div class="stat-label">승인 대기</div>
+            </div>
+        </div>
+        
+        <div class="section-title" style="margin-top: var(--space-lg);">조별 현황</div>
+        <div class="group-stats-grid" id="group-stats-grid">
+            <!-- 조별 통계 카드 -->
+        </div>
+    </div>
+    
+    <!-- ===== 조 현황 (조장용) ===== -->
+    <div id="admin-sub-group-overview" class="sub-pane hidden">
+        <div class="section-title">내 조 현황</div>
+        <div class="group-detail-card" id="my-group-detail">
+            <div class="loading">로딩 중...</div>
+        </div>
+        
+        <div class="section-title" style="margin-top: var(--space-lg);">조원 목록</div>
+        <div class="member-list" id="my-group-members">
+            <div class="loading">로딩 중...</div>
+        </div>
+    </div>
+    
+    <!-- ===== 조 출석 (조장용) ===== -->
+    <div id="admin-sub-group-attendance" class="sub-pane hidden">
+        <div class="section-title">조원 출석 체크</div>
+        <div class="form-group">
+            <label>행사 선택</label>
+            <select id="group-attendance-event" class="form-control" onchange="loadGroupAttendance()">
+                <option value="">행사를 선택하세요</option>
+            </select>
+        </div>
+        <div id="group-attendance-list" class="attendance-list">
+            <div class="empty-state">행사를 선택하세요</div>
+        </div>
+        <button class="btn btn-primary btn-full" onclick="saveGroupAttendance()" style="margin-top: var(--space-md);">출석 저장</button>
+    </div>
+    
+    <!-- ===== 조원 점수 (조장용) ===== -->
+    <div id="admin-sub-group-score" class="sub-pane hidden">
+        <div class="section-title">조원 점수 현황</div>
+        <div id="group-score-list" class="score-list">
+            <div class="loading">로딩 중...</div>
+        </div>
+    </div>
+    
+    <!-- ===== 조 공지 (조장용) ===== -->
+    <div id="admin-sub-group-notice" class="sub-pane hidden">
+        <div class="section-title">조 공지 작성</div>
+        <form id="group-notice-form" onsubmit="return false;">
+            <div class="form-group">
+                <label>제목</label>
+                <input type="text" name="title" class="form-control" placeholder="공지 제목" required>
+            </div>
+            <div class="form-group">
+                <label>내용</label>
+                <textarea name="content" class="form-control" rows="4" placeholder="공지 내용" required></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary btn-full">공지 등록</button>
+        </form>
+    </div>
+    
+    <!-- ===== 부장 담당 업무 ===== -->
+    <div id="admin-sub-deputy-tasks" class="sub-pane hidden">
+        <div class="section-title" id="deputy-title">담당 업무</div>
+        <div class="deputy-tasks" id="deputy-tasks-content">
+            <!-- 부장별 업무 내용 -->
+        </div>
+    </div>
+    
+    <!-- ===== 부장 보고서 ===== -->
+    <div id="admin-sub-deputy-reports" class="sub-pane hidden">
+        <div class="section-title">보고서 작성</div>
+        <form id="deputy-report-form" onsubmit="return false;">
+            <div class="form-group">
+                <label>보고서 유형</label>
+                <select name="type" class="form-control">
+                    <option value="weekly">주간 보고</option>
+                    <option value="monthly">월간 보고</option>
+                    <option value="event">행사 보고</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>내용</label>
+                <textarea name="content" class="form-control" rows="6" placeholder="보고서 내용"></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary btn-full">보고서 제출</button>
+        </form>
+    </div>
+    
+    <!-- ===== 운영진 작업 ===== -->
+    <div id="admin-sub-tasks" class="sub-pane hidden">
+        <div class="section-title">운영진 작업 관리</div>
+        
+        <!-- 작업 생성 폼 (조장/운영진만) -->
+        <details class="task-form-container" id="task-form-details" open>
+            <summary class="btn btn-outline btn-full">+ 새 작업 추가</summary>
+            <form id="admin-task-form" class="task-form">
+                <input type="hidden" name="edit_task_id" id="edit-task-id" value="">
+                <div class="form-group">
+                    <label>작업 내용</label>
+                    <textarea name="description" id="task-desc" class="form-control" rows="2" placeholder="예: 시티투어 명단 공지, 단톡방 개설" required></textarea>
+                </div>
+                <div class="form-row" style="display:flex;gap:8px;">
+                    <div class="form-group" style="flex:1;">
+                        <label>마감일</label>
+                        <input type="date" name="deadline_date" id="task-deadline-date" class="form-control" min="2026-01-01" max="2026-12-31" required>
+                    </div>
+                    <div class="form-group" style="flex:1;">
+                        <label>마감 시간</label>
+                        <input type="time" name="deadline_time" id="task-deadline-time" class="form-control" value="23:59">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>담당자 지정</label>
+                    <select name="assignee_type" id="task-assignee-type" class="form-control" onchange="toggleSpecificAssignee(this)">
+                        <option value="all">전체 (조장+부장)</option>
+                        <option value="leaders">조장 전체</option>
+                        <option value="deputies">부장 전체</option>
+                        <option value="specific">특정 역할/인물</option>
+                    </select>
+                </div>
+                <div id="specific-assignee-container" class="form-group hidden">
+                    <label>담당자 (쉼표로 구분)</label>
+                    <input type="text" name="specific" id="task-specific" class="form-control" placeholder="예: 회장, 홍보, 조직, 총무, 커뮤">
+                    <p style="font-size:11px;color:var(--text-muted);margin-top:4px;">역할: 회장, 홍보, 기획, 조직, 미디어, 총무, 커뮤 / 조: 1조~7조 / 이름 직접 입력</p>
+                </div>
+                <div style="display:flex;gap:8px;">
+                    <button type="submit" class="btn btn-primary" style="flex:1;" id="task-submit-btn">작업 등록</button>
+                    <button type="button" class="btn btn-outline" style="flex:0;display:none;" id="task-cancel-edit-btn" onclick="cancelTaskEdit()">취소</button>
+                </div>
+            </form>
+        </details>
+        
+        <!-- 작업 필터 -->
+        <div class="task-filters">
+            <button class="filter-btn active" onclick="filterTasks('pending')">해야할 일</button>
+            <button class="filter-btn" onclick="filterTasks('completed')">완료한 일</button>
+            <button class="filter-btn" onclick="filterTasks('expired')">마감 지남</button>
+        </div>
+        
+        <!-- 작업 목록 -->
+        <div id="admin-tasks-list" class="tasks-list">
+            <div class="loading">로딩 중...</div>
+        </div>
+    </div>
+    
+    <!-- 스태프 관리: 공식행사 내부로 이동됨 -->
+    
+    <!-- ===== 미션/랭익 관리 ===== -->
+    <div id="admin-sub-attendance" class="sub-pane hidden">
+        <!-- 미션/랭익 내부 탭 -->
+        <div class="sub-tabs" style="margin-bottom:var(--space-md);">
+            <button class="sub-tab active" onclick="showMissionSubTab('mission')" id="mission-tab-btn">미션 관리</button>
+            <button class="sub-tab" onclick="showMissionSubTab('langex')" id="langex-tab-btn">랭익 관리</button>
+        </div>
+        
+        <!-- 미션 관리 -->
+        <div id="mission-section">
+            <div class="section-title">미션 관리</div>
+            <p style="font-size:12px;color:var(--text-muted);margin-bottom:var(--space-sm);">3개월(3월, 4월, 5월) 미션 참여 여부를 관리합니다. 불참 시 감점(-1.0점)됩니다. 미정은 점수에 반영되지 않습니다. <strong style="color:var(--primary);">변경 즉시 자동 저장됩니다.</strong></p>
+            <div class="form-group">
+                <label>월 선택</label>
+                <select id="mission-month" class="form-control" onchange="loadMissionList()">
+                    <option value="">월을 선택하세요</option>
+                    <option value="3">3월</option>
+                    <option value="4">4월</option>
+                    <option value="5">5월</option>
+                </select>
+            </div>
+            <!-- 조 토글 버튼 -->
+            <div id="mission-group-toggles" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:var(--space-sm);"></div>
+            <input type="hidden" id="mission-group-filter" value="">
+            <div id="mission-list" class="attendance-list">
+                <div class="empty-state">월을 선택하세요</div>
+            </div>
+        </div>
+        
+        <!-- 랭익 관리 -->
+        <div id="langex-section" style="display:none;">
+            <div class="section-title">랭익(LangEx) 관리</div>
+            <p style="font-size:12px;color:var(--text-muted);margin-bottom:var(--space-sm);">최대 3회 참여 가능. 참여 횟수에 따라 가점: 1회=0.5점, 2회=1.0점, 3회=2.0점. <strong style="color:var(--primary);">변경 즉시 자동 저장됩니다.</strong></p>
+            <!-- 조 토글 버튼 -->
+            <div id="langex-group-toggles" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:var(--space-sm);"></div>
+            <input type="hidden" id="langex-group-filter" value="">
+            <div id="langex-list" class="attendance-list">
+                <div class="loading">로딩 중...</div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- ===== 점수관리 (회장단) ===== -->
+    <div id="admin-sub-score" class="sub-pane hidden">
+        <button onclick="openDownloadModal('scores')" class="btn btn-outline btn-full" style="margin-bottom:12px;font-size:13px;" data-kr="점수 Excel 다운로드" data-en="Download Scores Excel">점수 Excel 다운로드</button>
+        <button onclick="openDownloadModal('buddy')" class="btn btn-outline btn-full" style="margin-bottom:12px;font-size:13px;" data-kr="버디 Excel 다운로드" data-en="Download Buddy Excel">버디 Excel 다운로드</button>
+        <!-- 점수 조정 폼 -->
+        <details class="staff-form-container" style="margin-bottom: var(--space-md);">
+            <summary class="btn btn-outline btn-full">+ 점수 직접 조정</summary>
+            <form id="score-adjust-form" onsubmit="return false;" style="padding: var(--space-md);">
+                <div class="form-group">
+                    <label>조 선택</label>
+                    <select id="score-group" class="form-control" onchange="loadScoreMembers()">
+                        <option value="">조를 선택하세요</option>
+                        <option value="1조">1조</option>
+                        <option value="2조">2조</option>
+                        <option value="3조">3조</option>
+                        <option value="4조">4조</option>
+                        <option value="5조">5조</option>
+                        <option value="6조">6조</option>
+                        <option value="7조">7조</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>대상자 이름</label>
+                    <select id="score-member" class="form-control">
+                        <option value="">조를 먼저 선택하세요</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>점수 조정</label>
+                    <input type="number" name="score_change" class="form-control" step="0.1" placeholder="예: 0.5 또는 -1.0" required>
+                </div>
+                <div class="form-group">
+                    <label>사유</label>
+                    <input type="text" name="reason" class="form-control" placeholder="점수 조정 사유" required>
+                </div>
+                <button type="submit" class="btn btn-primary btn-full">점수 조정</button>
+            </form>
+        </details>
+        
+        <!-- 조 필터 -->
+        <div class="section-title">전체 점수 현황</div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:var(--space-sm);">
+            <button class="filter-btn active" onclick="filterScoreGroup('all', this)">전체</button>
+            <button class="filter-btn" onclick="filterScoreGroup('1조', this)">1조</button>
+            <button class="filter-btn" onclick="filterScoreGroup('2조', this)">2조</button>
+            <button class="filter-btn" onclick="filterScoreGroup('3조', this)">3조</button>
+            <button class="filter-btn" onclick="filterScoreGroup('4조', this)">4조</button>
+            <button class="filter-btn" onclick="filterScoreGroup('5조', this)">5조</button>
+            <button class="filter-btn" onclick="filterScoreGroup('6조', this)">6조</button>
+            <button class="filter-btn" onclick="filterScoreGroup('7조', this)">7조</button>
+        </div>
+        
+        <!-- 전체 부원 점수 테이블 -->
+        <div id="admin-scores-table" class="admin-scores-container">
+            <div class="loading">로딩 중...</div>
+        </div>
+        
+        <!-- 가점 내역 -->
+        <div class="section-title" style="margin-top:var(--space-lg);">가점 내역</div>
+        <div id="admin-bonus-list" class="bonus-history-container">
+            <div class="loading">로딩 중...</div>
+        </div>
+    </div>
+    
+    <!-- ===== 일정관리 (회장단) ===== -->
+    <div id="admin-sub-schedule" class="sub-pane hidden">
+        <div class="section-title">일정 추가</div>
+        <form id="schedule-add-form" onsubmit="return false;">
+            <div class="form-group">
+                <label>일정명</label>
+                <input type="text" name="name" class="form-control" placeholder="일정명" required>
+            </div>
+            <div class="form-group">
+                <label>날짜</label>
+                <input type="date" name="date" class="form-control" required>
+            </div>
+            <div class="form-group">
+                <label>유형</label>
+                <select name="type" class="form-control">
+                    <option value="event">KUBA 행사</option>
+                    <option value="school">학교 일정</option>
+                    <option value="custom">기타</option>
+                </select>
+            </div>
+            <button type="submit" class="btn btn-primary btn-full">일정 추가</button>
+        </form>
+        
+        <div class="section-title" style="margin-top: var(--space-lg);">등록된 일정</div>
+        <div id="schedule-list" class="schedule-list">
+            <div class="loading">로딩 중...</div>
+        </div>
+    </div>
+    
+    <!-- ===== 면접 기록 ===== -->
+    <div id="admin-sub-interview" class="sub-pane hidden">
+        {% include "components/interview.html" %}
+    </div>
+</div>
+
+<!-- 모달 -->
+<div id="admin-modal" class="modal hidden">
+    <div class="modal-overlay" onclick="closeAdminModal()"></div>
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3 class="modal-title" id="admin-modal-title">관리</h3>
+            <button class="modal-close" onclick="closeAdminModal()">X</button>
+        </div>
+        <div class="modal-body" id="admin-modal-body">
+            <!-- 동적 콘텐츠 -->
+        </div>
+    </div>
+</div>
+
+<style>
+.admin-container {
+    padding: var(--space-md);
+}
+
+/* 역할 배너 */
+.role-banner {
+    background: linear-gradient(135deg, #8B2635 0%, #DC143C 100%);
+    color: white;
+    padding: var(--space-md);
+    border-radius: var(--radius-lg);
+    margin-bottom: var(--space-md);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.role-title {
+    font-size: 16px;
+    font-weight: 700;
+}
+
+.role-info {
+    font-size: 12px;
+    opacity: 0.9;
+}
+
+.admin-role-section.hidden {
+    display: none;
+}
+
+/* 서브 탭 스타일 */
+.sub-tabs {
+    display: flex;
+    gap: 2px;
+    background: var(--bg-card);
+    border-radius: var(--radius-lg);
+    padding: 4px;
+    margin-bottom: var(--space-md);
+    overflow-x: auto;
+    width: 100%;
+}
+
+.sub-tab {
+    flex: 1;
+    min-width: 0;
+    padding: 12px 8px;
+    font-size: 13px;
+    font-weight: 600;
+    background: transparent;
+    border: none;
+    border-radius: var(--radius-md);
+    cursor: pointer;
+    transition: all 0.2s;
+    color: var(--text-primary);
+    white-space: nowrap;
+    text-align: center;
+}
+
+.sub-tab.active {
+    background: var(--primary);
+    color: white;
+}
+
+.sub-pane {
+    display: none;
+}
+
+.sub-pane.active {
+    display: block;
+}
+
+/* 조별 현황 그리드 */
+.group-stats-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: var(--space-sm);
+}
+
+.group-stat-card {
+    background: var(--bg-card);
+    border-radius: var(--radius-md);
+    padding: var(--space-md);
+    border-left: 4px solid var(--primary);
+}
+
+.group-stat-card .group-name {
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 4px;
+}
+
+.group-stat-card .group-stats {
+    font-size: 12px;
+    color: var(--text-muted);
+}
+
+/* 조 상세 카드 */
+.group-detail-card {
+    background: var(--bg-card);
+    border-radius: var(--radius-lg);
+    padding: var(--space-lg);
+}
+
+/* 점수 리스트 */
+.score-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-sm);
+}
+
+.score-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: var(--bg-card);
+    padding: var(--space-sm) var(--space-md);
+    border-radius: var(--radius-sm);
+}
+
+.score-item .member-name {
+    font-weight: 500;
+}
+
+.score-item .score-value {
+    font-weight: 700;
+    color: var(--primary);
+}
+
+/* 삭제 버튼 */
+.btn-danger-sm {
+    padding: 4px 12px;
+    font-size: 12px;
+    background-color: #ff4444;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+.btn-danger-sm:hover {
+    background-color: #cc0000;
+}
+
+.btn-danger-sm:active {
+    background-color: #990000;
+}
+
+
+/* 부장 업무 카드 */
+.deputy-task-card {
+    background: var(--bg-card);
+    border-radius: var(--radius-md);
+    padding: var(--space-md);
+    margin-bottom: var(--space-sm);
+}
+
+.deputy-task-card h4 {
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: var(--space-sm);
+    color: var(--primary);
+}
+
+.deputy-task-card ul {
+    margin: 0;
+    padding-left: var(--space-lg);
+    font-size: 13px;
+    color: var(--text-secondary);
+}
+
+.deputy-task-card li {
+    margin-bottom: 4px;
+}
+
+/* 할 일 목록 */
+.todo-list {
+    background: var(--bg-card);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+}
+
+.todo-item {
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+    padding: var(--space-md);
+    border-bottom: 1px solid var(--border-light);
+}
+
+.todo-item:last-child {
+    border-bottom: none;
+}
+
+.todo-check {
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    border: 2px solid var(--border-color);
+}
+
+.todo-check.pending {
+    background: #FFC107;
+    border-color: #FFC107;
+}
+
+.todo-check.done {
+    background: #198754;
+    border-color: #198754;
+}
+
+.todo-text {
+    font-size: 13px;
+    color: var(--text-secondary);
+}
+
+/* 출석 리스트 */
+.attendance-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-sm);
+    margin-top: var(--space-md);
+    max-height: 400px;
+    overflow-y: auto;
+}
+
+.attendance-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: var(--bg-card);
+    padding: var(--space-sm) var(--space-md);
+    border-radius: var(--radius-sm);
+}
+
+.attendance-options {
+    display: flex;
+    gap: var(--space-sm);
+    font-size: 12px;
+}
+
+.attendance-options label {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    cursor: pointer;
+}
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--space-sm);
+}
+
+.stat-card {
+    background: var(--bg-card);
+    border-radius: var(--radius-md);
+    padding: var(--space-md);
+    text-align: center;
+}
+
+.stat-value {
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--primary);
+}
+
+.stat-label {
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-top: var(--space-xs);
+}
+
+/* 모달 스타일 */
+.modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.modal.hidden {
+    display: none;
+}
+
+.modal-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0,0,0,0.5);
+}
+
+.modal-content {
+    position: relative;
+    background: var(--bg-main);
+    border-radius: var(--radius-lg);
+    width: 90%;
+    max-width: 500px;
+    max-height: 80vh;
+    overflow: auto;
+}
+
+.modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: var(--space-md);
+    border-bottom: 1px solid var(--border-color);
+}
+
+.modal-title {
+    font-size: 18px;
+    font-weight: 600;
+}
+
+.modal-close {
+    background: none;
+    border: none;
+    font-size: 20px;
+    cursor: pointer;
+    color: var(--text-muted);
+}
+
+.modal-body {
+    padding: var(--space-md);
+}
+
+/* 운영진 작업 스타일 */
+.task-form-container, .staff-form-container {
+    margin-bottom: var(--space-md);
+}
+
+.task-form, .staff-form {
+    padding: var(--space-md);
+    background: var(--bg-main);
+    border-radius: var(--radius-md);
+    margin-top: var(--space-sm);
+}
+
+.task-filters {
+    display: flex;
+    gap: var(--space-sm);
+    margin-bottom: var(--space-md);
+    flex-wrap: wrap;
+}
+
+.filter-btn {
+    padding: 8px 16px;
+    font-size: 12px;
+    font-weight: 600;
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-full);
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.filter-btn.active {
+    background: var(--primary);
+    color: white;
+    border-color: var(--primary);
+}
+
+.tasks-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-sm);
+}
+
+.task-item {
+    background: var(--bg-card);
+    border-radius: var(--radius-md);
+    padding: var(--space-md);
+    border-left: 4px solid var(--primary);
+}
+
+.task-item.completed {
+    border-left-color: #198754;
+    opacity: 0.8;
+}
+
+.task-item.expired {
+    border-left-color: #DC3545;
+}
+
+.task-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: var(--space-xs);
+}
+
+.task-title {
+    font-size: 14px;
+    font-weight: 600;
+    white-space: pre-wrap;
+    word-break: break-word;
+    line-height: 1.5;
+}
+
+.task-deadline {
+    font-size: 11px;
+    color: var(--text-muted);
+    background: var(--bg-main);
+    padding: 2px 8px;
+    border-radius: var(--radius-full);
+}
+
+.task-deadline.urgent {
+    color: #DC3545;
+    background: #FFEBEE;
+}
+
+.task-desc {
+    font-size: 12px;
+    color: var(--text-secondary);
+    margin-bottom: var(--space-sm);
+}
+
+.task-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 11px;
+    color: var(--text-muted);
+}
+
+.task-actions button {
+    padding: 4px 12px;
+    font-size: 11px;
+    border-radius: var(--radius-sm);
+    border: none;
+    cursor: pointer;
+}
+
+.task-actions .btn-complete {
+    background: #198754;
+    color: white;
+}
+
+.task-actions .btn-uncomplete {
+    background: var(--bg-main);
+    border: 1px solid var(--border-color);
+}
+
+/* 스태프 모집 스타일 */
+.form-row {
+    display: flex;
+    gap: var(--space-sm);
+}
+
+.form-group.half {
+    flex: 1;
+}
+
+.staff-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-sm);
+}
+
+.staff-item {
+    background: var(--bg-card);
+    border-radius: var(--radius-md);
+    padding: var(--space-md);
+    border-left: 4px solid #FF9800;
+}
+
+.staff-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: var(--space-sm);
+}
+
+.staff-event-name {
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.staff-date {
+    font-size: 11px;
+    background: #FFF3E0;
+    color: #FF9800;
+    padding: 2px 8px;
+    border-radius: var(--radius-full);
+}
+
+.staff-desc {
+    font-size: 12px;
+    color: var(--text-secondary);
+    margin-bottom: var(--space-sm);
+}
+
+.staff-info {
+    display: flex;
+    gap: var(--space-md);
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-bottom: var(--space-sm);
+}
+
+.staff-info span {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.staff-participants-bar {
+    height: 6px;
+    background: var(--bg-main);
+    border-radius: var(--radius-full);
+    overflow: hidden;
+    margin-bottom: var(--space-sm);
+}
+
+.staff-participants-bar .fill {
+    height: 100%;
+    background: #198754;
+    transition: width 0.3s;
+}
+
+.staff-actions {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.staff-participants-count {
+    font-size: 12px;
+    color: var(--text-muted);
+}
+
+.btn-view-participants {
+    padding: 4px 12px;
+    font-size: 11px;
+    background: var(--bg-main);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+}
+
+/* 출석 관리 스타일 */
+
+/* 점수관리 스타일 */
+.admin-score-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    font-size: 12px;
+}
+.score-grid-header {
+    display: grid;
+    grid-template-columns: 1.2fr 0.6fr 0.6fr 0.6fr 0.6fr 0.7fr 0.7fr;
+    gap: 4px;
+    padding: 8px 10px;
+    background: var(--bg-main);
+    border-radius: var(--radius-sm);
+    font-weight: 600;
+    font-size: 11px;
+    color: var(--text-muted);
+}
+.score-grid-row {
+    display: grid;
+    grid-template-columns: 1.2fr 0.6fr 0.6fr 0.6fr 0.6fr 0.7fr 0.7fr;
+    gap: 4px;
+    padding: 8px 10px;
+    background: var(--bg-card);
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    align-items: center;
+    transition: background 0.15s;
+}
+.score-grid-row:active { background: var(--bg-main); }
+.score-status.pass { color: var(--primary); font-weight: 600; }
+.score-status.cert { color: var(--warning, orange); font-weight: 600; }
+.score-status.fail { color: var(--danger, red); font-weight: 600; }
+
+.bonus-list-admin { display: flex; flex-direction: column; gap: 6px; }
+.bonus-item-admin {
+    background: var(--bg-card);
+    padding: 10px 12px;
+    border-radius: var(--radius-sm);
+}
+.bonus-item-info {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    font-size: 13px;
+}
+.bonus-item-name { font-weight: 600; }
+.bonus-item-group { font-size: 11px; color: var(--text-muted); }
+.bonus-item-reason { color: var(--text-secondary); }
+.bonus-item-points { color: var(--primary); font-weight: 700; margin-left: auto; }
+.bonus-item-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 4px;
+    font-size: 11px;
+    color: var(--text-muted);
+}
+.bonus-item-actions { display: flex; gap: 4px; }
+.btn-icon {
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 2px 4px;
+    font-size: 14px;
+    opacity: 0.6;
+}
+.btn-icon:hover { opacity: 1; }
+
+.score-detail-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+.score-detail-item {
+    display: flex;
+    justify-content: space-between;
+    padding: 6px 0;
+    border-bottom: 1px solid var(--border-color);
+    font-size: 13px;
+}
+.score-detail-item.total {
+    border-top: 2px solid var(--primary);
+    border-bottom: none;
+    padding-top: 10px;
+    font-size: 14px;
+}
+.attendance-detail-list { display: flex; flex-direction: column; gap: 2px; }
+.att-detail-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 4px 0;
+    font-size: 12px;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.attendance-grid {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-sm);
+}
+
+.attendance-item {
+    background: var(--bg-card);
+    padding: var(--space-sm) var(--space-md);
+    border-radius: var(--radius-sm);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--space-xs);
+}
+
+.member-name {
+    font-weight: 500;
+    font-size: 13px;
+}
+
+.attendance-options {
+    display: flex;
+    gap: var(--space-sm);
+    font-size: 12px;
+}
+
+.attendance-options label {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    cursor: pointer;
+}
+
+.attendance-options input[type="radio"] {
+    margin: 0;
+}
+
+/* 미션/랭익 자동저장 라벨 스타일 */
+.att-opt-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    cursor: pointer;
+    padding: 4px 10px;
+    border-radius: var(--radius-full, 20px);
+    border: 1px solid var(--border-color, #ddd);
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text-primary);
+    background: var(--bg-card);
+    transition: all 0.15s;
+}
+.att-opt-label:hover {
+    border-color: var(--primary);
+}
+.att-opt-label.att-opt-active.att-opt-ok {
+    background: #E8F5E9;
+    border-color: #4CAF50;
+    color: #2E7D32;
+}
+.att-opt-label.att-opt-active.att-opt-fail {
+    background: #FFEBEE;
+    border-color: #F44336;
+    color: #C62828;
+}
+.att-opt-label.att-opt-active.att-opt-pending {
+    background: #FFF8E1;
+    border-color: #FFC107;
+    color: #F57F17;
+}
+/* 다크 모드 대응 */
+[data-theme="dark"] .att-opt-label {
+    color: var(--text-primary);
+    background: var(--bg-card);
+    border-color: var(--border-color);
+}
+[data-theme="dark"] .att-opt-label.att-opt-active.att-opt-ok {
+    background: #1B5E20;
+    border-color: #4CAF50;
+    color: #A5D6A7;
+}
+[data-theme="dark"] .att-opt-label.att-opt-active.att-opt-fail {
+    background: #B71C1C;
+    border-color: #F44336;
+    color: #FFCDD2;
+}
+[data-theme="dark"] .att-opt-label.att-opt-active.att-opt-pending {
+    background: #F57F17;
+    border-color: #FFC107;
+    color: #FFF8E1;
+}
+
+/* 다크 모드 출석관리 텍스트 가시성 */
+[data-theme="dark"] .attendance-item .member-name {
+    color: var(--text-primary);
+}
+[data-theme="dark"] .attendance-options label {
+    color: var(--text-primary);
+}
+[data-theme="dark"] .attendance-options select {
+    color: var(--text-primary);
+    background: var(--bg-input);
+}
+[data-theme="dark"] .ev-att-name {
+    color: var(--text-primary);
+}
+[data-theme="dark"] .ev-att-group-title {
+    color: var(--text-primary);
+}
+[data-theme="dark"] .filter-btn {
+    color: var(--text-primary);
+    background: var(--bg-card);
+    border-color: var(--border-color);
+}
+[data-theme="dark"] .filter-btn.active {
+    background: var(--primary);
+    color: #fff;
+    border-color: var(--primary);
+}
+[data-theme="dark"] .section-title {
+    color: var(--text-primary);
+}
+[data-theme="dark"] .form-control {
+    color: var(--text-primary);
+    background: var(--bg-input);
+}
+</style>
+
+<script>
+// 전역 사용자 정보 (main.html에서 제공)
+let userRole = 'member';
+let userGroup = '';
+let userPosition = ''; // 부장 직책 (기획부장, 홍보부장 등)
+
+document.addEventListener('DOMContentLoaded', async function() {
+    // 사용자 역할 감지
+    detectUserRole();
+    
+    // 역할에 맞는 UI 초기화
+    initRoleBasedUI();
+});
+
+function detectUserRole() {
+    // main.html에서 전달된 사용자 정보 확인
+    const userDataEl = document.getElementById('user-data');
+    if (userDataEl) {
+        try {
+            const userData = JSON.parse(userDataEl.textContent);
+            userRole = userData.role || 'member';
+            userGroup = userData.group || '';
+            userPosition = userData.position || '';
+        } catch (e) {
+            console.error('사용자 정보 파싱 실패:', e);
+        }
+    }
+    
+    // 전역 변수에서도 확인 (fallback)
+    if (typeof window.USER_ROLE !== 'undefined') {
+        userRole = window.USER_ROLE;
+    }
+    if (typeof window.USER_GROUP !== 'undefined') {
+        userGroup = window.USER_GROUP;
+    }
+    if (typeof window.USER_POSITION !== 'undefined') {
+        userPosition = window.USER_POSITION;
+    }
+    
+    console.log('User Role:', userRole, 'Group:', userGroup, 'Position:', userPosition);
+}
+
+function initRoleBasedUI() {
+    const roleBanner = document.getElementById('role-banner');
+    const roleInfo = document.getElementById('role-info');
+    const presidentTabs = document.getElementById('admin-president-tabs');
+    const leaderTabs = document.getElementById('admin-leader-tabs');
+    const deputyTabs = document.getElementById('admin-deputy-tabs');
+    
+    // 역할별 정보 표시
+    const roleNames = {
+        'admin': '회장단',
+        'leader': '조장',
+        'deputy': '부장',
+        'member': '부원'
+    };
+    
+    let displayRole = roleNames[userRole] || '부원';
+    if (userPosition) {
+        displayRole = userPosition;
+    }
+    if (userGroup) {
+        roleInfo.textContent = `${userGroup} | ${displayRole}`;
+    } else {
+        roleInfo.textContent = displayRole;
+    }
+    
+    // 역할별 탭 표시
+    if (userRole === 'admin') {
+        // 회장단: 전체 관리 가능
+        presidentTabs.classList.remove('hidden');
+        showAdminSubTab('tasks');
+    } else if (userRole === 'leader') {
+        // 조장: 전체 기능 동일
+        leaderTabs.classList.remove('hidden');
+        showAdminSubTab('tasks');
+    } else if (userRole === 'deputy' || userPosition.includes('부장')) {
+        // 부장: 전체 기능 동일
+        deputyTabs.classList.remove('hidden');
+        showAdminSubTab('tasks');
+    } else {
+        // 일반 부원: 권한 없음 메시지
+        roleBanner.innerHTML = `
+            <span class="role-title">접근 제한</span>
+            <span class="role-info">운영진 권한이 필요합니다</span>
+        `;
+    }
+}
+
+// 서브탭 전환
+function showAdminSubTab(tabName) {
+    // admin 컨테이너 내에서만 서브탭 전환 (group.html과 충돌 방지)
+    var adminContainer = document.querySelector('#tab-admin .admin-container');
+    if (!adminContainer) adminContainer = document.querySelector('.admin-container');
+    
+    adminContainer.querySelectorAll('.sub-pane').forEach(el => {
+        el.classList.remove('active');
+        el.classList.add('hidden');
+    });
+    
+    // 선택된 탭 콘텐츠 표시
+    const targetTab = document.getElementById(`admin-sub-${tabName}`);
+    if (targetTab) {
+        targetTab.classList.remove('hidden');
+        targetTab.classList.add('active');
+    }
+    
+    // 탭 버튼 활성화 상태 변경 (admin 컨테이너 내에서만)
+    adminContainer.querySelectorAll('.sub-tab').forEach(btn => {
+        btn.classList.remove('active');
+    });
+    if (event && event.target) {
+        event.target.classList.add('active');
+    }
+    
+    // 탭별 데이터 로드
+    switch(tabName) {
+        case 'official-events':
+            if (typeof initOfficialEvents === 'function') initOfficialEvents();
+            break;
+        case 'att-manage':
+            loadEventAttendance();
+            break;
+        case 'overview':
+            loadAdminStats();
+            loadGroupOverviewCards();
+            loadTodoList();
+            break;
+        case 'attendance':
+            initAttendanceTab();
+            break;
+        case 'members':
+            loadAllMembers();
+            break;
+        case 'group-overview':
+            loadMyGroupDetail();
+            loadMyGroupMembers();
+            break;
+        case 'group-attendance':
+            loadGroupAttendanceEvents();
+            break;
+        case 'group-score':
+            loadGroupScores();
+            break;
+        case 'deputy-tasks':
+            loadDeputyTasks();
+            break;
+        case 'isf':
+            if (typeof initISF === 'function') initISF();
+            break;
+
+    }
+    
+    // URL hash update
+    if (typeof _updateUrlHash === 'function') _updateUrlHash('admin', tabName);
+}
+
+// ===== 회장단 기능 =====
+
+async function loadAdminStats() {
+    try {
+        const res = await fetch('/api/admin/stats');
+        if (!res.ok) return;
+        const data = await res.json();
+        
+        document.getElementById('stat-members').textContent = data.total_members || '-';
+        document.getElementById('stat-activities').textContent = data.month_activities || '-';
+        document.getElementById('stat-pending').textContent = data.pending_count || '0';
+    } catch (err) {
+        console.error('통계 로드 실패:', err);
+    }
+}
+
+async function loadGroupOverviewCards() {
+    const container = document.getElementById('group-stats-grid');
+    if (!container) return;
+    
+    try {
+        const res = await fetch('/api/admin/groups/stats');
+        if (res.ok) {
+            const data = await res.json();
+            container.innerHTML = data.groups.map(g => `
+                <div class="group-stat-card">
+                    <div class="group-name">${g.name}</div>
+                    <div class="group-stats">${g.member_count}명 | 평균 ${g.avg_score}점</div>
+                </div>
+            `).join('');
+        } else {
+            // API 없으면 더미 데이터
+            container.innerHTML = [1,2,3,4,5,6,7].map(i => `
+                <div class="group-stat-card">
+                    <div class="group-name">${i}조</div>
+                    <div class="group-stats">조원 수 확인 필요</div>
+                </div>
+            `).join('');
+        }
+    } catch (err) {
+        console.error('조별 통계 로드 실패:', err);
+    }
+}
+
+async function loadTodoList() {
+    const container = document.getElementById('admin-todo-list');
+    if (!container) return;
+    
+    const today = new Date();
+    const dayOfWeek = today.getDay();
+    const todos = [];
+    
+    if (dayOfWeek === 0) todos.push({ text: '주말 조모임 출석 체크', done: false });
+    if (dayOfWeek === 1) todos.push({ text: '지난 주 미션 우수자 선정', done: false });
+    if (today.getDate() <= 7) todos.push({ text: '이번 달 미션 공지', done: false });
+    
+    todos.push({ text: '미승인 활동 확인', done: false });
+    todos.push({ text: '공지사항 확인', done: true });
+    
+    container.innerHTML = todos.map(t => `
+        <div class="todo-item">
+            <span class="todo-check ${t.done ? 'done' : 'pending'}"></span>
+            <span class="todo-text">${t.text}</span>
+        </div>
+    `).join('');
+}
+
+function initAttendanceTab() {
+    const container = document.getElementById('mission-list');
+    if (container) {
+        container.innerHTML = '<div class="empty-state">월을 선택하세요</div>';
+    }
+    _initMissionGroupToggles();
+}
+
+// 미션/랭익 탭 전환
+function showMissionSubTab(tab) {
+    const missionSection = document.getElementById('mission-section');
+    const langexSection = document.getElementById('langex-section');
+    const missionBtn = document.getElementById('mission-tab-btn');
+    const langexBtn = document.getElementById('langex-tab-btn');
+    
+    if (tab === 'mission') {
+        missionSection.style.display = 'block';
+        langexSection.style.display = 'none';
+        missionBtn.classList.add('active');
+        langexBtn.classList.remove('active');
+        _initMissionGroupToggles();
+    } else {
+        missionSection.style.display = 'none';
+        langexSection.style.display = 'block';
+        missionBtn.classList.remove('active');
+        langexBtn.classList.add('active');
+        _initLangexGroupToggles();
+        loadLangexList();
+    }
+}
+
+// 조 토글 버튼 렌더링 (운영진 자신의 조 우선 표시)
+function _renderGroupToggles(containerId, hiddenInputId, onChangeCallback) {
+    var container = document.getElementById(containerId);
+    if (!container) return;
+    var myGroup = window.USER_GROUP || '';
+    var groups = ['1조','2조','3조','4조','5조','6조','7조'];
+    // 자신의 조를 맨 앞에 배치 (활동 승인과 동일 패턴)
+    var orderedGroups = [];
+    if (myGroup && myGroup !== '운영진' && groups.indexOf(myGroup) >= 0) {
+        orderedGroups.push(myGroup);
+        groups.forEach(function(g){ if (g !== myGroup) orderedGroups.push(g); });
+    } else {
+        orderedGroups = groups.slice();
+    }
+    // 기본 선택: 운영진이면 전체, 조장이면 자신의 조
+    var defaultGroup = '';
+    if (myGroup && myGroup !== '운영진' && orderedGroups.indexOf(myGroup) >= 0) {
+        defaultGroup = myGroup;
+    }
+    var html = '<button class="filter-btn' + (defaultGroup === '' ? ' active' : '') + '" onclick="_selectGroupToggle(\'' + containerId + '\',\'' + hiddenInputId + '\',\'\',this,' + onChangeCallback + ')">전체</button>';
+    orderedGroups.forEach(function(g) {
+        html += '<button class="filter-btn' + (defaultGroup === g ? ' active' : '') + '" onclick="_selectGroupToggle(\'' + containerId + '\',\'' + hiddenInputId + '\',\'' + g + '\',this,' + onChangeCallback + ')">' + g + '</button>';
+    });
+    container.innerHTML = html;
+    document.getElementById(hiddenInputId).value = defaultGroup;
+}
+
+function _selectGroupToggle(containerId, hiddenInputId, group, btn, callback) {
+    var container = document.getElementById(containerId);
+    container.querySelectorAll('.filter-btn').forEach(function(b){ b.classList.remove('active'); });
+    btn.classList.add('active');
+    document.getElementById(hiddenInputId).value = group;
+    if (typeof callback === 'function') callback();
+}
+
+var _missionGroupTogglesInited = false;
+function _initMissionGroupToggles() {
+    if (_missionGroupTogglesInited) return;
+    _missionGroupTogglesInited = true;
+    _renderGroupToggles('mission-group-toggles', 'mission-group-filter', 'loadMissionList');
+    // 자동으로 미션 리스트 로드 (조장이면 자기 조 선택된 상태)
+}
+
+var _langexGroupTogglesInited = false;
+function _initLangexGroupToggles() {
+    if (_langexGroupTogglesInited) return;
+    _langexGroupTogglesInited = true;
+    _renderGroupToggles('langex-group-toggles', 'langex-group-filter', 'loadLangexList');
+}
+
+// 미션 데이터 캐시 (자동저장 시 전체 데이터 유지)
+var _missionCacheData = {};
+
+async function loadMissionList() {
+    const month = document.getElementById('mission-month').value;
+    const groupFilter = document.getElementById('mission-group-filter').value;
+    const container = document.getElementById('mission-list');
+    
+    if (!month) {
+        container.innerHTML = '<div class="empty-state">월을 선택하세요</div>';
+        return;
+    }
+    
+    container.innerHTML = '<div class="loading">로딩 중...</div>';
+    
+    try {
+        // 항상 전체 멤버 목록 로드 (그룹 필터링은 프론트에서 수행)
+        const res = await fetch('/api/admin/members');
+        const data = await res.json();
+        
+        if (!data.members || data.members.length === 0) {
+            container.innerHTML = '<div class="empty-state">부원이 없습니다</div>';
+            return;
+        }
+        
+        // 기존 미션 데이터 로드 (캐시)
+        try {
+            const mRes = await fetch('/api/admin/mission?month=' + month);
+            if (mRes.ok) {
+                const mData = await mRes.json();
+                _missionCacheData[month] = mData.missions || {};
+            }
+        } catch(e) {}
+        
+        var missionData = _missionCacheData[month] || {};
+        
+        // 운영진 제외
+        var allMembers = data.members.filter(function(m){ return m.group !== '운영진'; });
+        // 그룹 필터 적용
+        var members = groupFilter ? allMembers.filter(function(m){ return m.group === groupFilter; }) : allMembers;
+        
+        container.innerHTML = members.map(function(m) {
+            var status = missionData[m.name] || '미정';
+            var escapedName = m.name.replace(/'/g, "\\'");
+            return '<div class="attendance-item">' +
+                '<span class="member-name">' + m.name + ' <small style="color:var(--text-muted);">(' + m.group + ')</small></span>' +
+                '<div class="attendance-options">' +
+                '<label class="att-opt-label' + (status === '미정' ? ' att-opt-active att-opt-pending' : '') + '"><input type="radio" name="mission-' + m.name + '" value="미정" ' + (status === '미정' ? 'checked' : '') + ' onchange="autoSaveMission(\'' + escapedName + '\',this.value)"> 미정</label>' +
+                '<label class="att-opt-label' + (status === '참여' ? ' att-opt-active att-opt-ok' : '') + '"><input type="radio" name="mission-' + m.name + '" value="참여" ' + (status === '참여' ? 'checked' : '') + ' onchange="autoSaveMission(\'' + escapedName + '\',this.value)"> 참여</label>' +
+                '<label class="att-opt-label' + (status === '불참' ? ' att-opt-active att-opt-fail' : '') + '"><input type="radio" name="mission-' + m.name + '" value="불참" ' + (status === '불참' ? 'checked' : '') + ' onchange="autoSaveMission(\'' + escapedName + '\',this.value)"> 불참</label>' +
+                '</div></div>';
+        }).join('');
+    } catch (err) {
+        container.innerHTML = '<div class="empty-state" style="color:red;">오류: ' + err.message + '</div>';
+    }
+}
+
+// 미션 자동 저장 (개별 변경 시 즉시 저장)
+async function autoSaveMission(memberName, status) {
+    var month = document.getElementById('mission-month').value;
+    if (!month) return;
+    
+    // 캐시 업데이트
+    if (!_missionCacheData[month]) _missionCacheData[month] = {};
+    _missionCacheData[month][memberName] = status;
+    
+    // UI 즉시 반영 (선택된 라벨 스타일 업데이트)
+    var radios = document.querySelectorAll('input[name="mission-' + memberName + '"]');
+    radios.forEach(function(r) {
+        var lbl = r.closest('.att-opt-label');
+        if (lbl) {
+            lbl.classList.remove('att-opt-active', 'att-opt-ok', 'att-opt-fail', 'att-opt-pending');
+            if (r.checked) {
+                lbl.classList.add('att-opt-active');
+                if (r.value === '참여') lbl.classList.add('att-opt-ok');
+                else if (r.value === '불참') lbl.classList.add('att-opt-fail');
+                else lbl.classList.add('att-opt-pending');
+            }
+        }
+    });
+    
+    try {
+        // 서버에서 기존 전체 데이터를 불러와 해당 멤버만 업데이트
+        var res = await fetch('/api/admin/mission?month=' + month);
+        var existingData = {};
+        if (res.ok) {
+            var d = await res.json();
+            existingData = d.missions || {};
+        }
+        existingData[memberName] = status;
+        
+        var saveRes = await fetch('/api/admin/mission', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({ month: parseInt(month), missions: existingData })
+        });
+        if (saveRes.ok) {
+            showEvAttToast(memberName + ': ' + month + '월 미션 → ' + status);
+        } else {
+            showEvAttToast('⚠ 저장 실패: ' + memberName);
+        }
+    } catch(e) {
+        showEvAttToast('⚠ 오류: ' + e.message);
+    }
+}
+
+// 랭익 데이터 캐시
+var _langexCacheData = {};
+
+async function loadLangexList() {
+    const groupFilter = document.getElementById('langex-group-filter').value;
+    const container = document.getElementById('langex-list');
+    
+    container.innerHTML = '<div class="loading">로딩 중...</div>';
+    
+    try {
+        const res = await fetch('/api/admin/members');
+        const data = await res.json();
+        
+        if (!data.members || data.members.length === 0) {
+            container.innerHTML = '<div class="empty-state">부원이 없습니다</div>';
+            return;
+        }
+        
+        // 기존 랭익 데이터 로드
+        try {
+            const lRes = await fetch('/api/admin/langex');
+            if (lRes.ok) {
+                const lData = await lRes.json();
+                _langexCacheData = lData.langex || {};
+            }
+        } catch(e) {}
+        
+        // 운영진 제외
+        var allMembers = data.members.filter(function(m){ return m.group !== '운영진'; });
+        // 그룹 필터 적용
+        var members = groupFilter ? allMembers.filter(function(m){ return m.group === groupFilter; }) : allMembers;
+        
+        container.innerHTML = members.map(function(m) {
+            var count = _langexCacheData[m.name] || 0;
+            if (typeof count === 'string') count = parseInt(count) || 0;
+            var escapedName = m.name.replace(/'/g, "\\'");
+            return '<div class="attendance-item">' +
+                '<span class="member-name">' + m.name + ' <small style="color:var(--text-muted);">(' + m.group + ')</small></span>' +
+                '<div class="attendance-options" style="align-items:center;">' +
+                '<select name="langex-' + m.name + '" class="form-control" style="width:auto;padding:4px 8px;font-size:12px;color:var(--text-primary);background:var(--bg-input);" onchange="autoSaveLangex(\'' + escapedName + '\',parseInt(this.value))">' +
+                '<option value="0"' + (count === 0 ? ' selected' : '') + '>0회 (0점)</option>' +
+                '<option value="1"' + (count === 1 ? ' selected' : '') + '>1회 (0.5점)</option>' +
+                '<option value="2"' + (count === 2 ? ' selected' : '') + '>2회 (1.0점)</option>' +
+                '<option value="3"' + (count >= 3 ? ' selected' : '') + '>3회 (2.0점)</option>' +
+                '</select></div></div>';
+        }).join('');
+    } catch (err) {
+        container.innerHTML = '<div class="empty-state" style="color:red;">오류: ' + err.message + '</div>';
+    }
+}
+
+// 랭익 자동 저장 (개별 변경 시 즉시 저장)
+async function autoSaveLangex(memberName, count) {
+    // 캐시 업데이트
+    _langexCacheData[memberName] = count;
+    
+    try {
+        // 서버에서 기존 전체 데이터를 불러와 해당 멤버만 업데이트
+        var res = await fetch('/api/admin/langex');
+        var existingData = {};
+        if (res.ok) {
+            var d = await res.json();
+            existingData = d.langex || {};
+        }
+        existingData[memberName] = count;
+        
+        var bonus = count >= 3 ? 2.0 : (count === 2 ? 1.0 : (count === 1 ? 0.5 : 0));
+        var saveRes = await fetch('/api/admin/langex', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({ langex: existingData })
+        });
+        if (saveRes.ok) {
+            showEvAttToast(memberName + ': 랭익 ' + count + '회 (+' + bonus + '점)');
+        } else {
+            showEvAttToast('⚠ 저장 실패: ' + memberName);
+        }
+    } catch(e) {
+        showEvAttToast('⚠ 오류: ' + e.message);
+    }
+}
+
+async function loadAllMembers() {
+    const container = document.getElementById('all-members-list');
+    if (!container) return;
+    
+    container.innerHTML = '<div class="loading">로딩 중...</div>';
+    
+    try {
+        const res = await fetch('/api/admin/members');
+        const data = await res.json();
+        
+        if (!data.members || data.members.length === 0) {
+            container.innerHTML = '<div class="empty-state">등록된 부원이 없습니다</div>';
+            return;
+        }
+        
+        // 조별 그룹핑
+        const grouped = {};
+        data.members.forEach(m => {
+            const g = m.group || '미배정';
+            if (!grouped[g]) grouped[g] = [];
+            grouped[g].push(m);
+        });
+        
+        let html = '';
+        Object.keys(grouped).sort().forEach(g => {
+            html += `<div class="section-title" style="margin-top: var(--space-md); font-size: 13px;">${g} (${grouped[g].length}명)</div>`;
+            html += '<div class="score-list">';
+            grouped[g].forEach(m => {
+                const roleLabel = m.role === 'admin' ? '운영진' : (m.role === 'leader' ? '조장' : '');
+                const isAdmin = m.role === 'admin';
+                html += `
+                    <div class="score-item" style="display: flex; justify-content: space-between; align-items: center;">
+                        <span class="member-name">${m.name} ${roleLabel ? `<small>(${roleLabel})</small>` : ''}</span>
+                        ${!isAdmin ? `<button class="btn btn-danger btn-small" onclick="deleteMember('${m.name}')" style="padding: 4px 8px; font-size: 11px;">삭제</button>` : ''}
+                    </div>
+                `;
+            });
+            html += '</div>';
+        });
+        
+        container.innerHTML = html;
+    } catch (err) {
+        container.innerHTML = `<div class="empty-state" style="color:red;">오류: ${err.message}</div>`;
+    }
+}
+
+async function deleteMember(name) {
+    if (!confirm(`정말로 "${name}" 부원을 삭제하시겠습니까?\n이 작업은 되돌릴 수 없습니다.`)) {
+        return;
+    }
+    
+    try {
+        const res = await fetch(`/api/admin/delete-member/${encodeURIComponent(name)}`, {
+            method: 'DELETE'
+        });
+        
+        if (res.ok) {
+            alert('부원이 삭제되었습니다.');
+            loadAllMembers();
+        } else {
+            const data = await res.json();
+            alert('삭제 실패: ' + (data.error || '알 수 없는 오류'));
+        }
+    } catch (err) {
+        alert('오류: ' + err.message);
+    }
+}
+
+async function loadScoreMembers() {
+    const group = document.getElementById('score-group').value;
+    const memberSelect = document.getElementById('score-member');
+    
+    memberSelect.innerHTML = '<option value="">부원을 선택하세요</option>';
+    
+    if (!group) return;
+    
+    try {
+        const res = await fetch(`/api/admin/members?group=${group}`);
+        const data = await res.json();
+        
+        if (data.members) {
+            data.members.forEach(m => {
+                memberSelect.innerHTML += `<option value="${m.name}">${m.name}</option>`;
+            });
+        }
+    } catch (err) {
+        console.error('부원 로드 실패:', err);
+    }
+}
+
+// ===== 조장 기능 =====
+
+async function loadMyGroupDetail() {
+    const container = document.getElementById('my-group-detail');
+    if (!container) return;
+    
+    try {
+        const res = await fetch(`/api/admin/group/${userGroup}/detail`);
+        if (res.ok) {
+            const data = await res.json();
+            container.innerHTML = `
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <span style="font-size: 18px; font-weight: 700;">${userGroup}</span>
+                    <span style="color: var(--text-muted);">${data.member_count}명</span>
+                </div>
+                <div style="margin-top: var(--space-sm); display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-xs); text-align: center;">
+                    <div><div style="font-weight: 700; color: var(--primary);">${data.avg_score || '-'}</div><div style="font-size: 10px; color: var(--text-muted);">평균점수</div></div>
+                    <div><div style="font-weight: 700; color: var(--primary);">${data.avg_attendance || '-'}%</div><div style="font-size: 10px; color: var(--text-muted);">출석률</div></div>
+                    <div><div style="font-weight: 700; color: var(--primary);">${data.mission_rate || '-'}%</div><div style="font-size: 10px; color: var(--text-muted);">미션수행</div></div>
+                </div>
+            `;
+        } else {
+            container.innerHTML = `
+                <div style="text-align: center; color: var(--text-muted);">
+                    ${userGroup || '내 조'} 정보를 불러올 수 없습니다.
+                </div>
+            `;
+        }
+    } catch (err) {
+        container.innerHTML = '<div class="empty-state">데이터 로드 실패</div>';
+    }
+}
+
+async function loadMyGroupMembers() {
+    const container = document.getElementById('my-group-members');
+    if (!container) return;
+    
+    try {
+        const res = await fetch(`/api/admin/members?group=${userGroup}`);
+        if (res.ok) {
+            const data = await res.json();
+            if (data.members && data.members.length > 0) {
+                container.innerHTML = '<div class="score-list">' + data.members.map(m => `
+                    <div class="score-item">
+                        <div style="display:flex; align-items:center; gap:8px;">
+                            <span class="member-name">${m.name}</span>
+                            <span class="score-value">${m.score || 10}점</span>
+                        </div>
+                        <button class="btn-danger-sm" onclick="deleteMember('${m.name}')" title="조원 삭제">삭제</button>
+                    </div>
+                `).join('') + '</div>';
+            } else {
+                container.innerHTML = '<div class="empty-state">조원이 없습니다</div>';
+            }
+        } else {
+            container.innerHTML = '<div class="empty-state">데이터 로드 실패</div>';
+        }
+    } catch (err) {
+        container.innerHTML = `<div class="empty-state" style="color:red;">오류: ${err.message}</div>`;
+    }
+}
+
+async function loadGroupAttendanceEvents() {
+    const select = document.getElementById('group-attendance-event');
+    if (!select) return;
+    
+    // 출석 가능한 이벤트 목록
+    const events = [
+        '조원 OT', '전체 OT', '응원 OT', 'City Tour',
+        '1차 주말모임', '2차 주말모임', '3차 주말모임', '4차 주말모임',
+        '3월 미션', '4월 미션', '5월 미션'
+    ];
+    
+    select.innerHTML = '<option value="">행사를 선택하세요</option>' +
+        events.map(e => `<option value="${e}">${e}</option>`).join('');
+}
+
+async function loadGroupAttendance() {
+    const event = document.getElementById('group-attendance-event').value;
+    const container = document.getElementById('group-attendance-list');
+    
+    if (!event) {
+        container.innerHTML = '<div class="empty-state">행사를 선택하세요</div>';
+        return;
+    }
+    
+    container.innerHTML = '<div class="loading">로딩 중...</div>';
+    
+    try {
+        const res = await fetch(`/api/admin/members?group=${userGroup}`);
+        const data = await res.json();
+        
+        if (!data.members || data.members.length === 0) {
+            container.innerHTML = '<div class="empty-state">조원이 없습니다</div>';
+            return;
+        }
+        
+        container.innerHTML = data.members.map(m => `
+            <div class="attendance-item">
+                <span class="member-name">${m.name}</span>
+                <div class="attendance-options">
+                    <label><input type="radio" name="grp-att-${m.name}" value="출석" checked> 출석</label>
+                    <label><input type="radio" name="grp-att-${m.name}" value="지각"> 지각</label>
+                    <label><input type="radio" name="grp-att-${m.name}" value="결석"> 결석</label>
+                </div>
+            </div>
+        `).join('');
+    } catch (err) {
+        container.innerHTML = `<div class="empty-state" style="color:red;">오류: ${err.message}</div>`;
+    }
+}
+
+async function saveGroupAttendance() {
+    const event = document.getElementById('group-attendance-event').value;
+    
+    if (!event) {
+        alert('행사를 선택하세요.');
+        return;
+    }
+    
+    const attendanceData = [];
+    document.querySelectorAll('#group-attendance-list .attendance-item').forEach(item => {
+        const name = item.querySelector('.member-name').textContent;
+        const status = item.querySelector('input:checked').value;
+        attendanceData.push({ name, status });
+    });
+    
+    try {
+        const res = await fetch('/api/admin/attendance', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({ schedule: event, group: userGroup, attendance: attendanceData })
+        });
+        
+        if (res.ok) {
+            alert('출석이 저장되었습니다.');
+        } else {
+            alert('저장 실패');
+        }
+    } catch (err) {
+        alert('오류: ' + err.message);
+    }
+}
+
+async function loadGroupScores() {
+    const container = document.getElementById('group-score-list');
+    if (!container) return;
+    
+    try {
+        const res = await fetch(`/api/admin/members?group=${userGroup}`);
+        if (res.ok) {
+            const data = await res.json();
+            if (data.members && data.members.length > 0) {
+                container.innerHTML = data.members.map(m => `
+                    <div class="score-item">
+                        <span class="member-name">${m.name}</span>
+                        <span class="score-value">${m.score || 10}점</span>
+                    </div>
+                `).join('');
+            } else {
+                container.innerHTML = '<div class="empty-state">조원이 없습니다</div>';
+            }
+        } else {
+            container.innerHTML = '<div class="empty-state">데이터 로드 실패</div>';
+        }
+    } catch (err) {
+        container.innerHTML = `<div class="empty-state" style="color:red;">오류: ${err.message}</div>`;
+    }
+}
+
+// ===== 부장 기능 =====
+
+function loadDeputyTasks() {
+    const titleEl = document.getElementById('deputy-title');
+    const container = document.getElementById('deputy-tasks-content');
+    
+    if (!container) return;
+    
+    // Works Drive 링크
+    const WORKS_DRIVE = 'https://drive.worksmobile.com/drive/folder/S2p0SXZPYzZoZ1RGQUZQVkFiR3RhQT09';
+    
+    // 부장/조장별 담당 업무
+    const deputyTasks = {
+        '조장': {
+            title: '조장 업무',
+            driveFolder: WORKS_DRIVE,  // 02. 조장
+            tasks: [
+                { category: '조 운영', items: ['조원 관리 및 소통', '조별 공지 전달', '조모임 일정 조율', '조원 출석 관리'] },
+                { category: '밥조 관리', items: ['주간 밥조 활동 확인 (주 1회 이상)', '밥조 인증사진 확인', '밥조 참여율 관리'] },
+                { category: '미션 관리', items: ['월간 미션 안내', '미션 제출 확인', '미션 우수자 추천'] },
+                { category: '행사 참여', items: ['행사 조원 참석 독려', '조별 활동 기획', '조원 고충 청취 및 전달'] }
+            ]
+        },
+        '기획부장': {
+            title: '기획부장 업무',
+            driveFolder: WORKS_DRIVE,  // 04. 기획부장
+            tasks: [
+                { category: '행사 기획', items: ['월별 행사 일정 수립', '행사 예산 편성', '행사 진행 계획 수립'] },
+                { category: '미션 관리', items: ['월간 미션 선정', '미션 우수자 선정', '미션 결과 정리'] },
+                { category: '회의 운영', items: ['운영진 회의 소집', '회의록 작성', '안건 정리'] }
+            ]
+        },
+        '미디어부장': {
+            title: '미디어부장 업무',
+            driveFolder: WORKS_DRIVE,  // 03. 미디어부장
+            tasks: [
+                { category: '사진/영상', items: ['행사 사진 촬영', '활동 영상 촬영 및 편집', '행사 후기 영상 제작'] },
+                { category: '아카이빙', items: ['행사별 사진/영상 정리', 'Works Drive 업로드 관리', '기수 활동 기록 보관'] },
+                { category: '콘텐츠', items: ['활동 하이라이트 편집', '단체사진 보정/배포'] }
+            ]
+        },
+        '홍보부장': {
+            title: '홍보/커뮤니케이션부장 업무',
+            driveFolder: WORKS_DRIVE,  // 05. 홍보_커뮤니케이션부장
+            tasks: [
+                { category: '홍보물 제작', items: ['행사 포스터 제작', 'SNS 콘텐츠 제작', '홍보 영상 편집'] },
+                { category: 'SNS 관리', items: ['인스타그램 운영', '단체 사진 촬영/편집', '활동 기록 아카이빙'] },
+                { category: '대외 커뮤니케이션', items: ['외부 행사 홍보', '타 동아리 교류 연락', '신입부원 모집 홍보'] }
+            ]
+        },
+        '총무부장': {
+            title: '총무부장 업무',
+            driveFolder: WORKS_DRIVE,  // 06. 총무부장
+            tasks: [
+                { category: '물품 관리', items: ['동아리 물품 관리', '비품 구매', '재고 파악'] },
+                { category: '행정', items: ['공문서 관리', '학교 행정 업무', '외부 협력 연락'] },
+                { category: '회비', items: ['회비 수납 관리', '지출 내역 기록', '영수증 정리'] }
+            ]
+        },
+        '조직부장': {
+            title: '조직부장 업무',
+            driveFolder: WORKS_DRIVE,  // 07. 조직부장
+            tasks: [
+                { category: '인원 관리', items: ['부원 명단 관리', '출결 현황 종합', '중도퇴부 처리'] },
+                { category: '점수 관리', items: ['점수 기준 운영', '점수 산정 및 입력', '점수 현황 공유'] },
+                { category: '조 편성', items: ['드래프트 운영 보조', '조 밸런스 조정', '조원 이동 처리'] }
+            ]
+        }
+    };
+    
+    // 조장인 경우 position이 비어있어도 '조장' 업무 표시
+    var lookupKey = userPosition;
+    if (!lookupKey && userRole === 'leader') lookupKey = '조장';
+    
+    const myTasks = deputyTasks[lookupKey] || {
+        title: '담당 업무',
+        tasks: [{ category: '업무', items: ['담당 업무가 설정되지 않았습니다.'] }]
+    };
+    
+    titleEl.textContent = myTasks.title;
+    
+    var driveHtml = myTasks.driveFolder 
+        ? `<a href="${myTasks.driveFolder}" target="_blank" class="btn btn-outline btn-full" style="margin-bottom:var(--space-md);display:flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;">
+            네이버 Works Drive 공유 폴더 열기</a>` 
+        : '';
+    
+    container.innerHTML = driveHtml + myTasks.tasks.map(t => `
+        <div class="deputy-task-card">
+            <h4>${t.category}</h4>
+            <ul>${t.items.map(i => `<li>${i}</li>`).join('')}</ul>
+        </div>
+    `).join('');
+}
+
+// ===== 운영진 작업 기능 =====
+
+let currentTaskFilter = 'pending';
+let tasksData = { pending: [], completed: [], expired: [] };
+
+// 마감일 기본값 설정 (2026년 현재 달 말일)
+function initTaskDeadlineDate() {
+    const dateInput = document.getElementById('task-deadline-date');
+    if (!dateInput || dateInput.value) return;
+    const now = new Date();
+    const year = 2026;
+    const month = now.getMonth() + 1;
+    const lastDay = new Date(year, month, 0).getDate();
+    dateInput.value = `${year}-${String(month).padStart(2,'0')}-${String(lastDay).padStart(2,'0')}`;
+}
+// 페이지 로드 시 기본값 설정
+setTimeout(initTaskDeadlineDate, 500);
+
+async function loadAdminTasks() {
+    const container = document.getElementById('admin-tasks-list');
+    if (!container) return;
+    
+    container.innerHTML = '<div class="loading">로딩 중...</div>';
+    
+    try {
+        const res = await fetch('/api/admin-tasks/list');
+        if (res.ok) {
+            tasksData = await res.json();
+            renderTasks();
+        } else {
+            container.innerHTML = '<div class="empty-state">작업 목록을 불러올 수 없습니다</div>';
+        }
+    } catch (err) {
+        container.innerHTML = `<div class="empty-state" style="color:red;">오류: ${err.message}</div>`;
+    }
+}
+
+function filterTasks(filter) {
+    currentTaskFilter = filter;
+    
+    document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
+    document.querySelector(`.filter-btn[onclick="filterTasks('${filter}')"]`)?.classList.add('active');
+    
+    renderTasks();
+}
+
+function renderTasks() {
+    const container = document.getElementById('admin-tasks-list');
+    const tasks = tasksData[currentTaskFilter] || [];
+    
+    if (tasks.length === 0) {
+        const emptyMessages = {
+            pending: '해야할 일이 없습니다',
+            completed: '완료한 일이 없습니다',
+            expired: '마감 지난 일이 없습니다'
+        };
+        container.innerHTML = `<div class="empty-state">${emptyMessages[currentTaskFilter]}</div>`;
+        return;
+    }
+
+    // 날짜별 그룹핑 (pending/expired만)
+    if (currentTaskFilter === 'pending' || currentTaskFilter === 'expired') {
+        const groups = {};
+        tasks.forEach(t => {
+            const dateKey = t.deadline ? t.deadline.split(' ')[0] : '미정';
+            if (!groups[dateKey]) groups[dateKey] = [];
+            groups[dateKey].push(t);
+        });
+        
+        const sortedDates = Object.keys(groups).sort();
+        container.innerHTML = sortedDates.map(dateKey => {
+            const dayLabel = formatDeadlineDay(dateKey);
+            const items = groups[dateKey];
+            return `
+                <div class="task-date-group">
+                    <div class="task-date-header" style="font-size:13px;font-weight:700;color:var(--primary);padding:8px 0 4px;border-bottom:2px solid var(--primary);margin-bottom:6px;">
+                        D/L: ${dayLabel} (${items.length}건)
+                    </div>
+                    ${items.map(t => renderTaskItem(t)).join('')}
+                </div>
+            `;
+        }).join('');
+    } else {
+        container.innerHTML = tasks.map(t => renderTaskItem(t)).join('');
+    }
+}
+
+function renderTaskItem(t) {
+    const deadline = new Date(t.deadline.replace(' ', 'T'));
+    const now = new Date();
+    const hoursLeft = (deadline - now) / (1000 * 60 * 60);
+    const isUrgent = hoursLeft <= 24 && hoursLeft > 0 && !t.is_completed;
+    const isCreator = t.creator === window.USER_NAME;
+
+    return `
+        <div class="task-item ${t.is_completed ? 'completed' : ''} ${t.is_expired ? 'expired' : ''}" style="position:relative;">
+            <div class="task-header" style="display:flex;align-items:flex-start;gap:6px;">
+                <div style="flex:1;">
+                    <div class="task-title">${t.description || t.title}</div>
+                    <span class="task-assignee-badge" style="font-size:10px;background:var(--bg-hover);color:var(--text-muted);padding:1px 6px;border-radius:8px;margin-top:4px;display:inline-block;">${getAssigneeLabel(t.assignee_type)}</span>
+                </div>
+                <span class="task-deadline ${isUrgent ? 'urgent' : ''}" style="white-space:nowrap;font-size:12px;">
+                    ${formatDeadlineTime(t.deadline)}
+                </span>
+            </div>
+            <div class="task-meta" style="display:flex;justify-content:space-between;align-items:center;margin-top:4px;">
+                <span style="font-size:11px;color:var(--text-muted);">등록: ${t.creator}${t.completed_by ? ' | 완료: ' + t.completed_by : ''}</span>
+                <div class="task-actions" style="display:flex;gap:4px;">
+                    ${t.is_completed 
+                        ? `<button class="btn-uncomplete" onclick="uncompleteTask('${t.id}')" style="font-size:11px;padding:3px 8px;border:1px solid var(--border-color);border-radius:6px;background:var(--bg-card);cursor:pointer;">완료 취소</button>`
+                        : `<button class="btn-complete" onclick="completeTask('${t.id}')" style="font-size:11px;padding:3px 8px;border:none;border-radius:6px;background:var(--primary);color:#fff;cursor:pointer;"> 완료</button>`
+                    }
+                    ${isCreator || window.USER_ROLE === 'admin' ? `
+                        <button onclick="editTask('${t.id}')" style="font-size:11px;padding:3px 6px;border:1px solid var(--border-color);border-radius:6px;background:var(--bg-card);cursor:pointer;" title="수정"><svg viewBox='0 0 24 24' width='14' height='14'><path fill='currentColor' d='M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z'/></svg></button>
+                        <button onclick="deleteTask('${t.id}')" style="font-size:11px;padding:3px 6px;border:1px solid #E53E3E;border-radius:6px;background:var(--bg-card);color:#E53E3E;cursor:pointer;" title="삭제"><svg viewBox='0 0 24 24' width='14' height='14'><path fill='currentColor' d='M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z'/></svg></button>
+                    ` : ''}
+                </div>
+            </div>
+        </div>
+    `;
+}
+
+function formatDeadlineDay(dateStr) {
+    const d = new Date(dateStr + 'T00:00:00');
+    if (isNaN(d.getTime())) return dateStr;
+    const month = d.getMonth() + 1;
+    const day = d.getDate();
+    const dayNames = ['일', '월', '화', '수', '목', '금', '토'];
+    const dayName = dayNames[d.getDay()];
+    return `${month}.${String(day).padStart(2,'0')}(${dayName})`;
+}
+
+function formatDeadlineTime(deadline) {
+    const parts = deadline.split(' ');
+    if (parts.length < 2) return formatDeadlineDay(deadline);
+    const time = parts[1];
+    if (time === '23:59') return '';
+    return time;
+}
+
+function formatDeadline(deadline) {
+    const d = new Date(deadline.replace(' ', 'T'));
+    const month = d.getMonth() + 1;
+    const day = d.getDate();
+    return `${month}/${day}`;
+}
+
+function getAssigneeLabel(type) {
+    const labels = {
+        'all': '전체',
+        'leaders': '조장',
+        'deputies': '부장',
+        'vice_leaders': '부장',
+        'specific': '지정'
+    };
+    return labels[type] || type;
+}
+
+async function completeTask(taskId) {
+    try {
+        const res = await fetch('/api/admin-tasks/complete', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({ task_id: taskId })
+        });
+        if (res.ok) {
+            loadAdminTasks();
+        } else {
+            alert('완료 처리 실패');
+        }
+    } catch (err) {
+        alert('오류: ' + err.message);
+    }
+}
+
+async function uncompleteTask(taskId) {
+    try {
+        const res = await fetch('/api/admin-tasks/uncomplete', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({ task_id: taskId })
+        });
+        if (res.ok) {
+            loadAdminTasks();
+        } else {
+            alert('취소 실패');
+        }
+    } catch (err) {
+        alert('오류: ' + err.message);
+    }
+}
+
+async function deleteTask(taskId) {
+    if (!confirm('이 작업을 삭제하시겠습니까?')) return;
+    try {
+        const res = await fetch(`/api/admin-tasks/${taskId}`, { method: 'DELETE' });
+        if (res.ok) {
+            loadAdminTasks();
+        } else {
+            const err = await res.json();
+            alert('삭제 실패: ' + (err.detail || ''));
+        }
+    } catch (err) {
+        alert('오류: ' + err.message);
+    }
+}
+
+function editTask(taskId) {
+    // Find task in tasksData
+    let task = null;
+    for (const key of ['pending', 'completed', 'expired']) {
+        task = (tasksData[key] || []).find(t => t.id === taskId);
+        if (task) break;
+    }
+    if (!task) return;
+
+    // Open form and fill
+    const details = document.getElementById('task-form-details');
+    if (details) details.setAttribute('open', '');
+
+    document.getElementById('edit-task-id').value = taskId;
+    document.getElementById('task-desc').value = task.description || task.title || '';
+
+    const dlParts = (task.deadline || '').split(' ');
+    document.getElementById('task-deadline-date').value = dlParts[0] || '';
+    document.getElementById('task-deadline-time').value = dlParts[1] || '23:59';
+    document.getElementById('task-assignee-type').value = task.assignee_type || 'all';
+
+    const specificContainer = document.getElementById('specific-assignee-container');
+    if (task.assignee_type === 'specific') {
+        specificContainer.classList.remove('hidden');
+    } else {
+        specificContainer.classList.add('hidden');
+    }
+
+    document.getElementById('task-submit-btn').textContent = '작업 수정';
+    document.getElementById('task-cancel-edit-btn').style.display = '';
+}
+
+function cancelTaskEdit() {
+    document.getElementById('edit-task-id').value = '';
+    document.getElementById('admin-task-form').reset();
+    document.getElementById('task-deadline-time').value = '23:59';
+    initTaskDeadlineDate();
+    document.getElementById('task-submit-btn').textContent = '작업 등록';
+    document.getElementById('task-cancel-edit-btn').style.display = 'none';
+    document.getElementById('specific-assignee-container').classList.add('hidden');
+}
+
+function toggleSpecificAssignee(select) {
+    const container = document.getElementById('specific-assignee-container');
+    if (select.value === 'specific') {
+        container.classList.remove('hidden');
+    } else {
+        container.classList.add('hidden');
+    }
+}
+
+// 작업 생성/수정 폼
+document.getElementById('admin-task-form')?.addEventListener('submit', async function(e) {
+    e.preventDefault();
+    const form = e.target;
+    const formData = new FormData(form);
+    
+    const deadlineDate = formData.get('deadline_date');
+    const deadlineTime = formData.get('deadline_time') || '23:59';
+    const deadline = deadlineDate + ' ' + deadlineTime;
+    const specificInput = formData.get('specific') || '';
+    const specificItems = specificInput.split(',').map(s => s.trim()).filter(s => s);
+    const editId = formData.get('edit_task_id');
+    
+    const desc = formData.get('description') || '';
+    const data = {
+        title: desc.split('\n')[0].substring(0, 50),
+        description: desc,
+        deadline: deadline,
+        assignee_type: formData.get('assignee_type'),
+        specific_groups: specificItems.filter(s => s.includes('조')),
+        specific_names: specificItems.filter(s => !s.includes('조'))
+    };
+    
+    try {
+        let url = '/api/admin-tasks/create';
+        let method = 'POST';
+        
+        if (editId) {
+            url = `/api/admin-tasks/${editId}`;
+            method = 'PUT';
+        }
+        
+        const res = await fetch(url, {
+            method: method,
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify(data)
+        });
+        
+        if (res.ok) {
+            cancelTaskEdit();
+            form.closest('details')?.removeAttribute('open');
+            loadAdminTasks();
+        } else {
+            const err = await res.json();
+            alert('등록 실패: ' + (err.detail || '알 수 없는 오류'));
+        }
+    } catch (err) {
+        alert('오류: ' + err.message);
+    }
+});
+
+// ===== 스태프 모집 기능 =====
+
+async function loadStaffRecruitments() {
+    const container = document.getElementById('staff-recruitments-list');
+    if (!container) return;
+    
+    container.innerHTML = '<div class="loading">로딩 중...</div>';
+    
+    try {
+        const res = await fetch('/api/staff/recruitments');
+        if (res.ok) {
+            const data = await res.json();
+            if (!data.recruitments || data.recruitments.length === 0) {
+                container.innerHTML = '<div class="empty-state">진행 중인 스태프 모집이 없습니다</div>';
+                return;
+            }
+            
+            container.innerHTML = data.recruitments.map(r => {
+                const percent = r.max_participants > 0 
+                    ? Math.min(100, Math.round((r.current_participants / r.max_participants) * 100))
+                    : 0;
+                
+                return `
+                    <div class="staff-item">
+                        <div class="staff-header">
+                            <span class="staff-event-name">${r.event_name}</span>
+                            <span class="staff-date">${r.event_date}</span>
+                        </div>
+                        ${r.description ? `<div class="staff-desc">${r.description}</div>` : ''}
+                        <div class="staff-info">
+                            <span>가점 ${r.bonus_points}점</span>
+                            <span>마감 ${formatDeadline(r.deadline)}</span>
+                        </div>
+                        <div class="staff-participants-bar">
+                            <div class="fill" style="width: ${percent}%"></div>
+                        </div>
+                        <div class="staff-actions">
+                            <span class="staff-participants-count">${r.current_participants}/${r.max_participants}명</span>
+                            <button class="btn-view-participants" onclick="showStaffParticipants('${r.id}', '${r.event_name}')">
+                                참여자 보기
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        } else {
+            container.innerHTML = '<div class="empty-state">목록을 불러올 수 없습니다</div>';
+        }
+    } catch (err) {
+        container.innerHTML = `<div class="empty-state" style="color:red;">오류: ${err.message}</div>`;
+    }
+}
+
+async function showStaffParticipants(recruitmentId, eventName) {
+    const modal = document.getElementById('admin-modal');
+    const title = document.getElementById('admin-modal-title');
+    const body = document.getElementById('admin-modal-body');
+    
+    title.textContent = `${eventName} 참여자`;
+    body.innerHTML = '<div class="loading">로딩 중...</div>';
+    modal.classList.remove('hidden');
+    
+    try {
+        const res = await fetch(`/api/staff/${recruitmentId}/participants`);
+        if (res.ok) {
+            const data = await res.json();
+            if (!data.participants || data.participants.length === 0) {
+                body.innerHTML = '<div class="empty-state">참여자가 없습니다</div>';
+                return;
+            }
+            
+            body.innerHTML = `
+                <div class="score-list">
+                    ${data.participants.map(p => `
+                        <div class="score-item">
+                            <span class="member-name">${p.name} (${p.group})</span>
+                            <span style="font-size: 11px; color: var(--text-muted);">${p.joined_at}</span>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+        } else {
+            body.innerHTML = '<div class="empty-state">데이터를 불러올 수 없습니다</div>';
+        }
+    } catch (err) {
+        body.innerHTML = `<div class="empty-state" style="color:red;">오류: ${err.message}</div>`;
+    }
+}
+
+function closeAdminModal() {
+    document.getElementById('admin-modal').classList.add('hidden');
+}
+
+// 스태프 모집 생성 폼
+document.getElementById('staff-create-form')?.addEventListener('submit', async function(e) {
+    e.preventDefault();
+    const form = e.target;
+    const formData = new FormData(form);
+    
+    const deadline = formData.get('deadline');
+    
+    const data = {
+        event_name: formData.get('event_name'),
+        event_date: formData.get('event_date'),
+        description: formData.get('description'),
+        tasks: formData.get('tasks') || '',
+        max_participants: parseInt(formData.get('max_participants')),
+        bonus_points: parseFloat(formData.get('bonus_points')),
+        deadline: deadline.replace('T', ' ')
+    };
+    
+    try {
+        const res = await fetch('/api/staff/create', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify(data)
+        });
+        
+        if (res.ok) {
+            form.reset();
+            form.closest('details').removeAttribute('open');
+            loadStaffRecruitments();
+        } else {
+            const err = await res.json();
+            alert('등록 실패: ' + (err.detail || '알 수 없는 오류'));
+        }
+    } catch (err) {
+        alert('오류: ' + err.message);
+    }
+});
+
+// showAdminSubTab 함수 확장 (tasks, staff 추가)
+const originalShowAdminSubTab = showAdminSubTab;
+showAdminSubTab = function(tabName) {
+    // 다운로드 모달 닫기
+    if (typeof closeDlModal === 'function') closeDlModal();
+    
+    // admin 컨테이너 내에서만 서브탭 전환 (group.html과 충돌 방지)
+    var adminContainer = document.querySelector('#tab-admin .admin-container');
+    if (!adminContainer) adminContainer = document.querySelector('.admin-container');
+    
+    adminContainer.querySelectorAll('.sub-pane').forEach(el => {
+        el.classList.remove('active');
+        el.classList.add('hidden');
+    });
+    
+    // 선택된 탭 콘텐츠 표시
+    const targetTab = document.getElementById(`admin-sub-${tabName}`);
+    if (targetTab) {
+        targetTab.classList.remove('hidden');
+        targetTab.classList.add('active');
+    }
+    
+    // 탭 버튼 활성화 상태 변경 (admin 컨테이너 내에서만)
+    adminContainer.querySelectorAll('.sub-tab').forEach(btn => {
+        btn.classList.remove('active');
+    });
+    if (event && event.target) {
+        event.target.classList.add('active');
+    }
+    
+    // 탭별 데이터 로드
+    switch(tabName) {
+        case 'overview':
+            loadAdminStats();
+            loadGroupOverviewCards();
+            loadTodoList();
+            break;
+        case 'tasks':
+            loadAdminTasks();
+            break;
+        case 'official-events':
+            if (typeof initOfficialEvents === 'function') initOfficialEvents();
+            break;
+        case 'score':
+            loadAdminAllScores();
+            break;
+        case 'attendance':
+            initAttendanceTab();
+            break;
+        case 'members':
+            loadAllMembers();
+            break;
+        case 'group-overview':
+            loadMyGroupDetail();
+            loadMyGroupMembers();
+            break;
+        case 'group-attendance':
+            loadGroupAttendanceEvents();
+            break;
+        case 'group-score':
+            loadGroupScores();
+            break;
+        case 'deputy-tasks':
+            loadDeputyTasks();
+            break;
+        case 'att-manage':
+            loadEventAttendance();
+            break;
+        case 'isf':
+            if (typeof initISF === 'function') initISF();
+            break;
+        case 'interview':
+            if (typeof loadInterviewData === 'function') loadInterviewData();
+            break;
+    }
+};
+
+// 조원 삭제 함수
+async function deleteMember(name) {
+    if (!confirm(`정말로 ${name} 조원을 삭제하시겠습니까?`)) {
+        return;
+    }
+    
+    try {
+        const res = await fetch(`/api/admin/delete-member/${encodeURIComponent(name)}`, {
+            method: 'DELETE',
+            headers: {
+                'Content-Type': 'application/json'
+            }
+        });
+        
+        const data = await res.json();
+        
+        if (res.ok && data.success) {
+            alert(`${name} 조원이 삭제되었습니다.`);
+            loadMyGroupMembers(); // 목록 새로고침
+        } else {
+            alert(`삭제 실패: ${data.error || '알 수 없는 오류'}`);
+        }
+    } catch (err) {
+        alert(`오류 발생: ${err.message}`);
+    }
+}
+
+// ===== 지원자 관리 =====
+var adminApplicantsCache = [];
+
+async function loadAdminApplicants() {
+    var list = document.getElementById('admin-applicants-list');
+    var stats = document.getElementById('admin-applicants-stats');
+    if (!list) return;
+    
+    list.innerHTML = '<div class="loading">로딩 중...</div>';
+    
+    try {
+        var res = await fetch('/api/draft/all-candidates');
+        if (!res.ok) {
+            list.innerHTML = '<div class="empty-state">데이터를 불러올 수 없습니다. (' + res.status + ')</div>';
+            return;
+        }
+        var data = await res.json();
+        var candidates = data.candidates || [];
+        adminApplicantsCache = candidates;
+        
+        // 통계
+        var totalCount = candidates.length;
+        var maleCount = candidates.filter(function(c) { return c.gender === '남'; }).length;
+        var femaleCount = candidates.filter(function(c) { return c.gender === '여'; }).length;
+        
+        if (stats) {
+            stats.innerHTML = 
+                '<div class="stat-card" style="background:var(--bg-card);padding:12px;border-radius:8px;text-align:center;border:1px solid var(--border-color)"><div style="font-size:24px;font-weight:700;color:var(--primary)">' + totalCount + '</div><div style="font-size:11px;color:var(--text-muted)">전체 지원자</div></div>' +
+                '<div class="stat-card" style="background:var(--bg-card);padding:12px;border-radius:8px;text-align:center;border:1px solid var(--border-color)"><div style="font-size:24px;font-weight:700;color:#2196F3">♂ ' + maleCount + '</div><div style="font-size:11px;color:var(--text-muted)">남자</div></div>' +
+                '<div class="stat-card" style="background:var(--bg-card);padding:12px;border-radius:8px;text-align:center;border:1px solid var(--border-color)"><div style="font-size:24px;font-weight:700;color:#E91E63">♀ ' + femaleCount + '</div><div style="font-size:11px;color:var(--text-muted)">여자</div></div>';
+        }
+        
+        renderAdminApplicants(candidates);
+    } catch (e) {
+        console.error('지원자 로드 실패:', e);
+        list.innerHTML = '<div class="empty-state">로드 실패: ' + e.message + '</div>';
+    }
+}
+
+function renderAdminApplicants(candidates) {
+    var list = document.getElementById('admin-applicants-list');
+    if (!list || !candidates.length) {
+        if (list) list.innerHTML = '<div class="empty-state">지원자가 없습니다.</div>';
+        return;
+    }
+    
+    var html = '';
+    candidates.forEach(function(c) {
+        var genderBadge = '';
+        if (c.gender === '남') genderBadge = '<span style="color:#2196F3;font-weight:700;font-size:12px;">♂</span>';
+        else if (c.gender === '여') genderBadge = '<span style="color:#E91E63;font-weight:700;font-size:12px;">♀</span>';
+        
+        var reapplyBadge = c.reapply ? '<span style="font-size:10px;padding:2px 6px;border-radius:4px;background:#FF9800;color:white;margin-left:4px;">재지원</span>' : '';
+        
+        var gradeBadge = '';
+        if (c.grade) {
+            var gradeColors = {'S':'#FFD700','A':'#9C27B0','B':'#4CAF50','C':'#2196F3','D':'#FF9800','F':'#F44336'};
+            var color = gradeColors[c.grade] || '#9E9E9E';
+            gradeBadge = '<span style="font-size:11px;padding:2px 8px;border-radius:4px;background:' + color + ';color:white;font-weight:700;">' + c.grade + '</span>';
+        }
+        
+        var infoStr = [];
+        if (c.student_id) infoStr.push(c.student_id);
+        if (c.major) infoStr.push(c.major);
+        
+        html += '<div class="admin-applicant-item" data-name="' + c.name + '" style="display:flex;align-items:center;justify-content:space-between;padding:10px 14px;background:var(--bg-card);border-radius:8px;border:1px solid var(--border-color);">';
+        html += '<div style="display:flex;align-items:center;gap:8px;">';
+        html += genderBadge;
+        html += '<div>';
+        html += '<span style="font-weight:600;font-size:14px;">' + c.name + '</span>' + reapplyBadge;
+        if (infoStr.length > 0) {
+            html += '<div style="font-size:11px;color:var(--text-muted);">' + infoStr.join(' · ') + '</div>';
+        }
+        html += '</div></div>';
+        html += '<div style="display:flex;align-items:center;gap:8px;">' + gradeBadge;
+        if (c.avg_score) {
+            html += '<span style="font-size:12px;font-weight:700;color:var(--primary);">' + c.avg_score.toFixed(1) + '</span>';
+        }
+        html += '</div></div>';
+    });
+    
+    list.innerHTML = html;
+}
+
+function filterAdminApplicants(query) {
+    query = (query || '').trim().toLowerCase();
+    var items = document.querySelectorAll('.admin-applicant-item');
+    items.forEach(function(item) {
+        var name = (item.getAttribute('data-name') || '').toLowerCase();
+        item.style.display = (!query || name.indexOf(query) !== -1) ? '' : 'none';
+    });
+}
+
+// 메인 탭으로 전환 (드래프트 등)
+function switchToMainTab(tabName) {
+    const tabBtns = document.querySelectorAll('.tab-btn');
+    const tabPanes = document.querySelectorAll('.tab-pane');
+    const targetBtn = document.querySelector(`.tab-btn[data-tab="${tabName}"]`);
+    const targetPane = document.getElementById(`tab-${tabName}`);
+    if (targetBtn && targetPane) {
+        tabBtns.forEach(b => b.classList.remove('active'));
+        tabPanes.forEach(p => p.classList.remove('active'));
+        targetBtn.classList.add('active');
+        targetPane.classList.add('active');
+        localStorage.setItem('kuba_active_tab', tabName);
+        targetBtn.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+    }
+}
+
+// ===== 점수관리 (운영진) =====
+let adminScoresData = null;
+let adminScoreFilter = 'all';
+
+async function loadAdminAllScores() {
+    const tableContainer = document.getElementById('admin-scores-table');
+    const bonusContainer = document.getElementById('admin-bonus-list');
+    if (!tableContainer) return;
+    
+    try {
+        const res = await fetch('/api/admin/scores/all');
+        if (!res.ok) {
+            tableContainer.innerHTML = '<div class="empty-state">점수 데이터를 불러올 수 없습니다.</div>';
+            return;
+        }
+        
+        const data = await res.json();
+        adminScoresData = data;
+        renderAdminScores(data.members);
+        renderAdminBonuses(data.bonuses);
+    } catch (e) {
+        tableContainer.innerHTML = '<div class="empty-state">오류: ' + e.message + '</div>';
+    }
+}
+
+function filterScoreGroup(group, btn) {
+    adminScoreFilter = group;
+    // 버튼 활성화
+    btn.parentElement.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    
+    if (!adminScoresData) return;
+    
+    const filtered = group === 'all' 
+        ? adminScoresData.members 
+        : adminScoresData.members.filter(m => m.group === group);
+    renderAdminScores(filtered);
+    
+    const filteredBonus = group === 'all'
+        ? adminScoresData.bonuses
+        : adminScoresData.bonuses.filter(b => b.group === group);
+    renderAdminBonuses(filteredBonus);
+}
+
+function renderAdminScores(members) {
+    const container = document.getElementById('admin-scores-table');
+    if (!members || members.length === 0) {
+        container.innerHTML = '<div class="empty-state">부원 데이터가 없습니다.</div>';
+        return;
+    }
+    
+    // Sort by total score descending
+    members = members.slice().sort(function(a, b) { return (b.total || 0) - (a.total || 0); });
+
+    let html = '<div class="admin-score-grid">';
+    html += '<div class="score-grid-header"><span>이름</span><span>조</span><span>출석</span><span>주말</span><span>가점</span><span>총점</span><span>상태</span></div>';
+    
+    members.forEach(m => {
+        const statusClass = m.status === '수료' ? 'pass' : (m.status === '인증서만' ? 'cert' : 'fail');
+        const totalColor = m.total >= 0.5 ? 'var(--primary)' : (m.total >= 0 ? 'var(--warning, orange)' : 'var(--danger, red)');
+        const bonusTotal = (m.staff_bonus || 0) + (m.award_bonus || 0) + (m.media_bonus || 0) + (m.weekday_meeting_bonus || 0) + (m.langex_bonus || 0);
+        const wkScore = m.weekend_meeting_score || 0;
+        
+        html += `<div class="score-grid-row" onclick="showMemberScoreDetail('${m.name}', '${m.group}')">
+            <span class="score-name">${m.name}</span>
+            <span class="score-group">${m.group}</span>
+            <span class="score-penalty" style="color:${m.attendance_penalty < 0 ? 'var(--danger, red)' : 'var(--text-muted)'}">${m.attendance_penalty || 0}</span>
+            <span class="score-penalty" style="color:${wkScore < 0 ? 'var(--danger, red)' : (wkScore > 0 ? 'var(--primary)' : 'var(--text-muted)')}">${wkScore >= 0 ? '+' : ''}${wkScore.toFixed(1)}</span>
+            <span class="score-bonus" style="color:${bonusTotal > 0 ? 'var(--primary)' : 'var(--text-muted)'}">+${bonusTotal.toFixed(1)}</span>
+            <span class="score-total" style="color:${totalColor};font-weight:700;">${m.total.toFixed(1)}</span>
+            <span class="score-status ${statusClass}">${m.status || '-'}</span>
+        </div>`;
+    });
+    html += '</div>';
+    container.innerHTML = html;
+}
+
+function renderAdminBonuses(bonuses) {
+    const container = document.getElementById('admin-bonus-list');
+    if (!container) return;
+    
+    if (!bonuses || bonuses.length === 0) {
+        container.innerHTML = '<div class="empty-state">가점 내역이 없습니다.</div>';
+        return;
+    }
+    
+    let html = '<div class="bonus-list-admin">';
+    bonuses.forEach(b => {
+        html += `<div class="bonus-item-admin">
+            <div class="bonus-item-info">
+                <span class="bonus-item-name">${b.name}</span>
+                <span class="bonus-item-group">${b.group}</span>
+                <span class="bonus-item-reason">${b.reason}</span>
+                <span class="bonus-item-points">+${b.points}</span>
+            </div>
+            <div class="bonus-item-meta">
+                <span>${b.date} · ${b.given_by}</span>
+                <div class="bonus-item-actions">
+                    <button class="btn-icon" onclick="editAdminBonus(${b.index}, '${b.reason}', ${b.points})" title="수정">수정</button>
+                    <button class="btn-icon" onclick="deleteAdminBonus(${b.index}, '${b.name}', '${b.reason}')" title="삭제">삭제</button>
+                </div>
+            </div>
+        </div>`;
+    });
+    html += '</div>';
+    container.innerHTML = html;
+}
+
+async function showMemberScoreDetail(name, group) {
+    try {
+        const res = await fetch('/api/admin/member-score/' + encodeURIComponent(name));
+        if (!res.ok) return;
+        const data = await res.json();
+        const s = data.score || {};
+        const d = s.details || {};
+        const ts = (s.total_score || 0).toFixed(1);
+        
+        function fmtPt(v) { return v > 0 ? '+' + v.toFixed(1) : (v < 0 ? v.toFixed(1) : '0'); }
+        function ptColor(v) { return v < 0 ? 'color:red' : (v > 0 ? 'color:var(--primary)' : 'color:var(--text-muted)'); }
+        
+        let html = `<div style="padding:var(--space-sm);">
+            <h4 style="margin-bottom:var(--space-sm);">${name} (${group})</h4>
+            <div class="score-detail-grid">
+                <div class="score-detail-item"><span>주말조모임 점수</span><span style="${ptColor(s.weekend_meeting_score||0)}">${fmtPt(s.weekend_meeting_score||0)}</span></div>
+                <div class="score-detail-item"><span>공식행사 출석</span><span style="${ptColor(s.attendance_penalty||0)}">${fmtPt(s.attendance_penalty||0)}</span></div>
+                <div class="score-detail-item"><span>미션 감점</span><span style="${ptColor(s.mission_penalty||0)}">${fmtPt(s.mission_penalty||0)}</span></div>
+                <div class="score-detail-item"><span>밥조 가점</span><span style="${ptColor(s.weekday_meeting_bonus||0)}">${fmtPt(s.weekday_meeting_bonus||0)}</span></div>
+                <div class="score-detail-item"><span>스태프 가점</span><span style="${ptColor(s.staff_bonus||0)}">${fmtPt(s.staff_bonus||0)}</span></div>
+                <div class="score-detail-item"><span>수상 가점</span><span style="${ptColor(s.award_bonus||0)}">${fmtPt(s.award_bonus||0)}</span></div>
+                <div class="score-detail-item"><span>랭익 가점</span><span style="${ptColor(s.langex_bonus||0)}">${fmtPt(s.langex_bonus||0)}</span></div>
+                <div class="score-detail-item total"><span>총점</span><span style="font-weight:700;color:var(--primary);">${ts}</span></div>
+            </div>`;
+        
+        // 공식행사 출석 상세
+        var events = d.events || [];
+        if (events.length > 0) {
+            html += '<div class="section-title" style="margin-top:var(--space-md);font-size:13px;">공식행사 출석 상세</div>';
+            html += '<div class="attendance-detail-list">';
+            events.forEach(a => {
+                var st = a.status || '미정';
+                var statusColor = (st==='참석'||st==='출석') ? 'var(--primary)' : (st==='결석'||st==='미참석' ? 'red' : (st==='지각' ? 'orange' : 'var(--text-muted)'));
+                var ptText = a.point ? fmtPt(a.point) : '-';
+                html += `<div class="att-detail-row">
+                    <span>${a.name || '-'}</span>
+                    <span style="color:${statusColor}">${st}</span>
+                    <span style="${ptColor(a.point||0)}">${ptText}</span>
+                </div>`;
+            });
+            html += '</div>';
+        }
+        
+        // 주말조모임 상세 (항상 표시)
+        var wk = d.weekend_meetings || {};
+        var wkEvents = wk.events || [];
+        html += '<div class="section-title" style="margin-top:var(--space-md);font-size:13px;">주말조모임 / 버디쉽 회의 상세 <span style="font-weight:400;color:var(--text-muted)">(기본 +1.0, 결석 1회당 -0.5)</span></div>';
+        html += '<div class="attendance-detail-list">';
+        if (wkEvents.length > 0) {
+            wkEvents.forEach(ev => {
+                var st = ev.status || '미정';
+                var statusColor = st==='출석' ? 'var(--primary)' : (st==='결석' ? 'red' : (st==='공결' ? 'orange' : 'var(--text-muted)'));
+                var ptText = st==='결석' ? '-0.5' : '-';
+                html += `<div class="att-detail-row">
+                    <span>${ev.name}</span>
+                    <span style="color:${statusColor}">${st}</span>
+                    <span style="${st==='결석' ? 'color:red' : 'color:var(--text-muted)'}">${ptText}</span>
+                </div>`;
+            });
+        } else {
+            html += '<div class="att-detail-row"><span style="color:var(--text-muted)">등록된 주말 행사 없음</span></div>';
+        }
+        html += `<div class="att-detail-row" style="font-weight:600;border-top:1px solid var(--border-color)">
+            <span>소계</span>
+            <span>${(wk.attended_count||0)}/${(wk.total_events||5)} 참석</span>
+            <span style="color:var(--text-muted)">결석 ${(wk.total_events||5)-(wk.attended_count||0)}회 × -0.5</span>
+        </div>`;
+        html += '</div>';
+        
+        html += '</div>';
+        
+        document.getElementById('admin-modal-title').textContent = name + ' 점수 상세';
+        document.getElementById('admin-modal-body').innerHTML = html;
+        document.getElementById('admin-modal').classList.remove('hidden');
+    } catch (e) {
+        console.error(e);
+    }
+}
+
+async function editAdminBonus(index, currentReason, currentPoints) {
+    const newPoints = prompt('점수 수정 (현재: ' + currentPoints + '):', currentPoints);
+    if (newPoints === null) return;
+    const newReason = prompt('사유 수정 (현재: ' + currentReason + '):', currentReason);
+    if (newReason === null) return;
+    
+    try {
+        const res = await fetch('/api/admin/bonus/' + index, {
+            method: 'PUT',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({ points: parseFloat(newPoints), reason: newReason })
+        });
+        if (res.ok) {
+            loadAdminAllScores();
+        } else {
+            const err = await res.json();
+            alert(err.error || '수정 실패');
+        }
+    } catch (e) {
+        alert('오류: ' + e.message);
+    }
+}
+
+async function deleteAdminBonus(index, name, reason) {
+    if (!confirm(name + '님의 "' + reason + '" 가점을 삭제하시겠습니까?')) return;
+    
+    try {
+        const res = await fetch('/api/admin/bonus/' + index, {
+            method: 'DELETE'
+        });
+        if (res.ok) {
+            loadAdminAllScores();
+        } else {
+            const err = await res.json();
+            alert(err.error || '삭제 실패');
+        }
+    } catch (e) {
+        alert('오류: ' + e.message);
+    }
+}
+
+// ===== 출석관리 (행사별) =====
+
+var _evAttData = null;
+var _evAttCurrentEvent = '';
+var _evAttCurrentGroup = '';
+
+async function loadEventAttendance() {
+    const container = document.getElementById('event-att-container');
+    const officialTabs = document.getElementById('ev-att-official-tabs');
+    const weekendTabs = document.getElementById('ev-att-weekend-tabs');
+    const groupTabs = document.getElementById('ev-att-group-tabs');
+    if (!container) return;
+    container.innerHTML = '<div class="loading">로딩 중...</div>';
+    if (officialTabs) officialTabs.innerHTML = '';
+    if (weekendTabs) weekendTabs.innerHTML = '';
+    if (groupTabs) groupTabs.innerHTML = '';
+
+    try {
+        const res = await fetch('/api/admin/event-attendance');
+        if (!res.ok) { container.innerHTML = '<div class="empty-state">출석 데이터를 불러올 수 없습니다.</div>'; return; }
+        const data = await res.json();
+
+        if (!data.events || data.events.length === 0) {
+            container.innerHTML = '<div class="empty-state">공식행사가 없습니다.</div>';
+            return;
+        }
+
+        _evAttData = data;
+        var offHtml = '';
+        var wkHtml = '';
+        var firstEvent = null;
+        data.events.forEach((ev, i) => {
+            var shortName = ev.name.replace('조원', '').replace('전체', '');
+            var reqBadge = ev.required ? '●' : '○';
+            var btnHtml = '<button class="ev-tab-btn" onclick="selectEvAttEvent(\'' + ev.name.replace(/'/g, "\\'") + '\', this)">' + reqBadge + ' ' + shortName + '</button>';
+            if (ev.type === 'weekend') {
+                wkHtml += btnHtml;
+            } else {
+                offHtml += btnHtml;
+            }
+            if (!firstEvent) firstEvent = ev.name;
+        });
+        if (officialTabs) officialTabs.innerHTML = offHtml;
+        if (weekendTabs) weekendTabs.innerHTML = wkHtml;
+
+        if (officialTabs && officialTabs.firstChild) officialTabs.firstChild.classList.add('active');
+        if (firstEvent) selectEvAttEvent(firstEvent, null);
+    } catch (e) {
+        container.innerHTML = '<div class="empty-state">오류: ' + e.message + '</div>';
+    }
+}
+
+function selectEvAttEvent(eventName, btn) {
+    _evAttCurrentEvent = eventName;
+    // Show bulk absent button
+    var bulkBtn = document.getElementById('ev-att-bulk-absent-btn');
+    if (bulkBtn) bulkBtn.style.display = '';
+    // Clear active from both tab rows
+    var offTabs = document.getElementById('ev-att-official-tabs');
+    var wkTabs = document.getElementById('ev-att-weekend-tabs');
+    if (offTabs) offTabs.querySelectorAll('.ev-tab-btn').forEach(b => b.classList.remove('active'));
+    if (wkTabs) wkTabs.querySelectorAll('.ev-tab-btn').forEach(b => b.classList.remove('active'));
+    if (btn) {
+        btn.classList.add('active');
+    }
+    // Find event data
+    var ev = _evAttData.events.find(e => e.name === eventName);
+    if (!ev) return;
+
+    // Render group tabs (운영진의 자신 조 우선 표시)
+    var groupTabs = document.getElementById('ev-att-group-tabs');
+    var groupNames = Object.keys(ev.groups).sort();
+    var myGroup = window.USER_GROUP || '';
+    // 자신의 조를 맨 앞에 배치
+    if (myGroup && myGroup !== '운영진' && groupNames.indexOf(myGroup) >= 0) {
+        groupNames = [myGroup].concat(groupNames.filter(function(g){ return g !== myGroup; }));
+    }
+    var defaultGroup = (myGroup && myGroup !== '운영진' && groupNames.indexOf(myGroup) >= 0) ? myGroup : 'all';
+    var gHtml = '<button class="ev-grp-btn' + (defaultGroup === 'all' ? ' active' : '') + '" onclick="selectEvAttGroup(\'all\', this)">전체</button>';
+    groupNames.forEach((g, i) => {
+        gHtml += '<button class="ev-grp-btn' + (defaultGroup === g ? ' active' : '') + '" onclick="selectEvAttGroup(\'' + g + '\', this)">' + g + '</button>';
+    });
+    if (groupTabs) groupTabs.innerHTML = gHtml;
+
+    selectEvAttGroup(defaultGroup, null);
+}
+
+function selectEvAttGroup(groupName, btn) {
+    _evAttCurrentGroup = groupName;
+    if (btn) {
+        btn.parentElement.querySelectorAll('.ev-grp-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+    }
+
+    var ev = _evAttData.events.find(e => e.name === _evAttCurrentEvent);
+    if (!ev) return;
+
+    var container = document.getElementById('event-att-container');
+    var html = '';
+    var dateBadge = ev.date ? ' <span class="ev-att-date">' + ev.date + '</span>' : '';
+
+    var groupsToShow = groupName === 'all' ? Object.keys(ev.groups).sort() : [groupName];
+    var isWeekendEvent = (ev.type === 'weekend');
+    var statusOptions = isWeekendEvent ? ['출석','결석','공결'] : ['출석','지각','결석','공결'];
+    groupsToShow.forEach(gName => {
+        var members = ev.groups[gName] || [];
+        // Sort members 가나다순
+        members.sort((a, b) => (a.name || '').localeCompare(b.name || '', 'ko'));
+        html += '<div class="ev-att-group">';
+        if (groupName === 'all') html += '<div class="ev-att-group-title">' + gName + '</div>';
+        html += '<div class="ev-att-members">';
+        members.forEach(m => {
+            var st = m.status || '';
+            html += '<div class="ev-att-member" id="eam-' + ev.name.replace(/\s/g,'_') + '-' + m.name + '">';
+            html += '<span class="ev-att-name">' + m.name + '</span>';
+            html += '<div class="ev-att-btns">';
+            statusOptions.forEach(s => {
+                var active = st === s ? ' active' : '';
+                var cls = s === '출석' ? 'ok' : (s === '지각' ? 'late' : (s === '결석' ? 'absent' : 'excuse'));
+                html += '<button type="button" class="ev-att-btn ev-att-' + cls + active + '" onclick="setEvAtt(\'' + ev.name.replace(/'/g, "\\'") + '\',\'' + m.name.replace(/'/g, "\\'") + '\',\'' + s + '\',this)">' + s + '</button>';
+            });
+            html += '</div></div>';
+        });
+        html += '</div></div>';
+    });
+    container.innerHTML = html || '<div class="empty-state">해당 조에 출석 데이터가 없습니다.</div>';
+}
+
+async function setEvAtt(eventName, memberName, status, btn) {
+    // 즉시 UI 반영
+    const parent = btn.closest('.ev-att-btns');
+    parent.querySelectorAll('.ev-att-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+
+    try {
+        const res = await fetch('/api/admin/event-attendance/update', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({event: eventName, name: memberName, status: status})
+        });
+        const data = await res.json();
+        if (!data.success) {
+            alert(data.error || '저장 실패');
+            return;
+        }
+        // 점수 반환됨 - 토스트로 피드백
+        showEvAttToast(memberName + ': ' + status + ' (점수: ' + data.score.total + ')');
+    } catch (e) {
+        alert('오류: ' + e.message);
+    }
+}
+
+function showEvAttToast(msg) {
+    let toast = document.getElementById('ev-att-toast');
+    if (!toast) {
+        toast = document.createElement('div');
+        toast.id = 'ev-att-toast';
+        toast.className = 'ev-att-toast';
+        document.body.appendChild(toast);
+    }
+    toast.textContent = msg;
+    toast.classList.add('show');
+    setTimeout(() => toast.classList.remove('show'), 2000);
+}
+
+async function bulkMarkAbsent() {
+    if (!_evAttCurrentEvent || !_evAttData) return;
+    var ev = _evAttData.events.find(e => e.name === _evAttCurrentEvent);
+    if (!ev) return;
+    
+    // Find members without any active status button (= no status set)
+    var container = document.getElementById('event-att-container');
+    var memberDivs = container.querySelectorAll('.ev-att-member');
+    var uncheckedMembers = [];
+    memberDivs.forEach(function(div) {
+        var hasActive = div.querySelector('.ev-att-btn.active');
+        if (!hasActive) {
+            var nameSpan = div.querySelector('.ev-att-name');
+            if (nameSpan) uncheckedMembers.push({name: nameSpan.textContent, group: ''});
+        }
+    });
+    
+    if (uncheckedMembers.length === 0) {
+        alert('미체크 인원이 없습니다. 모든 인원이 이미 체크되어 있습니다.');
+        return;
+    }
+    
+    if (!confirm(uncheckedMembers.length + '명을 결석 처리하시겠습니까?\n\n' + uncheckedMembers.map(m => m.name).join(', '))) return;
+    
+    try {
+        var res = await fetch('/api/admin/event-attendance/bulk-absent', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({event: _evAttCurrentEvent, members: uncheckedMembers})
+        });
+        var data = await res.json();
+        if (data.success) {
+            showEvAttToast(data.updated + '명 결석 처리 완료');
+            loadEventAttendance();
+        } else {
+            alert(data.error || '저장 실패');
+        }
+    } catch (e) {
+        alert('오류: ' + e.message);
+    }
+}
+
+// ===== Excel 다운로드 모달 =====
+var _dlType = '';
+async function openDownloadModal(type) {
+    _dlType = type;
+    try {
+        var res = await fetch('/api/admin/download/columns?type=' + type);
+        var data = await res.json();
+        var cols = data.columns || [];
+        var modal = document.getElementById('dl-col-modal');
+        if (!modal) {
+            modal = document.createElement('div');
+            modal.id = 'dl-col-modal';
+            modal.className = 'admin-modal-overlay';
+            document.body.appendChild(modal);
+        }
+        var titles = {attendance:'출석 다운로드', scores:'점수 다운로드', buddy:'버디 다운로드'};
+        var groupSelector = '';
+        if (type !== 'buddy') {
+            groupSelector = '<div style="padding:0 16px 8px;border-bottom:1px solid var(--border-light);"><label style="font-size:13px;font-weight:600;display:block;margin-bottom:6px;">조 선택</label>';
+            groupSelector += '<label style="display:inline-block;margin-right:10px;font-size:13px;cursor:pointer;"><input type="checkbox" class="dl-grp-chk" value="all" checked onchange="toggleDlGrpAll(this)" style="margin-right:4px;">전체</label>';
+            for (var i = 1; i <= 7; i++) {
+                groupSelector += '<label style="display:inline-block;margin-right:10px;font-size:13px;cursor:pointer;"><input type="checkbox" class="dl-grp-chk" value="' + i + '조" checked style="margin-right:4px;">' + i + '조</label>';
+            }
+            groupSelector += '</div>';
+        }
+        var sortSelector = '';
+        if (type !== 'buddy') {
+            sortSelector = '<div style="padding:8px 16px;border-bottom:1px solid var(--border-light);"><label style="font-size:13px;font-weight:600;display:block;margin-bottom:6px;">정렬 기준</label>';
+            sortSelector += '<div style="display:flex;gap:8px;flex-wrap:wrap;">';
+            sortSelector += '<label style="display:flex;align-items:center;gap:4px;font-size:13px;cursor:pointer;padding:6px 12px;border:1px solid var(--border-color);border-radius:var(--radius-md);background:var(--bg-input);"><input type="radio" name="dl-sort" value="group" checked> 조별</label>';
+            sortSelector += '<label style="display:flex;align-items:center;gap:4px;font-size:13px;cursor:pointer;padding:6px 12px;border:1px solid var(--border-color);border-radius:var(--radius-md);background:var(--bg-input);"><input type="radio" name="dl-sort" value="name"> 이름순</label>';
+            if (type === 'scores') {
+                sortSelector += '<label style="display:flex;align-items:center;gap:4px;font-size:13px;cursor:pointer;padding:6px 12px;border:1px solid var(--border-color);border-radius:var(--radius-md);background:var(--bg-input);"><input type="radio" name="dl-sort" value="score"> 점수순</label>';
+            }
+            sortSelector += '</div></div>';
+        }
+        modal.innerHTML = '<div class="admin-modal"><div class="admin-modal-header"><span>' + (titles[type] || '다운로드') + '</span><button onclick="closeDlModal()" style="background:none;border:none;font-size:20px;color:var(--text-primary);cursor:pointer;">&times;</button></div>' + groupSelector + sortSelector + '<div id="dl-col-body" style="padding:12px 16px;"><label style="font-size:13px;font-weight:600;display:block;margin-bottom:6px;">항목 선택</label>' + cols.map(function(c) {
+            return '<label style="display:block;padding:4px 0;font-size:13px;cursor:pointer;"><input type="checkbox" class="dl-col-chk" value="'+c+'" checked style="margin-right:8px;">'+c+'</label>';
+        }).join('') + '</div><div style="padding:10px 16px;"><button class="btn btn-primary btn-full" onclick="execDownload()">다운로드</button></div></div>';
+        modal.style.display = 'flex';
+    } catch(e) {
+        alert('열 정보를 불러올 수 없습니다: '+e.message);
+    }
+}
+function toggleDlGrpAll(el) {
+    var checked = el.checked;
+    document.querySelectorAll('.dl-grp-chk').forEach(function(c) { c.checked = checked; });
+}
+function closeDlModal() {
+    var modal = document.getElementById('dl-col-modal');
+    if (modal) { modal.style.display = 'none'; }
+}
+function execDownload() {
+    var checks = document.querySelectorAll('#dl-col-body .dl-col-chk:checked');
+    var cols = Array.from(checks).map(function(c){return c.value;}).join(',');
+    var grpChecks = document.querySelectorAll('.dl-grp-chk:checked');
+    var groups = '';
+    if (grpChecks.length > 0) {
+        var grpVals = Array.from(grpChecks).map(function(c){return c.value;}).filter(function(v){return v !== 'all';});
+        if (grpVals.length < 7) groups = grpVals.join(',');
+    }
+    var sortRadio = document.querySelector('input[name="dl-sort"]:checked');
+    var sortBy = sortRadio ? sortRadio.value : 'group';
+    var url = '/api/admin/download/' + _dlType + '?columns=' + encodeURIComponent(cols);
+    if (groups) url += '&groups=' + encodeURIComponent(groups);
+    url += '&sort_by=' + encodeURIComponent(sortBy);
+    window.open(url, '_blank');
+    closeDlModal();
+}
+</script>
+
+<style>
+/* 출석관리 탭 스타일 */
+.ev-att-block {
+    background: var(--bg-card);
+    border-radius: var(--radius-lg);
+    margin-bottom: 10px;
+    overflow: hidden;
+    border: 1px solid var(--border-light);
+}
+.ev-att-header {
+    padding: 12px 16px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+    background: var(--bg-card);
+    user-select: none;
+}
+.ev-att-header::-webkit-details-marker { display: none; }
+.ev-att-block[open] .ev-att-header { border-bottom: 1px solid var(--border-light); }
+.ev-att-req { background: var(--primary, #8B2635); color: #fff; font-size: 11px; padding: 2px 6px; border-radius: 4px; }
+.ev-att-opt { background: #888; color: #fff; font-size: 11px; padding: 2px 6px; border-radius: 4px; }
+.ev-att-date { color: var(--text-muted); font-size: 12px; margin-left: auto; }
+.ev-att-body { padding: 8px 12px 12px; }
+.ev-att-group { margin-bottom: 12px; }
+.ev-att-group:last-child { margin-bottom: 0; }
+.ev-att-group-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--primary, #8B2635);
+    padding: 6px 0 4px;
+    border-bottom: 1px solid var(--border-light);
+    margin-bottom: 6px;
+}
+.ev-att-members { display: flex; flex-direction: column; gap: 4px; }
+.ev-att-member {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 6px 8px;
+    border-radius: 6px;
+    background: var(--bg-secondary, #f8f8f8);
+}
+.ev-att-name { font-size: 13px; font-weight: 500; min-width: 60px; }
+.ev-att-btns { display: flex; gap: 4px; }
+.ev-att-btn {
+    padding: 4px 10px;
+    font-size: 11px;
+    border: 1px solid var(--border-light);
+    border-radius: 4px;
+    background: var(--bg-card);
+    color: var(--text-secondary);
+    cursor: pointer;
+    transition: all 0.15s;
+    font-weight: 500;
+}
+.ev-att-btn:active { transform: scale(0.95); }
+.ev-att-ok.active { background: #2e7d32; color: #fff; border-color: #2e7d32; }
+.ev-att-late.active { background: #e65100; color: #fff; border-color: #e65100; }
+.ev-att-absent.active { background: #c62828; color: #fff; border-color: #c62828; }
+.ev-att-excuse.active { background: #1565c0; color: #fff; border-color: #1565c0; }
+
+.ev-att-toast {
+    position: fixed;
+    bottom: 80px;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: rgba(0,0,0,0.8);
+    color: #fff;
+    padding: 10px 20px;
+    border-radius: 8px;
+    font-size: 13px;
+    opacity: 0;
+    transition: opacity 0.3s, transform 0.3s;
+    z-index: 9999;
+    pointer-events: none;
+}
+.ev-att-toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+}
+
+/* 다크모드 */
+[data-theme="dark"] .ev-att-member { background: var(--bg-card); }
+[data-theme="dark"] .ev-att-btn { background: var(--bg-secondary); border-color: var(--border-color); color: var(--text-secondary); }
+
+/* 행사/조별 탭 */
+.ev-tab-btn, .ev-grp-btn {
+    padding: 8px 14px;
+    font-size: 12px;
+    font-weight: 600;
+    border: 1.5px solid var(--border-color);
+    border-radius: 20px;
+    background: var(--bg-card);
+    color: var(--text-secondary);
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all .15s;
+}
+.ev-tab-btn.active {
+    background: var(--primary, #8B2635);
+    color: #fff;
+    border-color: var(--primary, #8B2635);
+}
+.ev-grp-btn.active {
+    background: var(--text-primary);
+    color: var(--bg-card);
+    border-color: var(--text-primary);
+}
+
+/* 다운로드 모달 오버레이 */
+.admin-modal-overlay {
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(0,0,0,0.45);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 10000;
+}
+.admin-modal-overlay .admin-modal {
+    background: var(--bg-card, #fff);
+    border-radius: 16px;
+    width: 90%;
+    max-width: 380px;
+    max-height: 80vh;
+    overflow-y: auto;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.2);
+}
+.admin-modal-overlay .admin-modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--border-light);
+    font-weight: 700;
+    font-size: 15px;
+}
+</style>
+
+

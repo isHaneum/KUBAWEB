@@ -1,0 +1,71 @@
+[
+  {
+    "id": "8498c158",
+    "title": "Drink inquiry",
+    "content": "what yall drinking tonight #lit",
+    "author": "Elisabeth Dunn",
+    "author_group": "6조",
+    "_real_author": "Elisabeth Dunn",
+    "_real_group": "6조",
+    "anonymous": false,
+    "created_at": "2026-02-26 15:47",
+    "answers": [],
+    "likes": 0,
+    "liked_by": []
+  },
+  {
+    "id": "ca27e9da",
+    "title": "Rash Removal",
+    "content": "I have a rash removal appointment soon. Anyone wanna tag along for the buy one get one offer?",
+    "author": "익명",
+    "author_group": "",
+    "_real_author": "Wilson Davis",
+    "_real_group": "3조",
+    "anonymous": true,
+    "created_at": "2026-02-26 15:48",
+    "answers": [],
+    "likes": 0,
+    "liked_by": []
+  },
+  {
+    "id": "c9e61e0a",
+    "title": "uoft",
+    "content": "any other students from uoft/toronto ?",
+    "author": "익명",
+    "author_group": "",
+    "_real_author": "Jessica Geng",
+    "_real_group": "7조",
+    "anonymous": true,
+    "created_at": "2026-02-26 15:59",
+    "answers": [],
+    "likes": 0,
+    "liked_by": []
+  },
+  {
+    "id": "54a6b718",
+    "title": "학사 교환학생 연구원 ",
+    "content": "학사 교환학생들도 교환학생 동안 연구원으로 참여할수 있나요?",
+    "author": "Cha Jeonghyun",
+    "author_group": "2조",
+    "_real_author": "Cha Jeonghyun",
+    "_real_group": "2조",
+    "anonymous": false,
+    "created_at": "2026-02-26 16:21",
+    "answers": [
+      {
+        "id": "52a4d1fc",
+        "content": "교수님 재량일 것 같습니다!",
+        "author": "송치언",
+        "author_group": "5조",
+        "role_badge": "",
+        "created_at": "2026-02-27 11:54",
+        "likes": 0,
+        "liked_by": []
+      }
+    ],
+    "likes": 1,
+    "liked_by": [
+      "윤자빈"
+    ]
+  }
+]

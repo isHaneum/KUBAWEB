@@ -1,0 +1,1274 @@
+<!-- K-Culture 빙고 미션 컴포넌트 (2탭: 나의 빙고 + 랭킹) -->
+<style>
+.bingo-wrapper{padding:0}
+.bingo-sub-tabs{display:flex;gap:4px;margin-bottom:var(--space-md);background:var(--bg-input);border-radius:var(--radius-md);padding:3px}
+.bingo-sub-tab{flex:1;padding:8px 0;text-align:center;font-size:13px;font-weight:700;border:none;border-radius:var(--radius-sm);background:transparent;color:var(--text-muted);cursor:pointer;transition:all .15s}
+.bingo-sub-tab.active{background:var(--bg-card);color:var(--primary);box-shadow:0 1px 4px rgba(0,0,0,.08)}
+.bingo-header{text-align:center;margin-bottom:var(--space-sm)}
+.bingo-title{font-size:16px;font-weight:800;color:var(--text-primary);margin-bottom:2px}
+.bingo-subtitle{font-size:12px;color:var(--text-muted)}
+.bingo-stats-bar{display:flex;justify-content:center;gap:20px;margin:var(--space-sm) 0;padding:8px 12px;background:var(--bg-input);border-radius:var(--radius-md)}
+.bingo-stat{text-align:center}
+.bingo-stat-num{font-size:20px;font-weight:800;color:var(--primary)}
+.bingo-stat-label{font-size:10px;color:var(--text-muted);font-weight:600;text-transform:uppercase}
+.bingo-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;max-width:440px;width:100%;margin:0 auto var(--space-md);aspect-ratio:1;overflow:hidden}
+.bingo-cell{aspect-ratio:1;border-radius:var(--radius-sm);display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;transition:transform .1s;padding:2px;position:relative;border:1.5px solid var(--border-color);background:var(--bg-card)}
+.bingo-cell:active{transform:scale(.93)}
+.bingo-cell.completed{background:var(--primary);border-color:var(--primary);box-shadow:0 1px 4px rgba(56,161,105,.25)}
+.bingo-cell.completed .bingo-cell-title{color:#fff}
+.bingo-cell.bingo-line-cell{border-color:#D4A017;box-shadow:0 0 0 1.5px #D4A017}
+.bingo-cell.completed.bingo-line-cell{border-color:#D4A017;box-shadow:0 0 0 1.5px #D4A017,0 1px 4px rgba(212,160,23,.3)}
+.bingo-cell-title{font-size:10px;font-weight:600;color:var(--text-secondary);line-height:1.2;text-align:center;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;word-break:break-word;overflow-wrap:break-word}
+.bingo-cell .check-mark{position:absolute;top:1px;right:2px;font-size:9px;color:#fff;font-weight:800}
+.bingo-lines-display{text-align:center;margin-bottom:var(--space-sm);padding:10px;background:var(--bg-input);border-radius:var(--radius-md)}
+.bingo-lines-display .lines-text{font-size:14px;font-weight:700;color:var(--text-primary)}
+.bingo-lines-display .lines-text .line-count{color:#D4A017;font-weight:800}
+.bingo-lines-display .lines-bar{display:flex;gap:3px;justify-content:center;margin-top:6px}
+.bingo-lines-display .line-dot{width:20px;height:6px;border-radius:3px;background:var(--border-color)}
+.bingo-lines-display .line-dot.filled{background:linear-gradient(90deg,#D4A017,#F0C040)}
+.bingo-modal-mission{text-align:center;padding:var(--space-md)}
+.bingo-modal-title{font-size:16px;font-weight:800;color:var(--text-primary);margin-bottom:6px}
+.bingo-modal-desc{font-size:13px;color:var(--text-secondary);line-height:1.6;margin-bottom:var(--space-sm)}
+.bingo-modal-cat{display:inline-block;padding:3px 10px;border-radius:var(--radius-full);font-size:11px;font-weight:600;background:var(--primary-light,rgba(56,161,105,.12));color:var(--primary);margin-bottom:var(--space-md)}
+.bingo-verify-btn{width:100%;padding:12px;border:none;border-radius:var(--radius-md);font-size:15px;font-weight:700;cursor:pointer;transition:transform .1s}
+.bingo-verify-btn:active{transform:scale(.97)}
+.bingo-verify-btn.verify{background:var(--primary);color:#fff}
+.bingo-verify-btn.unverify{background:var(--bg-input);color:var(--text-muted);border:1px solid var(--border-color)}
+.bingo-verified-at{font-size:11px;color:var(--text-muted);margin-top:6px}
+.bingo-rank-type-tabs{display:flex;gap:4px;margin-bottom:var(--space-sm)}
+.bingo-rank-tab{flex:1;padding:6px 0;text-align:center;font-size:12px;font-weight:600;border:1px solid var(--border-color);border-radius:var(--radius-sm);background:var(--bg-card);color:var(--text-muted);cursor:pointer;transition:all .15s}
+.bingo-rank-tab.active{background:var(--primary);border-color:var(--primary);color:#fff}
+.bingo-rank-list{list-style:none;padding:0;margin:0}
+.bingo-rank-item{display:flex;align-items:center;gap:8px;padding:8px 4px;border-bottom:1px solid var(--border-color);font-size:13px}
+.bingo-rank-item:last-child{border-bottom:none}
+.bingo-rank-pos{width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:11px;flex-shrink:0;color:#fff}
+.bingo-rank-pos.p1{background:linear-gradient(135deg,#FFD700,#FFA000)}
+.bingo-rank-pos.p2{background:linear-gradient(135deg,#B0BEC5,#78909C)}
+.bingo-rank-pos.p3{background:linear-gradient(135deg,#A1887F,#795548)}
+.bingo-rank-pos.pn{background:var(--bg-input);color:var(--text-muted)}
+.bingo-rank-name{flex:1;font-weight:600;color:var(--text-primary)}
+.bingo-rank-info{text-align:right}
+.bingo-rank-score{font-weight:700;color:var(--primary);font-size:13px}
+.bingo-rank-detail{font-size:10px;color:var(--text-muted)}
+.bingo-all-badge{display:inline-block;background:#D4A017;color:#fff;font-size:9px;font-weight:800;padding:1px 5px;border-radius:var(--radius-full);margin-left:4px;vertical-align:middle}
+.bingo-rank-item.my-rank{background:var(--primary-light,rgba(56,161,105,.06));border-radius:var(--radius-sm)}
+.bingo-empty{text-align:center;padding:30px 20px;color:var(--text-muted)}
+.bingo-empty-text{font-size:14px}
+.bingo-mission-input-list{margin-top:8px;max-height:100x;overflow-y:auto}
+.bingo-mission-row{display:flex;gap:4px;margin-bottom:4px;align-items:center}
+.bingo-mission-row input{flex:1;padding:6px 8px;border:1px solid var(--border-color);border-radius:var(--radius-sm);font-size:12px;background:var(--bg-card);color:var(--text-primary);box-sizing:border-box}
+.bingo-mission-row .row-num{width:20px;text-align:center;font-size:11px;font-weight:700;color:var(--text-muted);flex-shrink:0}
+.bingo-mission-row select{width:60px;padding:6px 2px;border:1px solid var(--border-color);border-radius:var(--radius-sm);font-size:10px;background:var(--bg-card);color:var(--text-primary)}
+.bingo-photo-upload{margin:12px 0;text-align:center}
+.bingo-photo-upload label{display:block;padding:14px;border:2px dashed var(--border-color);border-radius:var(--radius-md);cursor:pointer;color:var(--text-muted);font-size:13px;font-weight:600;transition:border-color .15s}
+.bingo-photo-upload label:hover{border-color:var(--primary)}
+.bingo-photo-upload input[type=file]{display:none}
+.bingo-photo-preview{max-width:100%;max-height:200px;border-radius:var(--radius-md);margin-top:8px;object-fit:cover}
+.bingo-history-item{display:flex;gap:10px;padding:10px 8px;border-bottom:1px solid var(--border-color);align-items:flex-start}
+.bingo-history-item:last-child{border-bottom:none}
+.bingo-history-thumb{width:56px;height:56px;border-radius:var(--radius-sm);object-fit:cover;flex-shrink:0;background:var(--bg-input);cursor:pointer}
+.bingo-history-info{flex:1;min-width:0}
+.bingo-history-title{font-size:13px;font-weight:700;color:var(--text-primary);margin-bottom:2px}
+.bingo-history-date{font-size:11px;color:var(--text-muted)}
+.bingo-history-cat{font-size:10px;color:var(--primary);font-weight:600}
+.bingo-admin-filters{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap;align-items:center}
+.bingo-admin-filters input,.bingo-admin-filters select{padding:6px 8px;border:1px solid var(--border-color);border-radius:var(--radius-sm);font-size:12px;background:var(--bg-card);color:var(--text-primary);box-sizing:border-box}
+.bingo-admin-filters select{min-width:80px}
+.bingo-admin-filters input[type=date]{width:130px}
+.bingo-admin-record{display:flex;gap:8px;padding:8px 6px;border-bottom:1px solid var(--border-color);align-items:flex-start;font-size:12px}
+.bingo-admin-record:last-child{border-bottom:none}
+.bingo-admin-record .rec-thumb{width:48px;height:48px;border-radius:var(--radius-sm);object-fit:cover;flex-shrink:0;background:var(--bg-input);cursor:pointer}
+.bingo-admin-record .rec-info{flex:1;min-width:0}
+.bingo-admin-record .rec-user{font-weight:700;color:var(--text-primary)}
+.bingo-admin-record .rec-group{color:var(--text-muted);font-size:11px}
+.bingo-admin-record .rec-mission{color:var(--text-secondary);margin-top:1px}
+.bingo-admin-record .rec-date{color:var(--text-muted);font-size:11px}
+.bingo-photo-modal{position:fixed;top:0;left:0;right:0;bottom:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.85)}
+.bingo-photo-modal img{max-width:92vw;max-height:90vh;border-radius:var(--radius-md);object-fit:contain}
+
+/* ── 다른 사람 빙고판 보기 ── */
+.bingo-rank-name.clickable{cursor:pointer;text-decoration:underline;text-decoration-style:dotted;text-underline-offset:2px}
+.bingo-rank-name.clickable:hover{color:var(--primary)}
+.bingo-rank-item.group-clickable{cursor:pointer}
+.bingo-rank-item.group-clickable:hover{background:var(--primary-light,rgba(56,161,105,.06))}
+.bingo-group-back{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:700;color:var(--primary);cursor:pointer;margin-bottom:8px;padding:4px 8px;border-radius:var(--radius-sm);background:var(--bg-input);border:none}
+.bingo-group-back:hover{background:var(--primary);color:#fff}
+.bingo-visitor-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;max-width:280px;width:100%;margin:12px auto;aspect-ratio:1;overflow:hidden}
+.bingo-visitor-cell{aspect-ratio:1;border-radius:var(--radius-sm);display:flex;align-items:center;justify-content:center;position:relative;border:1.5px solid var(--border-color);background:var(--bg-card)}
+.bingo-visitor-cell.completed{background:var(--primary);border-color:var(--primary)}
+.bingo-visitor-cell.completed .bingo-cell-title{color:#fff}
+.bingo-visitor-cell.bingo-line-cell{border-color:#D4A017;box-shadow:0 0 0 1.5px #D4A017}
+.bingo-visitor-cell .bingo-cell-title{font-size:8px;font-weight:600;color:var(--text-secondary);line-height:1.1;text-align:center;padding:1px;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;word-break:break-word;overflow-wrap:break-word}
+.bingo-visitor-cell .check-mark{position:absolute;top:0;right:1px;font-size:8px;color:#fff;font-weight:800}
+
+/* ── 좋아요 & 댓글 ── */
+.bingo-social-bar{display:flex;align-items:center;gap:12px;margin:12px 0 8px;padding:8px 12px;background:var(--bg-input);border-radius:var(--radius-md)}
+.bingo-like-btn{display:flex;align-items:center;gap:4px;border:none;background:none;cursor:pointer;font-size:14px;color:var(--text-muted);font-weight:600;padding:4px 8px;border-radius:var(--radius-sm);transition:all .15s}
+.bingo-like-btn:hover{background:rgba(255,0,0,.06)}
+.bingo-like-btn.liked{color:#e74c3c}
+.bingo-like-btn .like-count{font-size:13px}
+.bingo-comment-section{margin-top:8px;max-height:200px;overflow-y:auto}
+.bingo-comment-item{display:flex;gap:6px;padding:6px 4px;border-bottom:1px solid var(--border-color);font-size:12px;align-items:flex-start}
+.bingo-comment-item:last-child{border-bottom:none}
+.bingo-comment-author{font-weight:700;color:var(--primary);white-space:nowrap;flex-shrink:0}
+.bingo-comment-text{color:var(--text-primary);flex:1;line-height:1.4;word-break:break-word}
+.bingo-comment-time{font-size:10px;color:var(--text-muted);white-space:nowrap;flex-shrink:0}
+.bingo-comment-del{border:none;background:none;color:var(--text-muted);cursor:pointer;font-size:11px;padding:0 2px;flex-shrink:0}
+.bingo-comment-del:hover{color:#e74c3c}
+.bingo-comment-input-row{display:flex;gap:4px;margin-top:6px}
+.bingo-comment-input-row input{flex:1;padding:8px 10px;border:1px solid var(--border-color);border-radius:var(--radius-md);font-size:12px;background:var(--bg-card);color:var(--text-primary);box-sizing:border-box}
+.bingo-comment-input-row button{padding:8px 14px;border:none;border-radius:var(--radius-md);background:var(--primary);color:#fff;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap}
+.bingo-comment-input-row button:active{transform:scale(.96)}
+
+/* ── 빙고 달성 이펙트 ── */
+.bingo-celebrate-overlay{position:fixed;top:0;left:0;right:0;bottom:0;z-index:10000;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.6);animation:bingoCelFadeIn .3s ease}
+@keyframes bingoCelFadeIn{from{opacity:0}to{opacity:1}}
+.bingo-celebrate-box{text-align:center;background:var(--bg-card);border-radius:20px;padding:32px 40px;box-shadow:0 8px 40px rgba(0,0,0,.3);animation:bingoCelPop .5s cubic-bezier(.17,.67,.35,1.5)}
+@keyframes bingoCelPop{0%{transform:scale(.3);opacity:0}100%{transform:scale(1);opacity:1}}
+.bingo-celebrate-emoji{font-size:72px;margin-bottom:8px;animation:bingoCelBounce 1s ease infinite}
+@keyframes bingoCelBounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+.bingo-celebrate-title{font-size:22px;font-weight:900;color:var(--primary);margin-bottom:4px}
+.bingo-celebrate-sub{font-size:14px;color:var(--text-secondary);margin-bottom:16px}
+.bingo-celebrate-close{padding:10px 32px;border:none;border-radius:var(--radius-md);background:var(--primary);color:#fff;font-size:14px;font-weight:700;cursor:pointer}
+.bingo-celebrate-close:active{transform:scale(.96)}
+.bingo-confetti{position:absolute;width:8px;height:8px;border-radius:50%;animation:bingoCelConfetti 1.5s ease forwards}
+@keyframes bingoCelConfetti{0%{transform:translate(0,0) rotate(0deg);opacity:1}100%{transform:translate(var(--cx),var(--cy)) rotate(720deg);opacity:0}}
+</style>
+
+<div class="bingo-wrapper" id="bingo-container">
+    <!-- ===== 나의 빙고 (메인 콘텐츠) ===== -->
+    <div id="bingo-my-pane">
+        <div class="bingo-empty" id="bingo-empty" style="display:none;">
+            <div class="bingo-empty-text" id="bingo-empty-text"></div>
+        </div>
+        <div id="bingo-board-area" style="display:none;">
+            <div class="bingo-header">
+                <div class="bingo-title" id="bingo-board-title"></div>
+                <div class="bingo-subtitle" id="bingo-board-sub"></div>
+            </div>
+            <div class="bingo-lines-display" id="bingo-lines-display">
+                <div class="lines-text" id="bingo-lines-text"></div>
+                <div class="lines-bar" id="bingo-lines-bar"></div>
+            </div>
+            <div class="bingo-stats-bar">
+                <div class="bingo-stat">
+                    <div class="bingo-stat-num" id="bingo-done-count">0</div>
+                    <div class="bingo-stat-label" id="bingo-done-label"></div>
+                </div>
+                <div class="bingo-stat">
+                    <div class="bingo-stat-num" id="bingo-total-count">25</div>
+                    <div class="bingo-stat-label" id="bingo-total-label"></div>
+                </div>
+            </div>
+            <div class="bingo-grid" id="bingo-grid"></div>
+            <!-- 빙고 내역 보기 (개인) -->
+            <div style="margin-top:16px;">
+                <button class="btn" onclick="toggleMyBingoHistory()" style="width:100%;padding:10px;font-size:13px;font-weight:700;background:var(--bg-input);color:var(--text-primary);border:1px solid var(--border-color);border-radius:var(--radius-md);cursor:pointer;" id="bingo-history-toggle-btn"></button>
+                <div id="bingo-my-history" style="display:none;margin-top:8px;"></div>
+            </div>
+            <!-- 운영진 전체 데이터 확인 -->
+            <div style="margin-top:10px;{% if not (user.is_admin or user.is_leader or user.is_deputy or user.name == '유한음') %}display:none;{% endif %}">
+                <button class="btn" onclick="toggleAdminBingoData()" style="width:100%;padding:10px;font-size:13px;font-weight:700;background:var(--bg-input);color:var(--text-primary);border:1px solid var(--border-color);border-radius:var(--radius-md);cursor:pointer;" id="bingo-admin-toggle-btn"></button>
+                <div id="bingo-admin-data" style="display:none;margin-top:8px;"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ===== 랭킹 콘텐츠 (ar-ranking 안에 렌더) ===== -->
+<div id="bingo-ranking-content" style="display:none;">
+    <div class="bingo-rank-type-tabs">
+        <button class="bingo-rank-tab active" onclick="showBingoRank('individual')" id="bingo-rank-ind-tab"></button>
+        <button class="bingo-rank-tab" onclick="showBingoRank('group')" id="bingo-rank-grp-tab"></button>
+    </div>
+    <div class="bingo-empty" id="bingo-rank-empty" style="display:none;">
+        <div class="bingo-empty-text" id="bingo-rank-empty-text"></div>
+    </div>
+    <ul class="bingo-rank-list" id="bingo-rank-list"></ul>
+
+    <!-- 7조 빙고 상품 안내 -->
+    <div id="bingo-prizes-section" style="margin-top:16px;background:var(--bg-card);border:1px solid var(--border-color);border-radius:var(--radius-md);padding:14px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
+            <div style="font-size:14px;font-weight:800;color:var(--text-primary)">7조 빙고 상품 / Group 7 Bingo Prizes</div>
+            {% if user.is_leader or user.is_admin or user.is_deputy or user.name == '유한음' %}
+            <button onclick="togglePrizeEdit()" id="bingo-prize-edit-btn" style="padding:4px 10px;border:1px solid var(--border-color);border-radius:var(--radius-sm);background:var(--bg-input);color:var(--text-muted);font-size:11px;font-weight:700;cursor:pointer">수정</button>
+            {% endif %}
+        </div>
+        <div id="bingo-prizes-display"></div>
+        <div id="bingo-prizes-edit" style="display:none">
+            <div id="bingo-prizes-inputs"></div>
+            <button onclick="saveBingoPrizes()" style="width:100%;padding:8px;border:none;border-radius:var(--radius-sm);background:var(--primary);color:#fff;font-size:13px;font-weight:700;cursor:pointer;margin-top:8px">저장</button>
+        </div>
+    </div>
+</div>
+
+<!-- ===== 빙고 생성 콘텐츠 (ar-create 안에 렌더) ===== -->
+<div id="bingo-create-content" style="display:none;">
+    <div style="margin-bottom:10px;">
+        <label style="font-size:12px;font-weight:700;color:var(--text-muted);display:block;margin-bottom:3px;" id="bingo-lbl-title-ko"></label>
+        <input id="bingo-new-title-ko" placeholder="3월 K-Culture 빙고" style="width:100%;box-sizing:border-box;padding:7px;border:1px solid var(--border-color);border-radius:var(--radius-sm);font-size:13px;background:var(--bg-card);color:var(--text-primary);">
+    </div>
+    <div style="margin-bottom:10px;">
+        <label style="font-size:12px;font-weight:700;color:var(--text-muted);display:block;margin-bottom:3px;" id="bingo-lbl-title-en"></label>
+        <input id="bingo-new-title-en" placeholder="March K-Culture Bingo" style="width:100%;box-sizing:border-box;padding:7px;border:1px solid var(--border-color);border-radius:var(--radius-sm);font-size:13px;background:var(--bg-card);color:var(--text-primary);">
+    </div>
+    <div style="margin-bottom:10px;">
+        <label style="font-size:12px;font-weight:700;color:var(--text-muted);display:block;margin-bottom:3px;" id="bingo-lbl-month"></label>
+        <input id="bingo-new-month" type="month" style="width:100%;box-sizing:border-box;padding:7px;border:1px solid var(--border-color);border-radius:var(--radius-sm);font-size:13px;background:var(--bg-card);color:var(--text-primary);">
+    </div>
+    <div style="margin-bottom:8px;">
+        <label style="font-size:12px;font-weight:700;color:var(--text-muted);display:block;margin-bottom:6px;" id="bingo-lbl-missions"></label>
+        <div style="font-size:11px;color:var(--text-muted);margin-bottom:6px;" id="bingo-selected-count"></div>
+    </div>
+    <div class="bingo-mission-input-list" id="bingo-mission-input-list"></div>
+    <button class="btn btn-primary" onclick="createBingoBoard()" style="width:100%;padding:10px;font-size:14px;font-weight:600;margin-top:10px;" id="bingo-create-btn"></button>
+</div>
+
+<!-- 빙고 모달들은 activity_recommend.html에서 ar-container 밖에 렌더 -->
+
+<script>
+(function(){
+'use strict';
+
+var _bingoData = null;
+var _bingoProgress = null;
+var _bingoRankData = null;
+var _bingoRankMode = 'individual';
+var _bingoCurrentTab = 'my';
+var _bingoMissions = [];
+var isEN = window.IS_BUDDY === true;
+
+var CATEGORIES = ['culture','food','place','activity','social','seasonal','nightlife','shopping','transport','photo'];
+
+var _bL = isEN ? {
+    myBingo:'My Bingo', ranking:'Ranking', createTab:'Create',
+    noBoardYet:'No bingo board has been created yet.',
+    noRankYet:'No ranking data yet.',
+    done:'DONE', total:'TOTAL',
+    individual:'Individual', group:'Group',
+    mission:'Mission Detail',
+    noParticipants:'No participants yet.',
+    noData:'No data yet.',
+    me:'Me', persons:'p', doneSuffix:' done',
+    allBingo:'ALL BINGO',
+    titleKo:'Title (Korean)', titleEn:'Title (English)',
+    month:'Month',
+    missions:'Missions (25)',
+    inputCount:function(n){return 'Filled: '+n+'/25';},
+    createBoard:'Create Bingo Board',
+    enterTitle:'Please enter both titles.',
+    selectMonth:'Please select a month.',
+    need25:function(n){return 'Need 25 missions (currently '+n+').';},
+    createConfirm:'Create new bingo board? The current board will be deactivated.',
+    boardCreated:'Bingo board created!',
+    createFailed:'Creation failed.',
+    adminOnly:'Staff cannot participate.',
+    undoVerify:'Undo', verified:'Verified: ',
+    markDone:'Verify with Photo',
+    verifyFail:'Verification failed.',
+    error:'Error occurred.',
+    missionKo:'Mission (KR)', missionEn:'Mission (EN)', catLabel:'Category',
+    noBingo:'0 BINGO',
+    bingoCount:function(n){return n+' BINGO';},
+    allBingoMsg:'ALL BINGO!',
+    culture:'Culture',food:'Food',place:'Place',activity:'Activity',
+    social:'Social',seasonal:'Seasonal',nightlife:'Night',shopping:'Shopping',
+    transport:'Transport',photo:'Photo',
+    uploadPhoto:'Tap to upload verification photo',
+    photoSelected:'Photo selected',
+    photoRequired:'Photo upload is required for verification.',
+    uploadFail:'Photo upload failed.',
+    expired:'This month\'s bingo period has ended.',
+    undoConfirm:'Are you sure you want to undo this verification?',
+    historyTitle:'Bingo History',
+    noHistory:'No verification history yet.',
+    adminDataTitle:'All Bingo Data',
+    allGroups:'All Groups',
+    searchPlaceholder:'Search by name...',
+    noRecords:'No records found.',
+    viewHistory:'View Bingo History',
+    viewAdminData:'View All Bingo Data',
+    countSuffix:function(n){return n+' records';},
+    completedSuffix:function(n){return n+' done';},
+    backToGroups:'Back to Groups',
+    groupMembers:function(g){return g+' Members';},
+    visitorBoard:function(n){return n+"'s Bingo";},
+    like:'Like',
+    liked:'Liked',
+    comment:'Comment',
+    sendComment:'Send',
+    commentPlaceholder:'Write a comment...',
+    noComments:'No comments yet.',
+    deleteComment:'Delete',
+    deleteConfirm:'Delete this comment?',
+    celebrateTitle:'BINGO!',
+    celebrateSub:function(n){return n+' line(s) completed!';},
+    celebrateAllTitle:'ALL BINGO!',
+    celebrateAllSub:'You completed all missions!',
+    celebrateClose:'Awesome!'
+} : {
+    myBingo:'나의 빙고', ranking:'랭킹', createTab:'생성',
+    noBoardYet:'아직 빙고판이 생성되지 않았습니다.',
+    noRankYet:'아직 랭킹 데이터가 없습니다.',
+    done:'완료', total:'전체',
+    individual:'개인', group:'조별',
+    mission:'미션 상세',
+    noParticipants:'아직 참가자가 없습니다.',
+    noData:'아직 데이터가 없습니다.',
+    me:'나', persons:'명', doneSuffix:'개 완료',
+    allBingo:'ALL BINGO',
+    titleKo:'제목 (한국어)', titleEn:'제목 (영어)',
+    month:'월',
+    missions:'미션 (25개)',
+    inputCount:function(n){return '입력: '+n+'/25';},
+    createBoard:'빙고판 생성',
+    enterTitle:'제목을 모두 입력하세요.',
+    selectMonth:'월을 선택하세요.',
+    need25:function(n){return '25개의 미션이 필요합니다 (현재 '+n+'개).';},
+    createConfirm:'새 빙고판을 생성하시겠습니까? 기존 빙고판은 비활성화됩니다.',
+    boardCreated:'빙고판이 생성되었습니다!',
+    createFailed:'생성 실패',
+    adminOnly:'운영진은 참여할 수 없습니다.',
+    undoVerify:'인증 취소', verified:'인증: ',
+    markDone:'사진으로 인증하기',
+    verifyFail:'인증 실패',
+    error:'오류 발생',
+    missionKo:'미션 (한국어)', missionEn:'미션 (영어)', catLabel:'분류',
+    noBingo:'0 BINGO',
+    bingoCount:function(n){return n+' BINGO';},
+    allBingoMsg:'ALL BINGO!',
+    culture:'문화',food:'음식',place:'장소',activity:'활동',
+    social:'소셜',seasonal:'계절',nightlife:'나이트',shopping:'쇼핑',
+    transport:'교통',photo:'사진',
+    uploadPhoto:'인증 사진을 업로드하세요 (탭하여 선택)',
+    photoSelected:'사진이 선택되었습니다',
+    photoRequired:'인증하려면 사진을 업로드해야 합니다.',
+    uploadFail:'사진 업로드에 실패했습니다.',
+    expired:'이 달의 빙고 기간이 종료되었습니다.',
+    undoConfirm:'인증을 취소하시겠습니까?',
+    historyTitle:'빙고 내역',
+    noHistory:'아직 인증 내역이 없습니다.',
+    adminDataTitle:'전체 빙고 데이터',
+    allGroups:'전체 조',
+    searchPlaceholder:'이름으로 검색...',
+    noRecords:'검색 결과가 없습니다.',
+    viewHistory:'빙고 내역 보기',
+    viewAdminData:'전체 빙고 데이터 확인',
+    countSuffix:function(n){return n+'건';},
+    completedSuffix:function(n){return n+'개 완료';},
+    backToGroups:'조별 목록으로',
+    groupMembers:function(g){return g+' 멤버';},
+    visitorBoard:function(n){return n+'님의 빙고';},
+    like:'좋아요',
+    liked:'좋아요 취소',
+    comment:'댓글',
+    sendComment:'전송',
+    commentPlaceholder:'댓글을 작성하세요...',
+    noComments:'아직 댓글이 없습니다.',
+    deleteComment:'삭제',
+    deleteConfirm:'이 댓글을 삭제하시겠습니까?',
+    celebrateTitle:'BINGO!',
+    celebrateSub:function(n){return n+' 줄 빙고 달성!';},
+    celebrateAllTitle:'ALL BINGO!',
+    celebrateAllSub:'모든 미션을 완료했습니다!',
+    celebrateClose:'좋아요!'
+};
+
+function initBingoLabels(){
+    var $=function(id){return document.getElementById(id);};
+    var setText=function(id,txt){var el=$(id);if(el) el.textContent=txt;};
+    setText('bingo-empty-text',_bL.noBoardYet);
+    setText('bingo-rank-empty-text',_bL.noRankYet);
+    setText('bingo-done-label',_bL.done);
+    setText('bingo-total-label',_bL.total);
+    setText('bingo-rank-ind-tab',_bL.individual);
+    setText('bingo-rank-grp-tab',_bL.group);
+    setText('bingo-modal-header',_bL.mission);
+    setText('bingo-lbl-title-ko',_bL.titleKo);
+    setText('bingo-lbl-title-en',_bL.titleEn);
+    setText('bingo-lbl-month',_bL.month);
+    setText('bingo-lbl-missions',_bL.missions);
+    setText('bingo-create-btn',_bL.createBoard);
+    var histBtn=$('bingo-history-toggle-btn');
+    if(histBtn) histBtn.textContent=_bL.viewHistory;
+    var adminBtn=$('bingo-admin-toggle-btn');
+    if(adminBtn) adminBtn.textContent=_bL.viewAdminData;
+    updateMissionInputCount();
+}
+
+/* ===== 탭 연동 (activity_recommend showArTab에서 호출) ===== */
+window.activateBingoPane=function(pane){
+    // pane: 'bingo' | 'ranking' | 'create'
+    var rankingContent=document.getElementById('bingo-ranking-content');
+    var createContent=document.getElementById('bingo-create-content');
+    var arRanking=document.getElementById('ar-ranking');
+    var arCreate=document.getElementById('ar-create');
+
+    // 랭킹 콘텐츠를 ar-ranking 안으로 이동
+    if(pane==='ranking'&&rankingContent&&arRanking){
+        if(!arRanking.contains(rankingContent)){
+            arRanking.appendChild(rankingContent);
+        }
+        rankingContent.style.display='block';
+        if(!_bingoRankData) loadBingoRanking();
+    } else if(rankingContent){
+        rankingContent.style.display='none';
+    }
+
+    // 생성 콘텐츠를 ar-create 안으로 이동
+    if(pane==='create'&&createContent&&arCreate){
+        if(!arCreate.contains(createContent)){
+            arCreate.appendChild(createContent);
+        }
+        createContent.style.display='block';
+        initMissionInputs();
+    } else if(createContent){
+        createContent.style.display='none';
+    }
+};
+
+/* ===== 데이터 로드 ===== */
+window.loadBingoBoard=function(){
+    initBingoLabels();
+    initMissionInputs();
+
+    fetch('/api/bingo/current').then(function(r){return r.json();}).then(function(data){
+        _bingoData=data;
+        _bingoProgress=data.progress||{completed:[],bingo_lines:0,total_completed:0};
+
+        if(!data.board){
+            document.getElementById('bingo-empty').style.display='block';
+            document.getElementById('bingo-board-area').style.display='none';
+        } else {
+            document.getElementById('bingo-empty').style.display='none';
+            document.getElementById('bingo-board-area').style.display='block';
+            renderBingoBoard(data.board);
+        }
+        loadBingoRanking();
+    }).catch(function(){
+        document.getElementById('bingo-empty').style.display='block';
+        document.getElementById('bingo-board-area').style.display='none';
+    });
+};
+
+function renderBingoBoard(board){
+    var title=isEN?board.title_en:board.title_ko;
+    document.getElementById('bingo-board-title').textContent=title;
+    document.getElementById('bingo-board-sub').textContent=board.month;
+
+    var grid=document.getElementById('bingo-grid');
+    var completed=_bingoProgress.completed||[];
+    var completedSet=new Set(completed);
+    var bingoLineCells=calcBingoLineCells(completed,board.size);
+    var bingoLines=_bingoProgress.bingo_lines||0;
+    var maxLines=board.size*2+2;
+
+    // 빙고 라인 표시
+    var linesText=document.getElementById('bingo-lines-text');
+    if(bingoLines===0){
+        linesText.innerHTML=_bL.noBingo;
+    } else if(bingoLines>=maxLines){
+        linesText.innerHTML='<span class="line-count">'+_bL.allBingoMsg+'</span>';
+    } else {
+        linesText.innerHTML='<span class="line-count">'+_bL.bingoCount(bingoLines)+'</span>';
+    }
+
+    var barHtml='';
+    for(var li=0;li<maxLines;li++){
+        barHtml+='<div class="line-dot'+(li<bingoLines?' filled':'')+'"></div>';
+    }
+    document.getElementById('bingo-lines-bar').innerHTML=barHtml;
+
+    var html='';
+    board.missions.forEach(function(m){
+        var done=completedSet.has(m.id);
+        var inLine=bingoLineCells.has(m.position);
+        var cls='bingo-cell'+(done?' completed':'')+(done&&inLine?' bingo-line-cell':'');
+        var mTitle=isEN?m.title_en:m.title_ko;
+        html+='<div class="'+cls+'" onclick="openBingoMission(\''+m.id+'\')">';
+        if(done) html+='<span class="check-mark">V</span>';
+        html+='<span class="bingo-cell-title">'+mTitle+'</span>';
+        html+='</div>';
+    });
+    grid.innerHTML=html;
+    document.getElementById('bingo-done-count').textContent=_bingoProgress.total_completed||0;
+    document.getElementById('bingo-total-count').textContent=board.missions.length;
+}
+
+function calcBingoLineCells(completed,size){
+    var positions=new Set();
+    completed.forEach(function(mid){try{positions.add(parseInt(mid.replace('m','')));}catch(e){}});
+    var lineCells=new Set();
+    for(var row=0;row<size;row++){
+        var ok=true;
+        for(var col=0;col<size;col++){if(!positions.has(row*size+col)){ok=false;break;}}
+        if(ok){for(var c2=0;c2<size;c2++) lineCells.add(row*size+c2);}
+    }
+    for(var c=0;c<size;c++){
+        var ok2=true;
+        for(var r=0;r<size;r++){if(!positions.has(r*size+c)){ok2=false;break;}}
+        if(ok2){for(var r2=0;r2<size;r2++) lineCells.add(r2*size+c);}
+    }
+    var d1=true,d2=true;
+    for(var i=0;i<size;i++){
+        if(!positions.has(i*size+i)) d1=false;
+        if(!positions.has(i*size+(size-1-i))) d2=false;
+    }
+    if(d1){for(var j=0;j<size;j++) lineCells.add(j*size+j);}
+    if(d2){for(var k=0;k<size;k++) lineCells.add(k*size+(size-1-k));}
+    return lineCells;
+}
+
+/* ===== 미션 모달 ===== */
+window.openBingoMission=function(missionId){
+    if(!_bingoData||!_bingoData.board) return;
+    var mission=_bingoData.board.missions.find(function(m){return m.id===missionId;});
+    if(!mission) return;
+    var completed=(_bingoProgress.completed||[]);
+    var isDone=completed.includes(missionId);
+    var verifiedAt=(_bingoProgress.verified_at||{})[missionId]||'';
+    var photoUrl=(_bingoProgress.photos||{})[missionId]||'';
+    var isAdmin=_bingoData.is_admin;
+    var isExpired=_bingoData.is_expired||false;
+    var mTitle=isEN?mission.title_en:mission.title_ko;
+    var mDesc=isEN?(mission.description_en||mission.description_ko):mission.description_ko;
+
+    var html='<div class="bingo-modal-mission">';
+    html+='<div class="bingo-modal-title">'+mTitle+'</div>';
+    if(mDesc) html+='<div class="bingo-modal-desc">'+mDesc+'</div>';
+    html+='<div class="bingo-modal-cat">'+(_bL[mission.category]||mission.category)+'</div>';
+
+    if(isAdmin){
+        html+='<div style="color:var(--text-muted);font-size:12px;padding:8px;">'+_bL.adminOnly+'</div>';
+    } else if(isExpired){
+        html+='<div style="color:var(--text-muted);font-size:12px;padding:8px;">'+_bL.expired+'</div>';
+        if(isDone&&photoUrl){
+            html+='<div style="margin-top:8px;"><img src="'+photoUrl+'" style="max-width:100%;max-height:200px;border-radius:8px;object-fit:cover;"></div>';
+        }
+    } else if(isDone){
+        if(photoUrl){
+            html+='<div style="margin-top:8px;margin-bottom:8px;"><img src="'+photoUrl+'" style="max-width:100%;max-height:200px;border-radius:8px;object-fit:cover;cursor:pointer;" onclick="showBingoPhoto(\''+photoUrl+'\')"></div>';
+        }
+        html+='<button class="bingo-verify-btn unverify" onclick="unverifyBingoMission(\''+missionId+'\')">'+_bL.undoVerify+'</button>';
+        if(verifiedAt) html+='<div class="bingo-verified-at">'+_bL.verified+verifiedAt+'</div>';
+    } else {
+        html+='<div class="bingo-photo-upload">';
+        html+='<label for="bingo-photo-input" id="bingo-photo-label">'+_bL.uploadPhoto+'</label>';
+        html+='<input type="file" id="bingo-photo-input" accept="image/*" onchange="previewBingoPhoto(this)">';
+        html+='<img id="bingo-photo-preview" class="bingo-photo-preview" style="display:none;">';
+        html+='</div>';
+        html+='<button class="bingo-verify-btn verify" id="bingo-verify-with-photo-btn" onclick="verifyBingoMission(\''+missionId+'\')" disabled style="opacity:0.5;">'+_bL.markDone+'</button>';
+        html+='<div style="font-size:11px;color:var(--text-muted);margin-top:6px;">'+_bL.photoRequired+'</div>';
+    }
+    html+='</div>';
+    document.getElementById('bingo-modal-body').innerHTML=html;
+    document.getElementById('bingo-mission-modal').style.display='flex';
+};
+
+window.closeBingoModal=function(){
+    document.getElementById('bingo-mission-modal').style.display='none';
+    _pendingPhotoUrl='';
+};
+
+var _pendingPhotoUrl='';
+
+window.previewBingoPhoto=function(input){
+    if(!input.files||!input.files[0]) return;
+    var file=input.files[0];
+    // 압축 후 업로드
+    compressBingoImage(file,function(compressedBlob){
+        var reader=new FileReader();
+        reader.onload=function(e){
+            var preview=document.getElementById('bingo-photo-preview');
+            if(preview){preview.src=e.target.result;preview.style.display='block';}
+            document.getElementById('bingo-photo-label').textContent=_bL.photoSelected;
+        };
+        reader.readAsDataURL(compressedBlob);
+        // 업로드
+        var formData=new FormData();
+        formData.append('file',compressedBlob,file.name.replace(/\.[^.]+$/,'.jpg'));
+        fetch('/api/bingo/upload-photo',{method:'POST',body:formData})
+        .then(function(r){return r.json();})
+        .then(function(data){
+            if(data.success){
+                _pendingPhotoUrl=data.url;
+                var btn=document.getElementById('bingo-verify-with-photo-btn');
+                if(btn){btn.disabled=false;btn.style.opacity='1';}
+            } else {
+                alert(data.detail||_bL.uploadFail);
+            }
+        })
+        .catch(function(){alert(_bL.uploadFail);});
+    });
+};
+
+function compressBingoImage(file,callback){
+    var maxW=1200,maxH=1200,quality=0.7;
+    var reader=new FileReader();
+    reader.onload=function(e){
+        var img=new Image();
+        img.onload=function(){
+            var w=img.width,h=img.height;
+            if(w>maxW){h=h*(maxW/w);w=maxW;}
+            if(h>maxH){w=w*(maxH/h);h=maxH;}
+            var canvas=document.createElement('canvas');
+            canvas.width=w;canvas.height=h;
+            var ctx=canvas.getContext('2d');
+            ctx.drawImage(img,0,0,w,h);
+            canvas.toBlob(function(blob){callback(blob);},'image/jpeg',quality);
+        };
+        img.src=e.target.result;
+    };
+    reader.readAsDataURL(file);
+}
+
+window.showBingoPhoto=function(url){
+    var overlay=document.createElement('div');
+    overlay.className='bingo-photo-modal';
+    overlay.onclick=function(){document.body.removeChild(overlay);};
+    overlay.innerHTML='<img src="'+url+'">';
+    document.body.appendChild(overlay);
+};
+
+window.verifyBingoMission=function(missionId){
+    if(!_pendingPhotoUrl){alert(_bL.photoRequired);return;}
+    var prevLines=(_bingoProgress&&_bingoProgress.bingo_lines)||0;
+    fetch('/api/bingo/verify',{
+        method:'POST',headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({mission_id:missionId,photo_url:_pendingPhotoUrl})
+    }).then(function(r){return r.json();}).then(function(data){
+        if(data.success){
+            _pendingPhotoUrl='';closeBingoModal();
+            var newLines=data.bingo_lines||0;
+            if(newLines>prevLines){
+                showBingoCelebration(newLines,data.all_bingo);
+            }
+            loadBingoBoard();
+        }
+        else alert(data.message||_bL.verifyFail);
+    }).catch(function(){alert(_bL.error);});
+};
+
+window.unverifyBingoMission=function(missionId){
+    if(!confirm(_bL.undoConfirm)) return;
+    fetch('/api/bingo/unverify',{
+        method:'POST',headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({mission_id:missionId})
+    }).then(function(r){return r.json();}).then(function(data){
+        if(data.success===false&&data.message){alert(data.message);return;}
+        closeBingoModal();loadBingoBoard();
+    }).catch(function(){alert(_bL.error);});
+};
+
+/* ===== 랭킹 ===== */
+function loadBingoRanking(){
+    fetch('/api/bingo/ranking').then(function(r){return r.json();}).then(function(data){
+        _bingoRankData=data;
+        renderBingoRanking();
+    }).catch(function(){});
+}
+
+window.showBingoRank=function(mode){
+    _bingoRankMode=mode;
+    _groupDrilldown=null;
+    document.querySelectorAll('.bingo-rank-tab').forEach(function(t){t.classList.remove('active');});
+    document.getElementById(mode==='individual'?'bingo-rank-ind-tab':'bingo-rank-grp-tab').classList.add('active');
+    renderBingoRanking();
+};
+
+var _groupDrilldown=null;
+
+function renderBingoRanking(){
+    if(!_bingoRankData) return;
+    var list=document.getElementById('bingo-rank-list');
+    var emptyEl=document.getElementById('bingo-rank-empty');
+    var html='';
+    var myName=window.USER_NAME||'';
+
+    if(_bingoRankMode==='individual'){
+        _groupDrilldown=null;
+        var items=_bingoRankData.individual||[];
+        if(items.length===0){emptyEl.style.display='block';list.innerHTML='';return;}
+        emptyEl.style.display='none';
+        items.forEach(function(r,i){
+            var pc=i===0?'p1':(i===1?'p2':(i===2?'p3':'pn'));
+            var isMe=r.name===myName;
+            html+='<li class="bingo-rank-item'+(isMe?' my-rank':'')+'">';
+            html+='<span class="bingo-rank-pos '+pc+'">'+r.rank+'</span>';
+            html+='<span class="bingo-rank-name clickable" onclick="openVisitorBoard(\''+esc(r.name)+'\')">'+esc(r.name);
+            if(r.all_bingo) html+='<span class="bingo-all-badge">'+_bL.allBingo+'</span>';
+            html+=' <span style="font-size:10px;color:var(--text-muted);">'+esc(r.group)+'</span>';
+            if(isMe) html+=' <span style="font-size:10px;color:var(--primary);">('+_bL.me+')</span>';
+            html+='</span>';
+            html+='<span class="bingo-rank-info"><span class="bingo-rank-score">'+r.bingo_lines+' BINGO</span>';
+            html+='<br><span class="bingo-rank-detail">'+r.completed+'/'+(_bingoRankData.total_missions||25)+'</span></span>';
+            html+='</li>';
+        });
+        if(_bingoRankData.my_rank&&_bingoRankData.my_rank.rank>items.length){
+            var me=_bingoRankData.my_rank;
+            html+='<li class="bingo-rank-item my-rank" style="border-top:2px solid var(--border-color);margin-top:4px;">';
+            html+='<span class="bingo-rank-pos pn">'+me.rank+'</span>';
+            html+='<span class="bingo-rank-name clickable" onclick="openVisitorBoard(\''+esc(me.name||myName)+'\')" style="color:var(--primary);">'+_bL.me;
+            if(me.all_bingo) html+='<span class="bingo-all-badge">'+_bL.allBingo+'</span>';
+            html+='</span>';
+            html+='<span class="bingo-rank-info"><span class="bingo-rank-score">'+me.bingo_lines+' BINGO</span>';
+            html+='<br><span class="bingo-rank-detail">'+me.completed+'/'+(_bingoRankData.total_missions||25)+'</span></span>';
+            html+='</li>';
+        }
+    } else if(_groupDrilldown){
+        // 조별 드릴다운: 해당 조의 멤버 목록
+        html+='<button class="bingo-group-back" onclick="backToGroupList()">&larr; '+_bL.backToGroups+'</button>';
+        html+='<div style="font-size:14px;font-weight:700;color:var(--text-primary);margin-bottom:8px;">'+_bL.groupMembers(_groupDrilldown.group)+'</div>';
+        var members=_groupDrilldown.members||[];
+        if(members.length===0){list.innerHTML=html+'<div class="bingo-empty"><div class="bingo-empty-text">'+_bL.noData+'</div></div>';return;}
+        emptyEl.style.display='none';
+        members.forEach(function(r,i){
+            var pc=i===0?'p1':(i===1?'p2':(i===2?'p3':'pn'));
+            var isMe=r.name===myName;
+            html+='<li class="bingo-rank-item'+(isMe?' my-rank':'')+'">';
+            html+='<span class="bingo-rank-pos '+pc+'">'+r.rank+'</span>';
+            html+='<span class="bingo-rank-name clickable" onclick="openVisitorBoard(\''+esc(r.name)+'\')">'+esc(r.name);
+            if(r.all_bingo) html+='<span class="bingo-all-badge">'+_bL.allBingo+'</span>';
+            if(isMe) html+=' <span style="font-size:10px;color:var(--primary);">('+_bL.me+')</span>';
+            html+='</span>';
+            html+='<span class="bingo-rank-info"><span class="bingo-rank-score">'+r.bingo_lines+' BINGO</span>';
+            html+='<br><span class="bingo-rank-detail">'+r.completed+'/'+(_groupDrilldown.total_missions||25)+'</span></span>';
+            html+='</li>';
+        });
+    } else {
+        var groups=_bingoRankData.group||[];
+        if(groups.length===0){emptyEl.style.display='block';list.innerHTML='';return;}
+        emptyEl.style.display='none';
+        groups.forEach(function(g,i){
+            var pc=i===0?'p1':(i===1?'p2':(i===2?'p3':'pn'));
+            html+='<li class="bingo-rank-item group-clickable" onclick="drillIntoGroup(\''+esc(g.group)+'\')">';
+            html+='<span class="bingo-rank-pos '+pc+'">'+g.rank+'</span>';
+            html+='<span class="bingo-rank-name">'+esc(g.group)+' <span style="font-size:10px;color:var(--text-muted);">'+g.members+_bL.persons+'</span></span>';
+            html+='<span class="bingo-rank-info"><span class="bingo-rank-score">'+g.total_bingo+' BINGO</span>';
+            html+='<br><span class="bingo-rank-detail">'+g.total_completed+_bL.doneSuffix+'</span></span>';
+            html+='</li>';
+        });
+    }
+    list.innerHTML=html;
+}
+
+function esc(s){var d=document.createElement('div');d.textContent=s||'';return d.innerHTML;}
+
+/* ===== 운영진 빙고 생성 ===== */
+function initMissionInputs(){
+    var container=document.getElementById('bingo-mission-input-list');
+    if(!container||container.childElementCount>0) return;
+    _bingoMissions=[];
+    var html='';
+    for(var i=0;i<25;i++){
+        _bingoMissions.push({title_ko:'',title_en:'',category:'culture'});
+        html+='<div class="bingo-mission-row" data-idx="'+i+'">';
+        html+='<span class="row-num">'+(i+1)+'</span>';
+        html+='<input placeholder="'+_bL.missionKo+'" oninput="updateBingoMission('+i+',\'ko\',this.value)">';
+        html+='<input placeholder="'+_bL.missionEn+'" oninput="updateBingoMission('+i+',\'en\',this.value)">';
+        html+='<select onchange="updateBingoMission('+i+',\'cat\',this.value)">';
+        CATEGORIES.forEach(function(c){
+            html+='<option value="'+c+'">'+(_bL[c]||c)+'</option>';
+        });
+        html+='</select>';
+        html+='</div>';
+    }
+    container.innerHTML=html;
+}
+
+window.updateBingoMission=function(idx,field,val){
+    if(!_bingoMissions[idx]) return;
+    if(field==='ko') _bingoMissions[idx].title_ko=val;
+    else if(field==='en') _bingoMissions[idx].title_en=val;
+    else if(field==='cat') _bingoMissions[idx].category=val;
+    updateMissionInputCount();
+};
+
+function updateMissionInputCount(){
+    var count=0;
+    _bingoMissions.forEach(function(m){if(m.title_ko&&m.title_en) count++;});
+    var el=document.getElementById('bingo-selected-count');
+    if(el) el.textContent=_bL.inputCount(count);
+}
+
+window.createBingoBoard=function(){
+    var titleKo=document.getElementById('bingo-new-title-ko').value.trim();
+    var titleEn=document.getElementById('bingo-new-title-en').value.trim();
+    var month=document.getElementById('bingo-new-month').value;
+
+    if(!titleKo||!titleEn){alert(_bL.enterTitle);return;}
+    if(!month){alert(_bL.selectMonth);return;}
+
+    var validMissions=_bingoMissions.filter(function(m){return m.title_ko&&m.title_en;});
+    if(validMissions.length<25){alert(_bL.need25(validMissions.length));return;}
+    if(!confirm(_bL.createConfirm)) return;
+
+    var missions=validMissions.slice(0,25).map(function(m){
+        return {
+            title_ko:m.title_ko, title_en:m.title_en,
+            description_ko:'', description_en:'',
+            category:m.category, verify_type:'self', icon:''
+        };
+    });
+
+    fetch('/api/bingo/board',{
+        method:'POST',headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({title_ko:titleKo,title_en:titleEn,month:month,season:'monthly',size:5,missions:missions})
+    }).then(function(r){return r.json();}).then(function(data){
+        if(data.success){alert(_bL.boardCreated);loadBingoBoard();}
+        else alert(data.detail||_bL.createFailed);
+    }).catch(function(){alert(_bL.error);});
+};
+
+/* ===== 빙고 내역 보기 (개인) ===== */
+var _bingoHistoryOpen=false;
+window.toggleMyBingoHistory=function(){
+    _bingoHistoryOpen=!_bingoHistoryOpen;
+    var container=document.getElementById('bingo-my-history');
+    if(!_bingoHistoryOpen){container.style.display='none';return;}
+    container.style.display='block';
+    container.innerHTML='<div style="text-align:center;padding:10px;color:var(--text-muted);font-size:12px;">...</div>';
+    fetch('/api/bingo/my-history').then(function(r){return r.json();}).then(function(data){
+        renderMyBingoHistory(data,container);
+    }).catch(function(){container.innerHTML='<div style="text-align:center;padding:10px;color:var(--text-muted);">'+_bL.error+'</div>';});
+};
+
+function renderMyBingoHistory(data,container){
+    var history=data.history||[];
+    if(history.length===0){container.innerHTML='<div style="text-align:center;padding:16px;color:var(--text-muted);font-size:13px;">'+_bL.noHistory+'</div>';return;}
+    var html='<div style="font-size:14px;font-weight:700;color:var(--text-primary);margin-bottom:8px;padding:0 4px;">'+_bL.historyTitle+' ('+data.total_completed+'/'+data.total_missions+')</div>';
+    history.forEach(function(item){
+        var mTitle=isEN?item.title_en:item.title_ko;
+        html+='<div class="bingo-history-item">';
+        if(item.photo_url){
+            html+='<img src="'+item.photo_url+'" class="bingo-history-thumb" onclick="showBingoPhoto(\''+item.photo_url+'\')">';
+        } else {
+            html+='<div class="bingo-history-thumb" style="display:flex;align-items:center;justify-content:center;font-size:10px;color:var(--text-muted);">--</div>';
+        }
+        html+='<div class="bingo-history-info">';
+        html+='<div class="bingo-history-title">'+esc(mTitle)+'</div>';
+        html+='<div class="bingo-history-cat">'+(_bL[item.category]||item.category)+'</div>';
+        html+='<div class="bingo-history-date">'+esc(item.verified_at)+'</div>';
+        html+='</div></div>';
+    });
+    container.innerHTML=html;
+}
+
+/* ===== 운영진 전체 빙고 데이터 ===== */
+var _adminDataOpen=false;
+var _adminAllRecords=[];
+var _adminGroups=[];
+window.toggleAdminBingoData=function(){
+    _adminDataOpen=!_adminDataOpen;
+    var container=document.getElementById('bingo-admin-data');
+    if(!_adminDataOpen){container.style.display='none';return;}
+    container.style.display='block';
+    container.innerHTML='<div style="text-align:center;padding:10px;color:var(--text-muted);font-size:12px;">...</div>';
+    loadAdminBingoData();
+};
+
+function loadAdminBingoData(group,dateFrom,dateTo){
+    var params=[];
+    if(group) params.push('group='+encodeURIComponent(group));
+    if(dateFrom) params.push('date_from='+dateFrom);
+    if(dateTo) params.push('date_to='+dateTo);
+    var url='/api/bingo/admin-data'+(params.length?'?'+params.join('&'):'');
+    fetch(url).then(function(r){return r.json();}).then(function(data){
+        _adminAllRecords=data.records||[];
+        _adminGroups=data.groups||[];
+        renderAdminBingoData();
+    }).catch(function(){
+        document.getElementById('bingo-admin-data').innerHTML='<div style="text-align:center;padding:10px;color:var(--text-muted);">'+_bL.error+'</div>';
+    });
+}
+
+function renderAdminBingoData(){
+    var container=document.getElementById('bingo-admin-data');
+    var html='<div class="bingo-admin-filters">';
+    // 조 토글 버튼
+    html+='<select id="bingo-admin-group-filter" onchange="filterAdminBingo()">';
+    html+='<option value="">'+_bL.allGroups+'</option>';
+    _adminGroups.forEach(function(g){
+        html+='<option value="'+esc(g)+'">'+esc(g)+'</option>';
+    });
+    html+='</select>';
+    html+='<input type="date" id="bingo-admin-date-from" onchange="filterAdminBingo()" placeholder="From">';
+    html+='<input type="date" id="bingo-admin-date-to" onchange="filterAdminBingo()" placeholder="To">';
+    html+='<input type="text" id="bingo-admin-search" oninput="filterAdminBingoLocal()" placeholder="'+_bL.searchPlaceholder+'" style="flex:1;min-width:100px;">';
+    html+='</div>';
+    html+='<div style="font-size:11px;color:var(--text-muted);margin-bottom:6px;" id="bingo-admin-count">'+_bL.countSuffix(_adminAllRecords.length)+'</div>';
+    html+='<div id="bingo-admin-records"></div>';
+    container.innerHTML=html;
+    renderAdminRecords(_adminAllRecords);
+}
+
+function renderAdminRecords(records){
+    var el=document.getElementById('bingo-admin-records');
+    if(!records||records.length===0){el.innerHTML='<div style="text-align:center;padding:16px;color:var(--text-muted);font-size:13px;">'+_bL.noRecords+'</div>';return;}
+    var html='';
+    records.forEach(function(r){
+        var mTitle=isEN?r.title_en:r.title_ko;
+        html+='<div class="bingo-admin-record">';
+        if(r.photo_url){
+            html+='<img src="'+r.photo_url+'" class="rec-thumb" onclick="showBingoPhoto(\''+r.photo_url+'\')">';
+        } else {
+            html+='<div class="rec-thumb" style="display:flex;align-items:center;justify-content:center;font-size:10px;color:var(--text-muted);">--</div>';
+        }
+        html+='<div class="rec-info">';
+        html+='<span class="rec-user">'+esc(r.user)+'</span> <span class="rec-group">'+esc(r.group)+'</span>';
+        html+='<div class="rec-mission">'+esc(mTitle)+'</div>';
+        html+='<div class="rec-date">'+esc(r.verified_at)+' | '+_bL.completedSuffix(r.total_completed)+' | '+r.bingo_lines+' BINGO</div>';
+        html+='</div>';
+        html+='<button style="font-size:10px;padding:3px 6px;background:#e74c3c;color:#fff;border:none;border-radius:4px;cursor:pointer;margin-left:auto;white-space:nowrap;" onclick="adminUnverifyFromRecord(\''+esc(r.user)+'\',\''+esc(r.mission_id)+'\')">인증 취소</button>';
+        html+='</div>';
+    });
+    el.innerHTML=html;
+    var countEl=document.getElementById('bingo-admin-count');
+    if(countEl) countEl.textContent=_bL.countSuffix(records.length);
+}
+
+window.filterAdminBingo=function(){
+    var group=document.getElementById('bingo-admin-group-filter').value;
+    var dateFrom=document.getElementById('bingo-admin-date-from').value;
+    var dateTo=document.getElementById('bingo-admin-date-to').value;
+    loadAdminBingoData(group,dateFrom,dateTo);
+};
+
+window.filterAdminBingoLocal=function(){
+    var searchVal=(document.getElementById('bingo-admin-search').value||'').trim().toLowerCase();
+    if(!searchVal){renderAdminRecords(_adminAllRecords);return;}
+    var filtered=_adminAllRecords.filter(function(r){
+        return (r.user||'').toLowerCase().indexOf(searchVal)>=0;
+    });
+    renderAdminRecords(filtered);
+};
+
+/* ===== 조별 드릴다운 ===== */
+window.drillIntoGroup=function(groupName){
+    fetch('/api/bingo/group-members/'+encodeURIComponent(groupName))
+    .then(function(r){return r.json();})
+    .then(function(data){
+        _groupDrilldown={group:groupName,members:data.members||[],total_missions:data.total_missions||25};
+        renderBingoRanking();
+    }).catch(function(){alert(_bL.error);});
+};
+
+window.backToGroupList=function(){
+    _groupDrilldown=null;
+    renderBingoRanking();
+};
+
+/* ===== 다른 사람 빙고판 보기 ===== */
+window.openVisitorBoard=function(username){
+    fetch('/api/bingo/user-board/'+encodeURIComponent(username))
+    .then(function(r){return r.json();})
+    .then(function(data){
+        if(!data.board){alert(_bL.noBoardYet);return;}
+        renderVisitorBoard(data);
+    }).catch(function(){alert(_bL.error);});
+};
+
+window.closeVisitorModal=function(){
+    document.getElementById('bingo-visitor-modal').style.display='none';
+};
+
+function renderVisitorBoard(data){
+    var board=data.board;
+    var completed=new Set(data.completed||[]);
+    var bLines=data.bingo_lines||0;
+    var totalDone=data.total_completed||0;
+    var maxLines=board.size*2+2;
+    var lineCells=calcBingoLineCells(data.completed||[],board.size);
+    var myName=data.my_name||'';
+
+    document.getElementById('bingo-visitor-header').textContent=_bL.visitorBoard(data.username);
+
+    var html='<div style="text-align:center;margin-bottom:8px;">';
+    html+='<div style="font-size:13px;font-weight:700;color:var(--text-primary);">'+esc(data.username);
+    if(data.group) html+=' <span style="font-size:11px;color:var(--text-muted);">'+esc(data.group)+'</span>';
+    html+='</div>';
+    // 빙고 라인 표시
+    html+='<div style="margin:6px 0;">';
+    if(bLines===0) html+='<span style="font-size:14px;font-weight:700;color:var(--text-muted);">'+_bL.noBingo+'</span>';
+    else if(bLines>=maxLines) html+='<span style="font-size:14px;font-weight:800;color:#D4A017;">'+_bL.allBingoMsg+'</span>';
+    else html+='<span style="font-size:14px;font-weight:700;color:#D4A017;">'+_bL.bingoCount(bLines)+'</span>';
+    html+='</div>';
+    html+='<div style="font-size:12px;color:var(--text-muted);">'+totalDone+'/'+board.missions.length+'</div>';
+    html+='</div>';
+
+    // 빙고 그리드
+    var viewerIsAdmin=data.viewer_is_admin||false;
+    var photos=data.photos||{};
+    var verifiedAt=data.verified_at||{};
+    html+='<div class="bingo-visitor-grid">';
+    board.missions.forEach(function(m){
+        var done=completed.has(m.id);
+        var inLine=lineCells.has(m.position);
+        var cls='bingo-visitor-cell'+(done?' completed':'')+(done&&inLine?' bingo-line-cell':'');
+        var mTitle=isEN?m.title_en:m.title_ko;
+        html+='<div class="'+cls+'" title="'+esc(mTitle)+'">';
+        if(done) html+='<span class="check-mark">V</span>';
+        html+='<span class="bingo-cell-title">'+esc(mTitle)+'</span>';
+        if(viewerIsAdmin && done && photos[m.id]){
+            html+='<img src="'+photos[m.id]+'" style="width:100%;height:auto;max-height:40px;object-fit:cover;border-radius:3px;margin-top:2px;cursor:pointer;" onclick="event.stopPropagation();showBingoPhoto(\''+photos[m.id]+'\')">';
+        }
+        if(viewerIsAdmin){
+            html+='<div style="margin-top:2px;">';
+            if(done){
+                html+='<button style="font-size:9px;padding:1px 4px;background:#e74c3c;color:#fff;border:none;border-radius:3px;cursor:pointer;" onclick="event.stopPropagation();adminUnverify(\''+esc(data.username)+'\',\''+m.id+'\')">취소</button>';
+            } else {
+                html+='<button style="font-size:9px;padding:1px 4px;background:#27ae60;color:#fff;border:none;border-radius:3px;cursor:pointer;" onclick="event.stopPropagation();adminVerify(\''+esc(data.username)+'\',\''+m.id+'\')">인증</button>';
+            }
+            html+='</div>';
+        }
+        html+='</div>';
+    });
+    html+='</div>';
+
+    // 소셜 바 (좋아요 + 댓글)
+    var isLiked=(data.likes||[]).indexOf(myName)>=0;
+    var likeCount=data.like_count||0;
+    html+='<div class="bingo-social-bar">';
+    html+='<button class="bingo-like-btn'+(isLiked?' liked':'')+'" id="bingo-like-btn" onclick="toggleBingoLike(\''+esc(data.username)+'\')">';
+    html+=(isLiked?'&#10084;':'&#9825;')+' <span class="like-count" id="bingo-like-count">'+likeCount+'</span>';
+    html+='</button>';
+    html+='<span style="font-size:12px;color:var(--text-muted);">'+_bL.comment+' '+(data.comments||[]).length+'</span>';
+    html+='</div>';
+
+    // 댓글 입력
+    html+='<div class="bingo-comment-input-row">';
+    html+='<input id="bingo-comment-input" placeholder="'+_bL.commentPlaceholder+'" maxlength="200" onkeydown="if(event.key===\'Enter\')sendBingoComment(\''+esc(data.username)+'\')">';
+    html+='<button onclick="sendBingoComment(\''+esc(data.username)+'\')">'+_bL.sendComment+'</button>';
+    html+='</div>';
+
+    // 댓글 목록
+    html+='<div class="bingo-comment-section" id="bingo-comment-list">';
+    var comments=data.comments||[];
+    if(comments.length===0){
+        html+='<div style="text-align:center;padding:12px;color:var(--text-muted);font-size:12px;">'+_bL.noComments+'</div>';
+    } else {
+        comments.slice().reverse().forEach(function(c){
+            html+=renderCommentItem(c,data.username,myName);
+        });
+    }
+    html+='</div>';
+
+    document.getElementById('bingo-visitor-body').innerHTML=html;
+    document.getElementById('bingo-visitor-modal').style.display='flex';
+}
+
+function renderCommentItem(c,targetUser,myName){
+    var html='<div class="bingo-comment-item">';
+    html+='<span class="bingo-comment-author">'+esc(c.author)+'</span>';
+    html+='<span class="bingo-comment-text">'+esc(c.text)+'</span>';
+    html+='<span class="bingo-comment-time">'+esc(c.created_at?c.created_at.substring(5):'')+'</span>';
+    if(c.author===myName){
+        html+='<button class="bingo-comment-del" onclick="deleteBingoComment(\''+esc(targetUser)+'\',\''+c.id+'\')" title="'+_bL.deleteComment+'">&times;</button>';
+    }
+    html+='</div>';
+    return html;
+}
+
+/* ===== 좋아요 토글 ===== */
+window.toggleBingoLike=function(targetUser){
+    fetch('/api/bingo/like',{
+        method:'POST',headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({target_user:targetUser})
+    }).then(function(r){return r.json();}).then(function(data){
+        if(data.success){
+            var btn=document.getElementById('bingo-like-btn');
+            var countEl=document.getElementById('bingo-like-count');
+            if(btn){
+                if(data.liked){btn.classList.add('liked');btn.innerHTML='&#10084; <span class="like-count" id="bingo-like-count">'+data.like_count+'</span>';}
+                else{btn.classList.remove('liked');btn.innerHTML='&#9825; <span class="like-count" id="bingo-like-count">'+data.like_count+'</span>';}
+            }
+        }
+    }).catch(function(){});
+};
+
+/* ===== 관리자 인증/취소 ===== */
+window.adminVerify=function(targetUser,missionId){
+    if(!confirm(targetUser+' - 이 미션을 인증 처리하시겠습니까?')) return;
+    fetch('/api/bingo/admin-verify',{
+        method:'POST',headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({target_user:targetUser,mission_id:missionId})
+    }).then(function(r){return r.json();}).then(function(data){
+        if(data.success){openVisitorBoard(targetUser);}
+        else{alert(data.message||'실패');}
+    }).catch(function(){alert(_bL.error);});
+};
+
+window.adminUnverify=function(targetUser,missionId){
+    if(!confirm(targetUser+' - 이 미션의 인증을 취소하시겠습니까?')) return;
+    fetch('/api/bingo/admin-unverify',{
+        method:'POST',headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({target_user:targetUser,mission_id:missionId})
+    }).then(function(r){return r.json();}).then(function(data){
+        if(data.success){openVisitorBoard(targetUser);}
+        else{alert(data.message||'실패');}
+    }).catch(function(){alert(_bL.error);});
+};
+
+window.adminUnverifyFromRecord=function(targetUser,missionId){
+    if(!confirm(targetUser+' - 이 미션의 인증을 취소하시겠습니까?')) return;
+    fetch('/api/bingo/admin-unverify',{
+        method:'POST',headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({target_user:targetUser,mission_id:missionId})
+    }).then(function(r){return r.json();}).then(function(data){
+        if(data.success){filterAdminBingo();}
+        else{alert(data.message||'실패');}
+    }).catch(function(){alert(_bL.error);});
+};
+
+/* ===== 댓글 작성 ===== */
+window.sendBingoComment=function(targetUser){
+    var input=document.getElementById('bingo-comment-input');
+    if(!input) return;
+    var text=input.value.trim();
+    if(!text) return;
+    fetch('/api/bingo/comment',{
+        method:'POST',headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({target_user:targetUser,text:text})
+    }).then(function(r){return r.json();}).then(function(data){
+        if(data.success&&data.comment){
+            input.value='';
+            var listEl=document.getElementById('bingo-comment-list');
+            if(listEl){
+                // noComments 메시지 제거
+                var noMsg=listEl.querySelector('div[style]');
+                if(noMsg&&noMsg.textContent===_bL.noComments) noMsg.remove();
+                var myName=window.USER_NAME||'';
+                listEl.insertAdjacentHTML('afterbegin',renderCommentItem(data.comment,targetUser,myName));
+            }
+        } else if(data.message){
+            alert(data.message);
+        }
+    }).catch(function(){alert(_bL.error);});
+};
+
+/* ===== 댓글 삭제 ===== */
+window.deleteBingoComment=function(targetUser,commentId){
+    if(!confirm(_bL.deleteConfirm)) return;
+    fetch('/api/bingo/delete-comment',{
+        method:'POST',headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({target_user:targetUser,comment_id:commentId})
+    }).then(function(r){return r.json();}).then(function(data){
+        if(data.success){
+            // 모달 새로고침
+            openVisitorBoard(targetUser);
+        }
+    }).catch(function(){alert(_bL.error);});
+};
+
+/* ===== 빙고 달성 축하 이펙트 ===== */
+function showBingoCelebration(lines,isAllBingo){
+    var overlay=document.createElement('div');
+    overlay.className='bingo-celebrate-overlay';
+
+    var colors=['#FFD700','#FF6B6B','#4ECDC4','#45B7D1','#96CEB4','#FFEAA7','#DDA0DD','#98D8C8'];
+    var confettiHtml='';
+    for(var i=0;i<24;i++){
+        var cx=(Math.random()-.5)*300;
+        var cy=(Math.random()-.5)*400-100;
+        var color=colors[i%colors.length];
+        confettiHtml+='<div class="bingo-confetti" style="--cx:'+cx+'px;--cy:'+cy+'px;background:'+color+';animation-delay:'+(Math.random()*.5)+'s;left:calc(50% + '+(Math.random()*60-30)+'px);top:calc(50% + '+(Math.random()*40-20)+'px);"></div>';
+    }
+
+    var title=isAllBingo?_bL.celebrateAllTitle:_bL.celebrateTitle;
+    var sub=isAllBingo?_bL.celebrateAllSub:_bL.celebrateSub(lines);
+
+    overlay.innerHTML=confettiHtml+'<div class="bingo-celebrate-box">'
+        +'<div class="bingo-celebrate-title" style="font-size:40px;margin-bottom:12px">BINGO!</div>'
+        +'<div class="bingo-celebrate-title">'+title+'</div>'
+        +'<div class="bingo-celebrate-sub">'+sub+'</div>'
+        +'<button class="bingo-celebrate-close" onclick="this.closest(\'.bingo-celebrate-overlay\').remove()">'+_bL.celebrateClose+'</button>'
+        +'</div>';
+
+    document.body.appendChild(overlay);
+    // 5초 후 자동 닫기
+    setTimeout(function(){if(overlay.parentNode) overlay.remove();},5000);
+}
+
+// ── 상품 관리 ──
+var _bingoPrizes=[];
+var _prizeEditMode=false;
+
+function loadBingoPrizes(){
+    fetch('/api/bingo/prizes').then(function(r){return r.json()}).then(function(data){
+        _bingoPrizes=data.prizes||[];
+        renderBingoPrizes();
+    }).catch(function(){});
+}
+
+function renderBingoPrizes(){
+    var display=document.getElementById('bingo-prizes-display');
+    if(!display)return;
+    var labels=['1등 1st','2등 2nd','3등 3rd','4등 4th','5등 5th'];
+    var html='';
+    for(var i=0;i<5;i++){
+        var p=_bingoPrizes[i];
+        var prize=p?p.prize:'';
+        html+='<div style="display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--border-color);font-size:13px">';
+        html+='<div style="width:52px;font-weight:800;color:var(--primary);font-size:12px">'+labels[i]+'</div>';
+        html+='<div style="flex:1;color:var(--text-primary)">'+(prize||'<span style="color:var(--text-muted)">미정 / TBD</span>')+'</div>';
+        html+='</div>';
+    }
+    display.innerHTML=html;
+}
+
+window.togglePrizeEdit=function(){
+    _prizeEditMode=!_prizeEditMode;
+    var display=document.getElementById('bingo-prizes-display');
+    var edit=document.getElementById('bingo-prizes-edit');
+    var btn=document.getElementById('bingo-prize-edit-btn');
+    if(!edit)return;
+    if(_prizeEditMode){
+        display.style.display='none';
+        edit.style.display='block';
+        if(btn)btn.textContent='취소';
+        var labels=['1등 1st','2등 2nd','3등 3rd','4등 4th','5등 5th'];
+        var html='';
+        for(var i=0;i<5;i++){
+            var p=_bingoPrizes[i];
+            var prize=p?p.prize:'';
+            html+='<div style="display:flex;align-items:center;gap:6px;margin-bottom:6px">';
+            html+='<div style="width:52px;font-weight:800;font-size:11px;color:var(--primary)">'+labels[i]+'</div>';
+            html+='<input data-prize-rank="'+(i+1)+'" value="'+escBH(prize)+'" placeholder="상품을 입력하세요" style="flex:1;padding:8px;border:1px solid var(--border-color);border-radius:var(--radius-sm);font-size:13px;background:var(--bg-card);color:var(--text-primary);box-sizing:border-box">';
+            html+='</div>';
+        }
+        document.getElementById('bingo-prizes-inputs').innerHTML=html;
+    } else {
+        display.style.display='block';
+        edit.style.display='none';
+        if(btn)btn.textContent='수정';
+    }
+};
+
+function escBH(s){return(s||'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+
+window.saveBingoPrizes=function(){
+    var prizes=[];
+    for(var i=1;i<=5;i++){
+        var inp=document.querySelector('[data-prize-rank="'+i+'"]');
+        prizes.push({rank:i,prize:inp?inp.value.trim():''});
+    }
+    fetch('/api/bingo/prizes',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({prizes:prizes})}).then(function(r){return r.json()}).then(function(d){
+        if(d.message){
+            _bingoPrizes=prizes;
+            _prizeEditMode=false;
+            var display=document.getElementById('bingo-prizes-display');
+            var edit=document.getElementById('bingo-prizes-edit');
+            var btn=document.getElementById('bingo-prize-edit-btn');
+            if(display)display.style.display='block';
+            if(edit)edit.style.display='none';
+            if(btn)btn.textContent='수정';
+            renderBingoPrizes();
+            if(window.showToast)window.showToast(d.message);
+        }
+    });
+};
+
+loadBingoPrizes();
+
+})();
+</script>
