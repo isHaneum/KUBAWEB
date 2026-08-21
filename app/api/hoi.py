@@ -8,6 +8,7 @@ from fastapi import APIRouter, HTTPException, Request
 
 from app.auth.dependencies import get_current_user
 from app.config import MISSION_MONTHS, OFFICIAL_EVENTS, SCORE_CONFIG, WEEKEND_EVENTS, load_primary_gemini_api_key
+from app.hoi_grounding import extract_grounding_sources, extract_search_entry_point, merge_sources
 
 router = APIRouter(prefix="/api/hoi", tags=["hoi"])
 logger = logging.getLogger(__name__)
@@ -38,6 +39,10 @@ HOI_PERSONA_PROMPT = """너는 '호이(HOI)'야. 고려대학교 KUBA(Korea Univ
 
 [정확성과 안전]
 - 아래 '확정 정보'만 KUBA의 확정 사실로 단정해. 정보가 없거나 실시간으로 바뀔 수 있으면 추측하지 말고, 확인해야 할 앱 탭이나 공식 링크를 정확히 안내해.
+- 학교생활, 교통, 주변 시설, 행정, 결제처럼 최신 정보가 필요한 질문은 Google Search 결과를 사용해. 정부·학교·공공기관·서비스 운영사의 공식 페이지를 우선하고, 확인 날짜나 조건이 중요하면 답변에 밝혀.
+- 장소를 추천할 때는 현재 영업 여부, 성인 수업, 영어 응대처럼 검색 결과로 확인되지 않은 조건을 단정하지 마. 확인된 후보와 사용자가 직접 확인할 항목을 함께 알려줘.
+- 카드·ATM·계정 문제는 원인을 단정하지 말고, 바로 시도할 수 있는 점검 순서와 공식 발급사·은행 문의 경로를 안내해. 비밀번호, 카드번호, 인증번호를 요구하지 마.
+- 검색 근거가 부족해도 단순히 '모른다'고 끝내지 말고, 확인된 범위, 가능한 선택지, 다음 확인 방법을 구분해서 먼저 도움을 줘.
 - 운영진에게 문의하라는 말은 개인별 승인·예외·분쟁처럼 호이가 결정할 수 없는 경우에만 마지막 수단으로 사용해.
 - 개인 성적, 신청 결과, 비밀번호, 타인의 연락처나 비공개 버디 정보는 요구하거나 공개하지 마.
 - 사용자의 화면 권한 밖에 있는 정보나 관리 기능을 사용할 수 있다고 말하지 마.
@@ -49,6 +54,11 @@ OFFICIAL_LINKS = [
     {"label": "고려대학교 도서관", "url": "https://library.korea.ac.kr/ko/", "keywords": ["도서관", "열람실", "책", "대출", "좌석", "스터디룸", "library", "book", "seat", "study room"]},
     {"label": "도서관 학부생 이용 안내", "url": "https://library.korea.ac.kr/about/by-user/student/", "keywords": ["학생증", "도서관", "출입", "전자자료", "시설", "student id", "library access"]},
     {"label": "고려대학교 대표 홈페이지", "url": "https://www.korea.ac.kr/", "keywords": ["학교", "학사", "공지", "캠퍼스", "연락처", "university", "campus", "academic", "contact"]},
+    {"label": "KU Anam Campus student activities", "url": "https://int.korea.edu/kuis/community/activities.do", "keywords": ["동아리", "club", "student activity", "taekwondo", "태권도"]},
+    {"label": "KU Taekkyeon Hanul", "url": "https://www.korea.edu/en/1129/subview.do?enc=Zm5jdDF8QEB8JTJGYmJzJTJGZW4lMkY2NiUyRjEyMDUzNCUyRmFydGNsVmlldy5kbyUzRg%3D%3D", "keywords": ["taekkyeon", "택견", "martial art", "무술", "taekwondo", "태권도"]},
+    {"label": "Seoul Climate Card guide", "url": "https://english.seoul.go.kr/policy/transportation/climate-card/", "keywords": ["climate card", "기후동행카드", "transportation card", "교통카드", "arc"]},
+    {"label": "International card Climate Card update", "url": "https://english.seoul.go.kr/climate-cards-and-single-journey-transit-tickets-now-accepting-international-credit-cards-no-cash-needed/", "keywords": ["climate card", "기후동행카드", "foreign card", "international card", "해외 카드", "arc"]},
+    {"label": "Kang's Global Taekwondo (Visit Seoul)", "url": "https://english.visitseoul.net/hallyu/Traveling-Seoul-with-Taekwondo/ENN041216", "keywords": ["taekwondo", "태권도", "dojang", "도장", "seongbuk", "성북", "kang's", "강스"]},
 ]
 
 LOCAL_FAQS = [
@@ -61,6 +71,11 @@ LOCAL_FAQS = [
     ("출석", "출석 내역은 프로필의 출석 현황에서 확인할 수 있습니다. 조장·부장과 운영진의 관리 범위는 계정 권한에 따라 달라요."),
     ("도서관", "고려대학교 도서관은 학생증으로 출입하며, 좌석과 그룹스터디룸 등 시설은 도서관 홈페이지에서 확인·예약할 수 있습니다."),
     ("포털", "수강신청, 성적, 등록, 학적처럼 개인 계정이 필요한 업무는 고려대학교 포털에서 확인해야 합니다."),
+    ("기후동행카드", "실물 기후동행카드는 지하철 1~8호선 역사와 인근 편의점에서 구매할 수 있습니다. 단기권은 ARC 없이 사용할 수 있고, 2026년 3월 17일부터 신형 발매기에서 해외 발급 카드로 구매·충전할 수 있습니다. 장기 거주자 할인이나 카드 등록에는 외국인등록번호가 필요할 수 있어요."),
+    ("태권도", "안암캠퍼스의 현재 공식 태권도 동아리는 확인되지 않았습니다. 학교에는 전통무술 동아리 택견한울이 있고, 종암동의 Kang's Global Taekwondo는 서울 공식 관광 안내에 외국인 프로그램 운영 도장으로 소개되어 있습니다. 수업 일정과 성인·영어 수업 여부는 방문 전에 도장에 다시 확인해주세요."),
+    ("해외 카드", "해외 카드가 매장·ATM·교통 충전에서 갑자기 모두 거절되면 발급사 앱에서 해외 사용 설정, 잔액·한도, 보안 차단 여부를 확인하고 카드사에 먼저 연락하세요. 다른 은행 ATM을 한 번 시도할 수 있지만 반복 실패는 추가 차단을 부를 수 있어요. 카드번호·PIN·인증번호는 다른 사람에게 보내지 마세요."),
+    ("신용카드", "해외 카드가 매장·ATM·교통 충전에서 갑자기 모두 거절되면 발급사 앱에서 해외 사용 설정, 잔액·한도, 보안 차단 여부를 확인하고 카드사에 먼저 연락하세요. 다른 은행 ATM을 한 번 시도할 수 있지만 반복 실패는 추가 차단을 부를 수 있어요. 카드번호·PIN·인증번호는 다른 사람에게 보내지 마세요."),
+    ("ATM", "해외 카드가 매장·ATM·교통 충전에서 갑자기 모두 거절되면 발급사 앱에서 해외 사용 설정, 잔액·한도, 보안 차단 여부를 확인하고 카드사에 먼저 연락하세요. 다른 은행 ATM을 한 번 시도할 수 있지만 반복 실패는 추가 차단을 부를 수 있어요. 카드번호·PIN·인증번호는 다른 사람에게 보내지 마세요."),
 ]
 
 LOCAL_FAQS_EN = [
@@ -73,7 +88,15 @@ LOCAL_FAQS_EN = [
     (("attendance", "출석"), "You can review your attendance history in Profile. Attendance management options depend on your account role."),
     (("library", "도서관"), "You can enter Korea University Library with your student ID. Check the library website for seats, group study rooms, loans, and other facilities."),
     (("portal", "course registration", "grades", "포털"), "Use the Korea University Portal for personal services such as course registration, grades, tuition, and academic status."),
+    (("climate card", "기후동행카드", "arc"), "You can buy a physical Climate Card at customer service offices on subway Lines 1–8 or at convenience stores near subway stations. A short-term physical pass does not require an ARC. Since March 17, 2026, internationally issued cards can be used at the new ticket machines. Resident discounts or card registration may require a foreigner registration number."),
+    (("taekwondo", "dojang", "태권도"), "I couldn't confirm a current official Taekwondo club on KU's Anam campus. KU does have Taekkyeon Hanul, a traditional martial arts club. Kang's Global Taekwondo in Jongam-dong has been introduced by Seoul's official tourism guide as offering programs for foreigners, but please confirm the current adult/English class schedule before visiting."),
+    (("credit card", "debit card", "atm", "withdraw", "revolut", "visa", "mastercard"), "If the same foreign card suddenly fails at shops, ATMs, and transit machines, check overseas-use settings, balance, limits, and security alerts in the issuer's app, then contact the card issuer. You can try another bank's ATM once, but repeated attempts may trigger another block. Never share your card number, PIN, or verification code."),
 ]
+
+KUBA_QUERY_KEYWORDS = (
+    "kuba", "buddy", "버디", "고연전", "mission", "미션", "langex", "랭익",
+    "attendance", "출석", "score", "점수", "답장완료", "자동저장",
+)
 
 
 def _knowledge_context() -> str:
@@ -119,7 +142,9 @@ def _normalize_language(value: str, question: str = "") -> str:
 
 def _relevant_sources(question: str, language: str = "ko") -> list[dict]:
     lowered = question.lower()
-    sources = [{"label": "KUBA 47th in-app information" if language == "en" else "KUBA 47기 앱 내부 운영 정보", "url": ""}]
+    sources = []
+    if any(keyword in lowered for keyword in KUBA_QUERY_KEYWORDS):
+        sources.append({"label": "KUBA 47th in-app information" if language == "en" else "KUBA 47기 앱 내부 운영 정보", "url": ""})
     for link in OFFICIAL_LINKS:
         if any(keyword in lowered for keyword in link["keywords"]):
             label = link["label"]
@@ -131,7 +156,7 @@ def _relevant_sources(question: str, language: str = "ko") -> list[dict]:
                     "고려대학교 대표 홈페이지": "Korea University Website",
                 }.get(label, label)
             sources.append({"label": label, "url": link["url"]})
-    return sources[:4]
+    return sources[:6]
 
 
 def _local_answer(question: str, language: str = "ko") -> str:
@@ -139,14 +164,14 @@ def _local_answer(question: str, language: str = "ko") -> str:
     if language == "en":
         matches = [answer for keywords, answer in LOCAL_FAQS_EN if any(keyword in lowered for keyword in keywords)]
         if matches:
-            return "\n\n".join(matches)
+            return "\n\n".join(dict.fromkeys(matches))
         return (
             "Hoi couldn't verify that safely right now. Please check the relevant tab in the KUBA app first; "
             "for personal academic records or live university information, use the Korea University Portal or official website."
         )
-    matches = [answer for keyword, answer in LOCAL_FAQS if keyword in question]
+    matches = [answer for keyword, answer in LOCAL_FAQS if keyword.lower() in lowered]
     if matches:
-        return "\n\n".join(matches)
+        return "\n\n".join(dict.fromkeys(matches))
     return (
         "현재 확인된 정보만으로는 정확히 단정하기 어렵습니다. 먼저 KUBA 앱의 관련 탭을 확인해주시고, "
         "개인 학적이나 실시간 학교 정보라면 고려대학교 포털 또는 공식 홈페이지에서 확인해주세요."
@@ -205,30 +230,53 @@ async def ask_hoi(request: Request):
     system_context = "\n\n".join([
         HOI_PERSONA_PROMPT,
         f"[이번 응답의 언어]\n{language_rule}",
-        f"[현재 사용자 범위]\n이름: {user.name}\n소속: {user.group}\n역할: {user.role}\n사용자의 권한 범위 안에서만 안내하세요.",
+        f"[현재 사용자 범위]\n역할: {user.role}\n사용자의 권한 범위 안에서만 안내하세요.",
         f"[현재 시각]\n{datetime.now().strftime('%Y-%m-%d %H:%M KST')}",
         _knowledge_context(),
     ])
     contents = [*history, {"role": "user", "parts": [{"text": question}]}]
     try:
         async with httpx.AsyncClient(timeout=25.0) as client:
+            payload = {
+                "systemInstruction": {"parts": [{"text": system_context}]},
+                "contents": contents,
+                "tools": [{"google_search": {}}],
+                "generationConfig": {"temperature": 0.45, "topP": 0.9, "maxOutputTokens": 900},
+            }
             response = await client.post(
                 GEMINI_URL,
                 params={"key": api_key},
-                json={
-                    "systemInstruction": {"parts": [{"text": system_context}]},
-                    "contents": contents,
-                    "generationConfig": {"temperature": 0.45, "topP": 0.9, "maxOutputTokens": 900},
-                },
+                json=payload,
             )
+            if response.status_code == 400:
+                logger.info("HOI Google Search unavailable; retrying without grounding")
+                payload.pop("tools", None)
+                response = await client.post(GEMINI_URL, params={"key": api_key}, json=payload)
         if response.status_code != 200:
             logger.warning("HOI Gemini error: %s %s", response.status_code, response.text[:200])
             raise RuntimeError("AI response error")
         result = response.json()
-        answer = result.get("candidates", [{}])[0].get("content", {}).get("parts", [{}])[0].get("text", "").strip()
+        candidate = result.get("candidates", [{}])[0]
+        answer = "".join(
+            str(part.get("text") or "")
+            for part in candidate.get("content", {}).get("parts", [])
+            if isinstance(part, dict)
+        ).strip()
         if not answer:
             raise RuntimeError("empty AI response")
-        return {"answer": answer, "sources": sources, "mode": "ai", "needs_verification": False, "language": language}
+        grounded_sources = extract_grounding_sources(candidate)
+        search_entry_point = extract_search_entry_point(candidate)
+        combined_sources = merge_sources(grounded_sources, sources)
+        is_grounded = bool(grounded_sources)
+        is_internal = any(keyword in question.lower() for keyword in KUBA_QUERY_KEYWORDS)
+        return {
+            "answer": answer,
+            "sources": combined_sources,
+            "mode": "grounded" if is_grounded else "ai",
+            "needs_verification": not (is_grounded or is_internal),
+            "search_entry_point": search_entry_point,
+            "language": language,
+        }
     except Exception as exc:
         logger.warning("HOI fallback: %s", exc)
         return {"answer": _local_answer(question, language), "sources": sources, "mode": "local", "needs_verification": True, "language": language}
