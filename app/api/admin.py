@@ -2,6 +2,7 @@
 관리자 API
 통계 및 관리 기능
 """
+import json as _json
 import re
 from datetime import datetime
 from pathlib import Path
@@ -12,8 +13,8 @@ import os
 import io
 import threading
 
-from app.database import load_csv, save_csv
-from app.config import DATA_DIR
+from app.database import load_csv, save_csv, update_csv
+from app.config import DATA_DIR, MISSION_MONTHS, OFFICIAL_EVENTS, WEEKEND_EVENTS
 from app.auth.dependencies import get_current_user, User
 
 router = APIRouter(prefix="/api/admin", tags=["admin"])
@@ -66,11 +67,9 @@ def clean_val(v):
         # 정수 값이 float로 저장된 경우 (예: 2025131303.0 → "2025131303")
         return str(int(v))
     s = str(v) if not isinstance(v, str) else v
-    # "n", "nan", "NaN" 등도 빈 문자열로 처리
     if s.strip().lower() in ("n", "nan", "none", "null"):
         return ""
-    # 문자열에서도 .0 제거 (예: "2025131303.0")
-    if s.endswith('.0') and s[:-2].isdigit():
+    if s.endswith(".0") and s[:-2].isdigit():
         return s[:-2]
     return s
 
@@ -78,7 +77,7 @@ def clean_val(v):
 def _validate_password_strength(password: str) -> str | None:
     if len(password) < PASSWORD_MIN_LENGTH:
         return f"비밀번호는 최소 {PASSWORD_MIN_LENGTH}자리 이상이어야 합니다."
-    if password.lower() in {"admin", "password", "1234", "kuba46"}:
+    if password.lower() in {"admin", "password", "1234", "kuba47"}:
         return "너무 쉬운 비밀번호는 사용할 수 없습니다."
     if not re.search(r"[A-Za-z]", password) or not re.search(r"\d", password):
         return "비밀번호에는 영문자와 숫자를 모두 포함해주세요."
@@ -94,6 +93,42 @@ def require_admin(user: User):
     """관리자/조장/부장 권한 확인"""
     if not user or not (user.is_admin or user.is_leader or user.is_deputy):
         raise Exception("운영진 권한이 필요합니다")
+
+
+ATTENDANCE_STATUSES = {"출석", "참석", "지각", "결석", "공결"}
+
+
+def _attendance_events() -> dict[str, str]:
+    events = {event["name"]: event.get("date", "") for event in OFFICIAL_EVENTS}
+    events.update({event["name"]: "" for event in WEEKEND_EVENTS})
+    return events
+
+
+def _attendance_member(users_df: pd.DataFrame, name: str):
+    if users_df.empty or "이름" not in users_df.columns:
+        return None
+    rows = users_df[users_df["이름"].astype(str) == str(name).strip()]
+    return None if rows.empty else rows.iloc[0]
+
+
+def _can_manage_attendance(user: User, member_row) -> bool:
+    if not user or member_row is None:
+        return False
+    if user.is_admin or user.is_deputy:
+        return True
+    return user.is_leader and str(member_row.get("조", "")).strip() == str(user.group).strip()
+
+
+def _attendance_row(event_name: str, member_row, status: str) -> dict:
+    event_date = _attendance_events().get(event_name, "")
+    return {
+        "일정명": event_name,
+        "날짜": event_date or datetime.now().strftime("%Y-%m-%d"),
+        "이름": str(member_row.get("이름", "")).strip(),
+        "조": str(member_row.get("조", "")).strip(),
+        "체크시간": datetime.now().strftime("%H:%M"),
+        "상태": "출석" if status == "참석" else status,
+    }
 
 
 @router.get("/stats")
@@ -170,41 +205,43 @@ async def save_attendance(request: Request, user: User = Depends(get_current_use
     """출석 저장"""
     try:
         require_admin(user)
-        
         data = await request.json()
-        schedule = data.get("schedule", "")
-        attendance_type = data.get("type", "")
+        schedule = str(data.get("schedule", "")).strip()
         attendance_list = data.get("attendance", [])
-        
-        df = load_csv("attendance")
-        
+
+        if schedule not in _attendance_events():
+            return JSONResponse(status_code=400, content={"error": "등록된 출석 행사만 선택할 수 있습니다"})
+        if not isinstance(attendance_list, list) or not attendance_list:
+            return JSONResponse(status_code=400, content={"error": "출석 명단이 필요합니다"})
+
+        users_df = load_csv("users")
+        prepared = []
         for att in attendance_list:
-            name = att.get("name", "")
-            status = att.get("status", "출석")
-            
-            # 기존 기록 확인
-            existing = df[(df["이름"] == name) & (df["일정명"] == schedule)]
-            
-            if len(existing) > 0:
-                # 업데이트
-                df.loc[(df["이름"] == name) & (df["일정명"] == schedule), "상태"] = status
-            else:
-                # 새로 추가
-                new_row = pd.DataFrame([{
-                    "이름": name,
-                    "일정명": schedule,
-                    "조": "",
-                    "상태": status,
-                    "날짜": datetime.now().strftime("%Y-%m-%d"),
-                    "체크시간": ""
-                }])
-                df = pd.concat([df, new_row], ignore_index=True)
-        
-        save_csv("attendance", df)
-        
-        return {"success": True}
+            name = str(att.get("name", "")).strip()
+            status = str(att.get("status", "출석")).strip()
+            if status not in ATTENDANCE_STATUSES:
+                return JSONResponse(status_code=400, content={"error": f"잘못된 출석 상태: {status}"})
+            member_row = _attendance_member(users_df, name)
+            if member_row is None:
+                return JSONResponse(status_code=404, content={"error": f"등록되지 않은 회원: {name}"})
+            if not _can_manage_attendance(user, member_row):
+                return JSONResponse(status_code=403, content={"error": f"{name}의 출석을 수정할 권한이 없습니다"})
+            prepared.append(_attendance_row(schedule, member_row, status))
+
+        def apply_updates(df):
+            for row in prepared:
+                mask = (df["이름"].astype(str) == row["이름"]) & (df["일정명"].astype(str) == schedule)
+                if mask.any():
+                    for key, value in row.items():
+                        df.loc[mask, key] = value
+                else:
+                    df = pd.concat([df, pd.DataFrame([row])], ignore_index=True)
+            return df
+
+        update_csv("attendance", apply_updates)
+        return {"success": True, "updated": len(prepared)}
     except Exception as e:
-        return JSONResponse(status_code=500, content={"error": str(e)})
+        return JSONResponse(status_code=403 if "권한" in str(e) else 500, content={"error": str(e)})
 
 
 @router.post("/score/adjust")
@@ -239,29 +276,32 @@ async def adjust_score(request: Request, user: User = Depends(get_current_user))
 
 @router.get("/group-members")
 async def get_group_members(request: Request, user: User = Depends(get_current_user)):
-    """조별 조원 목록 조회 (조장/관리자/유한음/박효빈)"""
+    """운영진은 전체 조, 조장·부장은 본인 조의 가입 조원을 조회한다."""
     try:
         if not user:
             return JSONResponse(status_code=401, content={"error": "로그인 필요"})
+        if not (user.is_admin or user.is_leader or user.is_deputy):
+            return JSONResponse(status_code=403, content={"error": "조장·부장·운영진 권한이 필요합니다"})
         
         users_df = load_csv("users")
         
         if users_df.empty:
             return {"members": []}
         
-        # 운영진 조는 조원 목록이 없음 (단, 슈퍼유저 제외)
-        if user.group == "운영진" and not is_super_user(user):
-            return {"members": []}
-        
-        # 슈퍼유저는 전체 조회, 일반 조장은 본인 조만
-        if is_super_user(user):
-            pass
-        else:
+        # 운영진(admin)은 전체 조회, 조장·부장은 본인 조만 조회
+        if not user.is_admin:
             users_df = users_df[users_df["조"] == user.group]
         
         # 버디 제외 (버디는 별도 탭에서 관리)
         if "역할" in users_df.columns:
             users_df = users_df[users_df["역할"] != "buddy"]
+
+        # 같은 이름·조로 중복 가입된 레코드는 권한이 높은 계정 하나만 표시한다.
+        if not users_df.empty and {"이름", "조", "역할"}.issubset(users_df.columns):
+            role_rank = {"admin": 0, "leader": 1, "조장": 1, "member": 2, "조원": 2}
+            users_df = users_df.copy()
+            users_df["_role_rank"] = users_df["역할"].map(role_rank).fillna(9)
+            users_df = users_df.sort_values("_role_rank").drop_duplicates(["이름", "조"], keep="first")
         
         members = []
         for _, row in users_df.iterrows():
@@ -496,35 +536,36 @@ async def buddy_manage_reset_pw(
 @router.post("/member-reset-password")
 async def member_reset_password(
     request: Request,
-    user: User = Depends(get_current_user)
+    user: User = Depends(get_current_user),
 ):
-    """조원 비밀번호 초기화 (유한음 전용)"""
+    """유한음이 조관리에서 가입 계정(조원·조장·운영진·버디)의 비밀번호를 재설정한다."""
     try:
-        if not user or user.name != "유한음":
-            return JSONResponse(status_code=403, content={"error": "유한음만 사용할 수 있습니다."})
+        if not user or not user.is_admin or user.name != "유한음":
+            return JSONResponse(status_code=403, content={"error": "유한음 계정만 사용할 수 있습니다."})
 
         data = await request.json()
-        name = data.get("name", "").strip()
-        new_password = data.get("new_password", "")
-
-        if not name:
-            return JSONResponse(status_code=400, content={"error": "이름을 지정해야 합니다."})
+        name = str(data.get("name", "")).strip()
+        group = str(data.get("group", "")).strip()
+        new_password = str(data.get("new_password", ""))
+        if not name or not group:
+            return JSONResponse(status_code=400, content={"error": "이름과 조를 지정해야 합니다."})
         password_error = _validate_password_strength(new_password)
         if password_error:
             return JSONResponse(status_code=400, content={"error": password_error})
 
         df = load_csv("users")
-        mask = df["이름"] == name
+        mask = (df["이름"].fillna("").astype(str) == name) & (df["조"].fillna("").astype(str) == group)
         if not mask.any():
-            return JSONResponse(status_code=404, content={"error": "해당 조원을 찾을 수 없습니다."})
+            return JSONResponse(status_code=404, content={"error": "해당 가입 계정을 찾을 수 없습니다."})
 
         from app.auth.utils import hash_password
         new_hash, new_salt = hash_password(new_password)
         df.loc[mask, "비밀번호해시"] = new_hash
         df.loc[mask, "솔트"] = new_salt
         save_csv("users", df)
-
-        return {"success": True, "message": f"'{name}'의 비밀번호가 초기화되었습니다."}
+        role = clean_val(df.loc[mask, "역할"].iloc[0])
+        _write_admin_log(user.name, "비밀번호 재설정", f"{name} ({group})", f"역할: {role}")
+        return {"success": True, "message": f"{name} ({group}) 계정의 비밀번호가 재설정되었습니다."}
     except Exception as e:
         return JSONResponse(status_code=500, content={"error": str(e)})
 
@@ -547,6 +588,8 @@ async def get_all_members(request: Request, user: User = Depends(get_current_use
                 "name": clean_val(row["이름"]),
                 "group": clean_val(row["조"]),
                 "student_id": clean_val(row.get("학번", "")),
+                "role": clean_val(row.get("역할", "")),
+                "buddy_id": clean_val(row.get("buddy_id", "")),
                 "is_leader": row.get("역할") in ["조장", "leader", "admin"]
             })
         
@@ -567,12 +610,13 @@ async def add_member(
         if not user:
             return JSONResponse(status_code=401, content={"error": "로그인 필요"})
         
-        if not user.is_leader and not user.is_admin:
-            return JSONResponse(status_code=403, content={"error": "조장 또는 관리자만 가능"})
-        
+        if not user.is_leader and not user.is_admin and not user.is_deputy:
+            return JSONResponse(status_code=403, content={"error": "운영진만 가능"})
         form = await request.form()
-        name = form.get("name")
-        student_id = form.get("student_id", "")
+        name = str(form.get("name", "")).strip()
+        student_id = str(form.get("student_id", "")).strip()
+        if not name:
+            return JSONResponse(status_code=400, content={"error": "이름을 입력해주세요"})
         
         users_df = load_csv("users")
         
@@ -584,7 +628,7 @@ async def add_member(
             "이름": name,
             "조": user.group,
             "학번": student_id,
-            "역할": "조원",
+            "역할": "member",
             "생성일": datetime.now().strftime("%Y-%m-%d")
         }])
         
@@ -881,6 +925,8 @@ async def get_event_attendance(request: Request, user: User = Depends(get_curren
             role = str(row.get("역할", ""))
             if not name or group == "운영진" or role == "buddy":
                 continue
+            if user.is_leader and not user.is_admin and not user.is_deputy and group != user.group:
+                continue
             groups.setdefault(group, []).append(name)
         for g in groups:
             groups[g].sort()
@@ -900,7 +946,7 @@ async def get_event_attendance(request: Request, user: User = Depends(get_curren
                     if not att_df.empty and "이름" in att_df.columns:
                         record = att_df[(att_df["이름"] == member_name) & (att_df["일정명"] == ev_name)]
                         if not record.empty:
-                            s = record.iloc[0].get("상태", "")
+                            s = record.iloc[-1].get("상태", "")
                             status = str(s) if not pd.isna(s) else ""
                     members_status.append({"name": member_name, "status": status})
                 ev_data["groups"][group_name] = members_status
@@ -919,7 +965,7 @@ async def get_event_attendance(request: Request, user: User = Depends(get_curren
                     if not att_df.empty and "이름" in att_df.columns:
                         record = att_df[(att_df["이름"] == member_name) & (att_df["일정명"] == ev_name)]
                         if not record.empty:
-                            s = record.iloc[0].get("상태", "")
+                            s = record.iloc[-1].get("상태", "")
                             status = str(s) if not pd.isna(s) else ""
                     members_status.append({"name": member_name, "status": status})
                 ev_data["groups"][group_name] = members_status
@@ -943,35 +989,37 @@ async def update_event_attendance(request: Request, user: User = Depends(get_cur
             return JSONResponse(status_code=403, content={"error": "운영진만 가능"})
 
         data = await request.json()
-        event_name = data.get("event", "")
-        member_name = data.get("name", "")
-        new_status = data.get("status", "")
+        event_name = str(data.get("event", "")).strip()
+        member_name = str(data.get("name", "")).strip()
+        new_status = str(data.get("status", "")).strip()
 
         if not event_name or not member_name or not new_status:
             return JSONResponse(status_code=400, content={"error": "행사, 이름, 상태를 모두 입력해주세요"})
+        if event_name not in _attendance_events():
+            return JSONResponse(status_code=400, content={"error": "등록된 출석 행사가 아닙니다"})
+        if new_status not in ATTENDANCE_STATUSES:
+            return JSONResponse(status_code=400, content={"error": "잘못된 출석 상태입니다"})
 
-        df = load_csv("attendance")
-        existing = df[(df["이름"] == member_name) & (df["일정명"] == event_name)]
+        users_df = load_csv("users")
+        member_row = _attendance_member(users_df, member_name)
+        if member_row is None:
+            return JSONResponse(status_code=404, content={"error": "등록되지 않은 회원입니다"})
+        if not _can_manage_attendance(user, member_row):
+            return JSONResponse(status_code=403, content={"error": "해당 회원의 출석을 조회할 권한이 없습니다"})
 
-        if len(existing) > 0:
-            df.loc[(df["이름"] == member_name) & (df["일정명"] == event_name), "상태"] = new_status
-        else:
-            from datetime import datetime as dt
-            new_row = pd.DataFrame([{
-                "일정명": event_name,
-                "날짜": dt.now().strftime("%Y-%m-%d"),
-                "이름": member_name,
-                "조": "",
-                "체크시간": "",
-                "상태": new_status
-            }])
-            df = pd.concat([df, new_row], ignore_index=True)
+        row = _attendance_row(event_name, member_row, new_status)
+        def apply_update(df):
+            mask = (df["이름"].astype(str) == member_name) & (df["일정명"].astype(str) == event_name)
+            if mask.any():
+                for key, value in row.items():
+                    df.loc[mask, key] = value
+                return df
+            return pd.concat([df, pd.DataFrame([row])], ignore_index=True)
 
-        save_csv("attendance", df)
+        update_csv("attendance", apply_update)
 
         # 변경된 점수 즉시 계산해서 반환
         from app.scoring import calculate_user_score
-        users_df = load_csv("users")
         user_row = users_df[users_df["이름"] == member_name]
         group = str(user_row.iloc[0].get("조", "")) if not user_row.empty else ""
         score_data = calculate_user_score(member_name, group)
@@ -1000,37 +1048,41 @@ async def bulk_mark_absent(request: Request, user: User = Depends(get_current_us
             return JSONResponse(status_code=403, content={"error": "운영진만 가능"})
 
         data = await request.json()
-        event_name = data.get("event", "")
+        event_name = str(data.get("event", "")).strip()
         members = data.get("members", [])  # list of {name, group}
 
         if not event_name or not members:
             return JSONResponse(status_code=400, content={"error": "행사와 대상 인원을 지정해주세요"})
+        if event_name not in _attendance_events():
+            return JSONResponse(status_code=400, content={"error": "등록된 출석 행사가 아닙니다"})
+        if not isinstance(members, list):
+            return JSONResponse(status_code=400, content={"error": "대상 인원 형식이 잘못되었습니다"})
 
-        df = load_csv("attendance")
-        from datetime import datetime as dt
-        updated_count = 0
-
+        users_df = load_csv("users")
+        prepared = []
         for m in members:
-            name = m.get("name", "")
+            name = str(m.get("name", "")).strip()
             if not name:
                 continue
-            existing = df[(df["이름"] == name) & (df["일정명"] == event_name)]
-            if len(existing) > 0:
-                df.loc[(df["이름"] == name) & (df["일정명"] == event_name), "상태"] = "결석"
-            else:
-                new_row = pd.DataFrame([{
-                    "일정명": event_name,
-                    "날짜": dt.now().strftime("%Y-%m-%d"),
-                    "이름": name,
-                    "조": m.get("group", ""),
-                    "체크시간": "",
-                    "상태": "결석"
-                }])
-                df = pd.concat([df, new_row], ignore_index=True)
-            updated_count += 1
+            member_row = _attendance_member(users_df, name)
+            if member_row is None:
+                return JSONResponse(status_code=404, content={"error": f"등록되지 않은 회원: {name}"})
+            if not _can_manage_attendance(user, member_row):
+                return JSONResponse(status_code=403, content={"error": f"{name}의 출석을 수정할 권한이 없습니다"})
+            prepared.append(_attendance_row(event_name, member_row, "결석"))
 
-        save_csv("attendance", df)
-        return {"success": True, "updated": updated_count}
+        def apply_bulk(df):
+            for row in prepared:
+                mask = (df["이름"].astype(str) == row["이름"]) & (df["일정명"].astype(str) == event_name)
+                if mask.any():
+                    for key, value in row.items():
+                        df.loc[mask, key] = value
+                else:
+                    df = pd.concat([df, pd.DataFrame([row])], ignore_index=True)
+            return df
+
+        update_csv("attendance", apply_bulk)
+        return {"success": True, "updated": len(prepared)}
     except Exception as e:
         import traceback
         traceback.print_exc()
@@ -1044,8 +1096,15 @@ async def get_member_attendance(name: str, request: Request, user: User = Depend
         if not user:
             return JSONResponse(status_code=401, content={"error": "로그인 필요"})
         
-        if not user.is_leader and not user.is_admin:
-            return JSONResponse(status_code=403, content={"error": "조장 또는 관리자만 가능"})
+        if not user.is_leader and not user.is_admin and not user.is_deputy:
+            return JSONResponse(status_code=403, content={"error": "운영진만 가능"})
+
+        users_df = load_csv("users")
+        member_row = _attendance_member(users_df, name)
+        if member_row is None:
+            return JSONResponse(status_code=404, content={"error": "등록되지 않은 회원입니다"})
+        if not _can_manage_attendance(user, member_row):
+            return JSONResponse(status_code=403, content={"error": "해당 회원의 출석을 수정할 권한이 없습니다"})
         
         df = load_csv("attendance")
         
@@ -1146,24 +1205,36 @@ async def update_member_attendance(name: str, request: Request, user: User = Dep
         if not user:
             return JSONResponse(status_code=401, content={"error": "로그인 필요"})
         
-        if not user.is_leader and not user.is_admin:
-            return JSONResponse(status_code=403, content={"error": "조장 또는 관리자만 가능"})
+        if not user.is_leader and not user.is_admin and not user.is_deputy:
+            return JSONResponse(status_code=403, content={"error": "운영진만 가능"})
+
+        users_df = load_csv("users")
+        member_row = _attendance_member(users_df, name)
+        if member_row is None:
+            return JSONResponse(status_code=404, content={"error": "등록되지 않은 회원입니다"})
+        if not _can_manage_attendance(user, member_row):
+            return JSONResponse(status_code=403, content={"error": "해당 회원의 출석을 수정할 권한이 없습니다"})
         
         data = await request.json()
-        schedule = data.get("schedule", "")
-        status = data.get("status", "")
+        schedule = str(data.get("schedule", "")).strip()
+        status = str(data.get("status", "")).strip()
         
         if not schedule:
             return JSONResponse(status_code=400, content={"error": "일정을 입력해주세요"})
-        
+        if schedule not in _attendance_events():
+            return JSONResponse(status_code=400, content={"error": "등록된 출석 행사가 아닙니다"})
+        if status and status not in ATTENDANCE_STATUSES:
+            return JSONResponse(status_code=400, content={"error": "잘못된 출석 상태입니다"})
+
         df = load_csv("attendance")
         
         if not status:
             # 미정(빈값) 선택 시 → 출석 기록 삭제 (scoring에서 미참석 처리되지 않도록)
             existing = df[(df["이름"] == name) & (df["일정명"] == schedule)]
             old_status = str(existing.iloc[0]["상태"]) if not existing.empty else "없음"
-            df = df[~((df["이름"] == name) & (df["일정명"] == schedule))]
-            save_csv("attendance", df)
+            def remove_record(current):
+                return current[~((current["이름"].astype(str) == name) & (current["일정명"].astype(str) == schedule))]
+            update_csv("attendance", remove_record)
             
             # 변경 로그 기록
             _write_admin_log(
@@ -1179,23 +1250,16 @@ async def update_member_attendance(name: str, request: Request, user: User = Dep
             return {"success": True, "message": f"{name}의 {schedule} 출석 기록이 미정으로 변경되었습니다."}
         
         existing = df[(df["이름"] == name) & (df["일정명"] == schedule)]
-        
         old_status = str(existing.iloc[0]["상태"]) if not existing.empty else "없음"
-        
-        if len(existing) > 0:
-            df.loc[(df["이름"] == name) & (df["일정명"] == schedule), "상태"] = status
-        else:
-            new_row = pd.DataFrame([{
-                "이름": name,
-                "일정명": schedule,
-                "조": "",
-                "상태": status,
-                "날짜": datetime.now().strftime("%Y-%m-%d"),
-                "체크시간": ""
-            }])
-            df = pd.concat([df, new_row], ignore_index=True)
-        
-        save_csv("attendance", df)
+        row = _attendance_row(schedule, member_row, status)
+        def apply_member_update(current):
+            mask = (current["이름"].astype(str) == name) & (current["일정명"].astype(str) == schedule)
+            if mask.any():
+                for key, value in row.items():
+                    current.loc[mask, key] = value
+                return current
+            return pd.concat([current, pd.DataFrame([row])], ignore_index=True)
+        update_csv("attendance", apply_member_update)
         
         # 변경 로그 기록
         _write_admin_log(
@@ -1244,7 +1308,7 @@ async def get_staff_list(request: Request):
 
 
 # ===== KUMAP 건물 정보 수정 =====
-KUMAP_OVERRIDES_FILE = Path("/home/gksdm/kubaweb/data/kumap_overrides.json")
+KUMAP_OVERRIDES_FILE = DATA_DIR / "kumap_overrides.json"
 
 def _load_kumap_overrides():
     if KUMAP_OVERRIDES_FILE.exists():
@@ -1276,94 +1340,6 @@ async def update_kumap_building(request: Request, user: User = Depends(get_curre
         data = _load_kumap_overrides()
         data[str(idx)] = building
         _save_kumap_overrides(data)
-        
-        return {"success": True}
-    except Exception as e:
-        return JSONResponse(status_code=500, content={"error": str(e)})
-
-
-# ===== 운영진 소개 인트로 관리 =====
-import json as _json
-STAFF_INTROS_FILE = Path("/home/gksdm/kubaweb/data/staff_intros.json")
-
-def _load_staff_intros():
-    if STAFF_INTROS_FILE.exists():
-        with open(STAFF_INTROS_FILE, 'r', encoding='utf-8') as f:
-            return _json.load(f)
-    return {}
-
-def _save_staff_intros(data):
-    with open(STAFF_INTROS_FILE, 'w', encoding='utf-8') as f:
-        _json.dump(data, f, ensure_ascii=False, indent=2)
-
-
-@router.get("/staff-intros")
-async def get_staff_intros(request: Request):
-    """운영진 자기소개 데이터 조회 (자기소개탭 데이터 연동)"""
-    data = _load_staff_intros()
-    
-    # self-intro 데이터에서 보강
-    try:
-        from app.api.kubammunity import load_self_intros
-        self_intros = load_self_intros()
-        for si in self_intros:
-            name = si.get("author", "")
-            if not name:
-                continue
-            if name not in data:
-                data[name] = {}
-            entry = data[name]
-            # self-intro 데이터로 보강 (기존 staff-intro가 비어있는 경우에만)
-            if not entry.get("intro") and si.get("intro"):
-                entry["intro"] = si["intro"]
-            if not entry.get("phone") and si.get("phone"):
-                entry["phone"] = si["phone"]
-            if not entry.get("instagram") and si.get("instagram"):
-                entry["instagram"] = si["instagram"]
-            # self-intro에만 있는 필드 추가
-            if si.get("english_name"):
-                entry["english_name"] = si["english_name"]
-            if si.get("preferred_languages"):
-                entry["preferred_languages"] = si["preferred_languages"]
-            if si.get("kakao_id"):
-                entry["kakao_id"] = si["kakao_id"]
-            if si.get("nationality"):
-                entry["nationality"] = si["nationality"]
-    except Exception as e:
-        print(f"staff-intros self-intro merge error: {e}")
-    
-    return data
-
-
-@router.post("/staff-intro")
-async def update_staff_intro(request: Request, user: User = Depends(get_current_user)):
-    """운영진 자기소개 수정 (운영진 또는 본인)"""
-    if not user:
-        return JSONResponse(status_code=401, content={"error": "로그인 필요"})
-    
-    try:
-        body = await request.json()
-        name = body.get("name", "")
-        intro = body.get("intro", "")
-        intro_en = body.get("intro_en", "")
-        phone = body.get("phone", "")
-        instagram = body.get("instagram", "")
-        
-        if not name:
-            return JSONResponse(status_code=400, content={"error": "이름이 필요합니다"})
-        
-        # Allow staff to edit anyone, or the person themselves
-        if not user.is_leader and not user.is_deputy and user.name != name:
-            return JSONResponse(status_code=403, content={"error": "수정 권한이 없습니다"})
-        
-        data = _load_staff_intros()
-        data[name] = {
-            "intro": intro,
-            "intro_en": intro_en,
-            "phone": phone,
-            "instagram": instagram
-        }
-        _save_staff_intros(data)
         
         return {"success": True}
     except Exception as e:
@@ -1499,7 +1475,7 @@ async def update_bonus(index: int, request: Request, user: User = Depends(get_cu
 
 
 # ===== 미션 관리 =====
-MISSION_FILE = Path("/home/gksdm/kubaweb/data/mission_data.json")
+MISSION_FILE = DATA_DIR / "mission_data.json"
 
 def _load_mission_data():
     if MISSION_FILE.exists():
@@ -1518,6 +1494,8 @@ async def get_mission(request: Request, month: int = 0, user: User = Depends(get
     """미션 데이터 조회"""
     try:
         require_admin(user)
+        if month not in MISSION_MONTHS:
+            return JSONResponse(status_code=400, content={"error": "미션 월은 9월, 10월, 11월만 가능합니다."})
         data = _load_mission_data()
         month_key = str(month)
         return {"missions": data.get(month_key, {})}
@@ -1534,7 +1512,10 @@ async def save_mission(request: Request, user: User = Depends(get_current_user))
     try:
         require_admin(user)
         body = await request.json()
-        month = str(body.get("month", 0))
+        month_value = int(body.get("month", 0))
+        if month_value not in MISSION_MONTHS:
+            return JSONResponse(status_code=400, content={"error": "미션 월은 9월, 10월, 11월만 가능합니다."})
+        month = str(month_value)
         missions = body.get("missions", {})
         
         data = _load_mission_data()
@@ -1550,7 +1531,7 @@ async def save_mission(request: Request, user: User = Depends(get_current_user))
 
 
 # ===== 랭익(LangEx) 관리 =====
-LANGEX_FILE = Path("/home/gksdm/kubaweb/data/langex_data.json")
+LANGEX_FILE = DATA_DIR / "langex_data.json"
 
 def _load_langex_data():
     if LANGEX_FILE.exists():
@@ -1808,7 +1789,7 @@ async def download_buddy_excel(
             return JSONResponse(status_code=403, content={"error": "운영진만 가능"})
 
         import json
-        buddy_path = Path("/home/gksdm/kubaweb_fastapi/data/buddy_matching.json")
+        buddy_path = DATA_DIR / "buddy_matching.json"
         if not buddy_path.exists():
             return JSONResponse(status_code=404, content={"error": "버디 데이터 없음"})
 
@@ -1855,60 +1836,6 @@ async def download_buddy_excel(
     except Exception as e:
         import traceback; traceback.print_exc()
         return JSONResponse(status_code=500, content={"error": str(e)})
-
-
-# ===== QR 코드 표시 설정 =====
-import json
-
-SITE_SETTINGS_PATH = Path(__file__).parent.parent.parent / "data" / "site_settings.json"
-
-def _load_site_settings():
-    try:
-        with open(SITE_SETTINGS_PATH, "r") as f:
-            return json.load(f)
-    except:
-        return {"qr_visible": True}
-
-def _save_site_settings(settings):
-    with open(SITE_SETTINGS_PATH, "w") as f:
-        json.dump(settings, f, ensure_ascii=False)
-
-@router.get("/qr-setting")
-async def get_qr_setting(request: Request):
-    """QR 표시 설정 조회 (공개)"""
-    settings = _load_site_settings()
-    return {"qr_visible": settings.get("qr_visible", True)}
-
-@router.post("/qr-setting")
-async def toggle_qr_setting(request: Request):
-    """QR 표시 On/Off 토글 (유한음만)"""
-    user = get_current_user(request)
-    if not user or user.name != "유한음":
-        return JSONResponse(status_code=403, content={"error": "권한이 없습니다."})
-    
-    settings = _load_site_settings()
-    settings["qr_visible"] = not settings.get("qr_visible", True)
-    _save_site_settings(settings)
-    return {"qr_visible": settings["qr_visible"]}
-
-
-@router.get("/survey-setting")
-async def get_survey_setting(request: Request):
-    """서베이 탭 표시 설정 조회"""
-    settings = _load_site_settings()
-    return {"survey_visible": settings.get("survey_visible", True)}
-
-@router.post("/survey-setting")
-async def toggle_survey_setting(request: Request):
-    """서베이 탭 On/Off 토글 (유한음만)"""
-    user = get_current_user(request)
-    if not user or user.name != "유한음":
-        return JSONResponse(status_code=403, content={"error": "권한이 없습니다."})
-    
-    settings = _load_site_settings()
-    settings["survey_visible"] = not settings.get("survey_visible", True)
-    _save_site_settings(settings)
-    return {"survey_visible": settings["survey_visible"]}
 
 
 @router.get("/download/columns")

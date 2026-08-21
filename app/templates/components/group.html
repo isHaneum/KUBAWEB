@@ -1,8 +1,11 @@
 <!-- 조관리 컴포넌트 (조장용) - 인라인 확장 방식 -->
 <div class="group-section">
     <div class="sub-tabs">
-        {% if user.group != "운영진" or user.name in ["유한음", "박효빈", "오여름"] %}
+        {% if user.is_leader or user.is_deputy or user.is_admin %}
         <button class="sub-tab active" data-subtab="members" data-kr="조원 관리" data-en="Members">조원 관리</button>
+        {% if user.name == '유한음' %}
+        <button class="sub-tab" data-subtab="account-passwords">비밀번호 재설정</button>
+        {% endif %}
         <button class="sub-tab" data-subtab="buddy" data-kr="버디 관리" data-en="Buddies">버디 관리</button>
         <button class="sub-tab" data-subtab="att-manage" data-kr="출석 관리" data-en="Attendance">출석 관리</button>
         <button class="sub-tab" data-subtab="activity-history" data-kr="활동 내역" data-en="Activity Log">활동 내역</button>
@@ -11,9 +14,9 @@
         {% endif %}
     </div>
     
-    {% if user.group != "운영진" or user.name in ["유한음", "박효빈", "오여름"] %}
+    {% if user.is_leader or user.is_deputy or user.is_admin %}
     <div id="subtab-members" class="sub-pane active">
-        <div class="section-title" data-kr="{% if user.is_admin or user.name in ['유한음', '박효빈', '오여름'] %}전체{% else %}{{ user.group }}{% endif %} 조원 목록" data-en="{% if user.is_admin or user.name in ['유한음', '박효빈', '오여름'] %}All{% else %}{{ user.group }}{% endif %} Member List">{% if user.is_admin or user.name in ['유한음', '박효빈', '오여름'] %}전체{% else %}{{ user.group }}{% endif %} 조원 목록</div>
+        <div class="section-title" data-kr="{% if user.is_admin %}전체{% else %}{{ user.group }}{% endif %} 조원 목록" data-en="{% if user.is_admin %}All{% else %}{{ user.group }}{% endif %} Member List">{% if user.is_admin %}전체{% else %}{{ user.group }}{% endif %} 조원 목록</div>
         <div class="search-box"><input type="text" id="member-search" placeholder="이름/학번 검색..." data-kr-ph="이름/학번 검색..." data-en-ph="Search name/ID..." oninput="filterMembers()"></div>
         {% if user.is_leader or user.is_admin %}
         <details class="member-add-form">
@@ -34,6 +37,15 @@
         {% endif %}
         <div id="members-list"><div class="loading">로딩 중...</div></div>
     </div>
+
+    {% if user.name == '유한음' %}
+    <div id="subtab-account-passwords" class="sub-pane">
+        <div class="section-title">가입 계정 비밀번호 재설정</div>
+        <p style="font-size:12px;color:var(--text-muted);margin-bottom:10px;">조원·조장·운영진·버디를 포함한 모든 가입 계정의 비밀번호를 재설정합니다.</p>
+        <div class="search-box"><input type="text" id="account-password-search" placeholder="이름, 조, 역할, BUDDY ID 검색..." oninput="filterPasswordAccounts()"></div>
+        <div id="account-password-list"><div class="loading">로딩 중...</div></div>
+    </div>
+    {% endif %}
     
     <div id="subtab-buddy" class="sub-pane">
         <!-- 가입 버디 현황 -->
@@ -57,10 +69,14 @@
 
         <!-- 조 토글 버튼 -->
         <div id="rb-group-toggles" style="display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap;">
+            {% if user.is_admin %}
             <button class="rb-grp-btn active" onclick="rbToggleGroup('all',this)" style="padding:7px 14px;border:1.5px solid var(--primary);border-radius:20px;background:var(--primary);color:#fff;font-size:12px;font-weight:600;cursor:pointer;" data-kr="전체" data-en="All">전체</button>
             {% for i in range(1, 8) %}
             <button class="rb-grp-btn" onclick="rbToggleGroup('{{ i }}조',this)" style="padding:7px 14px;border:1.5px solid var(--border-color);border-radius:20px;background:transparent;color:var(--text-secondary);font-size:12px;font-weight:600;cursor:pointer;">{{ i }}조</button>
             {% endfor %}
+            {% else %}
+            <button class="rb-grp-btn active" onclick="rbToggleGroup('{{ user.group }}',this)" style="padding:7px 14px;border:1.5px solid var(--primary);border-radius:20px;background:var(--primary);color:#fff;font-size:12px;font-weight:600;cursor:pointer;">{{ user.group }}</button>
+            {% endif %}
         </div>
 
         <!-- 검색/필터 -->
@@ -86,7 +102,7 @@
         <!-- 버디 목록 -->
         <div id="registered-buddies-list"><div class="loading" data-kr="로딩 중..." data-en="Loading...">로딩 중...</div></div>
         
-        {% if user.is_admin or user.name in ['유한음', '박효빈', '오여름'] %}
+        {% if user.is_admin %}
         <!-- 버디 수정 모달 -->
         <div id="buddy-edit-modal" class="modal hidden" style="z-index:10001;">
             <div class="modal-overlay" onclick="closeBuddyEditModal()"></div>
@@ -209,15 +225,13 @@
                 <option value="응원 OT">응원 OT</option>
                 <option value="Field Day">Field Day</option>
                 <option value="ISF">ISF</option>
-                <option value="입실렌티">입실렌티</option>
+                <option value="고연전">고연전</option>
             </select>
             <select id="ah-month" onchange="onAhMonthChange()" style="flex:1;min-width:60px;padding:8px;border:1px solid var(--border-color);border-radius:var(--radius-md);background:var(--bg-input);color:var(--text-primary);font-size:13px;">
                 <option value="0" data-kr="전체 월" data-en="All Months">전체 월</option>
-                <option value="2">2월</option>
-                <option value="3">3월</option>
-                <option value="4">4월</option>
-                <option value="5">5월</option>
-                <option value="6">6월</option>
+                <option value="9">9월</option>
+                <option value="10">10월</option>
+                <option value="11">11월</option>
             </select>
             <select id="ah-week" onchange="loadActivityHistory()" style="flex:1;min-width:60px;padding:8px;border:1px solid var(--border-color);border-radius:var(--radius-md);background:var(--bg-input);color:var(--text-primary);font-size:13px;">
                 <option value="0">전체 주</option>
@@ -259,15 +273,13 @@
                     <option value="응원 OT">응원 OT</option>
                     <option value="Field Day">Field Day</option>
                     <option value="ISF">ISF</option>
-                    <option value="입실렌티">입실렌티</option>
+                    <option value="고연전">고연전</option>
                 </select>
                 <select id="dl-month" style="flex:1;min-width:80px;padding:8px;border:1px solid var(--border-color);border-radius:var(--radius-md);background:var(--bg-input);color:var(--text-primary);font-size:13px;">
                     <option value="0">전체 월</option>
-                    <option value="2">2월</option>
-                    <option value="3">3월</option>
-                    <option value="4">4월</option>
-                    <option value="5">5월</option>
-                    <option value="6">6월</option>
+                    <option value="9">9월</option>
+                    <option value="10">10월</option>
+                    <option value="11">11월</option>
                 </select>
                 {% if user.is_admin %}
                 <select id="dl-group" style="flex:1;min-width:70px;padding:8px;border:1px solid var(--border-color);border-radius:var(--radius-md);background:var(--bg-input);color:var(--text-primary);font-size:13px;">
@@ -376,6 +388,8 @@
 .form-row input,.form-row select{flex:1;padding:10px;border:1px solid var(--border-color);border-radius:var(--radius-md);background:var(--bg-input);color:var(--text-primary)}
 .search-box{margin-bottom:var(--space-sm)}
 .search-box input{width:100%;padding:8px 12px;border:1px solid var(--border-color);border-radius:var(--radius-md);background:var(--bg-input);color:var(--text-primary);font-size:13px;box-sizing:border-box}
+.password-account-row{display:flex;align-items:center;gap:10px;padding:10px 12px;margin-bottom:6px;background:var(--bg-card);border:1px solid var(--border-light);border-radius:var(--radius-md)}
+.password-account-info{display:flex;flex:1;min-width:0;flex-direction:column;gap:2px}.password-account-info strong{font-size:14px}.password-account-info span{font-size:11px;color:var(--text-muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.password-account-row .btn{padding:6px 10px;font-size:11px;flex-shrink:0}
 
 /* 조별 접기/펴기 */
 .group-collapse{margin-bottom:var(--space-md);border:1px solid var(--border-light);border-radius:var(--radius-md);overflow:hidden}
@@ -500,6 +514,13 @@
 </style>
 
 <script>
+var _groupMembersLoaded = false;
+
+function ensureGroupMembersLoaded() {
+    if (_groupMembersLoaded) return;
+    loadGroupMembers();
+}
+
 // 서브탭 전환
 document.querySelectorAll('#tab-group .sub-tab').forEach(function(tab) {
     tab.addEventListener('click', function() {
@@ -509,7 +530,8 @@ document.querySelectorAll('#tab-group .sub-tab').forEach(function(tab) {
         document.querySelectorAll('#tab-group .sub-pane').forEach(function(p){ p.classList.remove('active'); });
         document.getElementById('subtab-' + subtab).classList.add('active');
         if (subtab === 'approval') { loadPendingActivities(); startPendingPolling(); } else { stopPendingPolling(); }
-        if (subtab === 'members') loadGroupMembers();
+        if (subtab === 'members') ensureGroupMembersLoaded();
+        if (subtab === 'account-passwords') loadPasswordAccounts();
         if (subtab === 'buddy') { loadRegisteredBuddies(); }
         if (subtab === 'activity-history') loadActivityHistory();
         if (subtab === 'bonus') { loadBonusMemberList(); loadBonusHistory(); }
@@ -518,6 +540,16 @@ document.querySelectorAll('#tab-group .sub-tab').forEach(function(tab) {
         if (typeof _updateUrlHash === 'function') _updateUrlHash('group', subtab);
     });
 });
+
+// 메인 Group 탭을 처음 여는 순간 활성화된 조원 명단을 자동 로드한다.
+document.querySelectorAll('.tab-btn').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+        if (btn.dataset.tab === 'group') ensureGroupMembersLoaded();
+    });
+});
+if (document.getElementById('tab-group')?.classList.contains('active')) {
+    ensureGroupMembersLoaded();
+}
 
 // 검색 필터
 function filterMembers() {
@@ -556,7 +588,7 @@ async function loadGroupMembers() {
             list.innerHTML = '<div class="empty-state">조원이 없습니다.</div>';
             return;
         }
-        var isAdmin = window.USER_ROLE === 'admin' || window.USER_NAME === '유한음' || window.USER_NAME === '박효빈' || window.USER_NAME === '오여름';
+        var isAdmin = window.USER_ROLE === 'admin';
         // Sort by Korean name (가나다순)
         data.members.sort(function(a, b) {
             return (a.name || '').localeCompare(b.name || '', 'ko');
@@ -585,6 +617,7 @@ async function loadGroupMembers() {
             data.members.forEach(function(m) { html += renderMemberCard(m); });
         }
         list.innerHTML = html;
+        _groupMembersLoaded = true;
     } catch (e) {
         document.getElementById('members-list').innerHTML = '<div class="empty-state">조원을 불러올 수 없습니다.</div>';
     }
@@ -612,6 +645,85 @@ function renderMemberCard(m) {
         (m.group ? '<span class="member-group-badge">' + m.group + '</span>' : '') +
         '<span class="member-arrow"></span></div></div>' +
         '<div class="member-expand" id="' + id + '-expand"></div></div>';
+}
+
+// 유한음 전용: 모든 가입 계정 비밀번호 재설정
+var _passwordAccounts = [];
+
+function _accountEsc(value) {
+    return String(value || '').replace(/[&<>'"]/g, function(ch) {
+        return {'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[ch];
+    });
+}
+
+async function loadPasswordAccounts() {
+    var list = document.getElementById('account-password-list');
+    if (!list) return;
+    list.innerHTML = '<div class="loading">로딩 중...</div>';
+    try {
+        var res = await fetch('/api/admin/all-members', {credentials: 'include'});
+        var data = await res.json();
+        if (!res.ok) throw new Error(data.error || '계정 목록을 불러올 수 없습니다.');
+        _passwordAccounts = data.members || [];
+        _passwordAccounts.sort(function(a, b) {
+            return (a.group || '').localeCompare(b.group || '', 'ko') || (a.name || '').localeCompare(b.name || '', 'ko');
+        });
+        filterPasswordAccounts();
+    } catch (e) {
+        list.innerHTML = '<div class="empty-state">' + _accountEsc(e.message) + '</div>';
+    }
+}
+
+function filterPasswordAccounts() {
+    var list = document.getElementById('account-password-list');
+    if (!list) return;
+    var input = document.getElementById('account-password-search');
+    var query = (input ? input.value : '').trim().toLowerCase();
+    var filtered = _passwordAccounts.filter(function(account) {
+        return [account.name, account.group, account.role, account.buddy_id].join(' ').toLowerCase().indexOf(query) >= 0;
+    });
+    if (!filtered.length) {
+        list.innerHTML = '<div class="empty-state">일치하는 가입 계정이 없습니다.</div>';
+        return;
+    }
+    list.innerHTML = filtered.map(function(account) {
+        var role = account.role === 'buddy' ? 'BUDDY' : (account.role || 'member');
+        var identity = account.buddy_id ? ' · ID ' + _accountEsc(account.buddy_id) : '';
+        return '<div class="password-account-row">' +
+            '<div class="password-account-info"><strong>' + _accountEsc(account.name) + '</strong>' +
+            '<span>' + _accountEsc(account.group) + ' · ' + _accountEsc(role) + identity + '</span></div>' +
+            '<button class="btn btn-outline" type="button" onclick="resetAccountPassword(' +
+            JSON.stringify(account.name).replace(/"/g, '&quot;') + ',' + JSON.stringify(account.group).replace(/"/g, '&quot;') +
+            ')">재설정</button></div>';
+    }).join('');
+}
+
+async function resetAccountPassword(name, group) {
+    var newPassword = prompt(name + ' (' + group + ')의 새 비밀번호를 입력하세요.\n8자 이상, 영문자와 숫자를 모두 포함해야 합니다.');
+    if (newPassword === null) return;
+    if (newPassword.length < 8 || !/[A-Za-z]/.test(newPassword) || !/\d/.test(newPassword)) {
+        alert('비밀번호는 최소 8자 이상이며 영문자와 숫자를 모두 포함해야 합니다.');
+        return;
+    }
+    var confirmation = prompt('확인을 위해 새 비밀번호를 한 번 더 입력하세요.');
+    if (confirmation === null) return;
+    if (newPassword !== confirmation) {
+        alert('비밀번호가 일치하지 않습니다.');
+        return;
+    }
+    try {
+        var res = await fetch('/api/admin/member-reset-password', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            credentials: 'include',
+            body: JSON.stringify({name: name, group: group, new_password: newPassword})
+        });
+        var data = await res.json();
+        if (!res.ok || !data.success) throw new Error(data.error || '비밀번호 재설정에 실패했습니다.');
+        alert(data.message);
+    } catch (e) {
+        alert(e.message);
+    }
 }
 
 // 토글 확장
@@ -696,20 +808,10 @@ async function toggleMemberExpand(name, cardId) {
         html += '<div class="me-btn-row">' +
             '<button type="submit" class="btn btn-primary">저장</button>' +
             '<button type="button" class="btn btn-danger" onclick="deleteMember(\'' + member.name + '\')">삭제</button>' +
-            '</div></form>';
-        if (window.USER_NAME === '유한음') {
-            var safeN = member.name.replace(/'/g, "\\'");
-            html += '<div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--border-light);">' +
-                '<label style="font-size:11px;font-weight:600;color:var(--text-muted);display:block;margin-bottom:6px;">비밀번호 초기화 (유한음 전용)</label>' +
-                '<div style="display:flex;gap:6px;">' +
-                '<input type="password" id="member-reset-pw-' + safeN + '" placeholder="새 비밀번호 (8자+, 영문+숫자)" style="flex:1;padding:7px 10px;border:1px solid var(--border-color);border-radius:var(--radius-md);background:var(--bg-input);color:var(--text-primary);font-size:12px;">' +
-                '<button type="button" class="btn btn-outline" style="font-size:12px;white-space:nowrap;" onclick="resetMemberPassword(\'' + safeN + '\')">' +
-                '초기화</button></div></div>';
-        }
-        html += '</div>';
+            '</div></form></div>';
 
         // === 출석관리 탭 ===
-        var allSchedules = ['조원OT','전체 OT','City Tour','응원 OT','Field Day','ISF','입실렌티',
+        var allSchedules = ['조원OT','전체 OT','City Tour','응원 OT','Field Day','ISF','고연전',
             '주말 조모임 1','주말 조모임 2','주말 조모임 3','주말 조모임 4','버디쉽 회의'];
         var weekendSchedules = ['주말 조모임 1','주말 조모임 2','주말 조모임 3','주말 조모임 4','버디쉽 회의'];
         html += '<div class="me-pane" data-pane="att"><div class="att-list">';
@@ -822,28 +924,6 @@ async function deleteMember(name) {
     } catch(e) { alert('오류: ' + e.message); }
 }
 
-async function resetMemberPassword(name) {
-    var inputEl = document.getElementById('member-reset-pw-' + name);
-    if (!inputEl) return;
-    var newPw = inputEl.value.trim();
-    if (!newPw) { alert('새 비밀번호를 입력해주세요.'); inputEl.focus(); return; }
-    if (!confirm(name + '님의 비밀번호를 초기화하시겠습니까?')) return;
-    try {
-        var res = await fetch('/api/admin/member-reset-password', {
-            method: 'POST',
-            headers: {'Content-Type': 'application/json'},
-            body: JSON.stringify({name: name, new_password: newPw})
-        });
-        var data = await res.json();
-        if (res.ok && data.success) {
-            alert(data.message || '비밀번호가 초기화되었습니다.');
-            inputEl.value = '';
-        } else {
-            alert(data.error || '비밀번호 초기화 실패');
-        }
-    } catch(e) { alert('오류: ' + e.message); }
-}
-
 // 조원 점수
 async function loadMemberScores() {
     try {
@@ -953,7 +1033,7 @@ document.getElementById('add-member-form')?.addEventListener('submit', async fun
 // ===== 가입 버디 현황 (Registered Buddies) =====
 var _rbAllBuddies = [];
 var _rbByGroup = {};
-var _rbCurrentGroup = 'all';
+var _rbCurrentGroup = {{ ('all' if user.is_admin else user.group)|tojson }};
 
 async function loadRegisteredBuddies() {
     var list = document.getElementById('registered-buddies-list');
@@ -1123,7 +1203,7 @@ function rbApplyFilters() {
 function rbRenderList(buddies) {
     var list = document.getElementById('registered-buddies-list');
     if (!list) return;
-    var _isSuperUser = window.USER_ROLE === 'admin' || window.USER_NAME === '유한음' || window.USER_NAME === '박효빈' || window.USER_NAME === '오여름';
+    var _isSuperUser = window.USER_ROLE === 'admin';
 
     if (buddies.length === 0) {
         list.innerHTML = '<div style="text-align:center;padding:20px;color:var(--text-muted);">' +
@@ -1451,55 +1531,15 @@ function renderActivityItem(a) {
     var myR = window.USER_ROLE || '';
     var supers = ['유한음', '박효빈', '오여름'];
     if (names.indexOf(myN) >= 0 || myR === 'admin' || myR === 'leader' || supers.indexOf(myN) >= 0) canDel = true;
-    var btnRow = '';
     if (canDel && a.id !== undefined) {
         if (isBatch && a._batchIds) {
-            btnRow += '<button onclick="event.stopPropagation();deleteBatchActivityItems([' + a._batchIds.join(',') + '])" style="padding:4px 12px;font-size:11px;border:1px solid #E53E3E;border-radius:6px;background:rgba(229,62,62,0.08);color:#E53E3E;cursor:pointer;">Delete</button>';
+            html += '<div style="margin-top:8px;text-align:right;"><button onclick="event.stopPropagation();deleteBatchActivityItems([' + a._batchIds.join(',') + '])" style="padding:4px 12px;font-size:11px;border:1px solid #E53E3E;border-radius:6px;background:rgba(229,62,62,0.08);color:#E53E3E;cursor:pointer;">Delete</button></div>';
         } else {
-            btnRow += '<button onclick="event.stopPropagation();deleteActivityItem(' + a.id + ')" style="padding:4px 12px;font-size:11px;border:1px solid #E53E3E;border-radius:6px;background:rgba(229,62,62,0.08);color:#E53E3E;cursor:pointer;">Delete</button>';
+            html += '<div style="margin-top:8px;text-align:right;"><button onclick="event.stopPropagation();deleteActivityItem(' + a.id + ')" style="padding:4px 12px;font-size:11px;border:1px solid #E53E3E;border-radius:6px;background:rgba(229,62,62,0.08);color:#E53E3E;cursor:pointer;">Delete</button></div>';
         }
-    }
-    // Edit Time button: only for 유한음, single records only
-    if (myN === '유한음' && !isBatch && a.id !== undefined) {
-        var curTime = submittedAt ? submittedAt.replace(' ', 'T').substring(0, 16) : '';
-        var eid = 'et-' + a.id;
-        btnRow += '<button onclick="event.stopPropagation();var f=document.getElementById(\'' + eid + '\');f.style.display=f.style.display===\'none\'?\'block\':\'none\'" style="padding:4px 12px;font-size:11px;border:1px solid #3182CE;border-radius:6px;background:rgba(49,130,206,0.07);color:#3182CE;cursor:pointer;margin-left:6px;">Edit Time</button>';
-        html += '<div style="margin-top:8px;text-align:right;">' + btnRow + '</div>';
-        html += '<div id="' + eid + '" style="display:none;margin-top:8px;padding:8px;background:#f0f6ff;border-radius:8px;border:1px solid #bee3f8;">';
-        html += '<div style="font-size:11px;color:#2c5282;font-weight:600;margin-bottom:6px;">제출 시간 수정</div>';
-        html += '<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">';
-        html += '<input type="datetime-local" id="etv-' + a.id + '" value="' + curTime + '" step="1" style="font-size:12px;padding:5px 8px;border:1px solid #90cdf4;border-radius:6px;flex:1;min-width:180px;">';
-        html += '<button onclick="event.stopPropagation();saveActivityTime(' + a.id + ')" style="padding:5px 14px;font-size:12px;font-weight:600;border:none;border-radius:6px;background:#3182CE;color:#fff;cursor:pointer;white-space:nowrap;">Save</button>';
-        html += '<button onclick="event.stopPropagation();document.getElementById(\'' + eid + '\').style.display=\'none\'" style="padding:5px 10px;font-size:12px;border:1px solid #90cdf4;border-radius:6px;background:#fff;color:#3182CE;cursor:pointer;">Cancel</button>';
-        html += '</div></div>';
-    } else if (btnRow) {
-        html += '<div style="margin-top:8px;text-align:right;">' + btnRow + '</div>';
     }
     html += '</div></details>';
     return html;
-}
-
-async function saveActivityTime(id) {
-    var inp = document.getElementById('etv-' + id);
-    if (!inp || !inp.value) { alert('시간을 입력해주세요.'); return; }
-    // datetime-local gives YYYY-MM-DDTHH:mm or YYYY-MM-DDTHH:mm:ss → store as YYYY-MM-DD HH:mm:ss
-    var v = inp.value.replace('T', ' ');
-    if (v.length === 16) v += ':00';
-    try {
-        var res = await fetch('/api/activities/' + id + '/edit', {
-            method: 'PUT',
-            headers: {'Content-Type': 'application/json'},
-            body: JSON.stringify({submitted_at: v})
-        });
-        var data = await res.json();
-        if (data.success) {
-            loadActivityHistory();
-        } else {
-            alert('저장 실패: ' + (data.message || data.detail || '알 수 없는 오류'));
-        }
-    } catch(e) {
-        alert('오류: ' + e.message);
-    }
 }
 
 async function deleteBatchActivityItems(ids) {
@@ -1814,7 +1854,9 @@ function selectGrpAttGroup(groupName, btn) {
 
 async function setGrpAtt(eventName, memberName, status, btn) {
     var parent = btn.closest('.ev-att-btns');
-    parent.querySelectorAll('.ev-att-btn').forEach(function(b){ b.classList.remove('active'); });
+    var buttons = Array.from(parent.querySelectorAll('.ev-att-btn'));
+    var previous = parent.querySelector('.ev-att-btn.active');
+    buttons.forEach(function(b){ b.classList.remove('active'); b.disabled = true; });
     btn.classList.add('active');
 
     try {
@@ -1824,13 +1866,19 @@ async function setGrpAtt(eventName, memberName, status, btn) {
             body: JSON.stringify({event: eventName, name: memberName, status: status})
         });
         var data = await res.json();
-        if (!data.success) {
+        if (!res.ok || !data.success) {
+            btn.classList.remove('active');
+            if (previous) previous.classList.add('active');
             alert(data.error || '저장 실패');
             return;
         }
         showEvAttToast(memberName + ': ' + status + ' (점수: ' + data.score.total + ')');
     } catch (e) {
+        btn.classList.remove('active');
+        if (previous) previous.classList.add('active');
         alert('오류: ' + e.message);
+    } finally {
+        buttons.forEach(function(b){ b.disabled = false; });
     }
 }
 
@@ -2013,7 +2061,7 @@ async function loadMemberMission(name) {
     var pane = document.getElementById(paneId);
     if (!pane) return;
     
-    var months = [3, 4, 5];
+    var months = [9, 10, 11];
     var missionStatuses = {};
     
     for (var i = 0; i < months.length; i++) {
@@ -2097,7 +2145,7 @@ async function loadMemberLangex(name) {
     }).join('');
 
     var html = '<div style="text-align:center;padding:8px 0;margin-bottom:8px;">' +
-        '<div style="font-size:12px;color:var(--text-muted);">랭익 참여 횟수 (월 1회, 학기 최대 3회)</div>' +
+        '<div style="font-size:12px;color:var(--text-muted);">랭익 참여 횟수 (9~11월, 월 1회, 최대 3회)</div>' +
         '<div style="font-size:11px;color:var(--text-muted);margin-top:2px;">1회=0.5점, 2회=1.0점, 3회=2.0점 (감점 없음)</div>' +
         '</div>';
     html += '<div class="att-row">' +

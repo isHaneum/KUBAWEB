@@ -1,0 +1,854 @@
+<!-- ============================================
+     Fortune (오늘의 운세) 컴포넌트 v2
+     ohaasa.thekipa.com API 기반 실제 운세
+     user-badge 클릭으로 열고 닫음
+     ============================================ -->
+
+<style>
+/* ===== Fortune Overlay ===== */
+.fortune-overlay {
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(0,0,0,0.55);
+    z-index: 9000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    animation: fortuneFadeIn 0.2s ease;
+    padding: 12px;
+}
+@keyframes fortuneFadeIn { from{opacity:0} to{opacity:1} }
+@keyframes fortuneSlideUp { from{opacity:0;transform:translateY(20px) scale(0.97)} to{opacity:1;transform:translateY(0) scale(1)} }
+
+/* ===== Fortune Card ===== */
+.fortune-card {
+    background: var(--bg-card);
+    border-radius: var(--radius-lg);
+    width: 100%;
+    max-width: 420px;
+    max-height: 88vh;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    animation: fortuneSlideUp 0.3s ease;
+    box-shadow: 0 16px 48px rgba(0,0,0,0.25);
+}
+.fortune-scroll {
+    overflow-y: auto;
+    flex: 1;
+    padding: 20px 18px 14px;
+    -webkit-overflow-scrolling: touch;
+}
+
+/* ===== Header ===== */
+.fortune-hdr {
+    text-align: center;
+    margin-bottom: 16px;
+}
+.fortune-hdr-title {
+    font-size: 18px;
+    font-weight: 800;
+    color: var(--primary);
+    letter-spacing: 0.5px;
+}
+.fortune-hdr-sub {
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-top: 3px;
+}
+.fortune-hdr-credit {
+    font-size: 9px;
+    color: var(--border-color);
+    margin-top: 2px;
+}
+.fortune-warning {
+    margin: 0 0 14px;
+    padding: 10px 12px;
+    border-radius: var(--radius-md);
+    background: rgba(255, 193, 7, 0.14);
+    border: 1px solid rgba(255, 193, 7, 0.32);
+    color: var(--text-secondary);
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+/* ===== Period Toggle ===== */
+.fortune-period-row {
+    display: flex;
+    background: var(--bg-main);
+    border-radius: var(--radius-md);
+    padding: 3px;
+    margin-bottom: 14px;
+    gap: 2px;
+}
+.fortune-period-btn {
+    flex: 1;
+    padding: 7px 4px;
+    border: none;
+    background: none;
+    border-radius: calc(var(--radius-md) - 2px);
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: all 0.2s;
+    font-family: var(--font-family);
+}
+.fortune-period-btn.active {
+    background: var(--bg-card);
+    color: var(--primary);
+    font-weight: 700;
+    box-shadow: 0 1px 4px var(--shadow);
+}
+
+/* ===== My Fortune Section ===== */
+.fortune-my {
+    background: linear-gradient(135deg, var(--primary-light), rgba(232,199,106,0.08));
+    border-radius: var(--radius-lg);
+    padding: 18px 16px;
+    margin-bottom: 14px;
+    position: relative;
+    overflow: hidden;
+}
+.fortune-my::before {
+    content: '';
+    position: absolute;
+    top: -30px; right: -30px;
+    width: 100px; height: 100px;
+    border-radius: 50%;
+    background: rgba(139,38,53,0.04);
+}
+.fortune-my-rank {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 8px;
+}
+.fortune-my-rank-num {
+    font-size: 28px;
+    font-weight: 900;
+    color: var(--primary);
+    line-height: 1;
+}
+.fortune-my-rank-total {
+    font-size: 12px;
+    color: var(--text-muted);
+    font-weight: 500;
+}
+.fortune-my-sign {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 12px;
+}
+.fortune-my-sym {
+    font-size: 32px;
+    line-height: 1;
+}
+.fortune-my-name {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--text-primary);
+}
+.fortune-my-range {
+    font-size: 11px;
+    color: var(--text-muted);
+}
+.fortune-my-desc {
+    font-size: 14px;
+    color: var(--text-primary);
+    line-height: 1.7;
+    word-break: keep-all;
+}
+.fortune-my-lucky {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 10px;
+}
+.fortune-my-lucky-tag {
+    background: var(--bg-card);
+    border-radius: var(--radius-full);
+    padding: 4px 12px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--primary);
+    box-shadow: 0 1px 3px var(--shadow);
+}
+
+/* ===== 별자리 선택 (생일 없을 때) ===== */
+.fortune-pick-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    text-align: center;
+    margin-bottom: 12px;
+}
+.fortune-zodiac-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+    margin-bottom: 14px;
+}
+.fortune-zodiac-btn {
+    background: var(--bg-main);
+    border: 2px solid transparent;
+    border-radius: var(--radius-md);
+    padding: 10px 4px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-family: var(--font-family);
+}
+.fortune-zodiac-btn:hover,
+.fortune-zodiac-btn.selected {
+    border-color: var(--primary);
+    background: var(--primary-light);
+}
+.fortune-zodiac-btn .sym { font-size: 20px; display: block; margin-bottom: 2px; }
+.fortune-zodiac-btn .name { font-size: 11px; font-weight: 600; color: var(--text-primary); display: block; }
+
+/* ===== Ranking Section ===== */
+.fortune-rank-title {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+.fortune-rank-list {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin-bottom: 12px;
+}
+.fortune-rank-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    background: var(--bg-main);
+    border-radius: var(--radius-md);
+    cursor: pointer;
+    transition: all 0.15s;
+}
+.fortune-rank-item:hover {
+    background: var(--primary-light);
+}
+.fortune-rank-item.my-sign {
+    background: var(--primary-light);
+    border: 1.5px solid var(--primary);
+}
+.fortune-rank-pos {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 800;
+    flex-shrink: 0;
+}
+.fortune-rank-pos.gold { background: linear-gradient(135deg,#FFD700,#FFA500); color: #fff; }
+.fortune-rank-pos.silver { background: linear-gradient(135deg,#C0C0C0,#A0A0A0); color: #fff; }
+.fortune-rank-pos.bronze { background: linear-gradient(135deg,#CD7F32,#A0522D); color: #fff; }
+.fortune-rank-pos.normal { background: var(--bg-card); color: var(--text-muted); border: 1px solid var(--border-light); }
+.fortune-rank-sym { font-size: 18px; flex-shrink: 0; }
+.fortune-rank-name { font-size: 13px; font-weight: 600; color: var(--text-primary); flex: 1; }
+.fortune-rank-peek {
+    font-size: 11px;
+    color: var(--text-muted);
+    max-width: 140px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* ===== Rank Detail Expand ===== */
+.fortune-rank-detail {
+    padding: 10px 12px 6px 48px;
+    background: var(--bg-card);
+    border: 1px solid var(--border-light);
+    border-radius: 0 0 var(--radius-md) var(--radius-md);
+    margin-top: -4px;
+    margin-bottom: 4px;
+    animation: fortuneFadeIn 0.2s ease;
+}
+.fortune-rank-detail-text {
+    font-size: 13px;
+    color: var(--text-secondary);
+    line-height: 1.6;
+    word-break: keep-all;
+}
+.fortune-rank-detail-lucky {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-top: 6px;
+}
+.fortune-rank-detail-lucky span {
+    background: var(--bg-main);
+    border-radius: var(--radius-full);
+    padding: 2px 10px;
+    font-size: 11px;
+    color: var(--text-muted);
+    font-weight: 500;
+}
+
+/* ===== Footer ===== */
+.fortune-footer {
+    display: flex;
+    gap: 8px;
+    padding: 10px 18px 14px;
+    border-top: 1px solid var(--border-light);
+}
+.fortune-btn-share {
+    flex: 1;
+    padding: 11px;
+    border: none;
+    background: var(--primary-light);
+    color: var(--primary);
+    border-radius: var(--radius-md);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: var(--font-family);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    transition: background 0.2s;
+}
+.fortune-btn-share:hover { background: rgba(139,38,53,0.15); }
+.fortune-btn-close {
+    flex: 1;
+    padding: 11px;
+    border: none;
+    background: var(--primary);
+    color: #fff;
+    border-radius: var(--radius-md);
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: var(--font-family);
+    transition: background 0.2s;
+}
+.fortune-btn-close:hover { background: var(--primary-hover); }
+
+/* ===== Watermark ===== */
+.fortune-watermark {
+    text-align: center;
+    font-size: 9px;
+    color: var(--border-color);
+    letter-spacing: 2px;
+    margin-top: 10px;
+    padding-bottom: 4px;
+}
+
+/* ===== Badge Fortune Indicator ===== */
+.fortune-badge-wrap {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+}
+.fortune-badge-indicator {
+    position: absolute;
+    top: -3px;
+    right: -5px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.fortune-badge-star {
+    font-size: 14px;
+    animation: fortuneStarPulse 2.5s ease-in-out infinite;
+    filter: drop-shadow(0 0 3px rgba(232,199,106,0.6));
+    cursor: pointer;
+}
+@keyframes fortuneStarPulse {
+    0%,100% { transform: scale(0.85); opacity: 0.7; }
+    50% { transform: scale(1.1); opacity: 1; }
+}
+.fortune-badge-tooltip {
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 50%;
+    transform: translateX(-50%);
+    white-space: nowrap;
+    font-size: 10px;
+    font-weight: 600;
+    color: #fff;
+    background: var(--primary);
+    padding: 4px 10px;
+    border-radius: var(--radius-sm);
+    pointer-events: none;
+    opacity: 0;
+    animation: fortuneTooltipShow 0.3s ease 1.5s forwards;
+    z-index: 100;
+}
+.fortune-badge-tooltip::before {
+    content: '';
+    position: absolute;
+    bottom: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    border: 5px solid transparent;
+    border-bottom-color: var(--primary);
+}
+@keyframes fortuneTooltipShow {
+    to { opacity: 1; }
+}
+
+/* loading */
+.fortune-loading {
+    text-align: center;
+    padding: 40px 0;
+    color: var(--text-muted);
+    font-size: 13px;
+}
+.fortune-loading-spinner {
+    display: inline-block;
+    width: 28px; height: 28px;
+    border: 3px solid var(--border-light);
+    border-top-color: var(--primary);
+    border-radius: 50%;
+    animation: fortuneSpin 0.8s linear infinite;
+    margin-bottom: 10px;
+}
+@keyframes fortuneSpin { to { transform: rotate(360deg); } }
+</style>
+
+<script>
+// ============================================================================
+// Fortune v2 - ohaasa.thekipa.com 기반 실제 운세
+// ============================================================================
+(function() {
+    'use strict';
+
+    // --- 별자리 데이터 ---
+    var ZODIAC = [
+        {id:'aries',ko:'양자리',en:'Aries',sym:'\u2648',range:'3/21-4/19'},
+        {id:'taurus',ko:'황소자리',en:'Taurus',sym:'\u2649',range:'4/20-5/20'},
+        {id:'gemini',ko:'쌍둥이자리',en:'Gemini',sym:'\u264A',range:'5/21-6/20'},
+        {id:'cancer',ko:'게자리',en:'Cancer',sym:'\u264B',range:'6/21-7/22'},
+        {id:'leo',ko:'사자자리',en:'Leo',sym:'\u264C',range:'7/23-8/22'},
+        {id:'virgo',ko:'처녀자리',en:'Virgo',sym:'\u264D',range:'8/23-9/22'},
+        {id:'libra',ko:'천칭자리',en:'Libra',sym:'\u264E',range:'9/23-10/22'},
+        {id:'scorpio',ko:'전갈자리',en:'Scorpio',sym:'\u264F',range:'10/23-11/21'},
+        {id:'sagittarius',ko:'궁수자리',en:'Sagittarius',sym:'\u2650',range:'11/22-12/21'},
+        {id:'capricorn',ko:'염소자리',en:'Capricorn',sym:'\u2651',range:'12/22-1/19'},
+        {id:'aquarius',ko:'물병자리',en:'Aquarius',sym:'\u2652',range:'1/20-2/18'},
+        {id:'pisces',ko:'물고기자리',en:'Pisces',sym:'\u2653',range:'2/19-3/20'}
+    ];
+
+    function getZodiacByBirthday(month, day) {
+        var dates = [
+            ['capricorn',1,19],['aquarius',2,18],['pisces',3,20],
+            ['aries',4,19],['taurus',5,20],['gemini',6,20],
+            ['cancer',7,22],['leo',8,22],['virgo',9,22],
+            ['libra',10,22],['scorpio',11,21],['sagittarius',12,21]
+        ];
+        for (var i = 0; i < dates.length; i++) {
+            if (month === dates[i][1] && day <= dates[i][2]) return dates[i][0];
+        }
+        if (month === 12 && day >= 22) return 'capricorn';
+        var map = ['aquarius','pisces','aries','taurus','gemini','cancer','leo','virgo','libra','scorpio','sagittarius','capricorn'];
+        return map[month - 1] || 'aries';
+    }
+
+    function findZodiac(id) {
+        for (var i = 0; i < ZODIAC.length; i++) {
+            if (ZODIAC[i].id === id) return ZODIAC[i];
+        }
+        return null;
+    }
+
+    // --- 상태 ---
+    var state = {
+        signId: null,
+        visible: false,
+        period: 'today',
+        todayData: null,
+        yesterdayData: null,
+        expandedRank: null
+    };
+
+    // --- 프로필에서 생일 가져오기 ---
+    function loadProfileBirthday(cb) {
+        var xhr = new XMLHttpRequest();
+        xhr.open('GET', '/api/community/profile', true);
+        xhr.onload = function() {
+            if (xhr.status === 200) {
+                try {
+                    var d = JSON.parse(xhr.responseText);
+                    var bd = (d.profile || {}).birthday;
+                    if (bd) {
+                        var parts = bd.replace(/\./g, '-').split('-');
+                        if (parts.length >= 3) {
+                            state.signId = getZodiacByBirthday(parseInt(parts[1],10), parseInt(parts[2],10));
+                            localStorage.setItem('kuba_fortune_sign', state.signId);
+                        }
+                    }
+                } catch(e) {}
+            }
+            cb();
+        };
+        xhr.onerror = function() { cb(); };
+        xhr.send();
+    }
+
+    // --- API 호출 ---
+    function fetchFortune(period, cb) {
+        var url = period === 'yesterday' ? '/api/fortune/yesterday' : '/api/fortune';
+        var cacheKey = period === 'yesterday' ? 'yesterdayData' : 'todayData';
+        if (state[cacheKey]) { cb(state[cacheKey]); return; }
+        var xhr = new XMLHttpRequest();
+        xhr.open('GET', url, true);
+        xhr.onload = function() {
+            if (xhr.status === 200) {
+                try {
+                    var d = JSON.parse(xhr.responseText);
+                    state[cacheKey] = d;
+                    cb(d);
+                } catch(e) { cb(null); }
+            } else { cb(null); }
+        };
+        xhr.onerror = function() { cb(null); };
+        xhr.send();
+    }
+
+    // --- 내 운세 찾기 ---
+    function findMyFortune(data, signId) {
+        if (!data || !data.data) return null;
+        for (var i = 0; i < data.data.length; i++) {
+            if (data.data[i].sign_id === signId) return data.data[i];
+        }
+        return null;
+    }
+
+    function escHtml(s) {
+        if (!s) return '';
+        return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+
+    // --- 렌더링 ---
+    function render(data) {
+        var el = document.getElementById('fortune-content');
+        if (!el) return;
+
+        if (!data || !data.data || data.data.length === 0) {
+            el.innerHTML = '<div class="fortune-loading" style="color:var(--text-muted)">운세 데이터를 불러올 수 없습니다.</div>';
+            return;
+        }
+
+        var isKo = !window.IS_BUDDY;
+        var html = '';
+
+        // Period toggle
+        html += '<div class="fortune-period-row">';
+        html += '<button class="fortune-period-btn'+(state.period==='yesterday'?' active':'')+'" data-period="yesterday">'+(isKo?'어제':'Yesterday')+'</button>';
+        html += '<button class="fortune-period-btn'+(state.period==='today'?' active':'')+'" data-period="today">'+(isKo?'오늘':'Today')+'</button>';
+        html += '</div>';
+
+        // Header
+        html += '<div class="fortune-hdr">';
+        html += '<div class="fortune-hdr-title">'+(state.period==='yesterday'?(isKo?'어제의 운세':'Yesterday\'s Fortune'):(isKo?'오늘의 운세':'Today\'s Fortune'))+'</div>';
+        html += '<div class="fortune-hdr-sub">'+(isKo ? escHtml(data.date_display||'') : escHtml(data.date_display_en||data.date_display||''))+'</div>';
+        html += '<div class="fortune-hdr-credit">powered by '+escHtml(data.provider_name || 'ohaasa.thekipa.com')+'</div>';
+        html += '</div>';
+        if (data.warning) {
+            html += '<div class="fortune-warning">'+escHtml(data.warning)+'</div>';
+        }
+
+        // My Fortune (별자리 있으면)
+        if (state.signId) {
+            var my = findMyFortune(data, state.signId);
+            if (my) {
+                var z = findZodiac(my.sign_id);
+                html += '<div class="fortune-my">';
+                if (data.has_ranking !== false) {
+                    html += '<div class="fortune-my-rank"><span class="fortune-my-rank-num">'+my.rank+(isKo?'\uc704':'')+'</span><span class="fortune-my-rank-total"> / 12</span></div>';
+                }
+                html += '<div class="fortune-my-sign">';
+                html += '<span class="fortune-my-sym">'+(z?z.sym:'')+'</span>';
+                html += '<div><div class="fortune-my-name">'+(isKo?(z?z.ko:my.sign_name):(z?z.en:my.sign_en))+'</div>';
+                html += '<div class="fortune-my-range">'+(z?z.range:my.sign_range)+'</div></div>';
+                html += '</div>';
+                html += '<div class="fortune-my-desc">'+escHtml(isKo ? my.description : (my.description_en || my.description))+'</div>';
+                if (!isKo && !my.description_en) {
+                    // no English yet, show nothing extra
+                } else if (isKo && my.description_en && my.description_en !== my.description) {
+                    html += '<div class="fortune-my-desc-en" style="margin-top:6px;padding:10px 12px;background:rgba(100,100,255,0.06);border-radius:8px;font-size:13px;color:var(--text-secondary);line-height:1.6;font-style:italic;">';
+                    html += '<span style="font-weight:600;color:var(--primary);font-style:normal;">EN</span> &nbsp;'+escHtml(my.description_en);
+                    html += '</div>';
+                }
+                if (my.lucky_items && my.lucky_items.length > 0) {
+                    var luckyList = (!isKo && my.lucky_items_en && my.lucky_items_en.length > 0) ? my.lucky_items_en : my.lucky_items;
+                    html += '<div class="fortune-my-lucky">';
+                    for (var li = 0; li < luckyList.length; li++) {
+                        html += '<span class="fortune-my-lucky-tag">'+escHtml(luckyList[li])+'</span>';
+                    }
+                    html += '</div>';
+                }
+                html += '</div>';
+            }
+        } else {
+            // 별자리 선택
+            html += '<div class="fortune-pick-title">'+(isKo?'별자리를 선택하세요':'Select your zodiac sign')+'</div>';
+            html += '<div class="fortune-zodiac-grid">';
+            for (var zi = 0; zi < ZODIAC.length; zi++) {
+                html += '<button class="fortune-zodiac-btn" data-sign="'+ZODIAC[zi].id+'">';
+                html += '<span class="sym">'+ZODIAC[zi].sym+'</span>';
+                html += '<span class="name">'+(isKo?ZODIAC[zi].ko:ZODIAC[zi].en)+'</span>';
+                html += '</button>';
+            }
+            html += '</div>';
+        }
+
+        // Ranking
+        html += '<div class="fortune-rank-title">'+(data.has_ranking === false ? (isKo?'별자리 운세':'Zodiac Fortunes') : (isKo?'&#127942; 별자리 순위':'&#127942; Zodiac Ranking'))+'</div>';
+        html += '<div class="fortune-rank-list">';
+        for (var ri = 0; ri < data.data.length; ri++) {
+            var item = data.data[ri];
+            var posClass = ri === 0 ? 'gold' : (ri === 1 ? 'silver' : (ri === 2 ? 'bronze' : 'normal'));
+            var isMine = state.signId && item.sign_id === state.signId;
+            var peek = isKo ? item.description : (item.description_en || item.description);
+            if (peek && peek.length > 20) peek = peek.substring(0, 20) + '...';
+
+            html += '<div class="fortune-rank-item'+(isMine?' my-sign':'')+'" data-rank-idx="'+ri+'">';
+            if (data.has_ranking !== false) {
+                html += '<span class="fortune-rank-pos '+posClass+'">'+(ri+1)+'</span>';
+            }
+            html += '<span class="fortune-rank-sym">'+(item.sign_sym||'')+'</span>';
+            html += '<span class="fortune-rank-name">'+(isKo?(item.sign_name||''):(item.sign_en||''))+'</span>';
+            html += '<span class="fortune-rank-peek">'+escHtml(peek||'')+'</span>';
+            html += '</div>';
+
+            // 확장 상세
+            if (state.expandedRank === ri) {
+                html += '<div class="fortune-rank-detail">';
+                if (isKo) {
+                    html += '<div class="fortune-rank-detail-text">'+escHtml(item.description||'')+'</div>';
+                    if (item.description_en && item.description_en !== item.description) {
+                        html += '<div class="fortune-rank-detail-text" style="margin-top:6px;padding:8px 10px;background:rgba(100,100,255,0.06);border-radius:6px;font-size:12px;color:var(--text-secondary);line-height:1.5;font-style:italic;">';
+                        html += '<span style="font-weight:600;color:var(--primary);font-style:normal;">EN</span> &nbsp;'+escHtml(item.description_en);
+                        html += '</div>';
+                    }
+                } else {
+                    html += '<div class="fortune-rank-detail-text">'+escHtml(item.description_en || item.description || '')+'</div>';
+                }
+                if (item.lucky_items && item.lucky_items.length > 0) {
+                    var dl = (!isKo && item.lucky_items_en && item.lucky_items_en.length > 0) ? item.lucky_items_en : item.lucky_items;
+                    html += '<div class="fortune-rank-detail-lucky">';
+                    for (var lj = 0; lj < dl.length; lj++) {
+                        html += '<span>'+escHtml(dl[lj])+'</span>';
+                    }
+                    html += '</div>';
+                }
+                html += '</div>';
+            }
+        }
+        html += '</div>';
+
+        html += '<div class="fortune-watermark">KUBA 47</div>';
+        el.innerHTML = html;
+
+        // --- 이벤트 바인딩 ---
+        el.querySelectorAll('.fortune-period-btn').forEach(function(btn) {
+            btn.addEventListener('click', function() {
+                state.period = this.getAttribute('data-period');
+                state.expandedRank = null;
+                loadAndShow();
+            });
+        });
+        el.querySelectorAll('.fortune-zodiac-btn').forEach(function(btn) {
+            btn.addEventListener('click', function() {
+                state.signId = this.getAttribute('data-sign');
+                localStorage.setItem('kuba_fortune_sign', state.signId);
+                render(data);
+            });
+        });
+        el.querySelectorAll('.fortune-rank-item').forEach(function(item) {
+            item.addEventListener('click', function() {
+                var idx = parseInt(this.getAttribute('data-rank-idx'), 10);
+                state.expandedRank = (state.expandedRank === idx) ? null : idx;
+                render(data);
+            });
+        });
+    }
+
+    // --- 로드 & 표시 ---
+    function loadAndShow() {
+        var el = document.getElementById('fortune-content');
+        if (el) el.innerHTML = '<div class="fortune-loading"><div class="fortune-loading-spinner"></div><br>'+(window.IS_BUDDY?'Loading fortune...':'운세를 불러오는 중...')+'</div>';
+        fetchFortune(state.period, function(data) {
+            render(data);
+        });
+    }
+
+    // --- 공유 ---
+    function shareFortune() {
+        var cacheKey = state.period === 'yesterday' ? 'yesterdayData' : 'todayData';
+        var data = state[cacheKey];
+        if (!data || !data.data) return;
+        var isKo = !window.IS_BUDDY;
+        var lines = [];
+        lines.push((isKo ? '\uc624\ub298\uc758 \uc6b4\uc138' : 'Daily Fortune')+' - '+(isKo?(data.date_display||''):(data.date_display_en||data.date_display||'')));
+        lines.push('');
+        if (state.signId) {
+            var my = findMyFortune(data, state.signId);
+            if (my) {
+                var z = findZodiac(my.sign_id);
+                if (data.has_ranking === false) {
+                    lines.push((z?z.sym:'')+' '+(isKo?(z?z.ko:''):(z?z.en:'')));
+                } else {
+                    lines.push((z?z.sym:'')+' '+(isKo?(z?z.ko:''):(z?z.en:''))+' - '+(isKo?'순위 ':'#')+my.rank+(isKo?'위':'')+'/12');
+                }
+                lines.push('');
+                if (isKo) {
+                    lines.push(my.description);
+                    if (my.description_en && my.description_en !== my.description) lines.push('(EN) '+my.description_en);
+                } else {
+                    lines.push(my.description_en || my.description);
+                }
+                if (my.lucky_items && my.lucky_items.length) {
+                    lines.push('');
+                    lines.push((isKo?'행운 아이템: ':'Lucky: ')+my.lucky_items.join(', '));
+                }
+            }
+        }
+        lines.push('');
+        lines.push((data.has_ranking === false ? (isKo?'별자리 목록':'Zodiac List') : (isKo?'별자리 순위':'Ranking'))+':');
+        for (var i = 0; i < Math.min(data.has_ranking === false ? data.data.length : 5, data.data.length); i++) {
+            var d = data.data[i];
+            if (data.has_ranking === false) {
+                lines.push((d.sign_sym||'')+' '+(isKo?(d.sign_name||''):(d.sign_en||'')));
+            } else {
+                lines.push((i+1)+(isKo?'위':'')+' '+(d.sign_sym||'')+' '+(isKo?(d.sign_name||''):(d.sign_en||'')));
+            }
+        }
+        lines.push('');
+        lines.push('- KUBA 47 ('+(data.provider_name || 'ohaasa.thekipa.com')+')');
+        var text = lines.join('\n');
+
+        if (navigator.share) {
+            navigator.share({ text: text }).catch(function(){});
+        } else if (navigator.clipboard) {
+            navigator.clipboard.writeText(text).then(function() {
+                alert(isKo ? '클립보드에 복사되었습니다!' : 'Copied to clipboard!');
+            });
+        }
+    }
+
+    // --- 열기/닫기 ---
+    function openFortune() {
+        if (state.visible) { closeFortune(); return; }
+        state.visible = true;
+        state.expandedRank = null;
+
+        var existing = document.getElementById('fortune-overlay');
+        if (existing) existing.remove();
+
+        var overlay = document.createElement('div');
+        overlay.id = 'fortune-overlay';
+        overlay.className = 'fortune-overlay';
+
+        var card = document.createElement('div');
+        card.className = 'fortune-card';
+
+        var scroll = document.createElement('div');
+        scroll.className = 'fortune-scroll';
+        scroll.id = 'fortune-content';
+
+        var foot = document.createElement('div');
+        foot.className = 'fortune-footer';
+        var isKo = !window.IS_BUDDY;
+        foot.innerHTML = '<button class="fortune-btn-share" id="fortune-share-btn">&#9993; '+(isKo?'공유':'Share')+'</button><button class="fortune-btn-close" id="fortune-close-btn">'+(isKo?'확인':'OK')+'</button>';
+
+        card.appendChild(scroll);
+        card.appendChild(foot);
+        overlay.appendChild(card);
+        overlay.addEventListener('click', function(e) { if(e.target===overlay) closeFortune(); });
+        document.body.appendChild(overlay);
+
+        document.getElementById('fortune-share-btn').addEventListener('click', shareFortune);
+        document.getElementById('fortune-close-btn').addEventListener('click', closeFortune);
+
+        loadAndShow();
+        localStorage.setItem('kuba_fortune_seen', todayStr());
+        removeIndicator();
+    }
+
+    function closeFortune() {
+        state.visible = false;
+        var el = document.getElementById('fortune-overlay');
+        if (el) el.remove();
+    }
+
+    function todayStr() {
+        var d = new Date();
+        return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+    }
+
+    // --- 배지에 운세 힌트 표시 ---
+    function showIndicator() {
+        var badge = document.getElementById('user-badge');
+        if (!badge) return;
+        if (localStorage.getItem('kuba_fortune_seen') === todayStr()) return;
+        if (badge.querySelector('.fortune-badge-star')) return;
+
+        var star = document.createElement('span');
+        star.className = 'fortune-badge-star';
+        star.textContent = '\u2728';
+
+        var indicator = document.createElement('span');
+        indicator.className = 'fortune-badge-indicator';
+        indicator.appendChild(star);
+
+        // 배지를 감싸기
+        var parent = badge.parentElement;
+        var wrap = document.createElement('span');
+        wrap.className = 'fortune-badge-wrap';
+        parent.insertBefore(wrap, badge);
+        wrap.appendChild(badge);
+        wrap.appendChild(indicator);
+
+        // 툴팁
+        var tooltip = document.createElement('span');
+        tooltip.className = 'fortune-badge-tooltip';
+        tooltip.textContent = window.IS_BUDDY ? "Tap for today's fortune!" : '오늘의 운세 보기';
+        wrap.appendChild(tooltip);
+    }
+
+    function removeIndicator() {
+        var ind = document.querySelector('.fortune-badge-indicator');
+        if (ind) ind.remove();
+        var tooltip = document.querySelector('.fortune-badge-tooltip');
+        if (tooltip) tooltip.remove();
+    }
+
+    // --- 초기화 ---
+    var savedSign = localStorage.getItem('kuba_fortune_sign');
+    if (savedSign) state.signId = savedSign;
+
+    loadProfileBirthday(function() {
+        showIndicator();
+    });
+
+    // user-badge 클릭 연결
+    setTimeout(function() {
+        var badge = document.getElementById('user-badge');
+        if (badge) {
+            badge.addEventListener('click', function(e) {
+                e.stopPropagation();
+                openFortune();
+            });
+            badge.style.cursor = 'pointer';
+        }
+    }, 400);
+
+})();
+</script>

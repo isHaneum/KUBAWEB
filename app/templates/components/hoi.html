@@ -1,0 +1,72 @@
+<div class="hoi-shell">
+    <div class="hoi-chat-card">
+        <div class="hoi-messages" id="hoi-messages" aria-live="polite"></div>
+        <form class="hoi-composer" onsubmit="return submitHoiQuestion(event)">
+            <textarea id="hoi-input" maxlength="800" rows="1" data-kr-ph="호이에게 편하게 물어보세요..." data-en-ph="Ask Hoi anything about KUBA or campus life..." placeholder="호이에게 편하게 물어보세요..." onkeydown="handleHoiInputKey(event)"></textarea>
+            <button id="hoi-send" type="submit" data-kr="보내기" data-en="Send">보내기</button>
+        </form>
+        <div class="hoi-composer-hint" data-kr="Enter로 전송 · Shift+Enter로 줄바꿈" data-en="Enter to send · Shift+Enter for a new line">Enter로 전송 · Shift+Enter로 줄바꿈</div>
+    </div>
+</div>
+
+<style>
+.hoi-shell{--hoi-gold:#F0A43A;--hoi-gold-soft:#FFF4DE;display:flex;flex-direction:column;min-height:600px;max-width:900px;margin:0 auto;padding:2px 0 10px}
+.hoi-chat-card{display:flex;flex-direction:column;flex:1;min-height:410px;border:1px solid var(--border-light);border-radius:20px;background:color-mix(in srgb,var(--bg-card) 94%,var(--bg-main));overflow:hidden;box-shadow:0 8px 24px rgba(35,22,16,.05)}
+.hoi-messages{flex:1;min-height:330px;max-height:57vh;overflow-y:auto;padding:18px 16px 12px;display:flex;flex-direction:column;gap:13px;scroll-behavior:smooth}
+.hoi-message{display:flex;align-items:flex-end;gap:8px;animation:hoiMessageIn .22s ease both}
+.hoi-message.user{justify-content:flex-end}
+@keyframes hoiMessageIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+.hoi-mini-avatar{position:relative;flex:0 0 36px;width:36px;height:36px;border-radius:50%;overflow:hidden;background:var(--hoi-gold-soft);border:1px solid rgba(240,164,58,.45)}
+.hoi-mini-avatar img{position:absolute;left:50%;bottom:-4px;transform:translateX(-50%);height:43px;width:auto}
+.hoi-mini-avatar .hoi-mini-dark{display:none}
+[data-theme="dark"] .hoi-mini-avatar .hoi-mini-light{display:none}
+[data-theme="dark"] .hoi-mini-avatar .hoi-mini-dark{display:block}
+.hoi-message-wrap{display:flex;flex-direction:column;max-width:min(78%,650px)}
+.hoi-message.user .hoi-message-wrap{align-items:flex-end}
+.hoi-sender{padding:0 5px 3px;color:var(--text-muted);font-size:10px;font-weight:700}
+.hoi-bubble{padding:10px 13px;border-radius:15px 15px 15px 4px;background:var(--bg-card);border:1px solid var(--border-light);color:var(--text-primary);white-space:pre-wrap;word-break:break-word;line-height:1.62;font-size:13px;box-shadow:0 2px 8px rgba(40,25,15,.035)}
+.hoi-message.user .hoi-bubble{border-radius:15px 15px 4px 15px;background:var(--primary);border-color:var(--primary);color:#fff}
+.hoi-time{padding:3px 5px 0;color:var(--text-muted);font-size:9px}
+.hoi-source-list{display:flex;gap:5px;flex-wrap:wrap;margin-top:9px;padding-top:8px;border-top:1px solid var(--border-light);font-size:10px}
+.hoi-source-label{color:var(--text-muted);padding:3px 0}
+.hoi-source-list a,.hoi-source-list span:not(.hoi-source-label){display:inline-flex;padding:3px 7px;border-radius:999px;background:var(--bg-main);color:var(--primary);text-decoration:none;font-weight:650}
+.hoi-typing{display:flex;align-items:center;gap:4px;min-width:44px;height:18px}
+.hoi-typing i{display:block;width:6px;height:6px;border-radius:50%;background:var(--hoi-gold);animation:hoiTyping 1s infinite ease-in-out}
+.hoi-typing i:nth-child(2){animation-delay:.14s}.hoi-typing i:nth-child(3){animation-delay:.28s}
+@keyframes hoiTyping{0%,70%,100%{transform:translateY(0);opacity:.4}35%{transform:translateY(-4px);opacity:1}}
+.hoi-composer{display:grid;grid-template-columns:1fr auto;gap:8px;padding:10px 12px 4px;border-top:1px solid var(--border-light);background:var(--bg-card)}
+.hoi-composer textarea{min-height:42px;max-height:120px;resize:none;overflow-y:auto;border:1px solid var(--border-color);border-radius:13px;background:var(--bg-input);color:var(--text-primary);padding:10px 12px;font:inherit;font-size:13px;line-height:1.45;outline:none}
+.hoi-composer textarea:focus{border-color:var(--hoi-gold);box-shadow:0 0 0 3px rgba(240,164,58,.12)}
+.hoi-composer button{align-self:stretch;min-width:68px;border:0;border-radius:13px;padding:0 16px;background:var(--primary);color:#fff;font-size:12px;font-weight:800;cursor:pointer}
+.hoi-composer button:disabled{opacity:.55;cursor:wait}
+.hoi-composer-hint{padding:0 14px 9px;background:var(--bg-card);color:var(--text-muted);font-size:9px;text-align:right}
+@media(max-width:620px){.hoi-shell{min-height:540px}.hoi-messages{padding:14px 10px 10px;max-height:65vh}.hoi-message-wrap{max-width:82%}.hoi-mini-avatar{flex-basis:32px;width:32px;height:32px}.hoi-mini-avatar img{height:38px}.hoi-bubble{font-size:12px;padding:9px 11px}.hoi-composer{padding:9px 9px 3px}.hoi-composer button{min-width:58px;padding:0 11px}}
+@media(prefers-reduced-motion:reduce){.hoi-message,.hoi-typing i{animation:none!important;transition:none!important}.hoi-messages{scroll-behavior:auto}}
+</style>
+
+<script>
+var hoiHistory = [];
+var hoiLoaded = false;
+var hoiBusy = false;
+var hoiUserName = {{ user.name|tojson }};
+var hoiUserGroup = {{ user.group|tojson }};
+var hoiStorageKey = 'kuba-hoi-chat-v3:' + hoiUserGroup + ':' + hoiUserName;
+
+function getHoiLanguage(){if(window.IS_BUDDY)return'en';return(typeof mainLang!=='undefined'&&mainLang==='en')?'en':'ko'}
+function hoiText(ko,en){return getHoiLanguage()==='en'?en:ko}
+function hoiNow(){return new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}
+function cleanHoiText(text){return String(text||'').replace(/\uD638\uC787!?\s*/g,'').replace(/\uD638\uD638[~～]?\s*/g,'').trim()}
+function hoiGreeting(){return hoiText('안녕하세요, '+hoiUserName+'님. 궁금한 내용을 입력해주세요.','Hello, '+hoiUserName+'. What would you like to know?')}
+function hoiAvatar(){var a=document.createElement('div');a.className='hoi-mini-avatar';a.setAttribute('aria-hidden','true');var l=document.createElement('img');l.className='hoi-mini-light';l.src='/static/images/hoi/hoi.png';l.alt='';var d=document.createElement('img');d.className='hoi-mini-dark';d.src='/static/images/hoi/hoi-dark.png';d.alt='';a.appendChild(l);a.appendChild(d);return a}
+function saveHoiHistory(){try{localStorage.setItem(hoiStorageKey,JSON.stringify(hoiHistory.slice(-16)))}catch(e){}}
+function loadHoiHistory(){try{var raw=JSON.parse(localStorage.getItem(hoiStorageKey)||'[]');if(Array.isArray(raw))hoiHistory=raw.filter(function(m){return m&&['user','assistant'].includes(m.role)&&typeof m.text==='string'}).map(function(m){return{role:m.role,text:m.role==='assistant'?cleanHoiText(m.text):m.text,time:m.time}}).slice(-16)}catch(e){hoiHistory=[]}if(!hoiHistory.length){hoiHistory=[{role:'assistant',text:hoiGreeting(),time:hoiNow()}];saveHoiHistory()}}
+function scrollHoiToBottom(){var m=document.getElementById('hoi-messages');if(m)m.scrollTop=m.scrollHeight}
+function addHoiSources(bubble,sources){if(!sources||!sources.length)return;var box=document.createElement('div');box.className='hoi-source-list';var label=document.createElement('span');label.className='hoi-source-label';label.textContent=hoiText('확인한 정보','Sources');box.appendChild(label);sources.forEach(function(source){var node=source.url?document.createElement('a'):document.createElement('span');if(source.url){node.href=source.url;node.target='_blank';node.rel='noopener noreferrer'}node.textContent=source.label;box.appendChild(node)});bubble.appendChild(box)}
+function appendHoiMessage(role,text,options){options=options||{};var messages=document.getElementById('hoi-messages');if(!messages)return null;var row=document.createElement('div');row.className='hoi-message '+role;if(role==='assistant')row.appendChild(hoiAvatar());var wrap=document.createElement('div');wrap.className='hoi-message-wrap';var sender=document.createElement('div');sender.className='hoi-sender';sender.textContent=role==='assistant'?'HOI':hoiUserName;wrap.appendChild(sender);var bubble=document.createElement('div');bubble.className='hoi-bubble';if(options.pending){var typing=document.createElement('span');typing.className='hoi-typing';typing.setAttribute('aria-label',hoiText('답변 작성 중','Writing a reply'));typing.innerHTML='<i></i><i></i><i></i>';bubble.appendChild(typing)}else{bubble.textContent=role==='assistant'?cleanHoiText(text):text||''}wrap.appendChild(bubble);var time=document.createElement('div');time.className='hoi-time';time.textContent=options.time||hoiNow();wrap.appendChild(time);row.appendChild(wrap);messages.appendChild(row);scrollHoiToBottom();return{row:row,bubble:bubble,time:time}}
+function renderHoiHistory(){var messages=document.getElementById('hoi-messages');if(!messages)return;messages.innerHTML='';hoiHistory.forEach(function(message){appendHoiMessage(message.role,message.text,{time:message.time})});scrollHoiToBottom()}
+function initHoi(){if(hoiLoaded)return;hoiLoaded=true;loadHoiHistory();renderHoiHistory();var input=document.getElementById('hoi-input');if(input)input.focus()}
+function refreshHoiLanguage(){if(!hoiLoaded)return;var hasUser=hoiHistory.some(function(m){return m.role==='user'});if(!hasUser){hoiHistory=[{role:'assistant',text:hoiGreeting(),time:hoiNow()}];saveHoiHistory();renderHoiHistory()}}
+function submitHoiQuestion(event){event.preventDefault();var input=document.getElementById('hoi-input'),question=(input.value||'').trim();if(!question||hoiBusy)return false;input.value='';input.style.height='';askHoi(question);return false}
+function handleHoiInputKey(event){var input=event.currentTarget;input.style.height='auto';input.style.height=Math.min(input.scrollHeight,120)+'px';if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();submitHoiQuestion(event)}}
+async function askHoi(question){if(hoiBusy)return;hoiBusy=true;var button=document.getElementById('hoi-send');if(button)button.disabled=true;var previous=hoiHistory.slice(-10),userMessage={role:'user',text:question,time:hoiNow()};hoiHistory.push(userMessage);appendHoiMessage('user',question,{time:userMessage.time});saveHoiHistory();var pending=appendHoiMessage('assistant','',{pending:true});try{var response=await fetch('/api/hoi/ask',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({question:question,language:getHoiLanguage(),history:previous})});var data=await response.json();if(!response.ok)throw new Error(data.detail||data.error||hoiText('답변을 불러올 수 없습니다.','I couldn’t load a reply.'));var answer=cleanHoiText(data.answer);pending.bubble.textContent=answer;addHoiSources(pending.bubble,data.sources);hoiHistory.push({role:'assistant',text:answer,time:pending.time.textContent});hoiHistory=hoiHistory.slice(-16);saveHoiHistory()}catch(error){pending.bubble.textContent=hoiText('연결이 원활하지 않습니다. 잠시 후 다시 시도해주세요.','The connection is unavailable. Please try again shortly.');pending.row.classList.add('error')}finally{hoiBusy=false;if(button)button.disabled=false;var input=document.getElementById('hoi-input');if(input)input.focus();scrollHoiToBottom()}}
+</script>

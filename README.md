@@ -1,129 +1,80 @@
-# KUBAWEB — KOrazy 46th KUBA Buddy Assistant
+# KUBA 47 운영 웹앱
 
-**46기 고려대학교 버디 어시스턴트 웹 플랫폼**
+KUBA 47기의 일정, 공지, 활동, 조 운영과 커뮤니티를 관리하는 FastAPI 기반 웹앱입니다.
 
-Built with FastAPI · Uvicorn · Jinja2 · Vanilla JS · CSV-backed data
+완료된 면접·드래프트 기능과 중복 스냅샷은 활성 앱에서 분리했습니다. 이전 기수 자료,
+지원서 PDF, 운영 백업, 로컬 로그처럼 크거나 민감한 파일은 Git에서 제외되는 `archive/`에만
+로컬 보관합니다.
 
----
+## 구현 범위
 
-## 주요 기능
+- 일정·공지·활동 기록과 승인, 조별 운영, 점수 집계
+- 버디 매칭, 프로필, 커뮤니티, 랭귀지 익스체인지
+- 관리자 작업, 역할 기반 접근 제어, 가입·로그인·비밀번호 재설정
+- Web Push와 설치형 PWA
+- Gemini 2.5 Flash 기반 HOI 안내 챗봇: 한국어·영어 응답, 최근 대화 문맥, 공식 링크,
+  API 장애 또는 키 미설정 시 로컬 FAQ 폴백
 
-| 탭 | 기능 |
-|---|---|
-| **Buddy** | 버디 매칭, 버디 정보 조회 |
-| **Groups** | 조원 관리, 출석 관리, 활동 내역, 활동 승인, 가/감점, 버디 관리 |
-| **Activities** | 활동 기록 등록 및 승인, 활동 추천 |
-| **Schedules** | 공식 행사 · 주말 조모임 일정 관리 |
-| **Score** | 조원 점수 조회 및 집계 |
-| **Community** | 자유 게시판, 쿠밀리티(커뮤니티), 랭귀지 익스체인지 |
-| **Notices** | 공지사항 (중요 공지 상단 고정) |
-| **Games** | 사다리타기, 룰렛, 농구, 탑쌓기, 고스트 (AI 대전) |
-| **Korean** | 한국어 퀴즈 |
-| **KUpid** | 익명 매칭 (Kuba Cupid) |
-| **ISF** | ISF 행사 티켓 관리 |
-| **Admin** | 전체 조원 관리, 분석, 설문, 면접·드래프트 |
-| **Hoi** | AI 챗봇 (Gemini 기반) |
-| **Profile** | 프로필 관리 |
+## 역할과 해결한 문제
 
----
+이 저장소에서는 요구사항 정리부터 FastAPI API, Jinja2/JavaScript 화면, CSV 저장 계층,
+운영 설정과 기수 전환까지 전 과정을 구현·운영합니다.
 
-## 기술 스택
+- 단일 활성 앱 구조로 정리해 중복 FastAPI 스냅샷, 완료된 면접 기능, 코드 백업을 공개 소스에서 제거
+- 운영 데이터와 업로드를 소스 트리 밖으로 분리하고 CSV 갱신에 프로세스 간 잠금과 원자적 교체 적용
+- 가입 코드·JWT 키·Gemini 키·VAPID 개인 키를 런타임 시크릿으로 분리하고 코드 내 인증 기본값 제거
+- HOI가 답할 수 없는 최신 정보는 추측하지 않고 공식 링크 또는 로컬 FAQ로 안내하도록 제한
 
-- **Backend** : FastAPI 0.109 · Uvicorn 0.27 · Python 3.11+
-- **Templates** : Jinja2 3.1 · Vanilla HTML/CSS/JS (PWA 지원)
-- **Auth** : JWT (python-jose) · PBKDF2-SHA256 비밀번호 해싱
-- **Data** : Pandas CSV (원자적 쓰기 + mtime 캐시)
-- **Push** : Web Push (pywebpush + VAPID)
-- **AI** : Google Gemini API (gemini-2.5-flash)
+정확한 활성 사용자 수는 공개 가능한 집계 근거가 없어 기재하지 않습니다. 운영 지표를 공개할 때는
+기간, 집계 기준, 중복 제거 방식을 함께 명시합니다.
 
----
+## 활성 구조
 
-## 프로젝트 구조
-
-```
-kubaweb_fastapi/          ← FastAPI 프로젝트 루트
-├── app/
-│   ├── main.py           ← FastAPI 앱 진입점
-│   ├── config.py         ← 환경 설정 (경로, 시크릿 키 등)
-│   ├── database.py       ← CSV load/save (mtime 캐시, 원자적 쓰기)
-│   ├── scoring.py        ← 점수 계산 로직
-│   ├── api/              ← API 라우터
-│   │   ├── admin.py      ← 관리자 기능 (조원 관리, 비밀번호 초기화 등)
-│   │   ├── activities.py · schedules.py · score.py · notices.py
-│   │   ├── buddy_matching.py · langex.py · community.py · kubammunity.py
-│   │   ├── games.py · ghost_game.py · korean_quiz.py
-│   │   ├── kupid.py · isfl_ticket.py · interview.py · draft.py
-│   │   ├── hoi.py · profile.py · push.py · analytics.py
-│   │   └── ...
-│   ├── auth/
-│   │   ├── routes.py     ← 로그인 / 로그아웃
-│   │   ├── utils.py      ← hash_password / verify_password / JWT
-│   │   └── dependencies.py
-│   ├── templates/
-│   │   ├── main.html     ← SPA 셸 (탭 네비게이션)
-│   │   ├── login.html
-│   │   └── components/   ← 탭별 Jinja2 컴포넌트
-│   └── static/           ← CSS · JS · 아이콘 · manifest.json · sw.js
-├── data/                 ← CSV 데이터 (gitignore 권장)
-├── uploads/              ← 업로드 이미지
-├── requirements.txt
-├── run_dev.sh            ← 개발 서버 (포트 8503, --reload)
-├── run_prod.sh           ← 프로덕션 서버 (포트 8502)
-└── fastapi-kuba.service  ← systemd 서비스 유닛
+```text
+app/
+  api/          기능별 FastAPI 라우터
+  auth/         로그인, 가입, 권한
+  static/       CSS, JavaScript, PWA, 공용 이미지
+  templates/    Jinja2 페이지와 탭 컴포넌트
+  config.py     기수, 데이터 경로, 일정, 점수 정책
+  database.py   CSV 저장소 접근
+  main.py       앱 진입점과 라우터 등록
+archive/        Git에서 제외하는 이전 기수·대용량·민감 로컬 자료
+data/           로컬 개발 데이터(Git 제외)
+uploads/        로컬 업로드(Git 제외)
 ```
 
----
-
-## 로컬 실행
+## 실행
 
 ```bash
-# 1. 의존성 설치
-cd kubaweb_fastapi
-python -m venv venv && source venv/bin/activate
+python -m venv .venv
+source .venv/bin/activate
 pip install -r requirements.txt
-
-# 2. 개발 서버 (포트 8503, auto-reload)
-bash run_dev.sh
-
-# 3. 프로덕션 서버 (포트 8502)
-bash run_prod.sh
+uvicorn app.main:app --host 127.0.0.1 --port 8503 --reload
 ```
 
-접속: `http://localhost:8503` (dev) / `https://kuba46.art` (prod)
+Windows PowerShell에서는 가상환경 활성화 명령으로 `.venv\Scripts\Activate.ps1`을 사용합니다.
 
----
+## 런타임 데이터
 
-## 서비스 관리 (systemd)
+운영 데이터는 소스 트리와 분리합니다. 기본 운영 위치는
+`/home/gksdm/kubaweb_data/current`이며 환경변수로 변경할 수 있습니다.
 
-```bash
-# 재시작
-pkill -f "uvicorn app.main:app"   # systemd Restart=always 로 자동 재시작
+- `KUBA_COHORT` (기본값 `47`)
+- `KUBA_DATA_ROOT`
+- `KUBA_DATA_DIR`
+- `KUBA_UPLOADS_DIR`
+- `KUBA_ENV` (`development` 또는 `production`)
+- `KUBA_LEADER_JOIN_CODE`
+- `KUBA_MEMBER_JOIN_CODE`
+- `KUBA_ADMIN_JOIN_CODE`
+- `KUBA_SECRET_KEY`
+- `KUBA_GEMINI_API_KEYS` (쉼표로 여러 키 지정 가능)
 
-# 상태 확인
-sudo systemctl status fastapi-kuba
-sudo journalctl -u fastapi-kuba -f
-```
+가입 코드와 API 키에는 코드 내 기본값이 없습니다. 운영 환경변수 또는 소스 트리 밖의 런타임
+시크릿 파일로만 주입해야 하며, 저장소에 노출된 적이 있는 값은 재사용하지 않습니다.
 
----
+`KUBA_SECRET_KEY`가 없으면 소스 트리 밖의 런타임 시크릿 디렉터리에 새 키를 생성합니다.
+HOI는 Gemini 키가 없거나 API 호출이 실패하면 로컬 FAQ 모드로 동작합니다.
 
-## 환경 변수
-
-| 변수 | 설명 |
-|---|---|
-| `KUBA_ENV` | `development` / `production` |
-| `KUBA_GEMINI_API_KEYS` | Gemini API 키 (`,` 구분) |
-| `KUBA_LEADER_JOIN_CODE` | 조장 가입 코드 |
-| `KUBA_MEMBER_JOIN_CODE` | 조원 가입 코드 |
-
-또는 `~/.config/kubaweb_fastapi/join_codes.env` 파일에서 로드.
-
----
-
-## 권한 체계
-
-| 역할 | 권한 |
-|---|---|
-| `admin` / 슈퍼유저 (유한음·박효빈) | 전체 조 조회, 조원 비밀번호 초기화 |
-| `leader` (조장) | 본인 조 조원 관리, 출석·점수 수정 |
-| `조원` | 프로필·활동·게임·커뮤니티 |
-| `buddy` | 버디 전용 기능 |
+47기 일정과 점수 정책은 확정된 운영안에 맞춰 `app/config.py`에서 갱신해야 합니다.

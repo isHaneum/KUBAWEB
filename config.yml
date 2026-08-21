@@ -1,9 +1,0 @@
-tunnel: 5e8ff39a-f140-44ab-a6f3-68fddcf89bc6
-credentials-file: /home/gksdm/.cloudflared/5e8ff39a-f140-44ab-a6f3-68fddcf89bc6.json
-
-ingress:
-  - hostname: kuba46.art
-    service: http://172.23.153.203:8502
-  - hostname: www.kuba46.art
-    service: http://172.23.153.203:8502
-  - service: http_status:404
