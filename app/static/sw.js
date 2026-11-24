@@ -3,8 +3,8 @@
  * PWA 오프라인 캐싱 및 앱 성능 최적화
  */
 
-const CACHE_NAME = 'kuba-v4.7-group-progress';
-const STATIC_CACHE = 'kuba-static-v4.7-group-progress';
+const CACHE_NAME = 'kuba-v4.8-no-autoreload';
+const STATIC_CACHE = 'kuba-static-v4.8-no-autoreload';
 const API_CACHE = 'kuba-api-v1';
 const IMAGE_CACHE = 'kuba-images-v1';
 
@@ -107,7 +107,13 @@ self.addEventListener('fetch', (event) => {
     return;
   }
   
-  // 정적 파일 → Cache First
+  // 앱 코드(JS/CSS) → Network First: 배포한 수정이 캐시에 가려지지 않도록 한다.
+  if (url.pathname.startsWith('/static/') && /\.(js|css)$/.test(url.pathname)) {
+    event.respondWith(networkFirst(event.request, STATIC_CACHE));
+    return;
+  }
+
+  // 그 밖의 정적 파일 → Cache First
   if (url.pathname.startsWith('/static/') || 
       url.hostname === 'cdn.jsdelivr.net') {
     event.respondWith(cacheFirst(event.request, STATIC_CACHE));

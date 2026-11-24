@@ -227,10 +227,35 @@ function restoreReloadViewState() {
     requestAnimationFrame(restoreScroll);
 }
 
+// 편집 화면은 저장 후 자체적으로 UI를 갱신하므로 전체 새로고침 대상에서 제외한다.
+const EDITING_PANE_SELECTOR = [
+    '#tab-survey.active', '#tab-group.active', '#tab-admin.active',
+    '#tab-activities.active', '#tab-buddy.active', '#tab-profile.active'
+].join(', ');
+// 사용자가 조작을 멈춘 뒤 이 시간이 지나야 다른 사람의 변경을 새로고침으로 반영한다.
+const RELOAD_IDLE_MS = 60000;
+let _lastUserActivity = Date.now();
+let _pendingReload = false;
+
+function isUserEditing() {
+    if (document.querySelector(EDITING_PANE_SELECTOR)) return true;
+    const el = document.activeElement;
+    if (el && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName))) return true;
+    // 모달·오버레이가 열려 있으면 작성 중인 내용을 잃지 않도록 미룬다.
+    if (document.querySelector('.modal.active, .modal.show, .modal-overlay.active, dialog[open]')) return true;
+    return false;
+}
+
 function reloadPreservingView() {
-    // Editing screens update their own UI and retain in-progress form state.
-    if (document.querySelector('#tab-survey.active, #tab-group.active, #tab-activities.active, #tab-buddy.active')) return;
-    if (_reloadStarted) return;
+    _pendingReload = true;
+    maybeReloadForNewData();
+}
+
+function maybeReloadForNewData() {
+    if (!_pendingReload || _reloadStarted) return;
+    // 편집 중이면 미루고, 화면을 보고 있는 동안에는 최근 조작이 없을 때만 새로고침한다.
+    if (isUserEditing()) return;
+    if (!document.hidden && Date.now() - _lastUserActivity < RELOAD_IDLE_MS) return;
     _reloadStarted = true;
     captureReloadViewState();
     window.location.reload();
@@ -271,10 +296,17 @@ function initLiveDataReload() {
             if (event.data?.type === 'data-changed') reloadPreservingView();
         });
     }
+    const markActivity = () => { _lastUserActivity = Date.now(); };
+    ['pointerdown', 'keydown', 'input', 'change', 'wheel', 'touchstart', 'scroll'].forEach((type) => {
+        window.addEventListener(type, markActivity, {capture: true, passive: true});
+    });
     // 초기 화면의 자체 로딩이 끝난 뒤 기준 revision을 잡는다.
     setTimeout(() => {
         checkDataRevision();
-        _revisionTimer = setInterval(checkDataRevision, 4000);
+        _revisionTimer = setInterval(() => {
+            checkDataRevision();
+            maybeReloadForNewData();
+        }, 4000);
     }, 1200);
     document.addEventListener('visibilitychange', () => {
         if (document.visibilityState === 'visible') checkDataRevision();

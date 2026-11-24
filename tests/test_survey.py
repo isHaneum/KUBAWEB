@@ -179,7 +179,11 @@ class SurveyTests(unittest.TestCase):
         app_source = (Path(__file__).parents[1] / "app" / "static" / "js" / "app.js").read_text(encoding="utf-8")
         self.assertIn('path.name == "surveys.json"', main_source)
         self.assertIn('"survey_backups" in path.parts', main_source)
-        self.assertIn("#tab-survey.active, #tab-group.active, #tab-activities.active", app_source)
+        for pane in ("survey", "group", "admin", "activities", "buddy", "profile"):
+            self.assertIn(f"'#tab-{pane}.active'", app_source)
+        # 다른 사람의 변경은 사용자가 조작을 멈췄을 때만 새로고침으로 반영한다.
+        self.assertIn("RELOAD_IDLE_MS", app_source)
+        self.assertIn("if (isUserEditing()) return;", app_source)
 
 
 if __name__ == "__main__":
