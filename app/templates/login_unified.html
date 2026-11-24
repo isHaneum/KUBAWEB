@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+
+{% block title %}KUBA 47{% endblock %}
+
+{% block body %}
+<style>
+.unified-auth{min-height:100dvh;background:var(--bg-main);padding:24px 14px 48px;color:var(--text-primary)}
+.auth-shell{width:min(100%,520px);margin:0 auto}.auth-card-v2{background:var(--bg-card);border:1px solid var(--border-color);border-radius:22px;overflow:hidden;box-shadow:0 14px 42px rgba(0,0,0,.12)}
+.auth-card-v2 .auth-banner img{display:block;width:100%;height:auto}.top-tabs{display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid var(--border-color)}
+.top-tab{padding:15px;border:0;background:transparent;color:var(--text-muted);font:inherit;font-weight:800;cursor:pointer}.top-tab.active{color:var(--text-accent);box-shadow:inset 0 -3px var(--primary)}
+.auth-panel{padding:22px}.hidden{display:none!important}.form-group{margin-bottom:15px}.form-group label{display:block;margin-bottom:7px;font-size:13px;font-weight:700}
+.form-group input{width:100%;box-sizing:border-box;padding:13px 14px;border:1px solid var(--border-color);border-radius:11px;background:var(--bg-input);color:var(--text-primary);font:inherit;outline:none}
+.form-group input:focus{border-color:var(--primary);box-shadow:0 0 0 3px color-mix(in srgb,var(--primary) 14%,transparent)}
+.group-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}.group-option input,.role-option input{position:absolute;opacity:0;pointer-events:none}
+.group-option span,.role-option span{display:flex;align-items:center;justify-content:center;min-height:42px;padding:4px;border:1px solid var(--border-color);border-radius:10px;background:var(--bg-input);font-size:13px;font-weight:750;cursor:pointer}
+.group-option input:checked+span,.role-option input:checked+span{border-color:var(--primary);background:color-mix(in srgb,var(--primary) 12%,var(--bg-card));color:var(--text-accent)}
+.role-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:18px}.role-option span{min-height:48px;flex-direction:column}.role-option small{font-size:10px;opacity:.72;font-weight:650}
+.mode-row{display:flex;justify-content:center;gap:8px;margin-bottom:18px}.mode-btn{border:1px solid var(--border-color);border-radius:999px;background:transparent;color:var(--text-muted);padding:8px 14px;font:inherit;font-size:12px;font-weight:750;cursor:pointer}.mode-btn.active{background:var(--primary);border-color:var(--primary);color:#fff}
+.form-help{margin:-5px 0 14px;color:var(--text-muted);font-size:12px;line-height:1.55}.submit-btn{width:100%;border:0;border-radius:12px;background:var(--primary);color:#fff;padding:14px;font:inherit;font-weight:850;cursor:pointer}.submit-btn:disabled{opacity:.6;cursor:wait}
+.error-box{margin:0 22px 2px;padding:11px 13px;border-radius:10px;background:var(--status-danger-bg);color:var(--status-danger-text);font-size:13px;font-weight:700}.success-box{background:var(--status-success-bg);color:var(--status-success-text)}
+.install-v2{margin:20px auto 0;padding:20px;background:var(--bg-card);border:1px solid var(--border-color);border-radius:18px;text-align:center}.install-v2 h2{margin:0 0 5px;font-size:17px}.install-v2>p{margin:0 0 16px;color:var(--text-muted);font-size:12px}
+.install-layout{display:grid;grid-template-columns:132px 1fr;gap:18px;align-items:center;text-align:left}.install-qr{width:132px;height:132px;border-radius:12px;background:#fff;padding:7px;box-sizing:border-box}.install-url{font-weight:900;color:var(--text-accent);word-break:break-all}.device-steps{display:grid;gap:9px}.device-step{padding:10px 12px;border-radius:10px;background:var(--bg-input);font-size:12px;line-height:1.45}.device-step b{display:block;margin-bottom:2px;font-size:13px}
+.lang-toggle{display:flex;justify-content:center;gap:5px;margin:12px}.lang-toggle button{border:0;background:transparent;color:var(--text-muted);font-weight:800;cursor:pointer}.lang-toggle button.active{color:var(--text-accent)}
+@media(max-width:480px){.unified-auth{padding:10px 9px 32px}.auth-panel{padding:18px}.install-layout{grid-template-columns:1fr;text-align:center}.install-qr{margin:auto}.device-step{text-align:left}.role-option span{font-size:12px}}
+</style>
+
+<div class="unified-auth">
+  <div class="auth-shell">
+    <div class="auth-card-v2">
+      <div class="auth-banner" aria-label="KUBA 47"><img data-theme-banner src="/static/images/branding/kuba47-banner-light.png" alt="KUBA 47" width="1600" height="480"></div>
+      <div class="top-tabs">
+        <button type="button" class="top-tab active" data-panel="login" data-kr="로그인" data-en="Login">로그인</button>
+        <button type="button" class="top-tab" data-panel="register" data-kr="가입" data-en="Register">가입</button>
+      </div>
+      <div id="auth-message" class="error-box hidden" role="alert"></div>
+
+      <form id="login-panel" class="auth-panel" action="/auth/login" method="post" novalidate>
+        <div class="form-group"><label for="login-name" data-kr="이름 또는 아이디" data-en="Name or ID">이름 또는 아이디</label><input id="login-name" name="name" autocomplete="username" required data-kr-ph="이름 또는 로그인 아이디" data-en-ph="Name or login ID" placeholder="이름 또는 로그인 아이디"></div>
+        <div class="form-group"><label data-kr="조" data-en="Group">조</label><div class="group-grid" id="login-groups"></div></div>
+        <div class="form-group"><label for="login-password" data-kr="비밀번호" data-en="Password">비밀번호</label><input type="password" id="login-password" name="password" autocomplete="current-password" required></div>
+        <button class="submit-btn" type="submit" data-kr="로그인" data-en="Login">로그인</button>
+      </form>
+
+      <section id="register-panel" class="auth-panel hidden">
+        <div class="mode-row">
+          <button type="button" class="mode-btn active" data-mode="signup" data-kr="새로 가입" data-en="Create account">새로 가입</button>
+          <button type="button" class="mode-btn" data-mode="reset" data-kr="비밀번호 재설정" data-en="Reset password">비밀번호 재설정</button>
+        </div>
+        <div class="role-grid">
+          <label class="role-option"><input type="radio" name="account_type_ui" value="buddy" checked><span>BUDDY<small data-kr="버디" data-en="Exchange student">버디</small></span></label>
+          <label class="role-option"><input type="radio" name="account_type_ui" value="member"><span data-kr="일반 조원" data-en="Member">일반 조원</span></label>
+          <label class="role-option"><input type="radio" name="account_type_ui" value="leader"><span data-kr="조장" data-en="Leader">조장</span></label>
+        </div>
+        <form id="unified-form" novalidate>
+          <div class="form-help" id="role-help" data-kr="이름과 로그인 아이디를 입력하고 1~7조 중 본인의 조를 선택하세요." data-en="Enter your name and login ID, then select your group (1–7).">Enter your name and login ID, then select your group (1–7).</div>
+          <input type="hidden" id="account-type" name="account_type" value="buddy">
+          <div class="form-group"><label for="reg-name" data-kr="이름" data-en="Name">Name</label><input id="reg-name" name="name" autocomplete="name" required data-kr-ph="이름" data-en-ph="Your name" placeholder="Your name"></div>
+          <div class="form-group"><label for="login-id" data-kr="로그인 아이디" data-en="Login ID">로그인 아이디</label><input id="login-id" name="login_id" autocomplete="username" required pattern="[A-Za-z0-9_.-]{3,40}" placeholder="e.g. alex_park"></div>
+          <div class="form-group"><label data-kr="조 (필수)" data-en="Group (required)">Group (required)</label><div class="group-grid" id="register-groups"></div></div>
+          <div id="korean-extra" class="hidden">
+            <div class="form-group"><label for="join-code" data-kr="가입 코드" data-en="Join code">가입 코드</label><input id="join-code" name="join_code" autocomplete="one-time-code" data-kr-ph="운영진에게 받은 가입 코드" data-en-ph="Join code from staff" placeholder="운영진에게 받은 가입 코드"></div>
+          </div>
+          <div class="form-group"><label for="new-password" data-kr="비밀번호" data-en="Password">비밀번호</label><input type="password" id="new-password" name="password" autocomplete="new-password" required data-kr-ph="8자 이상, 영문+숫자" data-en-ph="8+ characters, letters + numbers" placeholder="8자 이상, 영문+숫자"></div>
+          <div id="confirm-wrap" class="form-group hidden"><label for="confirm-password" data-kr="비밀번호 확인" data-en="Confirm password">비밀번호 확인</label><input type="password" id="confirm-password" name="confirm_password" autocomplete="new-password"></div>
+          <button id="unified-submit" class="submit-btn" type="submit" data-kr="버디 가입" data-en="Register as BUDDY">버디 가입</button>
+        </form>
+      </section>
+    </div>
+
+    <div class="lang-toggle"><button id="lang-ko" type="button" class="active">한국어</button><span>·</span><button id="lang-en" type="button">English</button></div>
+
+    <section class="install-v2">
+      <h2 data-kr="KUBA 앱으로 접속하기" data-en="Open KUBA as an app">KUBA 앱으로 접속하기</h2>
+      <p data-kr="QR을 스캔하거나 kuba46.art에 접속한 뒤 홈 화면에 추가하세요." data-en="Scan the QR or open kuba46.art, then add it to your Home Screen.">QR을 스캔하거나 kuba46.art에 접속한 뒤 홈 화면에 추가하세요.</p>
+      <div class="install-layout">
+        <img class="install-qr" src="/site-qr.png" alt="kuba46.art QR code" width="132" height="132">
+        <div class="device-steps">
+          <div class="install-url">kuba46.art</div>
+          <div class="device-step"><b>iPhone / iPad</b><span data-kr="Safari → 공유(□↑) → 홈 화면에 추가" data-en="Safari → Share (□↑) → Add to Home Screen">Safari → 공유(□↑) → 홈 화면에 추가</span></div>
+          <div class="device-step"><b>Android</b><span data-kr="Chrome → 메뉴(⋮) → 앱 설치 또는 홈 화면에 추가" data-en="Chrome → Menu (⋮) → Install app or Add to Home screen">Chrome → 메뉴(⋮) → 앱 설치 또는 홈 화면에 추가</span></div>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<script>
+(function(){
+  var lang=localStorage.getItem('kuba-lang')||'en', mode='signup', role='buddy';
+  var groups=['1조','2조','3조','4조','5조','6조','7조'];
+  function groupMarkup(name){return groups.map(function(g){return '<label class="group-option"><input type="radio" name="'+name+'" value="'+g+'" required><span>'+g+'</span></label>';}).join('');}
+  document.getElementById('login-groups').innerHTML=groupMarkup('group');
+  document.getElementById('register-groups').innerHTML=groupMarkup('group');
+  function tr(){var a=lang==='en'?'data-en':'data-kr',p=lang==='en'?'data-en-ph':'data-kr-ph';document.documentElement.lang=lang;document.querySelectorAll('['+a+']').forEach(function(el){el.textContent=el.getAttribute(a)});document.querySelectorAll('['+p+']').forEach(function(el){el.placeholder=el.getAttribute(p)});document.getElementById('lang-ko').classList.toggle('active',lang==='ko');document.getElementById('lang-en').classList.toggle('active',lang==='en');updateUI();}
+  function show(msg,ok){var box=document.getElementById('auth-message');box.textContent=msg;box.classList.remove('hidden','success-box');if(ok)box.classList.add('success-box');box.scrollIntoView({behavior:'smooth',block:'nearest'});}
+  function clear(){document.getElementById('auth-message').classList.add('hidden')}
+  function updateUI(){role=document.querySelector('input[name="account_type_ui"]:checked').value;document.getElementById('account-type').value=role;document.getElementById('korean-extra').classList.toggle('hidden',role==='buddy');document.getElementById('join-code').required=role!=='buddy';document.getElementById('confirm-wrap').classList.toggle('hidden',mode!=='reset');document.getElementById('confirm-password').required=mode==='reset';document.querySelectorAll('.group-option').forEach(function(label){var input=label.querySelector('input'),span=label.querySelector('span');if(input&&span)span.textContent=lang==='en'?'Group '+input.value.replace('조',''):input.value;});var help=document.getElementById('role-help'),btn=document.getElementById('unified-submit');if(role==='buddy'){help.textContent=lang==='en'?'Enter your name and login ID, then select your group (1–7).':'이름과 로그인 아이디를 입력하고 1~7조 중 본인의 조를 선택하세요.';}else{help.textContent=lang==='en'?'Student number is not required. Enter your name, login ID, group and join code.':'학번은 필요 없습니다. 이름, 로그인 아이디, 조, 가입 코드만 입력하세요.';}if(mode==='reset'){btn.textContent=lang==='en'?'Reset password':'비밀번호 재설정';}else if(role==='buddy'){btn.textContent=lang==='en'?'Register as BUDDY':'버디 가입';}else{btn.textContent=lang==='en'?'Create account':'가입하기';}}
+  document.querySelectorAll('.top-tab').forEach(function(btn){btn.onclick=function(){clear();document.querySelectorAll('.top-tab').forEach(function(x){x.classList.remove('active')});btn.classList.add('active');var login=btn.dataset.panel==='login';document.getElementById('login-panel').classList.toggle('hidden',!login);document.getElementById('register-panel').classList.toggle('hidden',login);};});
+  document.querySelectorAll('.mode-btn').forEach(function(btn){btn.onclick=function(){mode=btn.dataset.mode;document.querySelectorAll('.mode-btn').forEach(function(x){x.classList.toggle('active',x===btn)});clear();updateUI();};});
+  document.querySelectorAll('input[name="account_type_ui"]').forEach(function(x){x.onchange=function(){clear();updateUI();};});
+  document.getElementById('lang-ko').onclick=function(){lang='ko';localStorage.setItem('kuba-lang',lang);tr();};document.getElementById('lang-en').onclick=function(){lang='en';localStorage.setItem('kuba-lang',lang);tr();};
+  document.getElementById('login-panel').onsubmit=function(e){clear();if(!e.currentTarget.querySelector('input[name="group"]:checked')){e.preventDefault();show(lang==='en'?'Please select your group before logging in.':'로그인 전에 본인의 조를 선택해주세요.');}};
+  document.getElementById('unified-form').onsubmit=async function(e){e.preventDefault();clear();var form=e.currentTarget,id=document.getElementById('login-id').value.trim(),pw=document.getElementById('new-password').value,btn=document.getElementById('unified-submit');if(!form.querySelector('input[name="group"]:checked')){show(lang==='en'?'Please select your group (1–7).':'1~7조 중 본인의 조를 선택해주세요.');return;}if(!/^[A-Za-z0-9_.-]{3,40}$/.test(id)){show(lang==='en'?'ID must be 3–40 characters using letters, numbers, . _ -':'아이디는 영문·숫자·._- 조합 3~40자로 입력해주세요.');return;}if(pw.length<8||!/[A-Za-z]/.test(pw)||!/\d/.test(pw)){show(lang==='en'?'Password must be 8+ characters with letters and numbers.':'비밀번호는 8자 이상이며 영문과 숫자를 포함해야 합니다.');return;}var fd=new FormData(form),url='/auth/register-unified';if(mode==='reset'){if(pw!==document.getElementById('confirm-password').value){show(lang==='en'?'Passwords do not match.':'비밀번호가 일치하지 않습니다.');return;}fd.delete('password');fd.append('new_password',pw);url='/auth/reset-password-unified';}btn.disabled=true;try{var res=await fetch(url,{method:'POST',credentials:'include',body:fd}),data=await res.json();if(!res.ok||!data.success){show((lang==='en'&&data.message_en)?data.message_en:(data.message||(lang==='en'?'Request failed.':'처리하지 못했습니다.')));return;}if(mode==='reset'){show(lang==='en'?'Password reset. Please log in.':'비밀번호가 재설정되었습니다. 로그인해주세요.',true);setTimeout(function(){document.querySelector('.top-tab[data-panel="login"]').click();},900);}else{location.href=data.redirect||'/';}}catch(err){show(lang==='en'?'Server connection failed. Please try again.':'서버 연결에 실패했습니다. 다시 시도해주세요.');}finally{btn.disabled=false;}};
+  var q=new URLSearchParams(location.search),error=q.get('error');if(error){var map={auth:['존재하지 않는 사용자입니다.','User not found.'],password:['비밀번호가 틀렸습니다.','Wrong password.'],group:['조를 반드시 선택해주세요.','Please select your group.'],rate_limit:['같은 계정의 중복 요청입니다. 잠시 후 다시 시도해주세요.','Duplicate request. Try again shortly.']};show((map[error]||['로그인할 수 없습니다.','Unable to log in.'])[lang==='en'?1:0]);}if(q.get('tab'))document.querySelector('.top-tab[data-panel="register"]').click();tr();
+})();
+</script>
+{% endblock %}

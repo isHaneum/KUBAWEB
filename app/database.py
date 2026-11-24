@@ -14,6 +14,8 @@ from app.config import FILES, DATA_DIR
 # 파일별 잠금: 동시 쓰기 충돌 방지
 _file_locks: dict = {}
 _lock_lock = threading.Lock()
+_csv_cache: dict[str, tuple[int, int, pd.DataFrame]] = {}
+_cache_lock = threading.Lock()
 
 
 def _get_lock(key: str) -> threading.Lock:
@@ -90,6 +92,7 @@ def init_files():
         "notice_reactions": ["notice_id", "user", "like", "heart", "check"],
         "notice_rsvp": ["notice_id", "user", "status", "date"],
         "users": ["이름", "조", "역할", "직책", "비밀번호해시", "솔트", "생성일"],
+        "hoi_usage": ["날짜", "이름", "조", "횟수", "최근사용"],
     }
     
     for key, columns in file_schemas.items():
@@ -99,14 +102,24 @@ def init_files():
 
 
 def load_csv(key: str) -> pd.DataFrame:
-    """지정된 키의 CSV 파일을 로드합니다. (스레드 안전)"""
+    """지정된 CSV를 로드합니다. 변경되지 않은 파일은 프로세스 메모리에서 반환합니다."""
     init_files()
     file_path = FILES.get(key)
     if file_path and os.path.exists(file_path):
+        path = Path(file_path)
+        stat = path.stat()
+        with _cache_lock:
+            cached = _csv_cache.get(key)
+            if cached and cached[0] == stat.st_mtime_ns and cached[1] == stat.st_size:
+                return cached[2].copy()
         lock = _get_lock(key)
         with lock:
-            with _process_file_lock(Path(file_path)):
-                return _read_csv_unlocked(Path(file_path))
+            with _process_file_lock(path):
+                df = _read_csv_unlocked(path)
+                stat = path.stat()
+        with _cache_lock:
+            _csv_cache[key] = (stat.st_mtime_ns, stat.st_size, df.copy())
+        return df
     return pd.DataFrame()
 
 
@@ -118,6 +131,9 @@ def save_csv(key: str, df: pd.DataFrame):
         with lock:
             with _process_file_lock(Path(file_path)):
                 _write_csv_unlocked(Path(file_path), df)
+                stat = Path(file_path).stat()
+                with _cache_lock:
+                    _csv_cache[key] = (stat.st_mtime_ns, stat.st_size, df.copy())
 
 
 def update_csv(key: str, updater: Callable[[pd.DataFrame], pd.DataFrame | None]) -> pd.DataFrame:
@@ -134,6 +150,9 @@ def update_csv(key: str, updater: Callable[[pd.DataFrame], pd.DataFrame | None])
             if updated is None:
                 updated = current
             _write_csv_unlocked(file_path, updated)
+            stat = file_path.stat()
+            with _cache_lock:
+                _csv_cache[key] = (stat.st_mtime_ns, stat.st_size, updated.copy())
             return updated.copy()
 
 

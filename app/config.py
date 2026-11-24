@@ -37,6 +37,7 @@ FILES = {
     "admin_task_assignees": DATA_DIR / "admin_task_assignees.csv",
     # 가점 관리
     "bonus_points": DATA_DIR / "bonus_points.csv",
+    "hoi_usage": DATA_DIR / "hoi_usage.csv",
 }
 
 # 런타임/보안 설정
@@ -240,12 +241,11 @@ SCHOOL_EVENTS = [
 
 # KUBA 47기 공식 일정 (확정 후 갱신)
 OFFICIAL_EVENTS = [
-    {"name": "조원OT", "name_en": "Group Member OT", "date": "2026-02-20", "type": "kuba", "color": "#8B2635", "required": True},
-    {"name": "전체 OT", "name_en": "General OT", "date": "2026-02-26", "type": "kuba", "color": "#8B2635", "required": True},
-    {"name": "City Tour", "name_en": "City Tour", "date": "2026-02-27", "type": "kuba", "color": "#8B2635", "required": False},
-    {"name": "응원 OT", "name_en": "Cheer OT", "date": "2026-03-07", "type": "kuba", "color": "#8B2635", "required": True},
-    {"name": "Field Day", "name_en": "Field Day", "date": "2026-04-05", "type": "kuba", "color": "#8B2635", "required": True},
-    {"name": "ISF", "name_en": "ISF", "date": "2026-05-16", "type": "kuba", "color": "#8B2635", "required": True},
+    {"name": "조원 OT", "name_en": "Group Member OT", "date": "2026-08-21", "type": "kuba", "color": "#8B2635", "required": True},
+    {"name": "전체 OT", "name_en": "General OT", "date": "2026-08-26", "location": "인촌기념관", "type": "kuba", "color": "#8B2635", "required": True},
+    {"name": "응원 OT", "name_en": "Cheer OT", "date": "2026-08-29", "type": "kuba", "color": "#8B2635", "required": True},
+    {"name": "Field Day", "name_en": "Field Day", "date": "", "type": "kuba", "color": "#8B2635", "required": True},
+    {"name": "ISF", "name_en": "ISF", "date": "", "type": "kuba", "color": "#8B2635", "required": True},
     {"name": "고연전", "name_en": "Ko-Yon Games", "date": "2026-10-02", "end_date": "2026-10-03", "type": "kuba", "color": "#8B2635", "required": True},
 ]
 

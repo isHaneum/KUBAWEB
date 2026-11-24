@@ -5,7 +5,9 @@
     <!-- 개인/단체 인증 탭 -->
     <div class="cert-mode-tabs" style="display:flex;gap:0;margin-bottom:16px;border-radius:var(--radius-md);overflow:hidden;border:1px solid var(--border-color);">
         <button type="button" class="cert-mode-tab active" onclick="switchCertMode('individual')" id="cert-tab-individual" style="flex:1;padding:10px;font-size:13px;font-weight:600;border:none;cursor:pointer;background:var(--primary);color:#fff;transition:all .2s;" data-kr="개인 인증" data-en="Individual">개인 인증</button>
+        {% if user.is_leader %}
         <button type="button" class="cert-mode-tab" onclick="switchCertMode('group')" id="cert-tab-group" style="flex:1;padding:10px;font-size:13px;font-weight:600;border:none;cursor:pointer;background:var(--bg-main);color:var(--text-secondary);transition:all .2s;" data-kr="단체 인증" data-en="Group">단체 인증</button>
+        {% endif %}
     </div>
     
     <!-- 활동 제출 폼 -->
@@ -37,12 +39,11 @@
             <label data-kr="필수 행사 선택" data-en="Select Required Event">필수 행사 선택</label>
             <select id="required-event-select" class="form-control" onchange="onRequiredEventSelect()">
                 <option value="" data-kr="행사를 선택하세요" data-en="Select an event">행사를 선택하세요</option>
-                <option value="조원 OT|2026-02-20">02.20 조원 OT (필수)</option>
-                <option value="전체 OT|2026-02-26">02.26 전체 OT (필수)</option>
-                <option value="City Tour|2026-02-27">02.27 City Tour (선택)</option>
-                <option value="응원 OT|2026-03-07">03.07 응원 OT (필수)</option>
-                <option value="Field Day|2026-04-05">04.05 Field Day (필수)</option>
-                <option value="ISF|2026-05-16">05.16 ISF (필수)</option>
+                <option value="조원 OT|2026-08-21">08.21 조원 OT (필수)</option>
+                <option value="전체 OT|2026-08-26">08.26 전체 OT (필수)</option>
+                <option value="응원 OT|2026-08-29">08.29 응원 OT (필수)</option>
+                <option value="Field Day|">날짜 미정 Field Day (필수)</option>
+                <option value="ISF|">날짜 미정 ISF (필수)</option>
                 <option value="고연전|2026-10-02">10.02~10.03 고연전 (필수, 1회 인증)</option>
             </select>
             <input type="hidden" id="required-event-name" name="required_event">
@@ -53,7 +54,7 @@
             <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 14px;background:var(--bg-main);border:1px solid var(--border-color);border-radius:var(--radius-md);">
                 <div>
                     <span style="font-weight:600;font-size:13px;" data-kr="스태프 출석" data-en="Staff Attendance">스태프 출석</span>
-                    <div style="font-size:11px;color:var(--text-muted);margin-top:2px;" data-kr="스태프로 인증 시 0.5점 가점" data-en="+0.5 bonus for staff attendance">스태프로 인증 시 0.5점 가점</div>
+                    <div id="act-staff-bonus-hint" style="font-size:11px;color:var(--text-muted);margin-top:2px;" data-kr="스태프로 인증 시 0.5점 가점" data-en="+0.5 bonus for staff attendance">스태프로 인증 시 0.5점 가점</div>
                 </div>
                 <label class="staff-toggle-switch">
                     <input type="checkbox" id="act-staff-toggle" name="is_staff" value="true">
@@ -183,7 +184,7 @@
 .act-member-chip.selected {
     background: var(--primary-light);
     border-color: var(--primary);
-    color: var(--primary);
+    color: var(--text-accent);
     font-weight: 600;
 }
 .act-member-chip:active {
@@ -241,7 +242,7 @@
 
 .mini-cal-day.today {
     font-weight: 700;
-    color: var(--primary);
+    color: var(--text-accent);
 }
 
 .mini-cal-day.empty {
@@ -287,7 +288,7 @@
 .type-option input:checked + span {
     background: var(--primary-light);
     border-color: var(--primary);
-    color: var(--primary);
+    color: var(--text-accent);
 }
 
 .type-option-full {
@@ -310,7 +311,7 @@
 .type-option-full input:checked + span {
     background: var(--primary-light);
     border-color: var(--primary);
-    color: var(--primary);
+    color: var(--text-accent);
 }
 
 .required {
@@ -330,6 +331,10 @@ let _actSelectedMembers = new Set();
 
 // === 인증 모드 탭 전환 ===
 function switchCertMode(mode) {
+    if (mode === 'group' && !document.getElementById('cert-tab-group')) {
+        alert('단체 인증은 조장만 제출할 수 있습니다.');
+        return;
+    }
     _certMode = mode;
     var tabInd = document.getElementById('cert-tab-individual');
     var tabGrp = document.getElementById('cert-tab-group');
@@ -351,8 +356,10 @@ function switchCertMode(mode) {
     } else {
         tabInd.style.background = 'var(--primary)';
         tabInd.style.color = '#fff';
-        tabGrp.style.background = 'var(--bg-main)';
-        tabGrp.style.color = 'var(--text-secondary)';
+        if (tabGrp) {
+            tabGrp.style.background = 'var(--bg-main)';
+            tabGrp.style.color = 'var(--text-secondary)';
+        }
         indFields.style.display = 'block';
         grpSection.style.display = 'none';
         isGroupInput.value = '';
@@ -470,6 +477,7 @@ document.querySelectorAll('.type-selector input[name="activity_type"]').forEach(
         toggleRequiredEventDropdown(false);
         document.getElementById('required-event-select').value = '';
         document.getElementById('required-event-name').value = '';
+        updateStaffBonusHint('');
     });
 });
 
@@ -484,9 +492,23 @@ function onRequiredEventSelect() {
         document.getElementById('act-date').value = date;
         document.getElementById('act-date-display').value = date;
         selectedActDate = date;
+        updateStaffBonusHint(name);
     } else {
         document.getElementById('required-event-name').value = '';
+        updateStaffBonusHint('');
     }
+}
+
+function updateStaffBonusHint(eventName) {
+    var hint = document.getElementById('act-staff-bonus-hint');
+    if (!hint) return;
+    var normalized = (eventName || '').replace(/\s/g, '').toLowerCase();
+    var points = (normalized === '전체ot' || normalized === 'fieldday') ? 1.0 : 0.5;
+    var kr = '스태프로 인증 시 ' + points.toFixed(1) + '점 가점';
+    var en = '+' + points.toFixed(1) + ' bonus for staff attendance';
+    hint.setAttribute('data-kr', kr);
+    hint.setAttribute('data-en', en);
+    hint.textContent = (typeof mainLang !== 'undefined' && mainLang === 'en') ? en : kr;
 }
 
 function toggleActivityCalendar() {
@@ -608,7 +630,6 @@ function stopActivityPolling() {
 
 // 활동 제출
 var _actSubmitting = false;
-var _actSubmittedKeys = {};  // 제출한 활동 추적 (중복 방지)
 document.getElementById('activity-form').addEventListener('submit', async (e) => {
     e.preventDefault();
     if (_actSubmitting) return;
@@ -640,16 +661,6 @@ document.getElementById('activity-form').addEventListener('submit', async (e) =>
         formData.set('selected_members', '');
     }
     
-    // 중복 제출 방지: 같은 유형+날짜+행사 조합 체크
-    var actType = formData.get('activity_type') || '';
-    var actDate = formData.get('date') || '';
-    var reqEvent = formData.get('required_event') || '';
-    var submitKey = actType + '_' + actDate + '_' + reqEvent + '_' + _certMode;
-    if (_actSubmittedKeys[submitKey]) {
-        alert('이미 같은 활동을 제출하셨습니다. 승인 대기 중입니다.');
-        return;
-    }
-    
     _actSubmitting = true;
     if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = '제출 중...'; }
     
@@ -666,8 +677,6 @@ document.getElementById('activity-form').addEventListener('submit', async (e) =>
         const data = await res.json();
         
         if (res.ok && data.success) {
-            // 중복 제출 방지 키 등록
-            _actSubmittedKeys[submitKey] = true;
             alert(data.message);
             form.reset();
             selectedActDate = null;
@@ -683,11 +692,8 @@ document.getElementById('activity-form').addEventListener('submit', async (e) =>
             updateExtraPhotoCount();
             // 스태프 토글 초기화
             document.getElementById('act-staff-toggle').checked = false;
+            updateStaffBonusHint('');
             loadPendingActivities();
-        } else if (data.duplicate) {
-            // 서버에서 중복으로 판별
-            _actSubmittedKeys[submitKey] = true;
-            alert(data.message || '이미 같은 활동을 제출하셨습니다.');
         } else {
             // 422 Validation Error 등 상세 에러 처리
             let errMsg = '오류가 발생했습니다.';

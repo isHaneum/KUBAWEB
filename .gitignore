@@ -33,3 +33,10 @@ thumbs.db
 
 # Large local archives and sensitive runtime material
 archive/
+
+# Local runtime CSVs, dry-run payloads, and generated reports
+/kuba_*_db.csv
+.tmp_*/
+output/
+outputs/
+tmp/

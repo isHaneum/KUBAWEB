@@ -23,18 +23,18 @@
     <!-- ========== 장소추천 탭들 ========== -->
     <div id="ar-babjo" class="ar-pane">
         <div class="ar-places-view" data-category="밥조"></div>
-        <button class="ar-add-place-fab" onclick="openAddPlaceModal('밥조')" title="장소 추가">＋</button>
+        <button class="ar-add-place-fab" onclick="openAddPlaceModal('밥조')" title="Add place">＋</button>
     </div>
     <div id="ar-mission" class="ar-pane">
         <div class="ar-places-view" data-category="미션"></div>
     </div>
     <div id="ar-cafe" class="ar-pane">
         <div class="ar-places-view" data-category="카페"></div>
-        <button class="ar-add-place-fab" onclick="openAddPlaceModal('카페')" title="장소 추가">＋</button>
+        <button class="ar-add-place-fab" onclick="openAddPlaceModal('카페')" title="Add place">＋</button>
     </div>
     <div id="ar-bar" class="ar-pane">
         <div class="ar-places-view" data-category="술집"></div>
-        <button class="ar-add-place-fab" onclick="openAddPlaceModal('술집')" title="장소 추가">＋</button>
+        <button class="ar-add-place-fab" onclick="openAddPlaceModal('술집')" title="Add place">＋</button>
     </div>
 </div>
 
@@ -55,60 +55,60 @@
     <div class="modal-overlay" onclick="closeAddPlaceModal()"></div>
     <div class="modal-content" style="max-width:480px;max-height:85vh;overflow-y:auto;" onclick="event.stopPropagation()">
         <div class="modal-header">
-            <h3 class="modal-title" id="ar-add-modal-title">장소 추가</h3>
+            <h3 class="modal-title" id="ar-add-modal-title" data-kr="장소 추가" data-en="Add a Place">장소 추가</h3>
             <button class="modal-close" onclick="closeAddPlaceModal()">&times;</button>
         </div>
         <div class="modal-body" style="padding:var(--space-md);">
             <form id="ar-add-place-form" onsubmit="submitAddPlace(event)">
                 <input type="hidden" id="ar-add-category" value="">
                 <div style="margin-bottom:12px;">
-                    <label style="font-size:12px;font-weight:700;color:var(--text-muted);display:block;margin-bottom:4px;">장소명 *</label>
-                    <input type="text" id="ar-add-name" required placeholder="예: 맛있는 식당"
+                    <label style="font-size:12px;font-weight:700;color:var(--text-muted);display:block;margin-bottom:4px;" data-kr="장소명 *" data-en="Place name *">장소명 *</label>
+                    <input type="text" id="ar-add-name" required placeholder="예: 맛있는 식당" data-placeholder-kr="예: 맛있는 식당" data-placeholder-en="e.g. My favorite restaurant"
                            style="width:100%;box-sizing:border-box;padding:8px;border:1px solid var(--border-color);border-radius:var(--radius-sm);font-size:13px;background:var(--bg-card);color:var(--text-primary);">
                 </div>
                 <div style="margin-bottom:12px;">
-                    <label style="font-size:12px;font-weight:700;color:var(--text-muted);display:block;margin-bottom:4px;">종류</label>
+                    <label style="font-size:12px;font-weight:700;color:var(--text-muted);display:block;margin-bottom:4px;" data-kr="종류" data-en="Type">종류</label>
                     <select id="ar-add-food-type"
                             style="width:100%;padding:8px;border:1px solid var(--border-color);border-radius:var(--radius-sm);font-size:13px;background:var(--bg-card);color:var(--text-primary);">
-                        <option value="한식">한식</option>
-                        <option value="일식">일식</option>
-                        <option value="중식">중식</option>
-                        <option value="양식">양식</option>
-                        <option value="분식">분식</option>
-                        <option value="치킨">치킨</option>
-                        <option value="카페">카페</option>
-                        <option value="술집">술집</option>
-                        <option value="기타">기타</option>
+                        <option value="한식" data-kr="한식" data-en="Korean">한식</option>
+                        <option value="일식" data-kr="일식" data-en="Japanese">일식</option>
+                        <option value="중식" data-kr="중식" data-en="Chinese">중식</option>
+                        <option value="양식" data-kr="양식" data-en="Western">양식</option>
+                        <option value="분식" data-kr="분식" data-en="Snacks">분식</option>
+                        <option value="치킨" data-kr="치킨" data-en="Chicken">치킨</option>
+                        <option value="카페" data-kr="카페" data-en="Cafe">카페</option>
+                        <option value="술집" data-kr="술집" data-en="Bar">술집</option>
+                        <option value="기타" data-kr="기타" data-en="Other">기타</option>
                     </select>
                 </div>
                 <div style="margin-bottom:12px;">
-                    <label style="font-size:12px;font-weight:700;color:var(--text-muted);display:block;margin-bottom:4px;">주소</label>
-                    <input type="text" id="ar-add-address" placeholder="예: 서울 성북구 안암로 ..."
+                    <label style="font-size:12px;font-weight:700;color:var(--text-muted);display:block;margin-bottom:4px;" data-kr="주소" data-en="Address">주소</label>
+                    <input type="text" id="ar-add-address" placeholder="예: 서울 성북구 안암로 ..." data-placeholder-kr="예: 서울 성북구 안암로 ..." data-placeholder-en="e.g. Anam-ro, Seongbuk-gu, Seoul"
                            style="width:100%;box-sizing:border-box;padding:8px;border:1px solid var(--border-color);border-radius:var(--radius-sm);font-size:13px;background:var(--bg-card);color:var(--text-primary);">
                 </div>
                 <div style="display:flex;gap:8px;margin-bottom:12px;">
                     <div style="flex:1;">
-                        <label style="font-size:12px;font-weight:700;color:var(--text-muted);display:block;margin-bottom:4px;">1인 가격 (원)</label>
-                        <input type="number" id="ar-add-budget" placeholder="예: 10000" min="0" step="1000"
+                        <label style="font-size:12px;font-weight:700;color:var(--text-muted);display:block;margin-bottom:4px;" data-kr="1인 가격 (원)" data-en="Price per person (KRW)">1인 가격 (원)</label>
+                        <input type="number" id="ar-add-budget" placeholder="예: 10000" data-placeholder-kr="예: 10000" data-placeholder-en="e.g. 10000" min="0" step="1000"
                                style="width:100%;box-sizing:border-box;padding:8px;border:1px solid var(--border-color);border-radius:var(--radius-sm);font-size:13px;background:var(--bg-card);color:var(--text-primary);">
                     </div>
                     <div style="flex:1;">
-                        <label style="font-size:12px;font-weight:700;color:var(--text-muted);display:block;margin-bottom:4px;">전화번호</label>
-                        <input type="text" id="ar-add-phone" placeholder="예: 02-1234-5678"
+                        <label style="font-size:12px;font-weight:700;color:var(--text-muted);display:block;margin-bottom:4px;" data-kr="전화번호" data-en="Phone">전화번호</label>
+                        <input type="text" id="ar-add-phone" placeholder="예: 02-1234-5678" data-placeholder-kr="예: 02-1234-5678" data-placeholder-en="e.g. 02-1234-5678"
                                style="width:100%;box-sizing:border-box;padding:8px;border:1px solid var(--border-color);border-radius:var(--radius-sm);font-size:13px;background:var(--bg-card);color:var(--text-primary);">
                     </div>
                 </div>
                 <div style="margin-bottom:12px;">
-                    <label style="font-size:12px;font-weight:700;color:var(--text-muted);display:block;margin-bottom:4px;">추천 메뉴 (쉼표로 구분)</label>
-                    <input type="text" id="ar-add-menu" placeholder="예: 김치찌개, 된장찌개"
+                    <label style="font-size:12px;font-weight:700;color:var(--text-muted);display:block;margin-bottom:4px;" data-kr="추천 메뉴 (쉼표로 구분)" data-en="Recommended menu (comma-separated)">추천 메뉴 (쉼표로 구분)</label>
+                    <input type="text" id="ar-add-menu" placeholder="예: 김치찌개, 된장찌개" data-placeholder-kr="예: 김치찌개, 된장찌개" data-placeholder-en="e.g. Kimchi stew, Bibimbap"
                            style="width:100%;box-sizing:border-box;padding:8px;border:1px solid var(--border-color);border-radius:var(--radius-sm);font-size:13px;background:var(--bg-card);color:var(--text-primary);">
                 </div>
                 <div style="margin-bottom:12px;">
-                    <label style="font-size:12px;font-weight:700;color:var(--text-muted);display:block;margin-bottom:4px;">추천 이유 / 설명</label>
-                    <textarea id="ar-add-desc" rows="3" placeholder="이 장소를 추천하는 이유를 적어주세요"
+                    <label style="font-size:12px;font-weight:700;color:var(--text-muted);display:block;margin-bottom:4px;" data-kr="추천 이유 / 설명" data-en="Why you recommend it">추천 이유 / 설명</label>
+                    <textarea id="ar-add-desc" rows="3" placeholder="이 장소를 추천하는 이유를 적어주세요" data-placeholder-kr="이 장소를 추천하는 이유를 적어주세요" data-placeholder-en="Tell us why you recommend this place"
                               style="width:100%;box-sizing:border-box;padding:8px;border:1px solid var(--border-color);border-radius:var(--radius-sm);font-size:13px;background:var(--bg-card);color:var(--text-primary);resize:vertical;"></textarea>
                 </div>
-                <button type="submit" class="btn btn-primary" style="width:100%;padding:10px;font-size:14px;font-weight:600;">추가하기</button>
+                <button type="submit" class="btn btn-primary" style="width:100%;padding:10px;font-size:14px;font-weight:600;" data-kr="추가하기" data-en="Add Place">추가하기</button>
             </form>
         </div>
     </div>
@@ -157,7 +157,7 @@
     color: var(--text-muted);
     transition: all .15s;
 }
-.ar-edit-btn:hover { border-color: var(--primary); color: var(--primary); }
+.ar-edit-btn:hover { border-color: var(--primary); color: var(--text-accent); }
 
 /* ===== 활동소개 카드 ===== */
 .ar-info-card {
@@ -179,7 +179,7 @@
 }
 .ar-info-freq {
     font-size: 11px; font-weight: 600;
-    color: var(--primary);
+    color: var(--text-accent);
     background: var(--primary-light);
     padding: 2px 8px; border-radius: var(--radius-full);
     margin-left: auto;
@@ -245,7 +245,7 @@
     transition: all .15s;
     white-space: nowrap;
 }
-.ar-chip:hover { border-color: var(--primary); color: var(--primary); }
+.ar-chip:hover { border-color: var(--primary); color: var(--text-accent); }
 .ar-chip.active {
     background: var(--primary);
     color: white;
@@ -312,7 +312,7 @@
     padding: 2px 8px;
     border-radius: var(--radius-full);
     background: var(--primary-light);
-    color: var(--primary);
+    color: var(--text-accent);
     flex-shrink: 0;
 }
 .ar-place-addr {
@@ -411,7 +411,7 @@
     width: 100%;
     padding: 10px;
     font-size: 13px; font-weight: 600;
-    color: var(--primary);
+    color: var(--text-accent);
     background: var(--bg-card);
     border: 1px dashed var(--primary);
     border-radius: var(--radius-md);
@@ -474,7 +474,7 @@
     width: 100%;
     padding: 8px;
     font-size: 12px; font-weight: 600;
-    color: var(--primary);
+    color: var(--text-accent);
     background: var(--bg-main);
     border: 1px dashed var(--primary);
     border-radius: var(--radius-sm);
@@ -523,7 +523,7 @@
     cursor: pointer;
     transition: all .15s;
 }
-.ar-page-btn:hover { border-color: var(--primary); color: var(--primary); }
+.ar-page-btn:hover { border-color: var(--primary); color: var(--text-accent); }
 .ar-page-btn.active {
     background: var(--primary);
     color: white;
@@ -601,7 +601,7 @@
     transition: all .15s;
     flex-shrink: 0;
 }
-.ar-group-tab:hover { border-color: var(--primary); color: var(--primary); }
+.ar-group-tab:hover { border-color: var(--primary); color: var(--text-accent); }
 .ar-group-tab.active {
     background: var(--primary);
     color: white;
@@ -663,7 +663,7 @@
     cursor: pointer;
     gap: 8px;
 }
-.ar-single-map-fallback span { font-size: 14px; font-weight: 600; color: var(--primary); }
+.ar-single-map-fallback span { font-size: 14px; font-weight: 600; color: var(--text-accent); }
 </style>
 
 <script>
@@ -1193,7 +1193,7 @@ function updateArMapMarkers(tabId, category) {
         var marker = new kakao.maps.Marker({ position: pos, map: map, image: markerImage });
 
         var pName = isEn ? (place.name_en || place.name) : place.name;
-        var overlayContent = '<div style="padding:4px 10px;background:white;border:1px solid #ccc;border-radius:6px;font-size:12px;font-weight:600;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,0.15);cursor:pointer;" ' +
+        var overlayContent = '<div style="padding:4px 10px;background:#fff;color:#1a1a1a;border:1px solid #ccc;border-radius:6px;font-size:12px;font-weight:600;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,0.15);cursor:pointer;" ' +
             'onclick="openArPlaceDetail(\'' + place.id + '\')">' + pName + '</div>';
 
         var overlay = new kakao.maps.CustomOverlay({
@@ -1313,7 +1313,7 @@ function openArPlaceDetail(placeId) {
         <div class="ar-detail-label">${labels.travel}</div>
         <div class="ar-detail-value" style="display:flex;align-items:center;gap:6px;">
             <span style="font-size:16px;">-</span>
-            <span style="font-weight:600;color:var(--primary);">${place.travel_time}</span>
+            <span style="font-weight:600;color:var(--text-accent);">${place.travel_time}</span>
         </div>
     </div>`;
     }
@@ -1322,7 +1322,7 @@ function openArPlaceDetail(placeId) {
         bodyHtml += `
     <div class="ar-detail-section">
         <div class="ar-detail-label">${labels.phone}</div>
-        <div class="ar-detail-value"><a href="tel:${place.phone}" style="color:var(--primary);text-decoration:none;">${place.phone}</a></div>
+        <div class="ar-detail-value"><a href="tel:${place.phone}" style="color:var(--text-accent);text-decoration:none;">${place.phone}</a></div>
     </div>`;
     }
 
@@ -1413,7 +1413,7 @@ function loadArDetailMap(place) {
     container.innerHTML = `
         <div style="width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;background:var(--bg-main);border-radius:var(--radius-sm);cursor:pointer;gap:8px;" onclick="window.open('${naverUrl}','_blank')">
             <div style="font-size:24px;">&#x1F5FA;</div>
-            <div style="font-size:13px;font-weight:600;color:var(--primary);">
+            <div style="font-size:13px;font-weight:600;color:var(--text-accent);">
                 ${isEn ? 'View on Naver Map' : '네이버 지도에서 보기'}
             </div>
             <div style="font-size:11px;color:var(--text-muted);">${place.address}</div>

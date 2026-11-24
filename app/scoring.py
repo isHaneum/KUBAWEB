@@ -8,7 +8,7 @@ from datetime import datetime
 from typing import Optional
 
 from app.database import load_csv, save_csv
-from app.config import DATA_DIR, MISSION_MONTHS, SCORE_CONFIG, OFFICIAL_EVENTS
+from app.config import DATA_DIR, MISSION_MONTHS, SCORE_CONFIG, OFFICIAL_EVENTS, WEEKEND_EVENTS
 
 
 # ==========================================
@@ -109,13 +109,19 @@ def get_official_events_status(user_name: str) -> list:
         
         # 해당 행사 출석 기록 찾기
         if not df_attendance.empty and "이름" in df_attendance.columns:
+            event_name_norm = event_name.replace(" ", "").lower()
+            schedule_names = (
+                df_attendance["일정명"].astype(str).str.replace(" ", "", regex=False).str.lower()
+            )
             user_record = df_attendance[
                 (df_attendance["이름"] == user_name) & 
-                (df_attendance["일정명"].str.contains(event_name, na=False))
+                (schedule_names.str.contains(event_name_norm, regex=False, na=False))
             ]
             
             if not user_record.empty:
                 status = user_record.iloc[0].get("상태", "미정")
+            elif not event_date:
+                status = "미정"
             else:
                 # 아직 진행되지 않은 행사
                 event_dt = datetime.strptime(event_date, "%Y-%m-%d")
@@ -123,6 +129,8 @@ def get_official_events_status(user_name: str) -> list:
                     status = "예정"
                 else:
                     status = "미참석" if is_required else "미진행"
+        elif not event_date:
+            status = "미정"
         else:
             event_dt = datetime.strptime(event_date, "%Y-%m-%d")
             if event_dt > datetime.now():
@@ -132,7 +140,7 @@ def get_official_events_status(user_name: str) -> list:
         
         # 점수 계산
         point = 0.0
-        if status not in ["예정", "미진행"]:
+        if status not in ["예정", "미진행", "미정"]:
             # event_type from config is "kuba", convert to penalty type
             penalty_type = get_event_type(event_name)
             point = calculate_attendance_penalty(status, penalty_type)
@@ -174,6 +182,27 @@ def get_weekday_meeting_status(user_name: str) -> dict:
         "score": score,
         "percentage": round(count / 16 * 100, 1) if count > 0 else 0
     }
+
+
+def get_weekend_meeting_status(user_name: str) -> dict:
+    """주말 조모임 출석과 점수를 반환한다. 미정인 회차는 결석으로 계산하지 않는다."""
+    attendance = load_csv("attendance")
+    details = []
+    absences = 0
+    for event in WEEKEND_EVENTS:
+        event_name = event["name"]
+        status = "미정"
+        if not attendance.empty and {"이름", "일정명", "상태"}.issubset(attendance.columns):
+            normalized = event_name.replace(" ", "").lower()
+            names = attendance["일정명"].astype(str).str.replace(" ", "", regex=False).str.lower()
+            rows = attendance[(attendance["이름"].astype(str) == user_name) & (names == normalized)]
+            if not rows.empty:
+                status = str(rows.iloc[-1].get("상태", "미정"))
+        if status in {"결석", "미참석"}:
+            absences += 1
+        details.append({"name": event_name, "status": status})
+    score = SCORE_CONFIG["WEEKEND_MEETING_BASE"] + absences * SCORE_CONFIG["WEEKEND_MEETING_PER_ABSENCE"]
+    return {"events": details, "absences": absences, "score": score}
 
 
 def get_mission_status(user_name: str) -> dict:
@@ -295,6 +324,7 @@ def calculate_user_score(user_name: str, user_group: str) -> dict:
         "attendance_penalty": 0.0,
         "mission_penalty": 0.0,
         "weekday_meeting_bonus": 0.0,
+        "weekend_meeting_score": 0.0,
         "langex_bonus": 0.0,
         "staff_bonus": 0.0,
         "award_bonus": 0.0,
@@ -313,6 +343,11 @@ def calculate_user_score(user_name: str, user_group: str) -> dict:
     meeting_status = get_weekday_meeting_status(user_name)
     result["details"]["weekday_meetings"] = meeting_status
     result["weekday_meeting_bonus"] = meeting_status["score"]
+
+    # 2-1. 주말 조모임 점수
+    weekend_status = get_weekend_meeting_status(user_name)
+    result["details"]["weekend_meetings"] = weekend_status
+    result["weekend_meeting_score"] = weekend_status["score"]
     
     # 3. 미션 현황
     mission_status = get_mission_status(user_name)
@@ -340,6 +375,7 @@ def calculate_user_score(user_name: str, user_group: str) -> dict:
         result["attendance_penalty"] +  # 음수
         result["mission_penalty"] +      # 음수
         result["weekday_meeting_bonus"] +
+        result["weekend_meeting_score"] +
         result["langex_bonus"] +
         result["staff_bonus"] +
         result["award_bonus"] +

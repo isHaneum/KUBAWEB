@@ -155,7 +155,7 @@
 .roulette-result-card .winner-name {
     font-size: 28px;
     font-weight: 800;
-    color: var(--primary);
+    color: var(--text-accent);
     margin-bottom: var(--space-lg);
 }
 
@@ -189,11 +189,11 @@
 
 <div class="roulette-wrapper">
     <div class="roulette-config">
-        <label>항목 설정</label>
+        <label data-kr="항목 설정" data-en="Choices">항목 설정</label>
         <div class="roulette-options-list" id="roulette-options"></div>
         <div class="roulette-opt-btns">
-            <button onclick="addRouletteOption()">+ 추가</button>
-            <button onclick="removeRouletteOption()">- 삭제</button>
+            <button onclick="addRouletteOption()" data-kr="+ 추가" data-en="+ Add">+ 추가</button>
+            <button onclick="removeRouletteOption()" data-kr="- 삭제" data-en="- Remove">- 삭제</button>
         </div>
     </div>
 
@@ -202,15 +202,15 @@
         <canvas id="roulette-canvas" width="300" height="300"></canvas>
     </div>
 
-    <button class="roulette-spin-btn" id="roulette-spin-btn" onclick="spinRoulette()">돌리기!</button>
+    <button class="roulette-spin-btn" id="roulette-spin-btn" onclick="spinRoulette()" data-kr="돌리기!" data-en="SPIN!">돌리기!</button>
 </div>
 
 <!-- Result Modal -->
 <div class="roulette-result-modal" id="roulette-modal">
     <div class="roulette-result-card">
-        <div class="winner-label">당첨!</div>
+        <div class="winner-label" data-kr="당첨!" data-en="Winner!">당첨!</div>
         <div class="winner-name" id="roulette-winner"></div>
-        <button onclick="closeRouletteModal()">확인</button>
+        <button onclick="closeRouletteModal()" data-kr="확인" data-en="OK">확인</button>
     </div>
 </div>
 
@@ -239,7 +239,8 @@ function setRouletteOptionsCount(n) {
     for (var i = 0; i < n; i++) {
         html += '<div class="roulette-opt-row">';
         html += '<span class="color-dot" style="background:' + RT.colors[i % RT.colors.length] + ';"></span>';
-        html += '<input id="ro-' + i + '" placeholder="\ud56d\ubaa9 ' + (i+1) + '" value="\ud56d\ubaa9 ' + (i+1) + '" oninput="drawWheel()">';
+        var optionName = gameText('항목 ', 'Choice ') + (i+1);
+        html += '<input id="ro-' + i + '" placeholder="' + optionName + '" value="' + optionName + '" oninput="drawWheel()">';
         html += '</div>';
     }
     container.innerHTML = html;
@@ -261,7 +262,7 @@ function removeRouletteOption() {
     var vals = [];
     for (var i = 0; i < n; i++) {
         var el = document.getElementById('ro-' + i);
-        vals.push(el ? el.value : '\ud56d\ubaa9 ' + (i+1));
+        vals.push(el ? el.value : gameText('항목 ', 'Choice ') + (i+1));
     }
     setRouletteOptionsCount(n);
     for (var i = 0; i < n; i++) {
@@ -275,7 +276,7 @@ function readOptions() {
     RT.options = [];
     for (var i = 0; i < rows.length; i++) {
         var el = document.getElementById('ro-' + i);
-        RT.options.push(el ? el.value || ('\ud56d\ubaa9 ' + (i+1)) : '\ud56d\ubaa9 ' + (i+1));
+        RT.options.push(el ? el.value || (gameText('항목 ', 'Choice ') + (i+1)) : gameText('항목 ', 'Choice ') + (i+1));
     }
 }
 

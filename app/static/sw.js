@@ -3,8 +3,8 @@
  * PWA 오프라인 캐싱 및 앱 성능 최적화
  */
 
-const CACHE_NAME = 'kuba-v4.6.0';
-const STATIC_CACHE = 'kuba-static-v4.6.0';
+const CACHE_NAME = 'kuba-v4.7-group-progress';
+const STATIC_CACHE = 'kuba-static-v4.7-group-progress';
 const API_CACHE = 'kuba-api-v1';
 const IMAGE_CACHE = 'kuba-images-v1';
 

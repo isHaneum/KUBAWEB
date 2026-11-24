@@ -3,11 +3,12 @@ import os
 import time
 import asyncio
 import hashlib
-from collections import defaultdict
+import io
+from collections import defaultdict, deque
 from datetime import datetime
 from pathlib import Path
 from fastapi import FastAPI, Request, Depends
-from fastapi.responses import HTMLResponse, RedirectResponse, FileResponse, JSONResponse
+from fastapi.responses import HTMLResponse, RedirectResponse, FileResponse, JSONResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from fastapi.middleware.gzip import GZipMiddleware
@@ -40,6 +41,18 @@ from app.api.push import router as push_router
 from app.api.korean_quiz import router as korean_quiz_router
 from app.api.fortune import router as fortune_router
 from app.api.hoi import router as hoi_router
+from app.api.survey import router as survey_router
+from app.api.halloween import (
+    is_admin as is_halloween_admin,
+    router as halloween_router,
+)
+from app.api.group7_purchases import (
+    is_group7_admin,
+    is_group7_member,
+    router as group7_purchases_router,
+    sync_seed_orders,
+)
+from app.api.hangang import router as hangang_router
 from app.config import COHORT, DATA_DIR, DATA_ROOT, FILES, UPLOADS_DIR
 
 # 앱 생성
@@ -62,7 +75,7 @@ class RateLimitMiddleware(BaseHTTPMiddleware):
         super().__init__(app)
         self.max_requests = max_requests
         self.window = window_seconds
-        self.requests: dict = defaultdict(list)
+        self.requests: dict[str, deque] = defaultdict(deque)
         self._cleanup_counter = 0
     
     async def dispatch(self, request: Request, call_next):
@@ -80,12 +93,15 @@ class RateLimitMiddleware(BaseHTTPMiddleware):
             self._cleanup_counter = 0
             cutoff = now - self.window
             for ip in list(self.requests.keys()):
-                self.requests[ip] = [t for t in self.requests[ip] if t > cutoff]
+                while self.requests[ip] and self.requests[ip][0] <= cutoff:
+                    self.requests[ip].popleft()
                 if not self.requests[ip]:
                     del self.requests[ip]
         
         # 현재 윈도우 내 요청 수 확인
-        self.requests[client_ip] = [t for t in self.requests[client_ip] if t > now - self.window]
+        cutoff = now - self.window
+        while self.requests[client_ip] and self.requests[client_ip][0] <= cutoff:
+            self.requests[client_ip].popleft()
         
         if len(self.requests[client_ip]) >= self.max_requests:
             return JSONResponse(
@@ -97,8 +113,8 @@ class RateLimitMiddleware(BaseHTTPMiddleware):
         return await call_next(request)
 
 
-# IP당 60초에 60회 요청 제한 (폴링 고려)
-app.add_middleware(RateLimitMiddleware, max_requests=200, window_seconds=60)
+# 대규모 행사장 NAT/리버스 프록시에서 1,000명이 같은 IP로 보일 수 있어 여유 있게 제한합니다.
+app.add_middleware(RateLimitMiddleware, max_requests=10000, window_seconds=60)
 
 
 # ===== 글로벌 에러 핸들러 =====
@@ -167,12 +183,17 @@ app.include_router(push_router)
 app.include_router(korean_quiz_router)
 app.include_router(fortune_router)
 app.include_router(hoi_router)
+app.include_router(survey_router)
+app.include_router(halloween_router)
+app.include_router(group7_purchases_router)
+app.include_router(hangang_router)
 
 
 @app.on_event("startup")
 async def startup():
     """앱 시작 시 초기화"""
     init_admin()
+    await asyncio.to_thread(sync_seed_orders)
 
 
 # PWA: Service Worker는 루트 경로에서 제공해야 scope가 '/'가 됨
@@ -186,6 +207,27 @@ async def service_worker():
             "Cache-Control": "no-cache, no-store, must-revalidate",
             "Service-Worker-Allowed": "/"
         }
+    )
+
+
+_site_qr_png: bytes | None = None
+
+
+@app.get("/site-qr.png")
+async def site_qr():
+    """메인/로그인 하단에서 공용으로 쓰는 kuba46.art 접속 QR."""
+    global _site_qr_png
+    if _site_qr_png is None:
+        import qrcode
+        qr = qrcode.QRCode(version=None, box_size=8, border=3)
+        qr.add_data("https://kuba46.art")
+        qr.make(fit=True)
+        output = io.BytesIO()
+        qr.make_image(fill_color="#111111", back_color="white").save(output, format="PNG")
+        _site_qr_png = output.getvalue()
+    return StreamingResponse(
+        io.BytesIO(_site_qr_png), media_type="image/png",
+        headers={"Cache-Control": "public, max-age=604800, immutable"},
     )
 
 
@@ -240,10 +282,66 @@ async def login_page(request: Request):
     if user:
         return RedirectResponse(url="/", status_code=303)
     
-    return templates.TemplateResponse("login.html", {
+    return templates.TemplateResponse("login_unified.html", {
         "request": request,
-        "error": None
+        "error": None,
+        "minimal_assets": True,
     })
+
+
+@app.get("/halloween", response_class=HTMLResponse)
+async def halloween_page(request: Request):
+    """Public Halloween registration lookup and QR ticket page."""
+    return templates.TemplateResponse("halloween.html", {"request": request, "token": ""})
+
+
+@app.get("/halloween/ticket/{token}", response_class=HTMLResponse)
+async def halloween_ticket_page(token: str, request: Request):
+    return templates.TemplateResponse("halloween.html", {"request": request, "token": token})
+
+
+@app.get("/halloween/scanner", response_class=HTMLResponse)
+async def halloween_scanner_page(request: Request):
+    """Public no-login scanner used at the event entrance."""
+    return templates.TemplateResponse("halloween_scanner.html", {"request": request})
+
+
+@app.get("/halloween/admin", response_class=HTMLResponse)
+async def halloween_admin_page(request: Request):
+    user = get_current_user(request)
+    can_manage = is_halloween_admin(user)
+    return templates.TemplateResponse(
+        "halloween_admin.html",
+        {"request": request, "user": user, "can_manage": can_manage},
+    )
+
+
+@app.get("/group7-purchase", response_class=HTMLResponse)
+async def group7_purchase_page(request: Request):
+    """7조 버디 본인 주문 확인·사이즈 수정 페이지."""
+    return templates.TemplateResponse("group7_purchase.html", {"request": request})
+
+
+@app.get("/group7-purchase/manage", response_class=HTMLResponse)
+async def group7_purchase_manager_page(request: Request):
+    """7조 한국인 조원의 본인 버디 구매 관리 페이지."""
+    user = get_current_user(request)
+    if not user:
+        return RedirectResponse(url="/login?goto=group7-purchase/manage", status_code=303)
+    if not is_group7_member(user):
+        return HTMLResponse("<h2>7조 한국인 조원만 이용할 수 있습니다.</h2>", status_code=403)
+    return templates.TemplateResponse("group7_purchase_manager.html", {"request": request, "user": user})
+
+
+@app.get("/group7-purchase/admin", response_class=HTMLResponse)
+async def group7_purchase_admin_page(request: Request):
+    """유한음 전용 7조 전체 구매 관리 페이지."""
+    user = get_current_user(request)
+    if not user:
+        return RedirectResponse(url="/login?goto=group7-purchase/admin", status_code=303)
+    if not is_group7_admin(user):
+        return HTMLResponse("<h2>유한음 관리자만 이용할 수 있습니다.</h2>", status_code=403)
+    return templates.TemplateResponse("group7_purchase_admin.html", {"request": request, "user": user})
 
 
 # 헬스 체크
@@ -280,6 +378,10 @@ def _data_revision() -> str:
 
     for path in sorted(data_files):
         if path.name.endswith((".lock", ".tmp")):
+            continue
+        # Questionnaire touches are already synchronized inside the component.
+        # Including them here would force a full-page reload after every vote.
+        if path.name == "surveys.json" or "survey_backups" in path.parts:
             continue
         try:
             stat = path.stat()

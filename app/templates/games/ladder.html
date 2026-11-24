@@ -112,7 +112,7 @@
 .ladder-result-bar .result-name {
     font-size: 18px;
     font-weight: 700;
-    color: var(--primary);
+    color: var(--text-accent);
 }
 
 .ladder-result-bar .result-arrow {
@@ -130,33 +130,33 @@
 
 <div class="ladder-wrapper">
     <div class="ladder-config">
-        <label>인원 수</label>
+        <label data-kr="인원 수" data-en="Players">인원 수</label>
         <select id="ladder-count" onchange="updateLadderInputs()">
-            <option value="2">2명</option>
-            <option value="3">3명</option>
-            <option value="4" selected>4명</option>
-            <option value="5">5명</option>
-            <option value="6">6명</option>
-            <option value="7">7명</option>
-            <option value="8">8명</option>
-            <option value="9">9명</option>
-            <option value="10">10명</option>
+            <option value="2" data-kr="2명" data-en="2 people">2명</option>
+            <option value="3" data-kr="3명" data-en="3 people">3명</option>
+            <option value="4" selected data-kr="4명" data-en="4 people">4명</option>
+            <option value="5" data-kr="5명" data-en="5 people">5명</option>
+            <option value="6" data-kr="6명" data-en="6 people">6명</option>
+            <option value="7" data-kr="7명" data-en="7 people">7명</option>
+            <option value="8" data-kr="8명" data-en="8 people">8명</option>
+            <option value="9" data-kr="9명" data-en="9 people">9명</option>
+            <option value="10" data-kr="10명" data-en="10 people">10명</option>
         </select>
 
         <div class="ladder-inputs-row">
             <div class="ladder-inputs-col">
-                <h5>이름 (위)</h5>
+                <h5 data-kr="이름 (위)" data-en="Names (top)">이름 (위)</h5>
                 <div id="ladder-names"></div>
             </div>
             <div class="ladder-inputs-col">
-                <h5>결과 (아래)</h5>
+                <h5 data-kr="결과 (아래)" data-en="Results (bottom)">결과 (아래)</h5>
                 <div id="ladder-results"></div>
             </div>
         </div>
 
         <div class="ladder-btn-row">
-            <button class="ladder-btn primary" onclick="generateLadder()">사다리 만들기</button>
-            <button class="ladder-btn secondary" onclick="resetLadder()">초기화</button>
+            <button class="ladder-btn primary" onclick="generateLadder()" data-kr="사다리 만들기" data-en="Create Ladder">사다리 만들기</button>
+            <button class="ladder-btn secondary" onclick="resetLadder()" data-kr="초기화" data-en="Reset">초기화</button>
         </div>
     </div>
 
@@ -200,8 +200,10 @@ function updateLadderInputs() {
     var resultsDiv = document.getElementById('ladder-results');
     var nh = '', rh = '';
     for (var i = 0; i < n; i++) {
-        nh += '<input id="ln-' + i + '" placeholder="\ucc38\uac00\uc790 ' + (i+1) + '" value="\ucc38\uac00\uc790 ' + (i+1) + '">';
-        rh += '<input id="lr-' + i + '" placeholder="\uacb0\uacfc ' + (i+1) + '" value="\uacb0\uacfc ' + (i+1) + '">';
+        var person = gameText('참가자 ', 'Player ') + (i+1);
+        var result = gameText('결과 ', 'Result ') + (i+1);
+        nh += '<input id="ln-' + i + '" placeholder="' + person + '" value="' + person + '">';
+        rh += '<input id="lr-' + i + '" placeholder="' + result + '" value="' + result + '">';
     }
     namesDiv.innerHTML = nh;
     resultsDiv.innerHTML = rh;
@@ -212,8 +214,8 @@ function generateLadder() {
     var n = LD.count;
     LD.names = []; LD.results = [];
     for (var i = 0; i < n; i++) {
-        LD.names.push(document.getElementById('ln-' + i).value || '\ucc38\uac00\uc790 ' + (i+1));
-        LD.results.push(document.getElementById('lr-' + i).value || '\uacb0\uacfc ' + (i+1));
+        LD.names.push(document.getElementById('ln-' + i).value || gameText('참가자 ', 'Player ') + (i+1));
+        LD.results.push(document.getElementById('lr-' + i).value || gameText('결과 ', 'Result ') + (i+1));
     }
 
     /* Generate rungs */
@@ -480,7 +482,7 @@ function resetLadder() {
         c.fillStyle = isDark ? '#9A9A9A' : '#7A7A7A';
         c.textAlign = 'center';
         c.font = '13px "Noto Sans KR", sans-serif';
-        c.fillText('인원 설정 후 사다리 만들기를 누르세요', 160, 100);
+        c.fillText(gameText('인원 설정 후 사다리 만들기를 누르세요', 'Set players, then tap Create Ladder'), 160, 100);
     }
     document.getElementById('ladder-result-bar').style.display = 'none';
 }

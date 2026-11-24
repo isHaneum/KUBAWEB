@@ -28,7 +28,7 @@
         <!-- 통계 바 -->
         <div id="buddy-tab-stats" style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;">
             <div style="flex:1;min-width:55px;text-align:center;padding:8px;background:var(--bg-card);border-radius:var(--radius-md);border:1px solid var(--border-light);">
-                <div style="font-size:18px;font-weight:700;color:var(--primary)" id="bt-total">-</div>
+                <div style="font-size:18px;font-weight:700;color:var(--text-accent)" id="bt-total">-</div>
                 <div style="font-size:10px;color:var(--text-muted)" data-kr="전체" data-en="Total">전체</div>
             </div>
             <div style="flex:1;min-width:55px;text-align:center;padding:8px;background:var(--bg-card);border-radius:var(--radius-md);border:1px solid var(--border-light);">
@@ -120,24 +120,24 @@
 .buddy-card-sub{font-size:11px;color:var(--text-muted);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .buddy-card-right{display:flex;align-items:center;gap:6px;flex-shrink:0;margin-left:8px}
 .bsc{font-size:10px;padding:2px 8px;border-radius:10px;font-weight:600;white-space:nowrap}
-.bsc-ok{background:#C6F6D5;color:#276749}
+.bsc-ok{background:var(--status-success-bg);color:var(--status-success-text)}
 .bsc-no{background:#FEFCBF;color:#975A16}
 .bsc-na{background:#FED7D7;color:#9B2C2C}
 .buddy-card-chevron{display:inline-block;color:var(--text-muted);font-size:16px;line-height:1;transition:transform .32s cubic-bezier(.22,1,.36,1),color .2s ease}
-.buddy-card-compact.expanded .buddy-card-chevron{transform:rotate(180deg);color:var(--primary)}
+.buddy-card-compact.expanded .buddy-card-chevron{transform:rotate(180deg);color:var(--text-accent)}
 .buddy-card-detail{display:grid;grid-template-rows:0fr;opacity:0;padding:0 12px;border-top:1px solid transparent;transition:grid-template-rows .34s cubic-bezier(.22,1,.36,1),opacity .2s ease,padding .34s cubic-bezier(.22,1,.36,1),border-color .25s ease}
 .buddy-card-detail-inner{min-height:0;overflow:hidden}
 .buddy-card-compact.expanded .buddy-card-detail{grid-template-rows:1fr;opacity:1;padding:10px 12px;border-top-color:var(--border-light)}
 .buddy-search-result{padding:12px 14px;margin-bottom:7px;background:var(--bg-card);border:1px solid var(--border-light);border-radius:var(--radius-md)}
 .buddy-search-result-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
 .buddy-search-result-name{font-size:14px;font-weight:800;color:var(--text-primary);word-break:break-word}
-.buddy-search-result-match{font-size:11px;font-weight:700;color:var(--primary);white-space:nowrap}
+.buddy-search-result-match{font-size:11px;font-weight:700;color:var(--text-accent);white-space:nowrap}
 .buddy-search-result-meta{margin-top:4px;font-size:12px;color:var(--text-muted);word-break:break-word}
 .bcd-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;margin-bottom:8px}
 .bcd-item{font-size:12px}
 .bcd-label{color:var(--text-muted);font-weight:600;display:block;margin-bottom:1px}
 .bcd-val{color:var(--text-primary);word-break:break-all}
-.bcd-val a{color:var(--primary);text-decoration:none}
+.bcd-val a{color:var(--text-accent);text-decoration:none}
 .bcd-val a:hover{text-decoration:underline}
 .bcd-full{grid-column:1/-1}
 .bcd-actions{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
@@ -145,6 +145,14 @@
 .bcd-input{flex:1;min-width:100px;padding:6px 8px;border:1px solid var(--border-color);border-radius:var(--radius-sm);background:var(--bg-input);color:var(--text-primary);font-size:12px}
 .bcd-save{padding:6px 12px;border:none;border-radius:var(--radius-sm);background:var(--primary);color:#fff;font-size:12px;font-weight:600;cursor:pointer;flex-shrink:0}
 .bcd-save:hover{opacity:.9}
+.buddy-purchase-box{margin-top:8px;padding:9px 10px;border:1px solid var(--border-light);border-radius:10px;background:var(--bg-main)}
+.buddy-purchase-title{margin-bottom:7px;font-size:11px;font-weight:800;color:var(--text-primary)}
+.buddy-purchase-controls{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.buddy-purchase-field{display:flex;align-items:center;gap:4px;font-size:10px;font-weight:700;color:var(--text-muted)}
+.buddy-purchase-field select{padding:5px 6px;border:1px solid var(--border-color);border-radius:7px;background:var(--bg-input);color:var(--text-primary);font-size:11px}
+.buddy-purchase-paid{display:inline-flex;align-items:center;gap:5px;padding:5px 7px;border:1px solid var(--border-color);border-radius:7px;background:var(--bg-input);color:var(--text-primary);font-size:11px;font-weight:700;cursor:pointer}
+.buddy-purchase-save{margin-left:auto;padding:6px 10px;border:0;border-radius:7px;background:var(--primary);color:#fff;font-size:11px;font-weight:800;cursor:pointer}
+.buddy-purchase-save:disabled{opacity:.6;cursor:wait}
 .buddy-detail-card{background:var(--bg-card);border-radius:var(--radius-md);border:1px solid var(--border-light);overflow:hidden;margin-bottom:var(--space-md)}
 .buddy-detail-header{padding:16px;display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--border-light)}
 .buddy-avatar{width:48px;height:48px;border-radius:50%;background:var(--primary);color:#fff;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:700;flex-shrink:0}
@@ -157,7 +165,7 @@
 .buddy-detail-item.full{grid-column:1/-1}
 .buddy-detail-label{font-size:11px;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:.5px}
 .buddy-detail-value{font-size:14px;color:var(--text-primary);word-break:break-all}
-.buddy-detail-value a{color:var(--primary);text-decoration:none}
+.buddy-detail-value a{color:var(--text-accent);text-decoration:none}
 .buddy-detail-value a:hover{text-decoration:underline}
 .buddy-detail-footer{padding:12px 16px;border-top:1px solid var(--border-light);background:var(--bg-main)}
 .buddy-control-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
@@ -167,14 +175,14 @@
 .buddy-ctrl-btn:hover{opacity:.9}
 .buddy-ctrl-btn:disabled{opacity:.65;cursor:wait}
 .buddy-contact-badge{display:inline-block;padding:3px 10px;border-radius:12px;font-size:12px;font-weight:600}
-.buddy-contact-badge.contacted{background:#C6F6D5;color:#276749}
+.buddy-contact-badge.contacted{background:var(--status-success-bg);color:var(--status-success-text)}
 .buddy-contact-badge.not-contacted{background:#FEFCBF;color:#975A16}
 .buddy-contact-badge.unreachable{background:#FED7D7;color:#9B2C2C}
 .buddy-empty{text-align:center;padding:40px 20px;color:var(--text-muted)}
 .buddy-empty-icon{font-size:48px;margin-bottom:12px}
 .buddy-empty-text{font-size:14px}
 .my-buddy-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
-.copy-buddy-emails-btn{display:inline-flex;align-items:center;gap:5px;padding:7px 11px;border:1px solid var(--primary);border-radius:9px;background:transparent;color:var(--primary);font-size:11px;font-weight:800;cursor:pointer;transition:background .2s ease,color .2s ease,transform .15s ease,opacity .2s ease;white-space:nowrap}
+.copy-buddy-emails-btn{display:inline-flex;align-items:center;gap:5px;padding:7px 11px;border:1px solid var(--primary);border-radius:9px;background:transparent;color:var(--text-accent);font-size:11px;font-weight:800;cursor:pointer;transition:background .2s ease,color .2s ease,transform .15s ease,opacity .2s ease;white-space:nowrap}
 .copy-buddy-emails-btn:hover:not(:disabled){background:var(--primary);color:#fff}
 .copy-buddy-emails-btn:active:not(:disabled){transform:scale(.97)}
 .copy-buddy-emails-btn:disabled{opacity:.45;cursor:not-allowed}
@@ -200,6 +208,88 @@ var _buddyAllFilterOptions = null;
 var _buddyTabGroup = '';
 var _buddyCache = {};      // { '1조': {buddies, stats, time}, ...  }
 var _buddyCacheTTL = 60000; // 60초 캐시
+var _buddyPurchaseMap = {};
+var _buddyPurchaseLoaded = false;
+var _buddyPurchaseSizeOptions = ['NONE','S','M','L','XL','2XL','3XL','4XL','5XL','6XL','7XL'];
+
+function buddyPurchaseKey(value) {
+    return String(value || '').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase().replace(/[^a-z0-9가-힣]+/g,' ').trim().replace(/\s+/g, ' ');
+}
+
+function buddyPurchaseForBuddy(name) {
+    var key = buddyPurchaseKey(name);
+    if (_buddyPurchaseMap[key]) return _buddyPurchaseMap[key];
+    var buddyTokens = key.split(' ').filter(Boolean);
+    if (buddyTokens.length < 2) return null;
+    var matches = Object.keys(_buddyPurchaseMap).filter(function(orderKey) {
+        var orderTokens = orderKey.split(' ').filter(Boolean);
+        if (orderTokens.length < 2) return false;
+        var shorter = orderTokens.length <= buddyTokens.length ? orderTokens : buddyTokens;
+        var longer = orderTokens.length <= buddyTokens.length ? buddyTokens : orderTokens;
+        return shorter.every(function(token){ return longer.indexOf(token) !== -1; });
+    });
+    return matches.length === 1 ? _buddyPurchaseMap[matches[0]] : null;
+}
+
+async function loadBuddyPurchases() {
+    if (_buddyPurchaseLoaded || window.USER_GROUP !== '7조') return;
+    try {
+        var response = await fetch('/api/group7-purchases/manager/orders', {cache:'no-store'});
+        if (!response.ok) return;
+        var payload = await response.json();
+        _buddyPurchaseSizeOptions = payload.size_options || _buddyPurchaseSizeOptions;
+        (payload.orders || []).forEach(function(order) {
+            _buddyPurchaseMap[buddyPurchaseKey(order.name)] = order;
+        });
+        _buddyPurchaseLoaded = true;
+    } catch (error) {
+        console.error('purchase load error:', error);
+    }
+}
+
+function buddyPurchaseOptions(selected) {
+    return _buddyPurchaseSizeOptions.map(function(size) {
+        var label = size === 'NONE' ? '없음' : size;
+        return '<option value="'+buddyEscapeHtml(size)+'"'+(size === selected ? ' selected' : '')+'>'+label+'</option>';
+    }).join('');
+}
+
+function renderBuddyPurchase(buddy, uid) {
+    var order = buddyPurchaseForBuddy(buddy.name);
+    if (!order) return '';
+    return '<div class="buddy-purchase-box"><div class="buddy-purchase-title" data-kr="티·자켓 / 입금" data-en="T-shirt · Jacket / Payment">티·자켓 / 입금</div>'+
+        '<div class="buddy-purchase-controls">'+
+        '<label class="buddy-purchase-field">티 <select id="bpt-'+uid+'">'+buddyPurchaseOptions(order.tshirt_size || 'NONE')+'</select></label>'+
+        '<label class="buddy-purchase-field">자켓 <select id="bpj-'+uid+'">'+buddyPurchaseOptions(order.jacket_size || 'NONE')+'</select></label>'+
+        '<label class="buddy-purchase-paid"><input type="checkbox" id="bpp-'+uid+'"'+(order.paid?' checked':'')+'> 입금 완료</label>'+
+        '<button class="buddy-purchase-save" id="bps-'+uid+'" onclick="saveBuddyPurchase(\''+uid+'\',\''+order.id+'\')">저장</button></div></div>';
+}
+
+async function saveBuddyPurchase(uid, orderId) {
+    var button = document.getElementById('bps-'+uid);
+    if (!button) return;
+    button.disabled = true;
+    button.textContent = '저장 중';
+    try {
+        var response = await fetch('/api/group7-purchases/manager/orders/'+encodeURIComponent(orderId), {
+            method:'POST', headers:{'Content-Type':'application/json'},
+            body:JSON.stringify({
+                tshirt_size:document.getElementById('bpt-'+uid).value,
+                jacket_size:document.getElementById('bpj-'+uid).value,
+                paid:document.getElementById('bpp-'+uid).checked
+            })
+        });
+        var payload = await response.json();
+        if (!response.ok) throw new Error(payload.error || '저장 실패');
+        _buddyPurchaseMap[buddyPurchaseKey(payload.order.name)] = payload.order;
+        button.textContent = '저장됨 ✓';
+        setTimeout(function(){button.disabled=false;button.textContent='저장';}, 1200);
+    } catch (error) {
+        button.disabled = false;
+        button.textContent = '재시도';
+        alert(error.message);
+    }
+}
 
 // ── 조 선택 ──
 function selectBuddyGroup(btn, group) {
@@ -233,6 +323,7 @@ async function loadBuddyTabData() {
     if (!list) return;
 
     var isAll = !_buddyTabGroup;
+    if (_buddyTabGroup === '7조') await loadBuddyPurchases();
     if (_buddyCanBrowseAll && isAll) await loadBuddyFilterOptions();
     var cacheKey = _buddyTabGroup || '__all__';
     var cached = getCachedData(cacheKey);
@@ -563,6 +654,7 @@ function renderBuddyCompactCard(buddy, memberName, showMember) {
         '<option value="연락불가"'+(st==='연락불가'?' selected':'')+'>연락불가</option></select>' +
         '<input type="text" class="bcd-input" id="bn2-'+uid+'" placeholder="메모..." value="'+(buddy.notes||'').replace(/"/g,'&quot;')+'" oninput="debounceBuddyTabSave(\''+memberName.replace(/'/g,"\\'")+'\',\''+buddy.name.replace(/'/g,"\\'")+'\',\''+uid+'\')">' +
         '</div>';
+    h += renderBuddyPurchase(buddy, uid);
     }
     
     if (_buddyCanManageAll) {
@@ -573,7 +665,7 @@ function renderBuddyCompactCard(buddy, memberName, showMember) {
         '<button class="bcd-save" id="bmsave-'+uid+'" style="display:none;" onclick="changeMatchedMember(\''+memberName.replace(/'/g,"\\'")+'\',\''+buddy.name.replace(/'/g,"\\'")+'\',\''+uid+'\')" data-kr="이동" data-en="Move">이동</button></div>';
 
     // 상세 내역 수정 (접이식)
-    h += '<div style="margin-top:6px;"><span class="bcd-edit-toggle" onclick="toggleBuddyEdit(\''+uid+'\')" style="font-size:11px;color:var(--primary);cursor:pointer;user-select:none;" data-kr="▸ 상세 수정" data-en="▸ Edit details">▸ 상세 수정</span></div>';
+    h += '<div style="margin-top:6px;"><span class="bcd-edit-toggle" onclick="toggleBuddyEdit(\''+uid+'\')" style="font-size:11px;color:var(--text-accent);cursor:pointer;user-select:none;" data-kr="▸ 상세 수정" data-en="▸ Edit details">▸ 상세 수정</span></div>';
     h += '<div class="bcd-edit-form" id="bedit-'+uid+'" style="display:none;margin-top:6px;">' +
         '<div class="bcd-grid">' +
         '<div class="bcd-item"><span class="bcd-label">이름</span><input class="bcd-input" id="be-name-'+uid+'" value="'+(buddy.name||'').replace(/"/g,'&quot;')+'"></div>' +

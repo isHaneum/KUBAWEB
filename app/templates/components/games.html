@@ -102,7 +102,7 @@
     width: 100%;
     background: var(--bg-card);
     border: 1px solid var(--border-color);
-    color: var(--primary);
+    color: var(--text-accent);
     font-size: 14px;
     font-weight: 600;
     cursor: pointer;
@@ -118,31 +118,31 @@
     <!-- 대시보드 -->
     <div id="games-dashboard">
         <div class="games-header">
-            <h2>미니게임</h2>
-            <p>KUBA 47기</p>
+            <h2 data-kr="미니게임" data-en="Mini Games">미니게임</h2>
+            <p data-kr="KUBA 47기" data-en="KUBA 47th">KUBA 47기</p>
         </div>
         <div class="games-grid">
             <div class="game-card" onclick="openGame('basketball')">
                 <div class="game-card-icon basketball">B</div>
                 <div class="game-card-info">
-                    <div class="game-card-title">농구 챌린지</div>
-                    <div class="game-card-desc">서든데스! 최고 연속 기록에 도전하세요.</div>
+                    <div class="game-card-title" data-kr="농구 챌린지" data-en="Basketball Challenge">농구 챌린지</div>
+                    <div class="game-card-desc" data-kr="서든데스! 최고 연속 기록에 도전하세요." data-en="Sudden death! Go for the longest streak.">서든데스! 최고 연속 기록에 도전하세요.</div>
                 </div>
                 <div class="game-card-arrow">&#8250;</div>
             </div>
             <div class="game-card" onclick="openGame('ladder')">
                 <div class="game-card-icon ladder">L</div>
                 <div class="game-card-info">
-                    <div class="game-card-title">사다리 타기</div>
-                    <div class="game-card-desc">2~10명. 랜덤으로 뽑아보세요!</div>
+                    <div class="game-card-title" data-kr="사다리 타기" data-en="Ladder Draw">사다리 타기</div>
+                    <div class="game-card-desc" data-kr="2~10명. 랜덤으로 뽑아보세요!" data-en="Pick a random result for 2–10 people.">2~10명. 랜덤으로 뽑아보세요!</div>
                 </div>
                 <div class="game-card-arrow">&#8250;</div>
             </div>
             <div class="game-card" onclick="openGame('roulette')">
                 <div class="game-card-icon roulette">R</div>
                 <div class="game-card-info">
-                    <div class="game-card-title">럭키 룰렛</div>
-                    <div class="game-card-desc">2~10개 항목. 돌려서 뽑기!</div>
+                    <div class="game-card-title" data-kr="럭키 룰렛" data-en="Lucky Roulette">럭키 룰렛</div>
+                    <div class="game-card-desc" data-kr="2~10개 항목. 돌려서 뽑기!" data-en="Add 2–10 choices and spin to pick one!">2~10개 항목. 돌려서 뽑기!</div>
                 </div>
                 <div class="game-card-arrow">&#8250;</div>
             </div>
@@ -159,30 +159,39 @@
 
     <!-- 농구 게임 뷰 -->
     <div id="game-basketball" class="game-view">
-        <button class="game-back-btn" onclick="closeGame()">&#8249; 뒤로</button>
+        <button class="game-back-btn" onclick="closeGame()" data-kr="‹ 뒤로" data-en="‹ Back">&#8249; 뒤로</button>
         {% include "games/basketball.html" %}
     </div>
 
     <!-- 사다리 게임 뷰 -->
     <div id="game-ladder" class="game-view">
-        <button class="game-back-btn" onclick="closeGame()">&#8249; 뒤로</button>
+        <button class="game-back-btn" onclick="closeGame()" data-kr="‹ 뒤로" data-en="‹ Back">&#8249; 뒤로</button>
         {% include "games/ladder.html" %}
     </div>
 
     <!-- 룰렛 게임 뷰 -->
     <div id="game-roulette" class="game-view">
-        <button class="game-back-btn" onclick="closeGame()">&#8249; 뒤로</button>
+        <button class="game-back-btn" onclick="closeGame()" data-kr="‹ 뒤로" data-en="‹ Back">&#8249; 뒤로</button>
         {% include "games/roulette.html" %}
     </div>
 
     <!-- 무한의 계단 게임 뷰 -->
     <div id="game-tower" class="game-view">
-        <button class="game-back-btn" onclick="closeGame()">&#8249; 뒤로</button>
+        <button class="game-back-btn" onclick="closeGame()" data-kr="‹ 뒤로" data-en="‹ Back">&#8249; 뒤로</button>
         {% include "games/tower.html" %}
     </div>
 </div>
 
 <script>
+function gameIsEnglish() {
+    return (typeof mainLang !== 'undefined' && mainLang === 'en') ||
+        window.currentLang === 'en' || window.IS_BUDDY === true;
+}
+
+function gameText(kr, en) {
+    return gameIsEnglish() ? en : kr;
+}
+
 function openGame(name) {
     document.getElementById('games-dashboard').style.display = 'none';
     document.getElementById('game-' + name).classList.add('active');

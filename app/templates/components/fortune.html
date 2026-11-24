@@ -48,7 +48,7 @@
 .fortune-hdr-title {
     font-size: 18px;
     font-weight: 800;
-    color: var(--primary);
+    color: var(--text-accent);
     letter-spacing: 0.5px;
 }
 .fortune-hdr-sub {
@@ -96,7 +96,7 @@
 }
 .fortune-period-btn.active {
     background: var(--bg-card);
-    color: var(--primary);
+    color: var(--text-accent);
     font-weight: 700;
     box-shadow: 0 1px 4px var(--shadow);
 }
@@ -127,7 +127,7 @@
 .fortune-my-rank-num {
     font-size: 28px;
     font-weight: 900;
-    color: var(--primary);
+    color: var(--text-accent);
     line-height: 1;
 }
 .fortune-my-rank-total {
@@ -172,7 +172,7 @@
     padding: 4px 12px;
     font-size: 12px;
     font-weight: 600;
-    color: var(--primary);
+    color: var(--text-accent);
     box-shadow: 0 1px 3px var(--shadow);
 }
 
@@ -183,6 +183,25 @@
     color: var(--text-secondary);
     text-align: center;
     margin-bottom: 12px;
+}
+.fortune-pick-sub {
+    margin: -6px 8px 12px;
+    color: var(--text-muted);
+    font-size: 11px;
+    line-height: 1.45;
+    text-align: center;
+}
+.fortune-change-sign-btn {
+    display: block;
+    margin: 9px auto 0;
+    padding: 5px 10px;
+    border: 0;
+    background: transparent;
+    color: var(--text-secondary);
+    font-family: var(--font-family);
+    font-size: 11px;
+    text-decoration: underline;
+    cursor: pointer;
 }
 .fortune-zodiac-grid {
     display: grid;
@@ -310,7 +329,7 @@
     padding: 11px;
     border: none;
     background: var(--primary-light);
-    color: var(--primary);
+    color: var(--text-accent);
     border-radius: var(--radius-md);
     font-size: 13px;
     font-weight: 600;
@@ -469,12 +488,22 @@
     // --- 상태 ---
     var state = {
         signId: null,
+        signSource: null,
+        hasBirthday: false,
         visible: false,
         period: 'today',
         todayData: null,
         yesterdayData: null,
         expandedRank: null
     };
+
+    function fortuneStorageKey() {
+        return 'kuba_fortune_sign:' + String(window.USER_GROUP || '') + ':' + String(window.USER_NAME || '').toLowerCase();
+    }
+
+    function setLocalSign(signId) {
+        if (findZodiac(signId)) localStorage.setItem(fortuneStorageKey(), signId);
+    }
 
     // --- 프로필에서 생일 가져오기 ---
     function loadProfileBirthday(cb) {
@@ -489,15 +518,58 @@
                         var parts = bd.replace(/\./g, '-').split('-');
                         if (parts.length >= 3) {
                             state.signId = getZodiacByBirthday(parseInt(parts[1],10), parseInt(parts[2],10));
-                            localStorage.setItem('kuba_fortune_sign', state.signId);
+                            if (state.signId) {
+                                state.hasBirthday = true;
+                                state.signSource = 'birthday';
+                                setLocalSign(state.signId);
+                            }
                         }
+                    }
+                } catch(e) {}
+            }
+            cb(state.hasBirthday);
+        };
+        xhr.onerror = function() { cb(false); };
+        xhr.send();
+    }
+
+    // 생일이 없는 사용자(특히 버디)는 계정에 저장한 별자리를 불러온다.
+    function loadSavedPreference(skip, cb) {
+        if (skip) { cb(); return; }
+        var xhr = new XMLHttpRequest();
+        xhr.open('GET', '/api/fortune/preference', true);
+        xhr.onload = function() {
+            if (xhr.status === 200) {
+                try {
+                    var d = JSON.parse(xhr.responseText);
+                    if (findZodiac(d.sign_id)) {
+                        state.signId = d.sign_id;
+                        state.signSource = 'account';
+                        setLocalSign(d.sign_id);
                     }
                 } catch(e) {}
             }
             cb();
         };
-        xhr.onerror = function() { cb(); };
+        xhr.onerror = cb;
         xhr.send();
+    }
+
+    function saveSignPreference(signId) {
+        var xhr = new XMLHttpRequest();
+        xhr.open('PUT', '/api/fortune/preference', true);
+        xhr.setRequestHeader('Content-Type', 'application/json');
+        xhr.onload = function() {
+            if (xhr.status >= 200 && xhr.status < 300) {
+                state.signSource = 'account';
+            } else {
+                alert(window.IS_BUDDY ? 'Your zodiac sign could not be saved. Please try again.' : '별자리를 저장하지 못했습니다. 다시 시도해주세요.');
+            }
+        };
+        xhr.onerror = function() {
+            alert(window.IS_BUDDY ? 'Your zodiac sign could not be saved. Please check your connection.' : '별자리를 저장하지 못했습니다. 인터넷 연결을 확인해주세요.');
+        };
+        xhr.send(JSON.stringify({sign_id: signId}));
     }
 
     // --- API 호출 ---
@@ -582,7 +654,7 @@
                     // no English yet, show nothing extra
                 } else if (isKo && my.description_en && my.description_en !== my.description) {
                     html += '<div class="fortune-my-desc-en" style="margin-top:6px;padding:10px 12px;background:rgba(100,100,255,0.06);border-radius:8px;font-size:13px;color:var(--text-secondary);line-height:1.6;font-style:italic;">';
-                    html += '<span style="font-weight:600;color:var(--primary);font-style:normal;">EN</span> &nbsp;'+escHtml(my.description_en);
+                    html += '<span style="font-weight:600;color:var(--text-accent);font-style:normal;">EN</span> &nbsp;'+escHtml(my.description_en);
                     html += '</div>';
                 }
                 if (my.lucky_items && my.lucky_items.length > 0) {
@@ -593,11 +665,15 @@
                     }
                     html += '</div>';
                 }
+                if (!state.hasBirthday) {
+                    html += '<button type="button" class="fortune-change-sign-btn">'+(isKo?'별자리 변경':'Change zodiac sign')+'</button>';
+                }
                 html += '</div>';
             }
         } else {
             // 별자리 선택
-            html += '<div class="fortune-pick-title">'+(isKo?'별자리를 선택하세요':'Select your zodiac sign')+'</div>';
+            html += '<div class="fortune-pick-title">'+(isKo?'별자리가 무엇인가요?':'What is your zodiac sign?')+'</div>';
+            html += '<div class="fortune-pick-sub">'+(isKo?'한 번 선택하면 내 계정에 저장됩니다.':'Choose once — it will be saved to your account.')+'</div>';
             html += '<div class="fortune-zodiac-grid">';
             for (var zi = 0; zi < ZODIAC.length; zi++) {
                 html += '<button class="fortune-zodiac-btn" data-sign="'+ZODIAC[zi].id+'">';
@@ -634,7 +710,7 @@
                     html += '<div class="fortune-rank-detail-text">'+escHtml(item.description||'')+'</div>';
                     if (item.description_en && item.description_en !== item.description) {
                         html += '<div class="fortune-rank-detail-text" style="margin-top:6px;padding:8px 10px;background:rgba(100,100,255,0.06);border-radius:6px;font-size:12px;color:var(--text-secondary);line-height:1.5;font-style:italic;">';
-                        html += '<span style="font-weight:600;color:var(--primary);font-style:normal;">EN</span> &nbsp;'+escHtml(item.description_en);
+                        html += '<span style="font-weight:600;color:var(--text-accent);font-style:normal;">EN</span> &nbsp;'+escHtml(item.description_en);
                         html += '</div>';
                     }
                 } else {
@@ -667,10 +743,20 @@
         el.querySelectorAll('.fortune-zodiac-btn').forEach(function(btn) {
             btn.addEventListener('click', function() {
                 state.signId = this.getAttribute('data-sign');
-                localStorage.setItem('kuba_fortune_sign', state.signId);
+                state.signSource = 'account';
+                setLocalSign(state.signId);
+                saveSignPreference(state.signId);
                 render(data);
             });
         });
+        var changeSignBtn = el.querySelector('.fortune-change-sign-btn');
+        if (changeSignBtn) {
+            changeSignBtn.addEventListener('click', function() {
+                state.signId = null;
+                state.signSource = null;
+                render(data);
+            });
+        }
         el.querySelectorAll('.fortune-rank-item').forEach(function(item) {
             item.addEventListener('click', function() {
                 var idx = parseInt(this.getAttribute('data-rank-idx'), 10);
@@ -831,11 +917,17 @@
     }
 
     // --- 초기화 ---
-    var savedSign = localStorage.getItem('kuba_fortune_sign');
-    if (savedSign) state.signId = savedSign;
+    var savedSign = localStorage.getItem(fortuneStorageKey());
+    if (findZodiac(savedSign)) {
+        state.signId = savedSign;
+        state.signSource = 'local';
+    }
 
-    loadProfileBirthday(function() {
-        showIndicator();
+    loadProfileBirthday(function(hasBirthday) {
+        loadSavedPreference(hasBirthday, function() {
+            showIndicator();
+            if (state.visible) loadAndShow();
+        });
     });
 
     // user-badge 클릭 연결

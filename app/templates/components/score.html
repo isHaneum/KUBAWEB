@@ -196,7 +196,7 @@
 /* 탭 */
 .score-tabs{display:flex;gap:0;border-bottom:2px solid var(--border-light);background:var(--bg-card);position:sticky;top:0;z-index:5}
 .score-tab{flex:1;padding:10px 0;border:none;background:transparent;color:var(--text-muted);font-size:12px;font-weight:600;cursor:pointer;text-align:center;border-bottom:2px solid transparent;transition:all .2s;margin-bottom:-2px}
-.score-tab.active{color:var(--primary);border-bottom-color:var(--primary)}
+.score-tab.active{color:var(--text-accent);border-bottom-color:var(--primary)}
 .score-pane{display:none;padding:var(--space-md)}
 .score-pane.active{display:block}
 
@@ -232,10 +232,10 @@
 .sc-ev-date{color:var(--text-muted);font-size:11px}
 .sc-ev-name{font-size:12px}
 .sc-ev-status{text-align:center;font-size:10px;padding:2px 4px;border-radius:3px}
-.sc-ev-status.attended{background:#D4EDDA;color:#155724}
-.sc-ev-status.absent{background:#F8D7DA;color:#721C24}
-.sc-ev-status.late{background:#FFF3CD;color:#856404}
-.sc-ev-status.pending{background:#E2E3E5;color:#6C757D}
+.sc-ev-status.attended{background:var(--status-success-bg);color:var(--status-success-text)}
+.sc-ev-status.absent{background:var(--status-danger-bg);color:var(--status-danger-text)}
+.sc-ev-status.late{background:var(--status-warning-bg);color:var(--status-warning-text)}
+.sc-ev-status.pending{background:var(--status-neutral-bg);color:var(--status-neutral-text)}
 .sc-ev-pts{text-align:right;font-weight:600;font-size:11px}
 .sc-ev-pts.neg{color:#DC3545}.sc-ev-pts.pos{color:#198754}.sc-ev-pts.zero{color:var(--text-muted)}
 
@@ -243,7 +243,7 @@
 .sc-activity-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:var(--space-sm);margin-bottom:var(--space-lg)}
 .sc-act-card{background:var(--bg-card);border-radius:var(--radius-md);padding:var(--space-md);text-align:center}
 .sc-act-label{font-size:11px;color:var(--text-muted);margin-bottom:2px}
-.sc-act-val{font-size:18px;font-weight:700;color:var(--primary)}
+.sc-act-val{font-size:18px;font-weight:700;color:var(--text-accent)}
 .sc-act-pts{font-size:12px;font-weight:500}
 .sc-act-pts.pos{color:#198754}.sc-act-pts.neg{color:#DC3545}
 
@@ -261,9 +261,9 @@
 .sc-member-row:last-child{border-bottom:none}
 .sc-member-score{text-align:right;font-weight:700;font-size:14px}
 .sc-member-status{text-align:center;font-size:10px;padding:2px 6px;border-radius:3px}
-.sc-member-status.pass{background:#D4EDDA;color:#155724}
-.sc-member-status.fail{background:#F8D7DA;color:#721C24}
-.sc-member-name.is-me{color:var(--primary);font-weight:700}
+.sc-member-status.pass{background:var(--status-success-bg);color:var(--status-success-text)}
+.sc-member-status.fail{background:var(--status-danger-bg);color:var(--status-danger-text)}
+.sc-member-name.is-me{color:var(--text-accent);font-weight:700}
 
 /* 순위 리스트 */
 .sc-rank-row{display:grid;grid-template-columns:36px 1fr 50px 55px;padding:8px 14px;border-bottom:1px solid var(--border-light);font-size:13px;align-items:center;background:var(--bg-card)}
@@ -529,7 +529,7 @@ function renderRankings(rankings) {
         var isMe = _scoreData && r.name === _scoreData.user_name;
         html += '<div class="sc-rank-row ' + (isMe ? 'me' : '') + '">' +
             '<span class="sc-rank-num">' + rank + '</span>' +
-            '<span' + (isMe ? ' style="font-weight:700;color:var(--primary);"' : '') + '>' + r.name + '</span>' +
+            '<span' + (isMe ? ' style="font-weight:700;color:var(--text-accent);"' : '') + '>' + r.name + '</span>' +
             '<span class="sc-rank-group">' + (r.group || '') + '</span>' +
             '<span class="sc-rank-score">' + r.total_score.toFixed(1) + '</span></div>';
     });

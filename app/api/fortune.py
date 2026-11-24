@@ -8,10 +8,16 @@ import json
 import logging
 import os
 import re
+import threading
+import time
+from contextlib import contextmanager
 from datetime import datetime, date, timedelta
 from pathlib import Path
-from fastapi import APIRouter, Request
+from fastapi import APIRouter, HTTPException, Request
 import httpx
+from pydantic import BaseModel
+
+from app.auth.dependencies import User, get_current_user
 
 try:
     from app.config import DATA_DIR, load_primary_gemini_api_key
@@ -25,10 +31,13 @@ logger = logging.getLogger(__name__)
 
 CACHE_FILE = DATA_DIR / "fortune_cache.json"
 TRANSLATE_CACHE_FILE = DATA_DIR / "fortune_translate_cache.json"
+PREFERENCE_FILE = DATA_DIR / "fortune_preferences.json"
+PREFERENCE_LOCK_FILE = DATA_DIR / "fortune_preferences.lock"
 FREE_HOROSCOPE_DAILY_URL = "https://freehoroscopeapi.com/api/v1/get-horoscope/daily"
 FORTUNE_CACHE_KEEP_DATES = 5
 _fortune_fetch_lock = asyncio.Lock()
 _fortune_translate_lock = asyncio.Lock()
+_preference_cache_lock = threading.RLock()
 
 # Gemini API key
 GEMINI_API_KEY = load_primary_gemini_api_key()
@@ -71,6 +80,106 @@ ZODIAC_RANGE = {
     "capricorn": "12/22-1/19", "aquarius": "1/20-2/18", "pisces": "2/19-3/20",
 }
 ZODIAC_ORDER = list(ZODIAC_EN.keys())
+
+
+class FortunePreferenceUpdate(BaseModel):
+    sign_id: str
+
+
+def _preference_key(user: User) -> str:
+    return f"{user.group.strip()}|{user.name.strip().casefold()}|{user.role}"
+
+
+def _read_preferences() -> dict:
+    if not PREFERENCE_FILE.exists():
+        return {"preferences": {}}
+    try:
+        with open(PREFERENCE_FILE, "r", encoding="utf-8") as handle:
+            data = json.load(handle)
+    except (OSError, ValueError, TypeError):
+        return {"preferences": {}}
+    if not isinstance(data, dict) or not isinstance(data.get("preferences"), dict):
+        return {"preferences": {}}
+    return data
+
+
+@contextmanager
+def _preference_file_lock(timeout: float = 8.0):
+    """여러 워커가 동시에 별자리를 저장해도 JSON이 유실되지 않게 한다."""
+    PREFERENCE_LOCK_FILE.parent.mkdir(parents=True, exist_ok=True)
+    deadline = time.monotonic() + timeout
+    fd = None
+    while fd is None:
+        try:
+            fd = os.open(PREFERENCE_LOCK_FILE, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
+            os.write(fd, f"{os.getpid()}\n".encode())
+        except FileExistsError:
+            try:
+                if time.time() - PREFERENCE_LOCK_FILE.stat().st_mtime > 30:
+                    PREFERENCE_LOCK_FILE.unlink(missing_ok=True)
+                    continue
+            except OSError:
+                pass
+            if time.monotonic() >= deadline:
+                raise TimeoutError("fortune preference lock timeout")
+            time.sleep(0.03)
+    try:
+        yield
+    finally:
+        if fd is not None:
+            os.close(fd)
+        PREFERENCE_LOCK_FILE.unlink(missing_ok=True)
+
+
+def _write_preferences(data: dict) -> None:
+    PREFERENCE_FILE.parent.mkdir(parents=True, exist_ok=True)
+    temp_path = Path(f"{PREFERENCE_FILE}.{os.getpid()}.{threading.get_ident()}.tmp")
+    try:
+        with open(temp_path, "w", encoding="utf-8") as handle:
+            json.dump(data, handle, ensure_ascii=False, indent=2)
+            handle.flush()
+            os.fsync(handle.fileno())
+        os.replace(temp_path, PREFERENCE_FILE)
+    finally:
+        temp_path.unlink(missing_ok=True)
+
+
+def get_saved_sign(user: User) -> str | None:
+    with _preference_cache_lock:
+        value = _read_preferences().get("preferences", {}).get(_preference_key(user), {})
+    sign_id = value.get("sign_id") if isinstance(value, dict) else None
+    return sign_id if sign_id in ZODIAC_EN else None
+
+
+def save_sign(user: User, sign_id: str) -> None:
+    if sign_id not in ZODIAC_EN:
+        raise ValueError("invalid zodiac sign")
+    with _preference_cache_lock, _preference_file_lock():
+        data = _read_preferences()
+        data.setdefault("preferences", {})[_preference_key(user)] = {
+            "sign_id": sign_id,
+            "updated_at": datetime.now().isoformat(timespec="seconds"),
+        }
+        _write_preferences(data)
+
+
+@router.get("/preference")
+async def get_fortune_preference(request: Request):
+    user = get_current_user(request)
+    if not user:
+        raise HTTPException(status_code=401, detail="로그인이 필요합니다.")
+    return {"sign_id": get_saved_sign(user)}
+
+
+@router.put("/preference")
+async def update_fortune_preference(payload: FortunePreferenceUpdate, request: Request):
+    user = get_current_user(request)
+    if not user:
+        raise HTTPException(status_code=401, detail="로그인이 필요합니다.")
+    if payload.sign_id not in ZODIAC_EN:
+        raise HTTPException(status_code=400, detail="올바르지 않은 별자리입니다.")
+    await asyncio.to_thread(save_sign, user, payload.sign_id)
+    return {"success": True, "sign_id": payload.sign_id}
 
 
 def parse_fortune_text(ko_text: str):

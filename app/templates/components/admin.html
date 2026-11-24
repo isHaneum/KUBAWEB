@@ -12,8 +12,6 @@
             <button class="sub-tab active" onclick="showAdminSubTab('tasks')" data-kr="운영진 작업" data-en="Tasks">운영진 작업</button>
             <button class="sub-tab" onclick="showAdminSubTab('official-events')" data-kr="공식행사" data-en="Events">공식행사</button>
             <button class="sub-tab" onclick="showAdminSubTab('isf')" data-kr="ISF" data-en="ISF">ISF</button>
-            <button class="sub-tab" onclick="showAdminSubTab('attendance')" data-kr="미션/랭익" data-en="Mission/LangEx">미션/랭익</button>
-            <button class="sub-tab" onclick="showAdminSubTab('att-manage')" data-kr="출석관리" data-en="Attendance">출석관리</button>
             <button class="sub-tab" onclick="showAdminSubTab('score')" data-kr="점수관리" data-en="Score">점수관리</button>
         </div>
     </div>
@@ -24,8 +22,6 @@
             <button class="sub-tab active" onclick="showAdminSubTab('tasks')" data-kr="운영진 작업" data-en="Tasks">운영진 작업</button>
             <button class="sub-tab" onclick="showAdminSubTab('official-events')" data-kr="공식행사" data-en="Events">공식행사</button>
             <button class="sub-tab" onclick="showAdminSubTab('isf')" data-kr="ISF" data-en="ISF">ISF</button>
-            <button class="sub-tab" onclick="showAdminSubTab('attendance')" data-kr="미션/랭익" data-en="Mission/LangEx">미션/랭익</button>
-            <button class="sub-tab" onclick="showAdminSubTab('att-manage')" data-kr="출석관리" data-en="Attendance">출석관리</button>
             <button class="sub-tab" onclick="showAdminSubTab('score')" data-kr="점수관리" data-en="Score">점수관리</button>
         </div>
     </div>
@@ -36,8 +32,6 @@
             <button class="sub-tab active" onclick="showAdminSubTab('tasks')" data-kr="운영진 작업" data-en="Tasks">운영진 작업</button>
             <button class="sub-tab" onclick="showAdminSubTab('official-events')" data-kr="공식행사" data-en="Events">공식행사</button>
             <button class="sub-tab" onclick="showAdminSubTab('isf')" data-kr="ISF" data-en="ISF">ISF</button>
-            <button class="sub-tab" onclick="showAdminSubTab('attendance')" data-kr="미션/랭익" data-en="Mission/LangEx">미션/랭익</button>
-            <button class="sub-tab" onclick="showAdminSubTab('att-manage')" data-kr="출석관리" data-en="Attendance">출석관리</button>
             <button class="sub-tab" onclick="showAdminSubTab('score')" data-kr="점수관리" data-en="Score">점수관리</button>
         </div>
     </div>
@@ -545,7 +539,7 @@
 
 .score-item .score-value {
     font-weight: 700;
-    color: var(--primary);
+    color: var(--text-accent);
 }
 
 /* 삭제 버튼 */
@@ -581,7 +575,7 @@
     font-size: 14px;
     font-weight: 600;
     margin-bottom: var(--space-sm);
-    color: var(--primary);
+    color: var(--text-accent);
 }
 
 .deputy-task-card ul {
@@ -666,6 +660,11 @@
     align-items: center;
     gap: 4px;
     cursor: pointer;
+    color: var(--text-primary);
+}
+
+.attendance-options input[type="radio"] {
+    accent-color: var(--primary);
 }
 
 .stats-grid {
@@ -684,7 +683,7 @@
 .stat-value {
     font-size: 24px;
     font-weight: 700;
-    color: var(--primary);
+    color: var(--text-accent);
 }
 
 .stat-label {
@@ -1001,7 +1000,7 @@
     transition: background 0.15s;
 }
 .score-grid-row:active { background: var(--bg-main); }
-.score-status.pass { color: var(--primary); font-weight: 600; }
+.score-status.pass { color: var(--text-accent); font-weight: 600; }
 .score-status.cert { color: var(--warning, orange); font-weight: 600; }
 .score-status.fail { color: var(--danger, red); font-weight: 600; }
 
@@ -1021,7 +1020,7 @@
 .bonus-item-name { font-weight: 600; }
 .bonus-item-group { font-size: 11px; color: var(--text-muted); }
 .bonus-item-reason { color: var(--text-secondary); }
-.bonus-item-points { color: var(--primary); font-weight: 700; margin-left: auto; }
+.bonus-item-points { color: var(--text-accent); font-weight: 700; margin-left: auto; }
 .bonus-item-meta {
     display: flex;
     justify-content: space-between;
@@ -1101,10 +1100,12 @@
     align-items: center;
     gap: 2px;
     cursor: pointer;
+    color: var(--text-primary);
 }
 
 .attendance-options input[type="radio"] {
     margin: 0;
+    accent-color: var(--primary);
 }
 </style>
 
@@ -1114,13 +1115,14 @@ let userRole = 'member';
 let userGroup = '';
 let userPosition = ''; // 부장 직책 (기획부장, 홍보부장 등)
 
-document.addEventListener('DOMContentLoaded', async function() {
-    // 사용자 역할 감지
+const staffTools = document.getElementById('tab-admin');
+function openStaffTools() {
+    if (!staffTools.open) return;
     detectUserRole();
-    
-    // 역할에 맞는 UI 초기화
     initRoleBasedUI();
-});
+    staffTools.removeEventListener('toggle', openStaffTools);
+}
+staffTools.addEventListener('toggle', openStaffTools);
 
 function detectUserRole() {
     // main.html에서 전달된 사용자 정보 확인
@@ -1639,9 +1641,9 @@ async function loadMyGroupDetail() {
                     <span style="color: var(--text-muted);">${data.member_count}명</span>
                 </div>
                 <div style="margin-top: var(--space-sm); display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-xs); text-align: center;">
-                    <div><div style="font-weight: 700; color: var(--primary);">${data.avg_score || '-'}</div><div style="font-size: 10px; color: var(--text-muted);">평균점수</div></div>
-                    <div><div style="font-weight: 700; color: var(--primary);">${data.avg_attendance || '-'}%</div><div style="font-size: 10px; color: var(--text-muted);">출석률</div></div>
-                    <div><div style="font-weight: 700; color: var(--primary);">${data.mission_rate || '-'}%</div><div style="font-size: 10px; color: var(--text-muted);">미션수행</div></div>
+                    <div><div style="font-weight: 700; color: var(--text-accent);">${data.avg_score || '-'}</div><div style="font-size: 10px; color: var(--text-muted);">평균점수</div></div>
+                    <div><div style="font-weight: 700; color: var(--text-accent);">${data.avg_attendance || '-'}%</div><div style="font-size: 10px; color: var(--text-muted);">출석률</div></div>
+                    <div><div style="font-weight: 700; color: var(--text-accent);">${data.mission_rate || '-'}%</div><div style="font-size: 10px; color: var(--text-muted);">미션수행</div></div>
                 </div>
             `;
         } else {
@@ -1971,7 +1973,7 @@ function renderTasks() {
             const items = groups[dateKey];
             return `
                 <div class="task-date-group">
-                    <div class="task-date-header" style="font-size:13px;font-weight:700;color:var(--primary);padding:8px 0 4px;border-bottom:2px solid var(--primary);margin-bottom:6px;">
+                    <div class="task-date-header" style="font-size:13px;font-weight:700;color:var(--text-accent);padding:8px 0 4px;border-bottom:2px solid var(--primary);margin-bottom:6px;">
                         D/L: ${dayLabel} (${items.length}건)
                     </div>
                     ${items.map(t => renderTaskItem(t)).join('')}
@@ -2568,7 +2570,7 @@ async function showMemberScoreDetail(name, group) {
                 <div class="score-detail-item"><span>수상 가점</span><span style="color:${(s.award_bonus||0) > 0 ? 'var(--primary)' : 'inherit'}">+${s.award_bonus || 0}</span></div>
                 <div class="score-detail-item"><span>매체 가점</span><span>+${s.media_bonus || 0}</span></div>
                 <div class="score-detail-item"><span>주중모임 가점</span><span>+${s.weekday_meeting_bonus || 0}</span></div>
-                <div class="score-detail-item total"><span>총점</span><span style="font-weight:700;color:var(--primary);">${s.total || 0}</span></div>
+                <div class="score-detail-item total"><span>총점</span><span style="font-weight:700;color:var(--text-accent);">${s.total || 0}</span></div>
             </div>`;
         
         // 출석 내역
@@ -2643,6 +2645,29 @@ var _evAttData = null;
 var _evAttCurrentEvent = '';
 var _evAttCurrentGroup = '';
 
+async function eventAttendanceFetch(url, options) {
+    var lastError = null;
+    for (var attempt = 0; attempt < 2; attempt++) {
+        var controller = new AbortController();
+        var timer = setTimeout(function(){ controller.abort(); }, 12000);
+        try {
+            var res = await fetch(url, Object.assign({}, options || {}, {signal: controller.signal, cache: 'no-store'}));
+            clearTimeout(timer);
+            var contentType = res.headers.get('content-type') || '';
+            if (!contentType.includes('application/json')) throw new Error(res.status === 401 ? '로그인이 만료되었습니다. 다시 로그인해주세요.' : '서버 응답 형식이 올바르지 않습니다.');
+            var data = await res.json();
+            if (!res.ok) throw new Error(data.error || data.detail || '저장하지 못했습니다.');
+            return data;
+        } catch (error) {
+            clearTimeout(timer);
+            lastError = error;
+            if (attempt === 0 && (error.name === 'AbortError' || error instanceof TypeError)) continue;
+            break;
+        }
+    }
+    throw lastError || new Error('서버에 연결하지 못했습니다.');
+}
+
 async function loadEventAttendance() {
     const container = document.getElementById('event-att-container');
     const eventTabs = document.getElementById('ev-att-event-tabs');
@@ -2653,9 +2678,7 @@ async function loadEventAttendance() {
     if (groupTabs) groupTabs.innerHTML = '';
 
     try {
-        const res = await fetch('/api/admin/event-attendance');
-        if (!res.ok) { container.innerHTML = '<div class="empty-state">출석 데이터를 불러올 수 없습니다.</div>'; return; }
-        const data = await res.json();
+        const data = await eventAttendanceFetch('/api/admin/event-attendance');
 
         if (!data.events || data.events.length === 0) {
             container.innerHTML = '<div class="empty-state">공식행사가 없습니다.</div>';
@@ -2749,18 +2772,14 @@ async function setEvAtt(eventName, memberName, status, btn) {
     btn.classList.add('active');
 
     try {
-        const res = await fetch('/api/admin/event-attendance/update', {
+        const data = await eventAttendanceFetch('/api/admin/event-attendance/update', {
             method: 'POST',
             headers: {'Content-Type': 'application/json'},
             body: JSON.stringify({event: eventName, name: memberName, status: status})
         });
-        const data = await res.json();
-        if (!res.ok || !data.success) {
-            btn.classList.remove('active');
-            if (previous) previous.classList.add('active');
-            alert(data.error || '저장 실패');
-            return;
-        }
+        if (!data.success) throw new Error(data.error || '저장 실패');
+        var eventData = _evAttData && _evAttData.events.find(e => e.name === eventName);
+        if (eventData) Object.values(eventData.groups).flat().filter(m => m.name === memberName).forEach(m => { m.status = status; });
         // 점수 반환됨 - 토스트로 피드백
         showEvAttToast(memberName + ': ' + status + ' (점수: ' + data.score.total + ')');
     } catch (e) {
@@ -2886,7 +2905,7 @@ function execDownload() {
 .ev-att-group-title {
     font-size: 13px;
     font-weight: 600;
-    color: var(--primary, #8B2635);
+    color: var(--text-accent, #8B2635);
     padding: 6px 0 4px;
     border-bottom: 1px solid var(--border-light);
     margin-bottom: 6px;
@@ -2907,17 +2926,17 @@ function execDownload() {
     font-size: 11px;
     border: 1px solid var(--border-light);
     border-radius: 4px;
-    background: var(--bg-card);
+    background: var(--bg-input);
     color: var(--text-secondary);
     cursor: pointer;
     transition: all 0.15s;
     font-weight: 500;
 }
 .ev-att-btn:active { transform: scale(0.95); }
-.ev-att-ok.active { background: #2e7d32; color: #fff; border-color: #2e7d32; }
-.ev-att-late.active { background: #e65100; color: #fff; border-color: #e65100; }
-.ev-att-absent.active { background: #c62828; color: #fff; border-color: #c62828; }
-.ev-att-excuse.active { background: #1565c0; color: #fff; border-color: #1565c0; }
+.ev-att-btn.ev-att-ok.active { background: var(--attendance-ok); color: #fff; border-color: var(--attendance-ok); }
+.ev-att-btn.ev-att-late.active { background: var(--attendance-late); color: #fff; border-color: var(--attendance-late); }
+.ev-att-btn.ev-att-absent.active { background: var(--attendance-absent); color: #fff; border-color: var(--attendance-absent); }
+.ev-att-btn.ev-att-excuse.active { background: var(--attendance-excuse); color: #fff; border-color: var(--attendance-excuse); }
 
 .ev-att-toast {
     position: fixed;
@@ -2940,8 +2959,7 @@ function execDownload() {
 }
 
 /* 다크모드 */
-[data-theme="dark"] .ev-att-member { background: var(--bg-card); }
-[data-theme="dark"] .ev-att-btn { background: var(--bg-secondary); border-color: var(--border-color); color: var(--text-secondary); }
+[data-theme="dark"] .ev-att-member { background: var(--bg-secondary); }
 
 /* 행사/조별 탭 */
 .ev-tab-btn, .ev-grp-btn {

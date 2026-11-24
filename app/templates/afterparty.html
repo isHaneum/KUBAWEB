@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>KUBA 47 Afterparty</title>
+  <style>
+    :root{--red:#8b2635;--ink:#161317;--muted:#716b72;--line:#e8e3e7;--bg:#f5f2f4;--ok:#197448}
+    *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100vh}
+    header{padding:calc(42px + env(safe-area-inset-top)) 22px 50px;background:linear-gradient(145deg,#6f1827,var(--red) 55%,#ba4153);color:white;text-align:center}
+    .eyebrow{font-size:11px;letter-spacing:3px;opacity:.7}.title{font-size:30px;font-weight:800;margin:10px 0 6px}.subtitle{font-size:14px;opacity:.8}
+    main{max-width:520px;margin:-24px auto 0;padding:0 16px 48px;position:relative}.card{background:white;border-radius:22px;box-shadow:0 8px 28px rgba(40,20,30,.09);padding:22px;margin-bottom:14px}
+    label{display:block;font-size:13px;font-weight:700;margin-bottom:10px}.search-wrap{position:relative}.search{width:100%;border:1.5px solid var(--line);border-radius:14px;padding:15px 44px 15px 15px;font:inherit;font-size:16px;outline:none}.search:focus{border-color:var(--red)}
+    .clear{position:absolute;right:10px;top:9px;width:32px;height:32px;border:0;border-radius:50%;background:#eee;color:#666;display:none}.hint{font-size:12px;color:var(--muted);line-height:1.5;margin-top:10px}
+    #suggestions{margin-top:8px}.suggestion{width:100%;display:flex;align-items:center;gap:10px;border:0;background:transparent;border-radius:12px;padding:11px;text-align:left;font:inherit;cursor:pointer}.suggestion:hover{background:#f7f3f5}.avatar{width:36px;height:36px;border-radius:50%;background:#2c6c9d;color:white;display:grid;place-items:center;font-weight:800;font-size:12px}.s-name{font-weight:700;flex:1}.s-meta{font-size:11px;color:var(--muted)}
+    #ticket{display:none}.ticket-head{background:linear-gradient(135deg,#741d2b,#a73547);color:white;border-radius:17px;padding:18px}.ticket-name{font-size:22px;font-weight:800}.ticket-meta{font-size:12px;opacity:.8;margin-top:4px}.qr{text-align:center;padding:20px 0 4px}.qr img{width:min(240px,75vw);height:auto;border:1px solid var(--line);border-radius:14px}.qr-note{font-size:12px;color:var(--muted);margin-top:8px}.status{margin-top:15px;padding:12px;border-radius:12px;text-align:center;font-weight:700;font-size:14px;background:#f0eef0;color:#6d6870}.status.done{background:#e7f7ee;color:var(--ok)}
+    .share{width:100%;margin-top:12px;border:1px solid var(--line);background:white;color:var(--red);border-radius:12px;padding:12px;font:inherit;font-weight:700}.error{color:#a32638;background:#fff0f2;border-radius:12px;padding:13px;text-align:center;font-size:13px}.staff{display:block;text-align:center;color:#777;font-size:12px;margin-top:18px;text-decoration:none}
+  </style>
+</head>
+<body>
+<header><div class="eyebrow">KUBA 47 · GROUP 7</div><div class="title">Afterparty</div><div class="subtitle">Find your name and prepare your entry QR</div></header>
+<main>
+  <section class="card">
+    <label for="name">Find your name</label>
+    <div class="search-wrap"><input id="name" class="search" autocomplete="off" placeholder="Type your full name" oninput="searchName()"><button id="clear" class="clear" onclick="clearAll()" aria-label="Clear">×</button></div>
+    <div class="hint">Use the full name shown in the Group 7 buddy list. Show the generated QR to a Korean KUBA member at the entrance.</div>
+    <div id="suggestions"></div>
+  </section>
+  <section id="ticket" class="card"></section>
+  <a class="staff" href="/afterparty/scanner">Korean member / staff scanner</a>
+</main>
+<script>
+const initialToken={{ token|tojson }};let timer=null,current=null,poll=null;
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function searchName(){const q=document.getElementById('name').value.trim();document.getElementById('clear').style.display=q?'block':'none';clearTimeout(timer);if(!q){document.getElementById('suggestions').innerHTML='';return}timer=setTimeout(async()=>{const r=await fetch('/api/afterparty/suggest?q='+encodeURIComponent(q));const d=await r.json();document.getElementById('suggestions').innerHTML=(d.suggestions||[]).map(x=>`<button class="suggestion" data-name="${esc(x.name)}"><span class="avatar">${esc(x.name.slice(0,2))}</span><span class="s-name">${esc(x.name)}</span><span class="s-meta">${esc(x.korean_buddy)} · 7조</span></button>`).join('')||'<div class="error">No matching name</div>';document.querySelectorAll('.suggestion').forEach(b=>b.onclick=()=>lookup(b.dataset.name));},180)}
+async function lookup(name){document.getElementById('name').value=name;document.getElementById('suggestions').innerHTML='';const r=await fetch('/api/afterparty/lookup?name='+encodeURIComponent(name));const d=await r.json();if(!r.ok)return showError(d.error);showTicket(d.results[0])}
+async function loadToken(token){const r=await fetch('/api/afterparty/ticket/'+encodeURIComponent(token));const d=await r.json();if(!r.ok)return showError(d.error);document.getElementById('name').value=d.name;showTicket(d)}
+function showTicket(t){current=t;const done=t.checked_in;const when=done&&t.checked_in_at?new Date(t.checked_in_at).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}):'';const box=document.getElementById('ticket');box.innerHTML=`<div class="ticket-head"><div class="ticket-name">${esc(t.name)}</div><div class="ticket-meta">Group 7 Buddy · Korean Buddy: ${esc(t.korean_buddy||'-')}</div></div><div class="qr"><img src="/api/afterparty/qr/${encodeURIComponent(t.token)}" alt="Entry QR"><div class="qr-note">Show this QR at the entrance</div></div><div class="status ${done?'done':''}">${done?'Entry confirmed'+(when?' · '+when:''):'Ready for entry'}</div><button class="share" onclick="shareTicket()">Share ticket link</button>`;box.style.display='block';box.scrollIntoView({behavior:'smooth',block:'start'});clearInterval(poll);poll=setInterval(()=>refreshTicket(t.token),2500)}
+async function refreshTicket(token){const r=await fetch('/api/afterparty/ticket/'+encodeURIComponent(token),{cache:'no-store'});if(r.ok){const d=await r.json();if(!current||d.checked_in!==current.checked_in||d.checked_in_at!==current.checked_in_at)showTicket(d)}}
+function showError(msg){const box=document.getElementById('ticket');box.innerHTML=`<div class="error">${esc(msg||'Unable to load ticket')}</div>`;box.style.display='block'}
+function clearAll(){document.getElementById('name').value='';document.getElementById('clear').style.display='none';document.getElementById('suggestions').innerHTML='';document.getElementById('ticket').style.display='none';clearInterval(poll);current=null}
+function shareTicket(){const url=location.origin+'/afterparty/ticket/'+current.token;if(navigator.share)navigator.share({title:current.name+' Afterparty QR',url}).catch(()=>{});else navigator.clipboard.writeText(url).then(()=>alert('Ticket link copied.'))}
+if(initialToken)loadToken(initialToken);
+</script>
+</body></html>

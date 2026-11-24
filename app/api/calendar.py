@@ -58,6 +58,7 @@ def load_kuba_schedules() -> list:
                 "name": s.get("name", ""),
                 "name_en": s.get("name_en", s.get("name", "")),
                 "date": s.get("start_date", ""),
+                "location": s.get("location", ""),
                 "type": s.get("event_type", "kuba"),
                 "color": "#8B2635" if s.get("event_type") == "kuba" else "#333333",
                 "required": s.get("badge") == "required",
@@ -167,6 +168,8 @@ def get_calendar_data(year: int, month: int, user_name: str):
     
     # 공식 KUBA 일정 추가
     for event in kuba_events:
+        if not event.get("date"):
+            continue
         start_date = datetime.strptime(event["date"], "%Y-%m-%d")
         end_date = datetime.strptime(event.get("end_date", event["date"]), "%Y-%m-%d")
         cursor = start_date
@@ -174,6 +177,7 @@ def get_calendar_data(year: int, month: int, user_name: str):
             schedule_map[cursor.strftime("%Y-%m-%d")] = {
                 "name": event["name"],
                 "name_en": event.get("name_en", event["name"]),
+                "location": event.get("location", ""),
                 "type": event["type"],
                 "color": "#8B2635"
             }
@@ -275,10 +279,13 @@ async def get_day_detail(date: str, request: Request):
     
     # KUBA 공식 일정
     for event in kuba_events:
+        if not event.get("date"):
+            continue
         if event["date"] <= date <= event.get("end_date", event["date"]):
             schedules.append({
                 "name": event["name"],
                 "name_en": event.get("name_en", event["name"]),
+                "location": event.get("location", ""),
                 "type": event["type"],
                 "color": "#8B2635",
                 "required": event.get("required", False)

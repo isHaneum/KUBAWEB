@@ -201,31 +201,6 @@
         <a href="#" onclick="localStorage.removeItem('kuba-auto-login'); window.location.href='/auth/logout'; return false;" class="btn btn-danger btn-full" data-kr="로그아웃" data-en="Logout">로그아웃</a>
     </div>
     
-    <!-- 앱 설치 가이드 -->
-    <div class="section-title" data-kr=" 앱으로 설치하기" data-en=" Install as App" style="margin-top:var(--space-lg);"> 앱으로 설치하기</div>
-    <div class="install-guide-card">
-        <div class="install-guide-steps">
-            <div class="ig-step">
-                <div class="ig-num">1</div>
-                <div class="ig-text" data-kr="<b>Safari</b>에서 <b style='color:var(--primary)'>kuba47.art</b> 접속" data-en="Open <b style='color:var(--primary)'>kuba47.art</b> in <b>Safari</b>"><b>Safari</b>에서 <b style="color:var(--primary)">kuba47.art</b> 접속</div>
-            </div>
-            <div class="ig-step">
-                <div class="ig-num">2</div>
-                <div class="ig-text" data-kr="하단 <b>공유 버튼</b> <span style='color:var(--primary);font-size:16px;'>⬆</span> 탭" data-en="Tap the <b>Share</b> button <span style='color:var(--primary);font-size:16px;'>⬆</span> at the bottom">하단 <b>공유 버튼</b> <span style="color:var(--primary);font-size:16px;">⬆</span> 탭</div>
-            </div>
-            <div class="ig-step">
-                <div class="ig-num">3</div>
-                <div class="ig-text" data-kr="스크롤 → <b style='color:var(--primary)'>홈 화면에 추가</b> 클릭" data-en="Scroll down → Tap <b style='color:var(--primary)'>Add to Home Screen</b>">스크롤 → <b style="color:var(--primary)">홈 화면에 추가</b> 클릭</div>
-            </div>
-            <div class="ig-step">
-                <div class="ig-num"></div>
-                <div class="ig-text" data-kr="홈 화면에서 앱처럼 실행" data-en="Launch like an app from Home Screen!">홈 화면에서 앱처럼 실행</div>
-            </div>
-        </div>
-        <div class="ig-note" data-kr="⚠ iPhone: Safari에서만 가능 (Chrome )" data-en="⚠ iPhone: Safari only (not Chrome)">⚠ iPhone: Safari에서만 가능 (Chrome )</div>
-        <div class="ig-note" data-kr=" Android: Chrome → 메뉴(⋮) → 홈 화면에 추가" data-en=" Android: Chrome → Menu(⋮) → Add to Home Screen"> Android: Chrome → 메뉴(⋮) → 홈 화면에 추가</div>
-    </div>
-    
     <!-- 회원 탈퇴 -->
     <div class="withdraw-section" style="margin-top: var(--space-md);">
         <button onclick="withdrawAccount()" class="btn btn-outline btn-full" style="color: var(--text-muted); border-color: var(--text-muted);">회원 탈퇴</button>
@@ -578,7 +553,7 @@ async function withdrawAccount() {
 .score-main .score-value {
     font-size: 48px;
     font-weight: 700;
-    color: var(--primary);
+    color: var(--text-accent);
 }
 
 .score-main .score-unit {
@@ -641,7 +616,7 @@ async function withdrawAccount() {
     transition: color 0.2s, border-color 0.2s;
 }
 .att-tab.active {
-    color: var(--primary);
+    color: var(--text-accent);
     border-bottom-color: var(--primary);
     font-weight: 600;
 }

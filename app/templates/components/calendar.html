@@ -2,9 +2,9 @@
 <div class="calendar-section" id="calendar-container">
     <!-- 월 네비게이션 -->
     <div class="month-nav">
-        <button class="nav-btn" id="prev-month" aria-label="이전 달"></button>
+        <button class="nav-btn" id="prev-month" aria-label="Previous month"></button>
         <span class="month-title" id="month-title">2026.01</span>
-        <button class="nav-btn" id="next-month" aria-label="다음 달"></button>
+        <button class="nav-btn" id="next-month" aria-label="Next month"></button>
     </div>
     
     <!-- 캘린더 그리드 -->
@@ -19,7 +19,7 @@
             <span class="day-name sat" data-kr="토" data-en="Sat">토</span>
         </div>
         <div class="calendar-body" id="calendar-body">
-            <div class="loading-center">로딩 중...</div>
+            <div class="loading-center" data-kr="로딩 중..." data-en="Loading...">로딩 중...</div>
         </div>
     </div>
     
@@ -64,7 +64,7 @@
         
         <!-- 활동 목록 -->
         <div class="activity-timeline" id="activity-timeline">
-            <div class="loading-center">로딩 중...</div>
+            <div class="loading-center" data-kr="로딩 중..." data-en="Loading...">로딩 중...</div>
         </div>
     </div>
     {% endif %}
@@ -440,7 +440,7 @@
 /* 더보기 */
 .day-more {
     font-size: 7px;
-    color: var(--primary);
+    color: var(--text-accent);
     text-align: center;
     font-weight: 600;
     margin-top: 1px;
@@ -487,7 +487,7 @@
 .stat-value {
     font-size: 20px;
     font-weight: 700;
-    color: var(--primary);
+    color: var(--text-accent);
 }
 
 /* 로딩 */
@@ -722,7 +722,7 @@
 .activity-date {
     font-size: 18px;
     font-weight: 700;
-    color: var(--primary);
+    color: var(--text-accent);
     margin-bottom: 4px;
 }
 
@@ -732,7 +732,7 @@
     padding: 2px 8px;
     border-radius: var(--radius-full);
     background: var(--primary-light);
-    color: var(--primary);
+    color: var(--text-accent);
     font-weight: 600;
     margin-bottom: 6px;
 }
@@ -766,6 +766,15 @@ var ActivityState = {
     activities: []
 };
 
+function calendarIsEnglish() {
+    return window.IS_BUDDY === true || window.currentLang === 'en' ||
+        (typeof mainLang !== 'undefined' && mainLang === 'en');
+}
+
+function calendarText(kr, en) {
+    return calendarIsEnglish() ? en : kr;
+}
+
 function switchActivityMonth(month) {
     ActivityState.month = month;
     document.querySelectorAll('.activity-month-tab').forEach(function(t) {
@@ -778,7 +787,7 @@ function loadMyActivities() {
     var timeline = document.getElementById('activity-timeline');
     if (!timeline) return;
     
-    timeline.innerHTML = '<div class="loading-center">로딩 중...</div>';
+    timeline.innerHTML = '<div class="loading-center">' + calendarText('로딩 중...', 'Loading...') + '</div>';
     
     var xhr = new XMLHttpRequest();
     xhr.open('GET', '/api/activities/my?month=' + ActivityState.month);
@@ -789,7 +798,7 @@ function loadMyActivities() {
                 ActivityState.activities = data.activities || [];
                 renderActivities();
             } catch (e) {
-                timeline.innerHTML = '<div class="empty-activities">활동 기록을 불러올 수 없습니다</div>';
+                timeline.innerHTML = '<div class="empty-activities">' + calendarText('활동 기록을 불러올 수 없습니다', 'Could not load activity records.') + '</div>';
             }
         } else {
             renderEmptyActivities();
@@ -824,14 +833,14 @@ function renderActivities() {
         html += '<div class="activity-card">';
         
         if (a.photo) {
-            html += '<img class="activity-photo" src="/' + a.photo + '" alt="활동 사진" onclick="showImageModal(\'/' + a.photo + '\')">';
+            html += '<img class="activity-photo" src="/' + a.photo + '" alt="' + calendarText('활동 사진', 'Activity photo') + '" onclick="showImageModal(\'/' + a.photo + '\')">';
         } else {
             html += '<div class="activity-photo-placeholder">' + typeIcon + '</div>';
         }
         
         html += '<div class="activity-info">';
         html += '<div class="activity-date">' + dateStr + '</div>';
-        html += '<span class="activity-type-badge">' + (a.type || '활동') + '</span>';
+        html += '<span class="activity-type-badge">' + translateActivityType(a.type || '활동') + '</span>';
         html += '<div class="activity-meta">';
         if (a.location) html += '<span>' + a.location + '</span>';
         if (a.time) html += '<span>' + a.time + '</span>';
@@ -846,14 +855,20 @@ function renderActivities() {
 
 function renderEmptyActivities() {
     var timeline = document.getElementById('activity-timeline');
-    var monthName = ActivityState.month + '월';
-    timeline.innerHTML = '<div class="empty-activities">' + monthName + ' 활동 기록이 없습니다.<br>활동인증 탭에서 활동을 인증해보세요!</div>';
+    var monthName = calendarIsEnglish()
+        ? new Date(2026, ActivityState.month - 1, 1).toLocaleString('en-US', {month:'long'})
+        : ActivityState.month + '월';
+    timeline.innerHTML = '<div class="empty-activities">' + (calendarIsEnglish()
+        ? 'No activity records for ' + monthName + '.<br>Submit one from the Activity Check tab!'
+        : monthName + ' 활동 기록이 없습니다.<br>활동인증 탭에서 활동을 인증해보세요!') + '</div>';
 }
 
 function formatActivityDate(dateStr) {
     if (!dateStr) return '';
     var d = new Date(dateStr);
-    var days = ['일', '월', '화', '수', '목', '금', '토'];
+    var days = calendarIsEnglish()
+        ? ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
+        : ['일', '월', '화', '수', '목', '금', '토'];
     return (d.getMonth() + 1) + '/' + d.getDate() + ' (' + days[d.getDay()] + ')';
 }
 
@@ -867,8 +882,20 @@ function getActivityIcon(type) {
     return icons[type] || '';
 }
 
+function translateActivityType(type) {
+    if (!calendarIsEnglish()) return type;
+    var labels = {
+        '밥조': 'Meal Group',
+        '랭익': 'Language Exchange',
+        '미션': 'Mission',
+        '주말 조모임': 'Weekend Meeting',
+        '활동': 'Activity'
+    };
+    return labels[type] || type;
+}
+
 function exportKubaDiary() {
-    alert('KUBA Diary 기능은 6월 활동 종료 후 제공됩니다! ');
+    alert(calendarText('KUBA Diary 기능은 활동 종료 후 제공됩니다!', 'KUBA Diary will be available after the program ends!'));
 }
 
 // 초기 로드

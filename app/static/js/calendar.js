@@ -57,7 +57,7 @@ function truncate(text, max) {
 
 // Get display name based on current language
 function getLangName(obj) {
-    var lang = localStorage.getItem('kuba-lang') || 'ko';
+    var lang = localStorage.getItem('kuba-lang') || 'en';
     if (lang === 'en' && obj && obj.name_en) return obj.name_en;
     return obj ? (obj.name || '') : '';
 }
@@ -463,13 +463,12 @@ function escHtml(s) {
 
 // 점수 정보 매핑
 var SCORE_INFO = {
-    '조원OT': {kr:'지각 -1.0 / 결석 -1.5', en:'Late -1.0 / Absent -1.5'},
+    '조원 OT': {kr:'지각 -1.0 / 결석 -1.5', en:'Late -1.0 / Absent -1.5'},
     '전체 OT': {kr:'지각 -1.0 / 결석 -1.5', en:'Late -1.0 / Absent -1.5'},
     '응원 OT': {kr:'지각 -0.5 / 결석 -1.0', en:'Late -0.5 / Absent -1.0'},
     'Field Day': {kr:'지각 -0.5 / 결석 -1.0', en:'Late -0.5 / Absent -1.0'},
     'ISF': {kr:'지각 -0.5 / 결석 -1.0', en:'Late -0.5 / Absent -1.0'},
-    '고연전': {kr:'2일 중 1회 체크 / 지각 -0.5 / 결석 -1.0', en:'One check for both days / Late -0.5 / Absent -1.0'},
-    'City Tour': {kr:'선택 참여 (감점 없음)', en:'Optional (no penalty)'}
+    '고연전': {kr:'2일 중 1회 체크 / 지각 -0.5 / 결석 -1.0', en:'One check for both days / Late -0.5 / Absent -1.0'}
 };
 
 function showDayDetail(date) {
@@ -490,7 +489,7 @@ function showModal(date, data) {
     var old = document.getElementById('day-modal');
     if (old) old.remove();
     
-    var lang = localStorage.getItem('kuba-lang') || 'ko';
+    var lang = localStorage.getItem('kuba-lang') || 'en';
     var parts = date.split('-');
     var d = new Date(date);
     var days = lang === 'en' ? ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'] : ['일', '월', '화', '수', '목', '금', '토'];

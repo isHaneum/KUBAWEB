@@ -6,6 +6,7 @@ import re
 import time
 import json
 import hmac
+import asyncio
 from collections import defaultdict
 from datetime import datetime
 from pathlib import Path
@@ -14,15 +15,15 @@ from fastapi import APIRouter, Request, Form, HTTPException
 from fastapi.responses import RedirectResponse, JSONResponse
 import pandas as pd
 
-from app.database import load_csv, save_csv
+from app.database import load_csv, save_csv, update_csv
 from app.auth.utils import hash_password, verify_password, create_access_token
 from app.config import ADMIN_ACCOUNTS, BASE_DIR, DATA_DIR, LEADER_JOIN_CODE, MEMBER_JOIN_CODE
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 
-# 로그인 시도 제한 (IP별 마지막 시도 시각)
+# 로그인 시도 제한 (IP+계정별 마지막 시도 시각)
 _login_attempts: dict[str, float] = defaultdict(float)
-LOGIN_COOLDOWN = 5  # 초
+LOGIN_COOLDOWN = 1  # 동일 IP에서 같은 계정에 대한 중복 제출만 제한
 PASSWORD_MIN_LENGTH = 8
 
 # SQL injection / XSS 방지 패턴
@@ -121,6 +122,14 @@ def _birthday_matches_profile(name: str, group: str, birthday: str) -> bool:
     return False
 
 
+class RegistrationConflict(Exception):
+    """원자적 CSV 갱신 중 발견한 가입/본인확인 오류."""
+
+    def __init__(self, message: str, message_en: str = ""):
+        super().__init__(message)
+        self.message_en = message_en
+
+
 def init_admin():
     """관리자 계정 초기화"""
     df = load_csv("users")
@@ -157,21 +166,32 @@ async def login(
     password: str = Form(...)
 ):
     """로그인 처리"""
-    # 1. 로그인 시도 제한 (IP별 5초)
+    # 1. 동일 계정의 실수로 인한 중복 제출만 짧게 제한한다.
     client_ip = request.client.host if request.client else "unknown"
     now = time.time()
-    last_attempt = _login_attempts.get(client_ip, 0)
+    if len(_login_attempts) > 20000:
+        stale = [key for key, attempted_at in _login_attempts.items() if now - attempted_at > 600]
+        for key in stale:
+            _login_attempts.pop(key, None)
+    attempt_key = f"{client_ip}|{name.strip().casefold()}|{group.strip()}"
+    last_attempt = _login_attempts.get(attempt_key, 0)
     if now - last_attempt < LOGIN_COOLDOWN:
         remaining = int(LOGIN_COOLDOWN - (now - last_attempt)) + 1
         return RedirectResponse(
             url=f"/login?error=rate_limit",
             status_code=303
         )
-    _login_attempts[client_ip] = now
+    _login_attempts[attempt_key] = now
     
     # 2. 입력값 새니타이징
     name = sanitize_input(name)
     group = sanitize_input(group)
+
+    if not re.fullmatch(r"[1-7]조", group):
+        return RedirectResponse(
+            url=f"/login?error=group&name={quote(name)}",
+            status_code=303,
+        )
     
     # 3. SQL injection / XSS 방지
     if is_dangerous_input(name) or is_dangerous_input(group):
@@ -205,7 +225,7 @@ async def login(
     user = user.iloc[0]
     
     # 비밀번호 검증
-    if not verify_password(password, user["비밀번호해시"], user["솔트"]):
+    if not await asyncio.to_thread(verify_password, password, user["비밀번호해시"], user["솔트"]):
         return RedirectResponse(
             url=f"/login?error=password&name={quote(name)}&group={quote(group)}", 
             status_code=303
@@ -435,6 +455,148 @@ async def register_buddy(
     )
     
     return response
+
+
+@router.post("/register-unified")
+async def register_unified(
+    account_type: str = Form("buddy"),
+    name: str = Form(...),
+    login_id: str = Form(...),
+    password: str = Form(...),
+    group: str = Form(default=""),
+    join_code: str = Form(default=""),
+):
+    """버디·조원·조장 공용 가입. 학번 등 불필요한 개인정보는 받지 않는다."""
+    account_type = sanitize_input(account_type).lower()
+    name = re.sub(r"\s+", " ", sanitize_input(name))
+    login_id = sanitize_input(login_id)
+    group = sanitize_input(group)
+    if account_type not in {"buddy", "member", "leader"}:
+        return JSONResponse(status_code=400, content={"success": False, "message": "가입 유형을 확인해주세요.", "message_en": "Please select a valid account type."})
+    if any(is_dangerous_input(value) for value in (name, login_id, group)):
+        return JSONResponse(status_code=400, content={"success": False, "message": "입력값을 확인해주세요.", "message_en": "Please check the information you entered."})
+    if not name or len(name) > 80:
+        return JSONResponse(status_code=400, content={"success": False, "message": "이름을 확인해주세요.", "message_en": "Please enter a valid name."})
+    if not re.fullmatch(r"[A-Za-z0-9_.-]{3,40}", login_id):
+        return JSONResponse(status_code=400, content={"success": False, "message": "아이디는 영문·숫자·._- 조합 3~40자로 입력해주세요.", "message_en": "ID must be 3–40 characters using letters, numbers, . _ -."})
+    password_error = _password_error(password)
+    if password_error:
+        return JSONResponse(status_code=400, content={"success": False, "message": password_error, "message_en": "Password must be at least 8 characters and include letters and numbers."})
+    if not re.fullmatch(r"[1-7]조", group):
+        return JSONResponse(status_code=400, content={"success": False, "message": "1조부터 7조 중 본인의 조를 선택해주세요.", "message_en": "Please select your group (1–7)."})
+
+    university = ""
+    nationality = ""
+    if account_type == "buddy":
+        role = "buddy"
+    else:
+        if not re.fullmatch(r"[1-7]조", group):
+            return JSONResponse(status_code=400, content={"success": False, "message": "조를 선택해주세요."})
+        configured_code = MEMBER_JOIN_CODE if account_type == "member" else LEADER_JOIN_CODE
+        if not _join_code_matches(join_code, configured_code):
+            return JSONResponse(status_code=400, content={"success": False, "message": "가입 코드가 올바르지 않습니다.", "message_en": "The join code is incorrect."})
+        role = account_type
+
+    pw_hash, salt = await asyncio.to_thread(hash_password, password)
+
+    def add_user(df: pd.DataFrame) -> pd.DataFrame:
+        for column in ("이름", "buddy_id", "조", "역할", "직책", "대학교", "국적", "비밀번호해시", "솔트", "생성일"):
+            if column not in df.columns:
+                df[column] = ""
+        ids = df["buddy_id"].map(_identity_text).str.casefold()
+        if (ids == login_id.casefold()).any():
+            raise RegistrationConflict("이미 사용 중인 아이디입니다.", "This login ID is already in use.")
+        same_person = (
+            (df["이름"].map(_identity_text).str.casefold() == name.casefold())
+            & (df["조"].map(_identity_text) == group)
+        )
+        if same_person.any():
+            raise RegistrationConflict("같은 조에 이미 가입된 이름입니다. 비밀번호 재설정을 이용해주세요.", "This name is already registered in the selected group. Please reset your password instead.")
+        row = pd.DataFrame([{
+            "이름": name,
+            "buddy_id": login_id,
+            "조": group,
+            "역할": role,
+            "직책": "",
+            "대학교": university,
+            "국적": nationality,
+            "비밀번호해시": pw_hash,
+            "솔트": salt,
+            "생성일": datetime.now().strftime("%Y-%m-%d"),
+        }])
+        return pd.concat([df, row], ignore_index=True)
+
+    try:
+        await asyncio.to_thread(update_csv, "users", add_user)
+    except RegistrationConflict as exc:
+        return JSONResponse(status_code=409, content={"success": False, "message": str(exc), "message_en": exc.message_en})
+
+    token = create_access_token({"name": name, "group": group, "role": role, "position": ""})
+    response = JSONResponse(content={"success": True, "redirect": "/", "group": group})
+    response.set_cookie(
+        key="access_token", value=f"Bearer {token}", httponly=True,
+        max_age=60 * 60 * 24 * 7, samesite="lax"
+    )
+    return response
+
+
+@router.post("/reset-password-unified")
+async def reset_password_unified(
+    account_type: str = Form("buddy"),
+    name: str = Form(...),
+    login_id: str = Form(...),
+    new_password: str = Form(...),
+    confirm_password: str = Form(...),
+    group: str = Form(default=""),
+    join_code: str = Form(default=""),
+):
+    """공용 가입 화면에서 사용하는 최소 정보 기반 비밀번호 재설정."""
+    account_type = sanitize_input(account_type).lower()
+    name = re.sub(r"\s+", " ", sanitize_input(name))
+    login_id = sanitize_input(login_id)
+    group = sanitize_input(group)
+    if account_type not in {"buddy", "member", "leader"}:
+        return JSONResponse(status_code=400, content={"success": False, "message": "가입 유형을 확인해주세요."})
+    if new_password != confirm_password:
+        return JSONResponse(status_code=400, content={"success": False, "message": "비밀번호가 일치하지 않습니다."})
+    password_error = _password_error(new_password)
+    if password_error:
+        return JSONResponse(status_code=400, content={"success": False, "message": password_error})
+    if not re.fullmatch(r"[1-7]조", group):
+        return JSONResponse(status_code=400, content={"success": False, "message": "1조부터 7조 중 본인의 조를 선택해주세요."})
+    if account_type != "buddy":
+        configured_code = MEMBER_JOIN_CODE if account_type == "member" else LEADER_JOIN_CODE
+        if not _join_code_matches(join_code, configured_code):
+            return JSONResponse(status_code=400, content={"success": False, "message": "가입 코드가 올바르지 않습니다."})
+        if not re.fullmatch(r"[1-7]조", group):
+            return JSONResponse(status_code=400, content={"success": False, "message": "조를 선택해주세요."})
+
+    new_hash, new_salt = await asyncio.to_thread(hash_password, new_password)
+
+    def reset_user(df: pd.DataFrame) -> pd.DataFrame:
+        if "buddy_id" not in df.columns:
+            df["buddy_id"] = ""
+        ids = df["buddy_id"].map(_identity_text).str.casefold()
+        legacy_ids = df["이름"].map(_identity_text).str.casefold()
+        names = df["이름"].map(_identity_text).str.casefold()
+        roles = df["역할"].map(_identity_text).str.lower()
+        mask = (names == name.casefold()) & ((ids == login_id.casefold()) | ((ids == "") & (legacy_ids == login_id.casefold())))
+        if account_type == "buddy":
+            mask &= roles.eq("buddy") & df["조"].map(_identity_text).eq(group)
+        else:
+            mask &= df["조"].map(_identity_text).eq(group)
+            mask &= roles.eq(account_type)
+        if not mask.any():
+            raise RegistrationConflict("이름과 아이디가 일치하는 계정을 찾을 수 없습니다.")
+        df.loc[mask, "비밀번호해시"] = new_hash
+        df.loc[mask, "솔트"] = new_salt
+        return df
+
+    try:
+        await asyncio.to_thread(update_csv, "users", reset_user)
+    except RegistrationConflict as exc:
+        return JSONResponse(status_code=404, content={"success": False, "message": str(exc)})
+    return JSONResponse(content={"success": True, "message": "비밀번호가 재설정되었습니다."})
 
 
 @router.post("/withdraw")

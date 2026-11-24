@@ -81,7 +81,17 @@ function setupTabLayout() {
 function initTabs() {
     const tabBtns = document.querySelectorAll('.tab-btn');
     const tabPanes = document.querySelectorAll('.tab-pane');
+    const tabNav = document.querySelector('.tab-nav');
     const setActiveTabClass = () => {};
+
+    // Apply a newly introduced default tab once per browser session/version.
+    const defaultTab = tabNav?.dataset.defaultTab;
+    const tabVersion = tabNav?.dataset.tabVersion;
+    if (defaultTab && tabVersion && sessionStorage.getItem('kuba_tab_version') !== tabVersion) {
+        sessionStorage.removeItem('kuba_active_tab');
+        localStorage.removeItem('kuba_active_tab');
+        sessionStorage.setItem('kuba_tab_version', tabVersion);
+    }
     
     // 저장된 탭 복원
     // 창마다 서로 다른 탭을 보고 있을 수 있으므로 sessionStorage를 사용한다.
@@ -91,8 +101,9 @@ function initTabs() {
         if (savedTab) sessionStorage.setItem('kuba_active_tab', savedTab);
         localStorage.removeItem('kuba_active_tab');
     }
+    if (savedTab === 'admin' && document.getElementById('tab-group')) savedTab = 'group';
     if (savedTab) {
-        const savedBtn = document.querySelector(`.tab-btn[data-tab="${savedTab}"]`);
+        const savedBtn = Array.from(tabBtns).find(btn => btn.dataset.tab === savedTab);
         const savedPane = document.getElementById(`tab-${savedTab}`);
         if (savedBtn && savedPane) {
             tabBtns.forEach(b => b.classList.remove('active'));
@@ -101,7 +112,9 @@ function initTabs() {
             savedPane.classList.add('active');
             setActiveTabClass(savedTab);
             if (savedTab === 'hoi' && typeof initHoi === 'function') initHoi();
+            if (savedTab === 'group' && typeof openGroupTab === 'function') openGroupTab();
         } else {
+            sessionStorage.removeItem('kuba_active_tab');
             setActiveTabClass(document.querySelector('.tab-btn.active')?.dataset.tab || 'calendar');
         }
     } else {
@@ -131,6 +144,8 @@ function initTabs() {
             if (tabName === 'hoi' && typeof initHoi === 'function') {
                 initHoi();
             }
+            if (tabName === 'group' && typeof openGroupTab === 'function') openGroupTab();
+            if (tabName !== 'group' && typeof stopPendingPolling === 'function') stopPendingPolling();
             
             // 탭별 콜백 (initCalendar는 호출하지 않음 - 중복 방지)
             // 캘린더는 이미 초기화되어 있으므로 다시 호출할 필요 없음
@@ -213,6 +228,8 @@ function restoreReloadViewState() {
 }
 
 function reloadPreservingView() {
+    // Editing screens update their own UI and retain in-progress form state.
+    if (document.querySelector('#tab-survey.active, #tab-group.active, #tab-activities.active, #tab-buddy.active')) return;
     if (_reloadStarted) return;
     _reloadStarted = true;
     captureReloadViewState();

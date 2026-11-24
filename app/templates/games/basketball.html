@@ -13,7 +13,7 @@
 .bball-sound-btn:active{background:rgba(255,255,255,0.15)}
 .bball-my-record{margin:var(--space-sm) 0;padding:8px var(--space-md);background:var(--bg-card);border-radius:var(--radius-md);border:1px solid var(--border-color);display:flex;justify-content:center;flex-wrap:wrap;gap:8px var(--space-lg);font-size:13px}
 .bball-my-record .rec-label{color:var(--text-muted);font-weight:500}
-.bball-my-record .rec-value{color:var(--primary);font-weight:700;margin-left:4px}
+.bball-my-record .rec-value{color:var(--text-accent);font-weight:700;margin-left:4px}
 .bball-start-overlay{position:absolute;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.72);display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:var(--radius-lg);z-index:10;padding:var(--space-lg)}
 .bball-start-overlay .start-title{font-size:24px;font-weight:800;color:#FFD700;margin-bottom:14px}
 .bball-start-overlay .start-desc{color:rgba(255,255,255,0.85);font-size:13px;line-height:1.7;text-align:center;margin-bottom:22px}
@@ -38,7 +38,7 @@
 .bball-rank-num.top1{color:#FFD700}.bball-rank-num.top2{color:#C0C0C0}.bball-rank-num.top3{color:#CD7F32}
 .bball-rank-name{flex:1;color:var(--text-primary);font-weight:500}
 .bball-rank-group{color:var(--text-muted);font-size:11px;margin-right:var(--space-sm)}
-.bball-rank-score{font-weight:700;color:var(--primary)}
+.bball-rank-score{font-weight:700;color:var(--text-accent)}
 /* Ball Skins Panel */
 .bball-skins{margin-top:var(--space-md);background:var(--bg-card);border-radius:var(--radius-md);border:1px solid var(--border-color);overflow:hidden}
 .bball-skins-header{display:flex;justify-content:space-between;align-items:center;padding:10px var(--space-md);cursor:pointer;-webkit-tap-highlight-color:transparent}
@@ -48,7 +48,7 @@
 .bball-skins-body{display:none;padding:0 var(--space-md) var(--space-md)}
 .bball-skins-body.open{display:block}
 .bball-total-goals-bar{margin-bottom:10px;text-align:center}
-.bball-total-goals-bar .tg-num{font-size:22px;font-weight:800;color:var(--primary)}
+.bball-total-goals-bar .tg-num{font-size:22px;font-weight:800;color:var(--text-accent)}
 .bball-total-goals-bar .tg-label{font-size:11px;color:var(--text-muted);display:block}
 .bball-skin-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 .bball-skin-item{position:relative;text-align:center;padding:8px 4px;border-radius:var(--radius-sm);border:2px solid var(--border-color);cursor:pointer;transition:all 0.2s;background:var(--bg-card)}
@@ -66,7 +66,7 @@
 .bball-admin-body.open{display:block}
 .bball-admin-stats{display:flex;gap:var(--space-sm);margin-bottom:10px;flex-wrap:wrap}
 .bball-admin-stat{flex:1;min-width:70px;text-align:center;padding:6px;background:rgba(var(--primary-rgb,59,130,246),0.06);border-radius:var(--radius-sm)}
-.bball-admin-stat .as-num{font-size:16px;font-weight:800;color:var(--primary)}
+.bball-admin-stat .as-num{font-size:16px;font-weight:800;color:var(--text-accent)}
 .bball-admin-stat .as-label{font-size:9px;color:var(--text-muted)}
 .bball-admin-table{width:100%;font-size:11px;border-collapse:collapse}
 .bball-admin-table th{text-align:left;padding:4px 6px;border-bottom:2px solid var(--border-color);color:var(--text-muted);font-weight:600}
@@ -90,47 +90,47 @@
   <div class="bball-start-overlay" id="bball-start-overlay">
    <div class="start-title">Basketball Challenge</div>
    <div class="start-desc" id="bball-start-desc">
-    공을 드래그해서 슛!<br>
-    위로 스와이프하면 그 방향으로 날아갑니다.<br>
-    충분히 강하게 스와이프해야 슛이 됩니다!<br>
-    <span style="color:#FFD700;">15연속부터 림이 움직여요</span><br>
-    <span style="color:#FF6B35;">15골 단위로 피버타임 x2!</span>
+    <span data-kr="공을 드래그해서 슛!" data-en="Drag the ball and shoot!"></span><br>
+    <span data-kr="위로 스와이프하면 그 방향으로 날아갑니다." data-en="Swipe upward to launch it in that direction."></span><br>
+    <span data-kr="충분히 강하게 스와이프해야 슛이 됩니다!" data-en="Swipe hard enough to make the shot!"></span><br>
+    <span style="color:#FFD700;" data-kr="15연속부터 림이 움직여요" data-en="The rim moves after a 15-goal streak."></span><br>
+    <span style="color:#FF6B35;" data-kr="15골 단위로 피버타임 x2!" data-en="FEVER x2 every 15 goals!"></span>
    </div>
-   <button class="start-btn" onclick="bbStart()">게임 시작</button>
+   <button class="start-btn" onclick="bbStart()" data-kr="게임 시작" data-en="START GAME">게임 시작</button>
   </div>
   <div class="bball-gameover" id="bball-gameover">
-   <div class="go-title" id="bball-go-title">게임 오버</div>
+   <div class="go-title" id="bball-go-title" data-kr="게임 오버" data-en="GAME OVER">게임 오버</div>
    <div class="go-score" id="bball-final-score">0</div>
-   <div class="go-label">연속 골</div>
+   <div class="go-label" data-kr="연속 골" data-en="GOAL STREAK">연속 골</div>
    <div class="go-record" id="bball-record-msg"></div>
    <div class="go-rank-msg" id="bball-rank-msg"></div>
-   <button class="go-retry" onclick="bbStart()">다시 도전</button>
+   <button class="go-retry" onclick="bbStart()" data-kr="다시 도전" data-en="TRY AGAIN">다시 도전</button>
   </div>
  </div>
  <div class="bball-my-record" id="bball-my-record">
-  <span><span class="rec-label">최고 기록 </span><span class="rec-value" id="bball-best-val">0</span></span>
-  <span><span class="rec-label">순위 </span><span class="rec-value" id="bball-rank-val">-</span></span>
-  <span><span class="rec-label">총 골 </span><span class="rec-value" id="bball-total-val">0</span></span>
+  <span><span class="rec-label" data-kr="최고 기록 " data-en="Best ">최고 기록 </span><span class="rec-value" id="bball-best-val">0</span></span>
+  <span><span class="rec-label" data-kr="순위 " data-en="Rank ">순위 </span><span class="rec-value" id="bball-rank-val">-</span></span>
+  <span><span class="rec-label" data-kr="총 골 " data-en="Total goals ">총 골 </span><span class="rec-value" id="bball-total-val">0</span></span>
  </div>
  <div class="bball-ranking" id="bball-ranking">
   <div class="bball-rank-tabs">
-   <button class="bball-rank-tab active" onclick="bbSwitchRankTab('streak',this)"> 연속 골 TOP10</button>
-   <button class="bball-rank-tab" onclick="bbSwitchRankTab('total',this)"> 총 골 TOP10</button>
+   <button class="bball-rank-tab active" onclick="bbSwitchRankTab('streak',this)" data-kr="연속 골 TOP10" data-en="STREAK TOP 10">연속 골 TOP10</button>
+   <button class="bball-rank-tab" onclick="bbSwitchRankTab('total',this)" data-kr="총 골 TOP10" data-en="TOTAL GOALS TOP 10">총 골 TOP10</button>
   </div>
   <ul class="bball-rank-list" id="bball-rank-list">
-   <li class="bball-rank-item" style="justify-content:center;color:var(--text-muted);">불러오는 중...</li>
+   <li class="bball-rank-item" style="justify-content:center;color:var(--text-muted);" data-kr="불러오는 중..." data-en="Loading...">불러오는 중...</li>
   </ul>
  </div>
  <!-- Ball Skins -->
  <div class="bball-skins" id="bball-skins">
   <div class="bball-skins-header" onclick="bbToggleSkins()">
-   <h4> 공 변경</h4>
+   <h4 data-kr="공 변경" data-en="Change Ball">공 변경</h4>
    <span class="skins-toggle" id="bball-skins-toggle">▼</span>
   </div>
   <div class="bball-skins-body" id="bball-skins-body">
    <div class="bball-total-goals-bar">
     <span class="tg-num" id="bball-tg-num">0</span>
-    <span class="tg-label">나의 총 골 수</span>
+    <span class="tg-label" data-kr="나의 총 골 수" data-en="My total goals">나의 총 골 수</span>
    </div>
    <div class="bball-skin-grid" id="bball-skin-grid"></div>
   </div>
@@ -138,7 +138,7 @@
  <!-- Admin Panel (유한음 only) -->
  <div class="bball-admin" id="bball-admin" style="display:none">
   <div class="bball-admin-header" onclick="bbToggleAdmin()">
-   <h4> 관리자 데이터</h4>
+   <h4 data-kr="관리자 데이터" data-en="Admin Data">관리자 데이터</h4>
    <span class="skins-toggle" id="bball-admin-toggle">▼</span>
   </div>
   <div class="bball-admin-body" id="bball-admin-body"></div>
@@ -1867,7 +1867,7 @@ function _bbEndGame(){
     .then(function(data){
         var recordMsg='';
         if(data.updated){ recordMsg=' NEW RECORD!'; }
-        else { recordMsg='최고 기록: '+data.previous_best; }
+        else { recordMsg=gameText('최고 기록: ', 'Best: ')+data.previous_best; }
         document.getElementById('bball-record-msg').textContent=recordMsg;
 
         /* Update cached total goals */
@@ -1879,11 +1879,13 @@ function _bbEndGame(){
             var rankMsg='';
             if(rankData && rankData.my_rank){
                 if(rankData.my_rank===1){
-                    rankMsg=' 1등 달성을 축하드립니다!';
+                    rankMsg=gameText('1등 달성을 축하드립니다!', 'Congratulations — you are #1!');
                 } else if(rankData.above_me){
-                    rankMsg=rankData.my_rank+'등! '+rankData.above_me.name+'님보다 '+rankData.above_me.gap+'골 더 넣어야 하는데 아쉽네요!';
+                    rankMsg=gameIsEnglish()
+                        ? 'Rank #'+rankData.my_rank+'. '+rankData.above_me.gap+' more goals to pass '+rankData.above_me.name+'!'
+                        : rankData.my_rank+'등! '+rankData.above_me.name+'님보다 '+rankData.above_me.gap+'골 더 넣어야 하는데 아쉽네요!';
                 } else {
-                    rankMsg=rankData.my_rank+'등입니다!';
+                    rankMsg=gameIsEnglish() ? 'You are ranked #'+rankData.my_rank+'!' : rankData.my_rank+'등입니다!';
                 }
             }
             document.getElementById('bball-rank-msg').textContent=rankMsg;
@@ -1932,14 +1934,14 @@ function bbRenderRankTab(){
     var data=BB._rankCache;
     var list=document.getElementById('bball-rank-list');
     if(!data){
-        list.innerHTML='<li class="bball-rank-item" style="justify-content:center;color:var(--text-muted);">로딩 중...</li>';
+        list.innerHTML='<li class="bball-rank-item" style="justify-content:center;color:var(--text-muted);">'+gameText('로딩 중...', 'Loading...')+'</li>';
         return;
     }
 
     if(BB._rankTab==='total'){
         /* Total goals ranking */
         if(!data.total_ranking||data.total_ranking.length===0){
-            list.innerHTML='<li class="bball-rank-item" style="justify-content:center;color:var(--text-muted);">아직 기록이 없어요</li>';
+            list.innerHTML='<li class="bball-rank-item" style="justify-content:center;color:var(--text-muted);">'+gameText('아직 기록이 없어요', 'No scores yet')+'</li>';
             return;
         }
         var html='';
@@ -1950,22 +1952,22 @@ function bbRenderRankTab(){
             html+='<span class="bball-rank-num '+nc+'">'+r.rank+'</span>';
             html+='<span class="bball-rank-name">'+r.name+'</span>';
             html+='<span class="bball-rank-group">'+(r.group||'')+'</span>';
-            html+='<span class="bball-rank-score">'+r.total_goals+'골</span>';
+            html+='<span class="bball-rank-score">'+r.total_goals+gameText('골', ' goals')+'</span>';
             html+='</li>';
         }
         if(data.my_total_rank&&data.my_total_rank>10){
             html+='<li class="bball-rank-item" style="border-top:2px solid var(--border-color);">';
             html+='<span class="bball-rank-num">'+data.my_total_rank+'</span>';
-            html+='<span class="bball-rank-name" style="color:var(--primary);">나</span>';
+            html+='<span class="bball-rank-name" style="color:var(--text-accent);">'+gameText('나', 'Me')+'</span>';
             html+='<span class="bball-rank-group"></span>';
-            html+='<span class="bball-rank-score">'+(data.my_total_goals||0)+'골</span>';
+            html+='<span class="bball-rank-score">'+(data.my_total_goals||0)+gameText('골', ' goals')+'</span>';
             html+='</li>';
         }
         list.innerHTML=html;
     } else {
         /* Streak ranking (default) */
         if(!data.ranking||data.ranking.length===0){
-            list.innerHTML='<li class="bball-rank-item" style="justify-content:center;color:var(--text-muted);">아직 기록이 없어요</li>';
+            list.innerHTML='<li class="bball-rank-item" style="justify-content:center;color:var(--text-muted);">'+gameText('아직 기록이 없어요', 'No scores yet')+'</li>';
             return;
         }
         var html='';
@@ -1976,15 +1978,15 @@ function bbRenderRankTab(){
             html+='<span class="bball-rank-num '+nc+'">'+r.rank+'</span>';
             html+='<span class="bball-rank-name">'+r.name+'</span>';
             html+='<span class="bball-rank-group">'+(r.group||'')+'</span>';
-            html+='<span class="bball-rank-score">'+r.score+'연속</span>';
+            html+='<span class="bball-rank-score">'+r.score+gameText('연속', ' streak')+'</span>';
             html+='</li>';
         }
         if(data.my_rank&&data.my_rank>10){
             html+='<li class="bball-rank-item" style="border-top:2px solid var(--border-color);">';
             html+='<span class="bball-rank-num">'+data.my_rank+'</span>';
-            html+='<span class="bball-rank-name" style="color:var(--primary);">나</span>';
+            html+='<span class="bball-rank-name" style="color:var(--text-accent);">'+gameText('나', 'Me')+'</span>';
             html+='<span class="bball-rank-group"></span>';
-            html+='<span class="bball-rank-score">'+data.my_score+'연속</span>';
+            html+='<span class="bball-rank-score">'+data.my_score+gameText('연속', ' streak')+'</span>';
             html+='</li>';
         }
         list.innerHTML=html;
@@ -1993,18 +1995,18 @@ function bbRenderRankTab(){
 
 /* ===== BALL SKINS SYSTEM ===== */
 var BALL_SKINS = [
-    {id:'basketball', name:'농구공', icon:'', req:0},
-    {id:'baseball',   name:'야구공', icon:'', req:500},
-    {id:'soccer',     name:'축구공', icon:'', req:1000},
-    {id:'tennis',     name:'테니스공', icon:'', req:2000},
-    {id:'bowling',    name:'볼링공', icon:'', req:3000},
-    {id:'rugby',      name:'럭비공', icon:'', req:4000},
-    {id:'volleyball', name:'배구공', icon:'', req:5000},
-    {id:'softball',   name:'소프트볼', icon:'', req:6000},
-    {id:'crystal',    name:'수정구', icon:'', req:7000},
-    {id:'fireball',   name:'불꽃공', icon:'', req:8000},
-    {id:'iceball',    name:'얼음공', icon:'', req:9000},
-    {id:'goldball',   name:'금 공',  icon:'', req:10000}
+    {id:'basketball', name:'농구공', en:'Basketball', icon:'', req:0},
+    {id:'baseball',   name:'야구공', en:'Baseball', icon:'', req:500},
+    {id:'soccer',     name:'축구공', en:'Soccer ball', icon:'', req:1000},
+    {id:'tennis',     name:'테니스공', en:'Tennis ball', icon:'', req:2000},
+    {id:'bowling',    name:'볼링공', en:'Bowling ball', icon:'', req:3000},
+    {id:'rugby',      name:'럭비공', en:'Rugby ball', icon:'', req:4000},
+    {id:'volleyball', name:'배구공', en:'Volleyball', icon:'', req:5000},
+    {id:'softball',   name:'소프트볼', en:'Softball', icon:'', req:6000},
+    {id:'crystal',    name:'수정구', en:'Crystal ball', icon:'', req:7000},
+    {id:'fireball',   name:'불꽃공', en:'Fireball', icon:'', req:8000},
+    {id:'iceball',    name:'얼음공', en:'Ice ball', icon:'', req:9000},
+    {id:'goldball',   name:'금 공', en:'Gold ball', icon:'', req:10000}
 ];
 
 function bbToggleSkins(){
@@ -2029,8 +2031,8 @@ function bbRenderSkins(){
         html+='<div class="'+cls+'" onclick="bbSelectBall(\''+s.id+'\','+s.req+')">';
         if(!unlocked) html+='<span class="skin-lock"></span>';
         html+='<span class="skin-icon">'+s.icon+'</span>';
-        html+='<span class="skin-name">'+s.name+'</span>';
-        html+='<span class="skin-req">'+(unlocked?'해금됨':s.req+'골 필요')+'</span>';
+        html+='<span class="skin-name">'+(gameIsEnglish()?s.en:s.name)+'</span>';
+        html+='<span class="skin-req">'+(unlocked?gameText('해금됨','Unlocked'):(gameIsEnglish()?s.req+' goals needed':s.req+'골 필요'))+'</span>';
         html+='</div>';
     }
     grid.innerHTML=html;
@@ -2075,11 +2077,11 @@ function bbToggleAdmin(){
 function bbRenderAdmin(data){
     var body=document.getElementById('bball-admin-body');
     var html='<div class="bball-admin-stats">';
-    html+='<div class="bball-admin-stat"><div class="as-num">'+data.total_users+'</div><div class="as-label">참여자</div></div>';
-    html+='<div class="bball-admin-stat"><div class="as-num">'+data.total_games+'</div><div class="as-label">총 게임</div></div>';
-    html+='<div class="bball-admin-stat"><div class="as-num">'+data.total_all_goals+'</div><div class="as-label">전체 골</div></div>';
+    html+='<div class="bball-admin-stat"><div class="as-num">'+data.total_users+'</div><div class="as-label">'+gameText('참여자','Players')+'</div></div>';
+    html+='<div class="bball-admin-stat"><div class="as-num">'+data.total_games+'</div><div class="as-label">'+gameText('총 게임','Games')+'</div></div>';
+    html+='<div class="bball-admin-stat"><div class="as-num">'+data.total_all_goals+'</div><div class="as-label">'+gameText('전체 골','Total goals')+'</div></div>';
     html+='</div>';
-    html+='<table class="bball-admin-table"><thead><tr><th>이름</th><th>조</th><th>최고연속</th><th>총골</th><th>게임수</th><th>공</th></tr></thead><tbody>';
+    html+='<table class="bball-admin-table"><thead><tr><th>'+gameText('이름','Name')+'</th><th>'+gameText('조','Group')+'</th><th>'+gameText('최고연속','Best streak')+'</th><th>'+gameText('총골','Goals')+'</th><th>'+gameText('게임수','Games')+'</th><th>'+gameText('공','Ball')+'</th></tr></thead><tbody>';
     for(var i=0;i<data.users.length;i++){
         var u=data.users[i];
         html+='<tr>';

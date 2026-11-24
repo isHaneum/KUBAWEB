@@ -1,13 +1,18 @@
 """HOI: KUBA 47기와 고려대학교 생활을 돕는 친근한 대화형 안내 API."""
+import asyncio
 import logging
 import re
 from datetime import datetime
+from zoneinfo import ZoneInfo
 
 import httpx
+import pandas as pd
 from fastapi import APIRouter, HTTPException, Request
+from fastapi.responses import JSONResponse
 
 from app.auth.dependencies import get_current_user
 from app.config import MISSION_MONTHS, OFFICIAL_EVENTS, SCORE_CONFIG, WEEKEND_EVENTS, load_primary_gemini_api_key
+from app.database import load_csv, update_csv
 from app.hoi_grounding import extract_grounding_sources, extract_search_entry_point, merge_sources
 
 router = APIRouter(prefix="/api/hoi", tags=["hoi"])
@@ -16,6 +21,56 @@ logger = logging.getLogger(__name__)
 GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent"
 MAX_QUESTION_LENGTH = 800
 MAX_HISTORY_ITEMS = 10
+HOI_DAILY_LIMIT = 3
+KST = ZoneInfo("Asia/Seoul")
+
+
+def _usage_values(user) -> dict:
+    today = datetime.now(KST).strftime("%Y-%m-%d")
+    df = load_csv("hoi_usage")
+    used = 0
+    if not df.empty and {"날짜", "이름", "조", "횟수"}.issubset(df.columns):
+        rows = df[
+            (df["날짜"].astype(str) == today)
+            & (df["이름"].astype(str) == user.name)
+            & (df["조"].astype(str) == user.group)
+        ]
+        if not rows.empty:
+            used = int(pd.to_numeric(rows["횟수"], errors="coerce").fillna(0).sum())
+    return {"date": today, "limit": HOI_DAILY_LIMIT, "used": used, "remaining": max(0, HOI_DAILY_LIMIT - used)}
+
+
+def _consume_usage(user) -> dict:
+    today = datetime.now(KST).strftime("%Y-%m-%d")
+    result = {}
+
+    def apply(df: pd.DataFrame) -> pd.DataFrame:
+        for column in ("날짜", "이름", "조", "횟수", "최근사용"):
+            if column not in df.columns:
+                df[column] = ""
+        mask = (
+            (df["날짜"].astype(str) == today)
+            & (df["이름"].astype(str) == user.name)
+            & (df["조"].astype(str) == user.group)
+        )
+        used = int(pd.to_numeric(df.loc[mask, "횟수"], errors="coerce").fillna(0).sum()) if mask.any() else 0
+        if used >= HOI_DAILY_LIMIT:
+            result.update({"date": today, "limit": HOI_DAILY_LIMIT, "used": used, "remaining": 0, "allowed": False})
+            return df
+        now_text = datetime.now(KST).isoformat(timespec="seconds")
+        if mask.any():
+            first_index = df.index[mask][0]
+            df.loc[first_index, "횟수"] = used + 1
+            df.loc[first_index, "최근사용"] = now_text
+        else:
+            df = pd.concat([df, pd.DataFrame([{
+                "날짜": today, "이름": user.name, "조": user.group, "횟수": 1, "최근사용": now_text,
+            }])], ignore_index=True)
+        result.update({"date": today, "limit": HOI_DAILY_LIMIT, "used": used + 1, "remaining": HOI_DAILY_LIMIT - used - 1, "allowed": True})
+        return df
+
+    update_csv("hoi_usage", apply)
+    return result
 
 HOI_PERSONA_PROMPT = """너는 '호이(HOI)'야. 고려대학교 KUBA(Korea University Buddy Assistant) 47기의 대화형 안내 도우미야.
 
@@ -102,10 +157,11 @@ KUBA_QUERY_KEYWORDS = (
 def _knowledge_context() -> str:
     events = []
     for event in OFFICIAL_EVENTS:
-        date_text = event["date"]
+        date_text = event["date"] or "미정"
         if event.get("end_date"):
             date_text += f"~{event['end_date']}"
-        events.append(f"- {event['name']}: {date_text}, {'필수' if event.get('required') else '선택'}")
+        location_text = f", 장소 {event['location']}" if event.get("location") else ""
+        events.append(f"- {event['name']}: {date_text}{location_text}, {'필수' if event.get('required') else '선택'}")
     weekends = ", ".join(event["name"] for event in WEEKEND_EVENTS)
     return "\n".join([
         "[KUBA 앱 내부 확정 정보]",
@@ -189,6 +245,14 @@ async def quick_topics(request: Request):
     return {"language": "ko", "topics": ["앞으로 남은 KUBA 일정", "고연전 출석은 어떻게 해?", "버디 답장 상태는 어떻게 바꿔?", "미션과 랭익 기간", "도서관 이용 방법"]}
 
 
+@router.get("/usage")
+async def hoi_usage(request: Request):
+    user = get_current_user(request)
+    if not user:
+        raise HTTPException(status_code=401, detail="로그인이 필요합니다")
+    return await asyncio.to_thread(_usage_values, user)
+
+
 @router.post("/ask")
 async def ask_hoi(request: Request):
     user = get_current_user(request)
@@ -202,6 +266,14 @@ async def ask_hoi(request: Request):
         raise HTTPException(status_code=400, detail="질문은 800자 이내로 입력해주세요")
 
     language = _normalize_language(body.get("language", "en" if user.is_buddy else "ko"), question)
+    usage = await asyncio.to_thread(_consume_usage, user)
+    if not usage.get("allowed"):
+        message = (
+            "You have used all 3 Hoi questions for today. You can ask again tomorrow."
+            if language == "en"
+            else "오늘 HOI 질문 3회를 모두 사용했습니다. 내일 다시 이용할 수 있습니다."
+        )
+        return JSONResponse(status_code=429, content={"error": message, "error_code": "daily_limit", "usage": usage})
 
     raw_history = body.get("history", [])
     history = []
@@ -220,7 +292,7 @@ async def ask_hoi(request: Request):
     sources = _relevant_sources(question, language)
     api_key = load_primary_gemini_api_key()
     if not api_key:
-        return {"answer": _local_answer(question, language), "sources": sources, "mode": "local", "needs_verification": True, "language": language}
+        return {"answer": _local_answer(question, language), "sources": sources, "mode": "local", "needs_verification": True, "language": language, "usage": usage}
 
     language_rule = (
         "The interface language is English. Answer entirely in natural English, even if the user includes Korean words."
@@ -276,7 +348,8 @@ async def ask_hoi(request: Request):
             "needs_verification": not (is_grounded or is_internal),
             "search_entry_point": search_entry_point,
             "language": language,
+            "usage": usage,
         }
     except Exception as exc:
         logger.warning("HOI fallback: %s", exc)
-        return {"answer": _local_answer(question, language), "sources": sources, "mode": "local", "needs_verification": True, "language": language}
+        return {"answer": _local_answer(question, language), "sources": sources, "mode": "local", "needs_verification": True, "language": language, "usage": usage}

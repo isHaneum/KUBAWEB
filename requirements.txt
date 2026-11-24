@@ -17,6 +17,7 @@ python-dateutil==2.8.2
 
 # Images and PDFs used by active activity/event features
 Pillow>=10.0,<12
+qrcode>=7.4,<9
 PyMuPDF>=1.23,<2
 
 # Push notifications

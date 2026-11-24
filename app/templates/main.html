@@ -482,18 +482,18 @@ function uploadSetupPhoto(callback) {
         </div>
         <div class="user-info">
             {% if can_switch_view %}
-            <label class="admin-view-switch" title="유한음 관리자 화면 역할 전환">
-                <span>화면 전환</span>
+            <label class="admin-view-switch" title="Admin view switch">
+                <span data-kr="화면 전환" data-en="View as">화면 전환</span>
                 <select onchange="window.location.href='/?view='+encodeURIComponent(this.value)">
-                    <option value="admin"{% if admin_view_mode == 'admin' %} selected{% endif %}>운영자</option>
-                    <option value="member"{% if admin_view_mode == 'member' %} selected{% endif %}>조원</option>
-                    <option value="buddy"{% if admin_view_mode == 'buddy' %} selected{% endif %}>버디</option>
+                    <option value="admin" data-kr="운영자" data-en="Admin"{% if admin_view_mode == 'admin' %} selected{% endif %}>운영자</option>
+                    <option value="member" data-kr="조원" data-en="Member"{% if admin_view_mode == 'member' %} selected{% endif %}>조원</option>
+                    <option value="buddy" data-kr="버디" data-en="Buddy"{% if admin_view_mode == 'buddy' %} selected{% endif %}>버디</option>
                 </select>
             </label>
             {% endif %}
             <span class="user-badge" id="user-badge">
                 {% if user.is_buddy %}
-                {{ user.name }} · {{ user.group }} · BUDDY
+                {{ user.name }} · Group {{ user.group|replace('조', '') }} · BUDDY
                 {% else %}
                 {{ user.name }}{% if user.position and '부장' in user.position %} ({{ user.position }}){% endif %} · {{ user.group }} · {{ "관리자" if user.is_admin else ("조장" if user.is_leader and user.position == '' else (user.position if user.position and '부장' in user.position else ("조장" if user.is_leader else "조원"))) }}
                 {% endif %}
@@ -502,16 +502,25 @@ function uploadSetupPhoto(callback) {
     </header>
 
     {% if can_switch_view and admin_view_mode != 'admin' %}
-    <div class="admin-view-notice">관리자 권한을 유지한 채 {{ '조원' if admin_view_mode == 'member' else '버디' }} 화면을 확인 중입니다.</div>
+    <div class="admin-view-notice" data-kr="관리자 권한을 유지한 채 {{ '조원' if admin_view_mode == 'member' else '버디' }} 화면을 확인 중입니다." data-en="Previewing the {{ 'Member' if admin_view_mode == 'member' else 'Buddy' }} view while keeping admin permissions.">관리자 권한을 유지한 채 {{ '조원' if admin_view_mode == 'member' else '버디' }} 화면을 확인 중입니다.</div>
     {% endif %}
     
     <!-- 탭 네비게이션 -->
-    <nav class="tab-nav">
-        <button class="tab-btn active" data-tab="calendar" data-kr="캘린더" data-en="Calendar">{% if user.is_buddy %}Calendar{% else %}캘린더{% endif %}</button>
+    <nav class="tab-nav"{% if not user.is_buddy and user.group in ["6조", "7조"] %} data-default-tab="survey" data-tab-version="group67-survey-v2"{% endif %}>
+        {% if not user.is_buddy and user.group in ["6조", "7조"] %}
+        <button class="tab-btn active" data-tab="survey" data-kr="앙케이트" data-en="Survey">앙케이트</button>
+        {% endif %}
+        <button class="tab-btn{% if user.is_buddy or user.group not in ['6조', '7조'] %} active{% endif %}" data-tab="calendar" data-kr="캘린더" data-en="Calendar">{% if user.is_buddy %}Calendar{% else %}캘린더{% endif %}</button>
         <button class="tab-btn" data-tab="hoi" data-kr="HOI" data-en="HOI">HOI</button>
+        {% if user.group == "7조" or user.is_admin %}
+        <button class="tab-btn" data-tab="hangang" data-kr="한강 모임" data-en="Hangang">Hangang</button>
+        {% if not user.is_buddy %}
+        <button class="tab-btn" data-tab="hangang-manage" data-kr="한강 운영" data-en="Hangang Management">한강 운영</button>
+        {% endif %}
+        {% endif %}
         <button class="tab-btn" data-tab="notices" data-kr="공지" data-en="Notices">{% if user.is_buddy %}Notices{% else %}공지{% endif %}</button>
         {% if not user.is_buddy %}
-        {% if not user.is_leader and user.group != "운영진" and user.position not in ['조직부장', '기획부장', '홍보부장', '미디어부장', '총무부장', '커뮤니케이션부장'] %}
+        {% if user.group != "운영진" and not user.is_deputy %}
         <button class="tab-btn" data-tab="activities" data-kr="활동인증" data-en="Activities">활동인증</button>
         {% endif %}
         {% endif %}
@@ -527,9 +536,6 @@ function uploadSetupPhoto(callback) {
         {% if user.is_leader or user.is_deputy or user.is_admin %}
         <button class="tab-btn" data-tab="group" data-kr="조관리" data-en="Groups">조관리</button>
         {% endif %}
-        {% if user.is_leader or user.is_deputy %}
-        <button class="tab-btn" data-tab="admin" data-kr="운영진" data-en="Admin">운영진</button>
-        {% endif %}
         {% endif %}
         <button class="tab-btn" data-tab="korean" data-kr="KOREAN" data-en="KOREAN">KOREAN</button>
         <button class="tab-btn" data-tab="profile" data-kr="프로필/설정" data-en="Profile">{% if user.is_buddy %}Profile{% else %}프로필/설정{% endif %}</button>
@@ -538,14 +544,22 @@ function uploadSetupPhoto(callback) {
     
     <!-- 탭 콘텐츠 -->
     <main class="tab-content">
+        {% if not user.is_buddy and user.group in ["6조", "7조"] %}
+        <!-- 6·7조 한국인 조원 전용 앙케이트 -->
+        <section id="tab-survey" class="tab-pane active">
+            {% include "components/survey.html" %}
+        </section>
+        {% endif %}
+
         <!-- 캘린더 탭 -->
-        <section id="tab-calendar" class="tab-pane active">
+        <section id="tab-calendar" class="tab-pane{% if user.is_buddy or user.group not in ['6조', '7조'] %} active{% endif %}">
             {% include "components/calendar.html" %}
         </section>
 
         <section id="tab-hoi" class="tab-pane">
             {% include "components/hoi.html" %}
         </section>
+
         
         <!-- 공지사항 탭 -->
         <section id="tab-notices" class="tab-pane">
@@ -553,7 +567,7 @@ function uploadSetupPhoto(callback) {
         </section>
         
         {% if not user.is_buddy %}
-        {% if not user.is_leader and user.group != "운영진" and user.position not in ['조직부장', '기획부장', '홍보부장', '미디어부장', '총무부장', '커뮤니케이션부장'] %}
+        {% if user.group != "운영진" and not user.is_deputy %}
         <!-- 활동인증 탭 -->
         <section id="tab-activities" class="tab-pane">
             {% include "components/activities.html" %}
@@ -579,6 +593,18 @@ function uploadSetupPhoto(callback) {
         </section>
         
         <!-- KUMAP 탭 -->
+        {% if user.group == "7조" or user.is_admin %}
+        <section id="tab-hangang" class="tab-pane">
+            <p><a href="/hangang" target="_blank" rel="noopener">Hangang · Open full page</a></p>
+            <iframe src="/hangang" title="Hangang registration" loading="lazy" style="width:100%;height:85vh;border:0;"></iframe>
+        </section>
+        {% if not user.is_buddy %}
+        <section id="tab-hangang-manage" class="tab-pane">
+            <p><a href="/hangang/manage" target="_blank" rel="noopener">한강 운영 화면 열기</a></p>
+            <iframe src="/hangang/manage" title="Hangang management" loading="lazy" allow="camera" style="width:100%;height:85vh;border:0;"></iframe>
+        </section>
+        {% endif %}
+        {% endif %}
         <section id="tab-kumap" class="tab-pane">
             {% include "components/kumap.html" %}
         </section>
@@ -588,18 +614,18 @@ function uploadSetupPhoto(callback) {
         <section id="tab-buddy" class="tab-pane">
             {% include "components/buddy.html" %}
         </section>
+
         
         <!-- 조관리 탭 (조장용 또는 유한음) -->
         {% if user.is_leader or user.is_deputy or user.is_admin %}
         <section id="tab-group" class="tab-pane">
             {% include "components/group.html" %}
-        </section>
-        {% endif %}
-        
-        <!-- 운영진 탭 (조장/부장/회장 등) -->
-        {% if user.is_leader or user.is_deputy %}
-        <section id="tab-admin" class="tab-pane">
-            {% include "components/admin.html" %}
+            {% if user.is_leader or user.is_deputy or user.is_admin %}
+            <details id="tab-admin" style="margin-top:20px">
+                <summary class="btn btn-outline" data-kr="기타 운영 도구" data-en="Other Staff Tools">기타 운영 도구</summary>
+                {% include "components/admin.html" %}
+            </details>
+            {% endif %}
         </section>
         {% endif %}
         {% endif %}
@@ -621,7 +647,7 @@ function uploadSetupPhoto(callback) {
             {% include "components/korean.html" %}
         </section>
     </main>
-    
+
 </div>
 
 {% include "components/fortune.html" %}
@@ -632,12 +658,12 @@ function uploadSetupPhoto(callback) {
 }
 .admin-view-switch{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:700;color:var(--text-muted)}
 .admin-view-switch select{padding:5px 24px 5px 8px;border:1px solid var(--border-color);border-radius:8px;background:var(--bg-input);color:var(--text-primary);font-size:12px;font-weight:700}
-.admin-view-notice{margin:8px auto 0;max-width:720px;padding:8px 12px;border:1px solid color-mix(in srgb,var(--primary) 35%,transparent);border-radius:10px;background:color-mix(in srgb,var(--primary) 8%,var(--bg-card));color:var(--primary);font-size:12px;font-weight:700;text-align:center}
+.admin-view-notice{margin:8px auto 0;max-width:720px;padding:8px 12px;border:1px solid color-mix(in srgb,var(--primary) 35%,transparent);border-radius:10px;background:color-mix(in srgb,var(--primary) 8%,var(--bg-card));color:var(--text-accent);font-size:12px;font-weight:700;text-align:center}
 @media(max-width:640px){.admin-view-switch span{display:none}.admin-view-switch select{max-width:92px}.admin-view-notice{margin:6px 10px 0}}
 </style>
 
 <script>
-var mainLang = localStorage.getItem('kuba-lang') || (window.IS_BUDDY ? 'en' : 'ko');
+var mainLang = localStorage.getItem('kuba-lang') || 'en';
 
 // Comprehensive Korean-English translation dictionary
 var TRANSLATIONS = {

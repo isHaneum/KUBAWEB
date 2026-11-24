@@ -9,12 +9,12 @@
 .isf-country-btn.active{border-color:var(--primary);background:var(--primary);color:#fff;font-weight:600;}
 .isf-detail{display:none;}
 .isf-detail.active{display:block;}
-.isf-back-btn{display:inline-flex;align-items:center;gap:4px;padding:6px 12px;border:none;background:var(--bg-card);color:var(--primary);font-size:13px;font-weight:600;border-radius:8px;cursor:pointer;margin-bottom:12px;}
+.isf-back-btn{display:inline-flex;align-items:center;gap:4px;padding:6px 12px;border:none;background:var(--bg-card);color:var(--text-accent);font-size:13px;font-weight:600;border-radius:8px;cursor:pointer;margin-bottom:12px;}
 .isf-back-btn:hover{background:var(--bg-hover,#f0f0f0);}
 .isf-detail-title{font-size:18px;font-weight:700;margin-bottom:16px;display:flex;align-items:center;gap:8px;}
 .isf-tabs{display:flex;gap:4px;overflow-x:auto;border-bottom:2px solid var(--border-color);padding-bottom:0;margin-bottom:16px;}
 .isf-tab{padding:8px 14px;border:none;background:none;color:var(--text-secondary);font-size:13px;font-weight:500;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-2px;white-space:nowrap;}
-.isf-tab.active{color:var(--primary);border-bottom-color:var(--primary);font-weight:600;}
+.isf-tab.active{color:var(--text-accent);border-bottom-color:var(--primary);font-weight:600;}
 .isf-section{display:none;}
 .isf-section.active{display:block;}
 .isf-card{background:var(--bg-card);border:1px solid var(--border-color);border-radius:10px;padding:14px;margin-bottom:10px;}
@@ -26,7 +26,7 @@
 .isf-btn-primary{background:var(--primary);color:#fff;}
 .isf-btn-primary:hover{opacity:.85;}
 .isf-btn-outline{background:transparent;border:1.5px solid var(--border-color);color:var(--text-primary);}
-.isf-btn-outline:hover{border-color:var(--primary);color:var(--primary);}
+.isf-btn-outline:hover{border-color:var(--primary);color:var(--text-accent);}
 .isf-btn-danger{background:#e74c3c;color:#fff;}
 .isf-btn-danger:hover{opacity:.85;}
 .isf-btn-sm{padding:5px 10px;font-size:11px;}
@@ -36,9 +36,9 @@
 .isf-item-name{font-weight:600;font-size:14px;}
 .isf-item-desc{font-size:12px;color:var(--text-secondary);margin-top:2px;}
 .isf-badge{display:inline-block;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:600;}
-.isf-badge-blue{background:#dfe6fd;color:#3b5bdb;}
-.isf-badge-green{background:#d3f9d8;color:#2b8a3e;}
-.isf-badge-orange{background:#fff3bf;color:#e67700;}
+.isf-badge-blue{background:var(--status-info-bg);color:var(--status-info-text);}
+.isf-badge-green{background:var(--status-success-bg);color:var(--status-success-text);}
+.isf-badge-orange{background:var(--status-warning-bg);color:var(--status-warning-text);}
 .isf-empty{text-align:center;padding:30px 16px;color:var(--text-secondary);font-size:13px;}
 .isf-notes-area{width:100%;box-sizing:border-box;min-height:120px;padding:10px 12px;border:1.5px solid var(--border-color);border-radius:8px;background:var(--bg-card);color:var(--text-primary);font-size:13px;resize:vertical;font-family:inherit;}
 /* modal */
@@ -495,7 +495,7 @@ function _isfRdBudget(){
   if(!bd.length){l.innerHTML='';em.style.display='block';return;}
   em.style.display='none';
   l.innerHTML=bd.map(function(b,i){
-    return'<div class="isf-list-item" style="flex-wrap:wrap;"><div class="isf-item-info"><div class="isf-item-name">'+_isfE(b.description||'')+' <span class="isf-badge isf-badge-orange">'+(parseFloat(b.amount)||0).toLocaleString()+'원</span></div><div class="isf-item-desc">'+_isfE(b.category||'기타')+' / '+_isfE(b.paid_by||'')+' / '+_isfE(b.date||'')+'</div>'+(b.receipt_url?'<a href="'+b.receipt_url+'" target="_blank" style="font-size:11px;color:var(--primary);">영수증 보기</a>':'')+'</div><div style="display:flex;gap:4px;flex-wrap:wrap;"><button class="isf-btn isf-btn-outline isf-btn-sm" onclick="isfEditBudget('+i+')">수정</button><label class="isf-btn isf-btn-outline isf-btn-sm" style="cursor:pointer;'+(b.receipt_url?'color:#27ae60;border-color:#27ae60;':'')+'">영수증<input type="file" accept="image/*,application/pdf" style="display:none;" onchange="isfUploadReceipt('+i+',this.files)"></label><button class="isf-btn isf-btn-danger isf-btn-sm" onclick="isfRemoveBudget('+i+')">삭제</button></div></div>';
+    return'<div class="isf-list-item" style="flex-wrap:wrap;"><div class="isf-item-info"><div class="isf-item-name">'+_isfE(b.description||'')+' <span class="isf-badge isf-badge-orange">'+(parseFloat(b.amount)||0).toLocaleString()+'원</span></div><div class="isf-item-desc">'+_isfE(b.category||'기타')+' / '+_isfE(b.paid_by||'')+' / '+_isfE(b.date||'')+'</div>'+(b.receipt_url?'<a href="'+b.receipt_url+'" target="_blank" style="font-size:11px;color:var(--text-accent);">영수증 보기</a>':'')+'</div><div style="display:flex;gap:4px;flex-wrap:wrap;"><button class="isf-btn isf-btn-outline isf-btn-sm" onclick="isfEditBudget('+i+')">수정</button><label class="isf-btn isf-btn-outline isf-btn-sm" style="cursor:pointer;'+(b.receipt_url?'color:#27ae60;border-color:#27ae60;':'')+'">영수증<input type="file" accept="image/*,application/pdf" style="display:none;" onchange="isfUploadReceipt('+i+',this.files)"></label><button class="isf-btn isf-btn-danger isf-btn-sm" onclick="isfRemoveBudget('+i+')">삭제</button></div></div>';
   }).join('');
 }
 

@@ -1,0 +1,891 @@
+<!-- 조별 앙케이트 컴포넌트 -->
+<style>
+.survey-wrapper{padding:0}
+.survey-group-switch{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:var(--space-sm);padding:10px 12px;background:var(--bg-card);border:1px solid var(--border-color);border-radius:var(--radius-md);color:var(--text-primary);font-size:13px;font-weight:700}
+.survey-group-switch select{padding:7px 28px 7px 10px;border:1px solid var(--border-color);border-radius:var(--radius-sm);background:var(--bg-input);color:var(--text-primary);font-weight:700}
+.survey-sub-tabs{display:flex;gap:4px;margin-bottom:var(--space-md);background:var(--bg-input);border-radius:var(--radius-md);padding:3px}
+.survey-sub-tab{flex:1;padding:8px 0;text-align:center;font-size:13px;font-weight:700;border:none;border-radius:var(--radius-sm);background:transparent;color:var(--text-muted);cursor:pointer;transition:all .15s}
+.survey-sub-tab.active{background:var(--bg-card);color:var(--text-accent);box-shadow:0 1px 4px rgba(0,0,0,.08)}
+.survey-list{display:flex;flex-direction:column;gap:8px}
+.survey-card{background:var(--bg-card);border:1px solid var(--border-color);border-radius:var(--radius-md);padding:14px;cursor:pointer;transition:transform .1s,box-shadow .15s}
+.survey-card:active{transform:scale(.98)}
+.survey-card-title{font-size:15px;font-weight:800;color:var(--text-primary);margin-bottom:4px}
+.survey-card-meta{display:flex;gap:10px;font-size:11px;color:var(--text-muted);margin-bottom:6px;flex-wrap:wrap}
+.survey-card-progress{display:flex;align-items:center;gap:6px}
+.survey-progress-bar{flex:1;height:4px;background:var(--bg-input);border-radius:2px;overflow:hidden}
+.survey-progress-fill{height:100%;background:var(--primary);border-radius:2px;transition:width .3s}
+.survey-progress-text{font-size:11px;font-weight:600;color:var(--text-muted);white-space:nowrap}
+.survey-badge{display:inline-block;padding:2px 8px;border-radius:var(--radius-full);font-size:10px;font-weight:700}
+.survey-badge.complete{background:rgba(56,161,105,.12);color:var(--text-accent)}
+.survey-badge.ongoing{background:rgba(59,130,246,.12);color:#3B82F6}
+.survey-badge.closed{background:rgba(107,114,128,.12);color:#6B7280}
+.survey-badge.released{background:rgba(245,158,11,.12);color:#F59E0B}
+.survey-question-view{display:none}
+.survey-q-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:var(--space-md)}
+.survey-back-btn{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:700;color:var(--text-accent);cursor:pointer;padding:4px 8px;border-radius:var(--radius-sm);background:var(--bg-input);border:none}
+.survey-back-btn:hover{background:var(--primary);color:#fff}
+.survey-q-title{font-size:14px;font-weight:800;color:var(--text-primary);text-align:center;flex:1;margin:0 8px}
+.survey-q-nav-btn{width:32px;height:32px;border-radius:var(--radius-sm);border:1px solid var(--border-color);background:var(--bg-card);color:var(--text-primary);font-size:14px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .15s}
+.survey-q-nav-btn:hover:not(:disabled){background:var(--primary);color:#fff;border-color:var(--primary)}
+.survey-q-nav-btn:disabled{opacity:.3;cursor:default}
+.survey-q-numbers{display:flex;gap:4px;margin-bottom:var(--space-md);flex-wrap:wrap;justify-content:center}
+.survey-q-num{width:32px;height:32px;border-radius:50%;border:1.5px solid var(--border-color);background:var(--bg-card);color:var(--text-muted);font-size:12px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .15s}
+.survey-q-num.current{background:var(--primary);color:#fff;border-color:var(--primary)}
+.survey-q-num.answered{border-color:var(--primary);color:var(--text-accent)}
+.survey-q-card{background:var(--bg-card);border:1px solid var(--border-color);border-radius:var(--radius-md);padding:16px;margin-bottom:var(--space-md)}
+.survey-q-text{font-size:15px;font-weight:700;color:var(--text-primary);margin-bottom:4px;line-height:1.5}
+.survey-q-info{font-size:11px;color:var(--text-muted);margin-bottom:12px}
+.survey-rank-slots{display:flex;gap:8px;margin-bottom:var(--space-md)}
+.survey-rank-slot{flex:1;min-height:44px;border:2px dashed var(--border-color);border-radius:var(--radius-md);display:flex;align-items:center;justify-content:center;flex-direction:column;padding:6px 4px;cursor:pointer;transition:all .15s;position:relative}
+.survey-rank-slot.filled{border-style:solid;border-color:var(--primary);background:rgba(56,161,105,.06)}
+.survey-rank-slot .rank-label{font-size:10px;font-weight:800;color:var(--text-muted);margin-bottom:2px}
+.survey-rank-slot.filled .rank-label{color:var(--text-accent)}
+.survey-rank-slot .rank-name{font-size:13px;font-weight:700;color:var(--text-primary);text-align:center;word-break:keep-all}
+.survey-rank-slot .rank-remove{position:absolute;top:-6px;right:-6px;width:18px;height:18px;border-radius:50%;background:#EF4444;color:#fff;border:none;font-size:11px;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center;line-height:1}
+.survey-member-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:var(--space-md)}
+.survey-member-btn{padding:10px 4px;border:1.5px solid var(--border-color);border-radius:var(--radius-md);background:var(--bg-card);color:var(--text-primary);font-size:13px;font-weight:600;cursor:pointer;text-align:center;transition:all .12s;word-break:keep-all}
+.survey-member-btn:active{transform:scale(.95)}
+.survey-member-btn.selected{border-color:var(--primary);background:var(--primary);color:#fff}
+.survey-member-btn.disabled{opacity:.35;cursor:default;pointer-events:none}
+.survey-save-btn{width:100%;padding:12px;border:none;border-radius:var(--radius-md);font-size:15px;font-weight:700;cursor:pointer;transition:all .15s;background:var(--primary);color:#fff}
+.survey-save-btn:active{transform:scale(.97)}
+.survey-save-btn:disabled{opacity:.5;cursor:default}
+.survey-save-status{text-align:center;padding:8px 0;font-size:12px;font-weight:700;color:var(--text-muted);min-height:18px}
+.survey-create-view{display:none}
+.survey-form-group{margin-bottom:var(--space-md)}
+.survey-form-label{display:block;font-size:13px;font-weight:700;color:var(--text-primary);margin-bottom:6px}
+.survey-form-input{width:100%;padding:10px 12px;border:1px solid var(--border-color);border-radius:var(--radius-md);font-size:14px;background:var(--bg-card);color:var(--text-primary);box-sizing:border-box}
+.survey-form-input:focus{outline:none;border-color:var(--primary)}
+.survey-q-input-row{display:flex;gap:6px;align-items:center;margin-bottom:6px}
+.survey-q-input-row .q-num{width:24px;font-size:12px;font-weight:800;color:var(--text-muted);text-align:center;flex-shrink:0}
+.survey-q-input-row input{flex:1;padding:8px 10px;border:1px solid var(--border-color);border-radius:var(--radius-sm);font-size:13px;background:var(--bg-card);color:var(--text-primary);box-sizing:border-box}
+.survey-q-input-row input:focus{outline:none;border-color:var(--primary)}
+.survey-q-input-row select{width:55px;padding:8px 2px;border:1px solid var(--border-color);border-radius:var(--radius-sm);font-size:11px;background:var(--bg-card);color:var(--text-primary)}
+.survey-q-input-row .q-remove{width:28px;height:28px;border:none;background:none;color:#EF4444;font-size:16px;cursor:pointer;flex-shrink:0;display:flex;align-items:center;justify-content:center;border-radius:50%}
+.survey-q-input-row .q-remove:hover{background:rgba(239,68,68,.1)}
+.survey-add-q-btn{width:100%;padding:10px;border:2px dashed var(--border-color);border-radius:var(--radius-md);background:transparent;color:var(--text-muted);font-size:13px;font-weight:600;cursor:pointer;transition:all .15s}
+.survey-add-q-btn:hover{border-color:var(--primary);color:var(--text-accent)}
+.survey-create-btn{width:100%;padding:12px;border:none;border-radius:var(--radius-md);font-size:15px;font-weight:700;cursor:pointer;background:var(--primary);color:#fff;margin-top:var(--space-md);transition:transform .1s}
+.survey-create-btn:active{transform:scale(.97)}
+.survey-create-btn:disabled{opacity:.5;cursor:default}
+.survey-results-view{display:none}
+.survey-result-card{background:var(--bg-card);border:1px solid var(--border-color);border-radius:var(--radius-md);padding:14px;margin-bottom:10px}
+.survey-result-q{font-size:14px;font-weight:700;color:var(--text-primary);margin-bottom:8px}
+.survey-result-responses{font-size:11px;color:var(--text-muted);margin-bottom:8px}
+.survey-result-rank{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--border-color)}
+.survey-result-rank:last-child{border-bottom:none}
+.survey-result-pos{width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:11px;flex-shrink:0;color:#fff}
+.survey-result-pos.p1{background:linear-gradient(135deg,#FFD700,#FFA000)}
+.survey-result-pos.p2{background:linear-gradient(135deg,#B0BEC5,#78909C)}
+.survey-result-pos.p3{background:linear-gradient(135deg,#A1887F,#795548)}
+.survey-result-pos.pn{background:var(--bg-input);color:var(--text-muted)}
+.survey-result-name{flex:1;font-weight:600;color:var(--text-primary);font-size:13px}
+.survey-result-score{font-weight:700;color:var(--text-accent);font-size:13px}
+.survey-result-pts{font-size:10px;color:var(--text-muted)}
+.survey-mgmt-btns{display:flex;gap:6px;margin-top:var(--space-sm)}
+.survey-mgmt-btn{flex:1;padding:8px;border:none;border-radius:var(--radius-sm);font-size:12px;font-weight:700;cursor:pointer;transition:all .15s}
+.survey-mgmt-btn.close-btn{background:var(--bg-input);color:var(--text-muted)}
+.survey-mgmt-btn.release-btn{background:#F59E0B;color:#fff}
+.survey-mgmt-btn.release-btn.released{background:#10B981;color:#fff}
+.survey-mgmt-btn.delete-btn{background:rgba(239,68,68,.1);color:#EF4444}
+.survey-mgmt-btn.status-btn{background:rgba(59,130,246,.1);color:#3B82F6}
+.survey-mgmt-btn.edit-btn{background:rgba(139,92,246,.1);color:#8B5CF6}
+.survey-mgmt-btn.votes-btn{background:rgba(245,158,11,.1);color:#D97706}
+.survey-mgmt-btn:active{transform:scale(.97)}
+.survey-status-view{display:none}
+.survey-status-summary{text-align:center;padding:12px;margin-bottom:var(--space-md);background:var(--bg-input);border-radius:var(--radius-md)}
+.survey-status-summary .status-count{font-size:18px;font-weight:800;color:var(--text-accent)}
+.survey-status-summary .status-label{font-size:12px;color:var(--text-muted)}
+.survey-status-list{list-style:none;padding:0;margin:0}
+.survey-status-item{display:flex;align-items:center;gap:8px;padding:8px 6px;border-bottom:1px solid var(--border-color);font-size:13px}
+.survey-status-item:last-child{border-bottom:none}
+.survey-status-icon{width:20px;height:20px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;flex-shrink:0;color:#fff}
+.survey-status-icon.done{background:var(--primary)}
+.survey-status-icon.pending{background:var(--bg-input);color:var(--text-muted)}
+.survey-status-name{flex:1;font-weight:600;color:var(--text-primary)}
+.survey-status-detail{font-size:11px;color:var(--text-muted);font-weight:600}
+.survey-empty{text-align:center;padding:40px 20px;color:var(--text-muted)}
+.survey-empty-text{font-size:14px;margin-bottom:4px}
+.survey-empty-sub{font-size:12px}
+.survey-modal-overlay{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.5);z-index:9998;display:none;align-items:center;justify-content:center}
+.survey-modal-overlay.show{display:flex}
+.survey-modal{background:var(--bg-card);border-radius:var(--radius-lg,12px);padding:24px;max-width:340px;width:90%;max-height:80vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+.survey-modal-title{font-size:16px;font-weight:800;color:var(--text-primary);margin-bottom:12px;text-align:center}
+.survey-modal-body{font-size:13px;color:var(--text-secondary);line-height:1.6;margin-bottom:16px;text-align:center}
+.survey-modal-btns{display:flex;gap:8px}
+.survey-modal-btns button{flex:1;padding:10px;border:none;border-radius:var(--radius-md);font-size:14px;font-weight:700;cursor:pointer}
+.survey-modal-btns .cancel-btn{background:var(--bg-input);color:var(--text-muted)}
+.survey-modal-btns .confirm-btn{background:var(--primary);color:#fff}
+.survey-modal-btns .danger-btn{background:#EF4444;color:#fff}
+/* 투표내역 뷰 */
+.survey-votes-view{display:none}
+.survey-vote-q-card{background:var(--bg-card);border:1px solid var(--border-color);border-radius:var(--radius-md);padding:14px;margin-bottom:10px}
+.survey-vote-q-title{font-size:14px;font-weight:700;color:var(--text-primary);margin-bottom:8px}
+.survey-vote-resp{display:flex;gap:8px;align-items:flex-start;padding:6px 0;border-bottom:1px solid var(--border-color);font-size:12px}
+.survey-vote-resp:last-child{border-bottom:none}
+.survey-vote-voter{font-weight:700;color:var(--text-primary);min-width:50px;flex-shrink:0}
+.survey-vote-picks{color:var(--text-secondary);flex:1}
+.survey-vote-pick-rank{display:inline-block;padding:1px 6px;border-radius:var(--radius-sm);background:var(--bg-input);font-size:11px;margin:1px 2px;font-weight:600}
+</style>
+
+<div class="survey-wrapper">
+    {% if user.name == "유한음" %}
+    <label class="survey-group-switch">관리할 조
+        <select id="survey-group-select" onchange="surveyChangeGroup(this.value)">
+            <option value="7조" selected>7조</option>
+            <option value="6조">6조</option>
+        </select>
+    </label>
+    {% endif %}
+    <div class="survey-sub-tabs" id="survey-sub-tabs">
+        <button type="button" class="survey-sub-tab active" onclick="switchSurveyTab('participate')">참여하기</button>
+        {% if user.is_leader or user.is_admin or user.is_deputy %}
+        <button type="button" class="survey-sub-tab" onclick="switchSurveyTab('create')">생성하기</button>
+        {% endif %}
+        <button type="button" class="survey-sub-tab" onclick="switchSurveyTab('results')">결과보기</button>
+    </div>
+
+    <div id="survey-participate-view">
+        <div id="survey-list-container">
+            <div class="survey-empty"><div class="survey-empty-text">로딩 중...</div></div>
+        </div>
+    </div>
+
+    <div class="survey-question-view" id="survey-question-view">
+        <div class="survey-q-header">
+            <button type="button" class="survey-back-btn" onclick="surveyBackToList()">목록</button>
+            <div class="survey-q-title" id="survey-q-survey-title"></div>
+        </div>
+        <div class="survey-q-numbers" id="survey-q-numbers"></div>
+        <div class="survey-q-card">
+            <div class="survey-q-text" id="survey-q-text"></div>
+            <div class="survey-q-info" id="survey-q-info"></div>
+        </div>
+        <div class="survey-rank-slots" id="survey-rank-slots"></div>
+        <div class="survey-member-grid" id="survey-member-grid"></div>
+        <div class="survey-save-status" id="survey-save-btn">선택하면 바로 저장됩니다</div>
+        <button class="survey-save-btn" id="survey-undo-btn" onclick="surveyUndo()" style="display:none;background:var(--bg-input);color:var(--text-muted);margin-top:6px;font-size:13px;cursor:pointer">되돌리기</button>
+        <div style="display:flex;gap:8px;margin-top:8px">
+            <button class="survey-q-nav-btn" style="flex:1;width:auto;height:40px;font-size:13px" id="survey-prev-btn" onclick="surveyGoQuestion(-1)">이전</button>
+            <button class="survey-q-nav-btn" style="flex:1;width:auto;height:40px;font-size:13px" id="survey-next-btn" onclick="surveyGoQuestion(1)">다음</button>
+        </div>
+    </div>
+
+    {% if user.is_leader or user.is_admin or user.is_deputy %}
+    <div class="survey-create-view" id="survey-create-view">
+        <div class="survey-form-group">
+            <label class="survey-form-label">앙케이트 제목</label>
+            <input class="survey-form-input" id="survey-create-title" placeholder="예: 7조 첫인상 앙케이트" maxlength="100">
+        </div>
+        <div class="survey-form-group">
+            <label class="survey-form-label">질문 목록</label>
+            <div id="survey-create-questions"></div>
+            <button class="survey-add-q-btn" onclick="surveyAddQuestion()">+ 질문 추가</button>
+        </div>
+        <button class="survey-create-btn" id="survey-submit-btn" onclick="surveyCreateSubmit()">앙케이트 생성</button>
+    </div>
+    {% endif %}
+
+    <div class="survey-results-view" id="survey-results-view">
+        <div id="survey-results-list-container">
+            <div class="survey-empty"><div class="survey-empty-text">로딩 중...</div></div>
+        </div>
+    </div>
+    <div class="survey-results-view" id="survey-results-detail" style="display:none">
+        <div class="survey-q-header">
+            <button class="survey-back-btn" onclick="surveyBackToResultsList()">목록</button>
+            <div class="survey-q-title" id="survey-results-title"></div>
+        </div>
+        <div id="survey-results-content"></div>
+    </div>
+
+    <div class="survey-status-view" id="survey-status-view">
+        <div class="survey-q-header">
+            <button class="survey-back-btn" onclick="surveyBackFromStatus()">목록</button>
+            <div class="survey-q-title" id="survey-status-title">완료 현황</div>
+        </div>
+        <div class="survey-status-summary" id="survey-status-summary"></div>
+        <ul class="survey-status-list" id="survey-status-list"></ul>
+    </div>
+
+    <div class="survey-votes-view" id="survey-votes-view">
+        <div class="survey-q-header">
+            <button class="survey-back-btn" onclick="surveyBackFromVotes()">목록</button>
+            <div class="survey-q-title" id="survey-votes-title">투표 내역</div>
+        </div>
+        <div id="survey-votes-content"></div>
+    </div>
+</div>
+
+<div class="survey-modal-overlay" id="survey-confirm-modal">
+    <div class="survey-modal">
+        <div class="survey-modal-title" id="survey-modal-title"></div>
+        <div class="survey-modal-body" id="survey-modal-body"></div>
+        <div class="survey-modal-btns">
+            <button class="cancel-btn" onclick="surveyCloseModal()">취소</button>
+            <button class="confirm-btn" id="survey-modal-confirm">확인</button>
+        </div>
+    </div>
+</div>
+
+<script>
+(function(){
+'use strict';
+
+var _surveys = [];
+var _currentSurvey = null;
+var _currentQIndex = 0;
+var _members = [];
+var _selectedRanks = [];
+var _isManager = false;
+var _canOpen = false;
+var _canViewVotes = false;
+var _userName = {{ user.name | tojson }};
+var _surveyGroup = {{ user.group | tojson }};
+var _createQuestionCount = 0;
+var _editingSurveyId = null;
+var _autoSaveTimer = null;
+var _autoSaving = false;
+
+function surveyApi(path) {
+    return '/api/survey' + path + '?group=' + encodeURIComponent(_surveyGroup);
+}
+
+window.surveyChangeGroup = function(group) {
+    if(_userName !== '유한음' || (group !== '6조' && group !== '7조')) return;
+    _surveyGroup = group;
+    _currentSurvey = null;
+    _editingSurveyId = null;
+    switchSurveyTab('participate');
+};
+
+function hideAllViews() {
+    document.getElementById('survey-participate-view').style.display = 'none';
+    document.getElementById('survey-question-view').style.display = 'none';
+    var cv = document.getElementById('survey-create-view');
+    if(cv) cv.style.display = 'none';
+    document.getElementById('survey-results-view').style.display = 'none';
+    document.getElementById('survey-results-detail').style.display = 'none';
+    document.getElementById('survey-status-view').style.display = 'none';
+    document.getElementById('survey-votes-view').style.display = 'none';
+}
+
+window.switchSurveyTab = function(tab) {
+    document.querySelectorAll('.survey-sub-tab').forEach(function(b){ b.classList.remove('active'); });
+    var tabs = document.querySelectorAll('.survey-sub-tab');
+    var tabMap = {};
+    tabs.forEach(function(t){ tabMap[t.textContent.trim()] = t; });
+    var tabLabels = {'participate':'참여하기','create':'생성하기','results':'결과보기'};
+    if(tabLabels[tab] && tabMap[tabLabels[tab]]) tabMap[tabLabels[tab]].classList.add('active');
+    hideAllViews();
+    if(tab === 'participate') {
+        document.getElementById('survey-participate-view').style.display = 'block';
+        loadSurveyList();
+    }
+    if(tab === 'create') {
+        var cv = document.getElementById('survey-create-view');
+        if(cv) { cv.style.display = 'block'; _editingSurveyId = null; initCreateForm(); }
+    }
+    if(tab === 'results') {
+        document.getElementById('survey-results-view').style.display = 'block';
+        loadResultsList();
+    }
+};
+
+function loadSurveyList() {
+    var container = document.getElementById('survey-list-container');
+    container.innerHTML = '<div class="survey-empty"><div class="survey-empty-text">로딩 중...</div></div>';
+    fetch(surveyApi('/list')).then(function(r){ return r.json(); }).then(function(data){
+        _surveys = data.surveys || [];
+        _isManager = data.is_manager;
+        _canOpen = data.can_open === true;
+        _canViewVotes = data.can_view_votes === true;
+        renderSurveyList(container, 'participate');
+    }).catch(function(){
+        container.innerHTML = '<div class="survey-empty"><div class="survey-empty-text">로드 실패</div></div>';
+    });
+}
+
+function renderSurveyList(container, mode) {
+    var list = _surveys;
+    if(mode === 'results') {
+        list = list.filter(function(s){ return s.results_released || _isManager; });
+    }
+    if(!list.length) {
+        var emptyMsg = mode === 'results' ? '공개된 결과가 없습니다.' : '진행 중인 앙케이트가 없습니다.';
+        container.innerHTML = '<div class="survey-empty"><div class="survey-empty-text">' + emptyMsg + '</div><div class="survey-empty-sub">조장이 앙케이트를 생성하면 여기에 표시됩니다.</div></div>';
+        return;
+    }
+    var html = '<div class="survey-list">';
+    list.forEach(function(s){
+        var pct = s.question_count ? Math.round(s.answered_count / s.question_count * 100) : 0;
+        var badge = '';
+        if(!s.is_open) badge = '<span class="survey-badge closed">비공개 초안</span>';
+        else if(s.is_closed) badge = '<span class="survey-badge closed">마감</span>';
+        else if(s.is_complete) badge = '<span class="survey-badge complete">완료</span>';
+        else badge = '<span class="survey-badge ongoing">진행중</span>';
+        if(s.results_released) badge += ' <span class="survey-badge released">결과공개</span>';
+        var onclick = mode === 'results' ? 'surveyShowResults(\'' + s.id + '\')' : 'surveyOpenDetail(\'' + s.id + '\')';
+        html += '<div class="survey-card" onclick="' + onclick + '">'
+            + '<div style="display:flex;align-items:center;justify-content:space-between">'
+            + '<div class="survey-card-title">' + escHtml(s.title) + '</div>'
+            + '<div>' + badge + '</div></div>'
+            + '<div class="survey-card-meta"><span>' + escHtml(s.created_by) + '</span><span>' + s.created_at + '</span><span>' + s.question_count + '문항</span></div>';
+        if(mode === 'participate') {
+            html += '<div class="survey-card-progress">'
+                + '<div class="survey-progress-bar"><div class="survey-progress-fill" style="width:' + pct + '%"></div></div>'
+                + '<div class="survey-progress-text">' + s.answered_count + '/' + s.question_count + '</div></div>';
+        }
+        if(_isManager && mode === 'participate') {
+            html += '<div class="survey-mgmt-btns" onclick="event.stopPropagation()">';
+            if(!s.is_open && _canOpen) html += '<button class="survey-mgmt-btn release-btn" onclick="surveyAction(\'open\',\'' + s.id + '\')">오픈</button>';
+            if(s.is_open && !s.is_closed) html += '<button class="survey-mgmt-btn close-btn" onclick="surveyAction(\'close\',\'' + s.id + '\')">마감</button>';
+            html += '<button class="survey-mgmt-btn status-btn" onclick="surveyShowStatus(\'' + s.id + '\')">현황</button>';
+            if(_canViewVotes) html += '<button class="survey-mgmt-btn votes-btn" onclick="surveyShowVotes(\'' + s.id + '\')">내역</button>';
+            html += '<button class="survey-mgmt-btn edit-btn" onclick="surveyStartEdit(\'' + s.id + '\')">수정</button>';
+            var rlbl = s.results_released ? '공개취소' : '결과발표';
+            var rcls = s.results_released ? ' released' : '';
+            html += '<button class="survey-mgmt-btn release-btn' + rcls + '" onclick="surveyAction(\'release\',\'' + s.id + '\')">' + rlbl + '</button>';
+            html += '<button class="survey-mgmt-btn delete-btn" onclick="surveyAction(\'delete\',\'' + s.id + '\')">삭제</button>';
+            html += '</div>';
+        }
+        html += '</div>';
+    });
+    html += '</div>';
+    container.innerHTML = html;
+}
+
+window.surveyOpenDetail = function(id) {
+    fetch(surveyApi('/detail/' + id)).then(function(r){ return r.json(); }).then(function(data){
+        _currentSurvey = data;
+        _members = data.members || [];
+        _members.sort(function(a,b){ return a.localeCompare(b, 'ko'); });
+        _currentQIndex = 0;
+        hideAllViews();
+        document.getElementById('survey-question-view').style.display = 'block';
+        document.getElementById('survey-q-survey-title').textContent = data.title;
+        renderQuestionNav();
+        renderQuestion();
+    });
+};
+
+window.surveyBackToList = function() {
+    _flushAutoSave();
+    hideAllViews();
+    document.getElementById('survey-participate-view').style.display = 'block';
+    _currentSurvey = null;
+    loadSurveyList();
+};
+
+function renderQuestionNav() {
+    var el = document.getElementById('survey-q-numbers');
+    var html = '';
+    _currentSurvey.questions.forEach(function(q, i){
+        var cls = 'survey-q-num';
+        if(i === _currentQIndex) cls += ' current';
+        else if(q.my_response) cls += ' answered';
+        html += '<button type="button" class="' + cls + '" onclick="surveyGoToQ(' + i + ')">' + (i+1) + '</button>';
+    });
+    el.innerHTML = html;
+}
+
+window.surveyGoToQ = function(idx) {
+    _flushAutoSave();
+    _currentQIndex = idx;
+    renderQuestionNav();
+    renderQuestion();
+};
+
+window.surveyGoQuestion = function(delta) {
+    var next = _currentQIndex + delta;
+    if(next < 0 || next >= _currentSurvey.questions.length) return;
+    _flushAutoSave();
+    _currentQIndex = next;
+    renderQuestionNav();
+    renderQuestion();
+};
+
+function renderQuestion() {
+    var q = _currentSurvey.questions[_currentQIndex];
+    document.getElementById('survey-q-text').textContent = 'Q' + (_currentQIndex+1) + '. ' + q.text;
+    document.getElementById('survey-q-info').textContent = '최대 ' + q.max_rank + '순위까지 선택 / 응답 ' + q.response_count + '명';
+    _selectedRanks = q.my_response ? q.my_response.slice() : [];
+    renderRankSlots(q.max_rank);
+    renderMemberGrid();
+    document.getElementById('survey-prev-btn').disabled = _currentQIndex === 0;
+    document.getElementById('survey-next-btn').disabled = _currentQIndex === _currentSurvey.questions.length - 1;
+    var saveBtn = document.getElementById('survey-save-btn');
+    _updateSaveStatus();
+}
+
+function renderRankSlots(maxRank) {
+    var el = document.getElementById('survey-rank-slots');
+    var html = '';
+    var labels = ['1순위','2순위','3순위'];
+    for(var i = 0; i < maxRank; i++) {
+        var filled = i < _selectedRanks.length;
+        var cls = 'survey-rank-slot' + (filled ? ' filled' : '');
+        html += '<div class="' + cls + '">';
+        html += '<div class="rank-label">' + labels[i] + '</div>';
+        if(filled) {
+            html += '<div class="rank-name">' + escHtml(_selectedRanks[i]) + '</div>';
+            if(!_currentSurvey.is_closed) html += '<button type="button" class="rank-remove" onclick="surveyRemoveRank(' + i + ')">x</button>';
+        }
+        html += '</div>';
+    }
+    el.innerHTML = html;
+}
+
+function renderMemberGrid() {
+    var el = document.getElementById('survey-member-grid');
+    var q = _currentSurvey.questions[_currentQIndex];
+    var html = '';
+    _members.forEach(function(name){
+        var cls = 'survey-member-btn';
+        var isSelected = _selectedRanks.indexOf(name) !== -1;
+        var isFull = _selectedRanks.length >= q.max_rank;
+        if(isSelected) cls += ' selected';
+        else if(isFull || _currentSurvey.is_closed) cls += ' disabled';
+        html += '<button type="button" class="' + cls + '" onclick="surveyToggleMember(\'' + escHtml(name).replace(/'/g,"\\&#39;") + '\')">';
+        if(isSelected) {
+            var rank = _selectedRanks.indexOf(name) + 1;
+            html += '<span style="font-size:10px;display:block;color:inherit;margin-bottom:1px">' + rank + '순위</span>';
+        }
+        html += escHtml(name);
+        html += '</button>';
+    });
+    el.innerHTML = html;
+}
+
+function _updateSaveStatus() {
+    var saveBtn = document.getElementById('survey-save-btn');
+    if(_currentSurvey.is_closed) {
+        saveBtn.textContent = '마감된 앙케이트입니다';
+        saveBtn.disabled = true;
+        return;
+    }
+    if(_autoSaving) return;
+    if(_selectedRanks.length === 0) {
+        saveBtn.textContent = '선택해주세요';
+        saveBtn.style.opacity = '0.5';
+    } else {
+        var q = _currentSurvey.questions[_currentQIndex];
+        var same = q.my_response && q.my_response.length === _selectedRanks.length && q.my_response.every(function(v,i){return v===_selectedRanks[i];});
+        saveBtn.textContent = same ? '저장됨' : '자동 저장 중...';
+        saveBtn.style.opacity = same ? '0.5' : '1';
+    }
+    _updateUndoBtn();
+}
+
+function _updateUndoBtn() {
+    var undoBtn = document.getElementById('survey-undo-btn');
+    if(!undoBtn || !_currentSurvey || _currentSurvey.is_closed) { if(undoBtn) undoBtn.style.display='none'; return; }
+    var q = _currentSurvey.questions[_currentQIndex];
+    undoBtn.style.display = q.has_undo ? 'block' : 'none';
+}
+
+function _flushAutoSave() {
+    if(_autoSaveTimer) {
+        clearTimeout(_autoSaveTimer);
+        _autoSaveTimer = null;
+        if(_pendingSave) {
+            _doSaveNow(_pendingSave.qIdx, _pendingSave.ranks);
+            _pendingSave = null;
+        }
+    }
+}
+
+function _doSaveNow(qIdx, ranks) {
+    if(!_currentSurvey) return Promise.resolve();
+    _autoSaving = true;
+    return fetch(surveyApi('/answer/' + _currentSurvey.id), {
+        method: 'POST',
+        headers: {'Content-Type':'application/json'},
+        body: JSON.stringify({ question_index: qIdx, ranked_names: ranks })
+    }).then(function(r){ return r.json(); }).then(function(data){
+        _autoSaving = false;
+        if(data.message && _currentSurvey) {
+            _currentSurvey.questions[qIdx].my_response = ranks;
+            _currentSurvey.questions[qIdx].has_undo = true;
+            if(qIdx === _currentQIndex) {
+                var qButtons = document.querySelectorAll('#survey-q-numbers .survey-q-num');
+                if(qButtons[qIdx]) qButtons[qIdx].classList.add('answered');
+                var btn = document.getElementById('survey-save-btn');
+                btn.textContent = '저장됨';
+                btn.style.opacity = '0.5';
+                _updateUndoBtn();
+            }
+        }
+    }).catch(function(){
+        _autoSaving = false;
+    });
+}
+
+var _pendingSave = null;
+var _saveQueue = Promise.resolve();
+
+function _surveyAutoSave() {
+    if(!_currentSurvey || _currentSurvey.is_closed) return;
+    var q = _currentSurvey.questions[_currentQIndex];
+    var previous = q.my_response || [];
+    var same = previous.length === _selectedRanks.length && previous.every(function(v,i){return v===_selectedRanks[i];});
+    if(same) return;
+    var capturedQIdx = _currentQIndex;
+    var capturedRanks = _selectedRanks.slice();
+    q.my_response = capturedRanks;
+    _updateSaveStatus();
+    _saveQueue = _saveQueue.catch(function(){}).then(function(){
+        return _doSaveNow(capturedQIdx, capturedRanks);
+    });
+}
+
+window.surveyToggleMember = function(name) {
+    if(_currentSurvey.is_closed) return;
+    var q = _currentSurvey.questions[_currentQIndex];
+    var idx = _selectedRanks.indexOf(name);
+    if(idx !== -1) {
+        _selectedRanks.splice(idx, 1);
+    } else if(_selectedRanks.length < q.max_rank) {
+        _selectedRanks.push(name);
+    }
+    renderRankSlots(q.max_rank);
+    renderMemberGrid();
+    _updateSaveStatus();
+    _surveyAutoSave();
+};
+
+window.surveyRemoveRank = function(idx) {
+    _selectedRanks.splice(idx, 1);
+    var q = _currentSurvey.questions[_currentQIndex];
+    renderRankSlots(q.max_rank);
+    renderMemberGrid();
+    _updateSaveStatus();
+    _surveyAutoSave();
+};
+
+window.surveyUndo = function() {
+    if(!_currentSurvey) return;
+    _flushAutoSave();
+    fetch(surveyApi('/undo/' + _currentSurvey.id), {
+        method: 'POST',
+        headers: {'Content-Type':'application/json'},
+        body: JSON.stringify({ question_index: _currentQIndex })
+    }).then(function(r){
+        if(!r.ok) return r.json().then(function(d){ throw new Error(d.detail||'오류'); });
+        return r.json();
+    }).then(function(data){
+        if(data.restored_ranked) {
+            _selectedRanks = data.restored_ranked;
+            _currentSurvey.questions[_currentQIndex].my_response = data.restored_ranked;
+            _currentSurvey.questions[_currentQIndex].has_undo = false;
+            var q = _currentSurvey.questions[_currentQIndex];
+            renderRankSlots(q.max_rank);
+            renderMemberGrid();
+            renderQuestionNav();
+            _updateSaveStatus();
+            showSurveyToast(data.message);
+        }
+    }).catch(function(err){
+        showSurveyToast(err.message || '되돌리기 실패');
+    });
+};
+
+// ===== 생성/수정 폼 =====
+function initCreateForm() {
+    _createQuestionCount = 0;
+    var qContainer = document.getElementById('survey-create-questions');
+    if(qContainer) {
+        qContainer.innerHTML = '';
+        surveyAddQuestion();
+        surveyAddQuestion();
+        surveyAddQuestion();
+    }
+    var titleInput = document.getElementById('survey-create-title');
+    if(titleInput) titleInput.value = '';
+    var submitBtn = document.getElementById('survey-submit-btn');
+    if(submitBtn) submitBtn.textContent = '앙케이트 생성';
+}
+
+window.surveyAddQuestion = function() {
+    _createQuestionCount++;
+    var container = document.getElementById('survey-create-questions');
+    var div = document.createElement('div');
+    div.className = 'survey-q-input-row';
+    div.id = 'survey-q-row-' + _createQuestionCount;
+    div.innerHTML = '<span class="q-num">' + _createQuestionCount + '</span>'
+        + '<input type="text" placeholder="질문을 입력하세요" maxlength="200" data-q-input>'
+        + '<select data-q-rank title="선택 순위 수"><option value="1">1명</option><option value="2">2명</option><option value="3" selected>3명</option></select>'
+        + '<button class="q-remove" onclick="surveyRemoveQuestion(this)" title="삭제">x</button>';
+    container.appendChild(div);
+};
+
+window.surveyRemoveQuestion = function(btn) {
+    var rows = document.querySelectorAll('#survey-create-questions .survey-q-input-row');
+    if(rows.length <= 1) { showSurveyToast('최소 1개의 질문이 필요합니다.'); return; }
+    btn.closest('.survey-q-input-row').remove();
+    document.querySelectorAll('#survey-create-questions .survey-q-input-row .q-num').forEach(function(el, i){ el.textContent = i + 1; });
+    _createQuestionCount = document.querySelectorAll('#survey-create-questions .survey-q-input-row').length;
+};
+
+window.surveyStartEdit = function(id) {
+    fetch(surveyApi('/detail/' + id)).then(function(r){ return r.json(); }).then(function(data){
+        _editingSurveyId = id;
+        hideAllViews();
+        var cv = document.getElementById('survey-create-view');
+        if(!cv) return;
+        cv.style.display = 'block';
+        document.querySelectorAll('.survey-sub-tab').forEach(function(b){ b.classList.remove('active'); });
+        var tabs = document.querySelectorAll('.survey-sub-tab');
+        tabs.forEach(function(t){ if(t.textContent.trim() === '생성하기') t.classList.add('active'); });
+        document.getElementById('survey-create-title').value = data.title;
+        _createQuestionCount = 0;
+        var qContainer = document.getElementById('survey-create-questions');
+        qContainer.innerHTML = '';
+        data.questions.forEach(function(q){
+            _createQuestionCount++;
+            var div = document.createElement('div');
+            div.className = 'survey-q-input-row';
+            div.id = 'survey-q-row-' + _createQuestionCount;
+            div.innerHTML = '<span class="q-num">' + _createQuestionCount + '</span>'
+                + '<input type="text" placeholder="질문을 입력하세요" maxlength="200" data-q-input value="' + escAttr(q.text) + '">'
+                + '<select data-q-rank title="선택 순위 수"><option value="1"' + (q.max_rank===1?' selected':'') + '>1명</option><option value="2"' + (q.max_rank===2?' selected':'') + '>2명</option><option value="3"' + (q.max_rank===3?' selected':'') + '>3명</option></select>'
+                + '<button class="q-remove" onclick="surveyRemoveQuestion(this)" title="삭제">x</button>';
+            qContainer.appendChild(div);
+        });
+        var submitBtn = document.getElementById('survey-submit-btn');
+        if(submitBtn) submitBtn.textContent = '앙케이트 수정';
+    });
+};
+
+window.surveyCreateSubmit = function() {
+    var title = document.getElementById('survey-create-title').value.trim();
+    if(!title) { showSurveyToast('제목을 입력해주세요.'); return; }
+    var questions = [];
+    var rows = document.querySelectorAll('#survey-create-questions .survey-q-input-row');
+    var valid = true;
+    rows.forEach(function(row){
+        var text = row.querySelector('[data-q-input]').value.trim();
+        var maxRank = parseInt(row.querySelector('[data-q-rank]').value) || 3;
+        if(!text) { valid = false; return; }
+        questions.push({ text: text, max_rank: maxRank });
+    });
+    if(!valid || !questions.length) { showSurveyToast('모든 질문을 입력해주세요.'); return; }
+    var btn = document.getElementById('survey-submit-btn');
+    btn.disabled = true;
+    btn.textContent = _editingSurveyId ? '수정 중...' : '생성 중...';
+    var url = _editingSurveyId ? surveyApi('/edit/' + _editingSurveyId) : surveyApi('/create');
+    var method = _editingSurveyId ? 'PUT' : 'POST';
+    fetch(url, {
+        method: method,
+        headers: {'Content-Type':'application/json'},
+        body: JSON.stringify({ title: title, questions: questions })
+    }).then(function(r){ return r.json(); }).then(function(data){
+        if(data.message) {
+            showSurveyToast(data.message);
+            _editingSurveyId = null;
+            switchSurveyTab('participate');
+        } else if(data.detail) {
+            showSurveyToast(data.detail);
+        }
+        btn.disabled = false;
+        btn.textContent = '앙케이트 생성';
+    }).catch(function(){
+        btn.disabled = false;
+        btn.textContent = '앙케이트 생성';
+        showSurveyToast('요청 실패');
+    });
+};
+
+// ===== 결과 =====
+function loadResultsList() {
+    var container = document.getElementById('survey-results-list-container');
+    container.innerHTML = '<div class="survey-empty"><div class="survey-empty-text">로딩 중...</div></div>';
+    document.getElementById('survey-results-detail').style.display = 'none';
+    document.getElementById('survey-results-view').style.display = 'block';
+    fetch(surveyApi('/list')).then(function(r){ return r.json(); }).then(function(data){
+        _surveys = data.surveys || [];
+        _isManager = data.is_manager;
+        renderSurveyList(container, 'results');
+    }).catch(function(){
+        container.innerHTML = '<div class="survey-empty"><div class="survey-empty-text">로드 실패</div></div>';
+    });
+}
+
+window.surveyShowResults = function(id) {
+    fetch(surveyApi('/results/' + id)).then(function(r){
+        if(!r.ok) return r.json().then(function(d){ throw new Error(d.detail||'오류'); });
+        return r.json();
+    }).then(function(data){
+        document.getElementById('survey-results-view').style.display = 'none';
+        document.getElementById('survey-results-detail').style.display = 'block';
+        document.getElementById('survey-results-title').textContent = data.title;
+        var html = '<div style="text-align:center;font-size:12px;color:var(--text-muted);margin-bottom:12px">전체 조원 ' + data.total_members + '명</div>';
+        data.results.forEach(function(r){
+            html += '<div class="survey-result-card">';
+            html += '<div class="survey-result-q">Q' + (r.index+1) + '. ' + escHtml(r.text) + '</div>';
+            html += '<div class="survey-result-responses">응답 ' + r.total_responses + '명 / 최대 ' + r.max_rank + '순위</div>';
+            if(!r.ranking.length) {
+                html += '<div style="text-align:center;padding:12px;color:var(--text-muted);font-size:13px">아직 응답이 없습니다.</div>';
+            } else {
+                r.ranking.forEach(function(item, idx){
+                    var posCls = idx < 3 ? 'p' + (idx+1) : 'pn';
+                    html += '<div class="survey-result-rank">';
+                    html += '<div class="survey-result-pos ' + posCls + '">' + (idx+1) + '</div>';
+                    html += '<div class="survey-result-name">' + escHtml(item.name) + '</div>';
+                    html += '<div><span class="survey-result-score">' + item.score + '</span><span class="survey-result-pts">점</span></div>';
+                    html += '</div>';
+                });
+            }
+            html += '</div>';
+        });
+        document.getElementById('survey-results-content').innerHTML = html;
+    }).catch(function(err){
+        showSurveyToast(err.message || '결과 로드 실패');
+    });
+};
+
+window.surveyBackToResultsList = function() {
+    document.getElementById('survey-results-detail').style.display = 'none';
+    document.getElementById('survey-results-view').style.display = 'block';
+    loadResultsList();
+};
+
+// ===== 완료 현황 =====
+window.surveyShowStatus = function(id) {
+    fetch(surveyApi('/status/' + id)).then(function(r){ return r.json(); }).then(function(data){
+        hideAllViews();
+        document.getElementById('survey-status-view').style.display = 'block';
+        document.getElementById('survey-status-title').textContent = data.title + ' - 현황';
+        document.getElementById('survey-status-summary').innerHTML =
+            '<span class="status-count">' + data.completed_count + '</span>'
+            + '<span class="status-label"> / ' + data.total_members + '명 완료</span>';
+        var html = '';
+        data.members.sort(function(a,b){ return a.name.localeCompare(b.name, 'ko'); });
+        data.members.forEach(function(m){
+            var iconCls = m.complete ? 'done' : 'pending';
+            var iconTxt = m.complete ? 'O' : '-';
+            html += '<li class="survey-status-item">';
+            html += '<div class="survey-status-icon ' + iconCls + '">' + iconTxt + '</div>';
+            html += '<div class="survey-status-name">' + escHtml(m.name) + '</div>';
+            html += '<div class="survey-status-detail">' + m.answered + '/' + m.total + '</div>';
+            html += '</li>';
+        });
+        document.getElementById('survey-status-list').innerHTML = html;
+    }).catch(function(){ showSurveyToast('현황 로드 실패'); });
+};
+
+window.surveyBackFromStatus = function() {
+    hideAllViews();
+    document.getElementById('survey-participate-view').style.display = 'block';
+    loadSurveyList();
+};
+
+// ===== 투표 내역 (운영진 전용) =====
+window.surveyShowVotes = function(id) {
+    fetch(surveyApi('/votes/' + id)).then(function(r){
+        if(!r.ok) return r.json().then(function(d){ throw new Error(d.detail||'오류'); });
+        return r.json();
+    }).then(function(data){
+        hideAllViews();
+        document.getElementById('survey-votes-view').style.display = 'block';
+        document.getElementById('survey-votes-title').textContent = data.title + ' - 투표 내역';
+        var html = '<div style="text-align:center;font-size:12px;color:var(--text-muted);margin-bottom:12px">전체 조원 ' + data.total_members + '명</div>';
+        data.questions.forEach(function(q){
+            html += '<div class="survey-vote-q-card">';
+            html += '<div class="survey-vote-q-title">Q' + (q.index+1) + '. ' + escHtml(q.text) + ' (' + q.total_responses + '명 응답)</div>';
+            if(!q.responses.length) {
+                html += '<div style="text-align:center;padding:8px;color:var(--text-muted);font-size:12px">아직 응답 없음</div>';
+            } else {
+                q.responses.forEach(function(resp){
+                    html += '<div class="survey-vote-resp">';
+                    html += '<div class="survey-vote-voter">' + escHtml(resp.name) + '</div>';
+                    html += '<div class="survey-vote-picks">';
+                    resp.ranked.forEach(function(name, ridx){
+                        html += '<span class="survey-vote-pick-rank">' + (ridx+1) + '순위: ' + escHtml(name) + '</span> ';
+                    });
+                    html += '</div></div>';
+                });
+            }
+            html += '</div>';
+        });
+        document.getElementById('survey-votes-content').innerHTML = html;
+    }).catch(function(err){
+        showSurveyToast(err.message || '내역 로드 실패');
+    });
+};
+
+window.surveyBackFromVotes = function() {
+    hideAllViews();
+    document.getElementById('survey-participate-view').style.display = 'block';
+    loadSurveyList();
+};
+
+// ===== 관리 액션 =====
+window.surveyAction = function(action, id) {
+    if(action === 'open') {
+        surveyShowModal('앙케이트 오픈', '오픈하면 7조 조원에게 질문이 공개됩니다.<br>지금 공개하시겠습니까?', function(){
+            fetch(surveyApi('/open/' + id), {method:'POST'}).then(function(r){ return r.json(); }).then(function(d){
+                showSurveyToast(d.message || '공개 완료');
+                loadSurveyList();
+            });
+            surveyCloseModal();
+        });
+    } else if(action === 'delete') {
+        surveyShowModal('앙케이트 삭제', '정말 삭제하시겠습니까?<br>모든 응답이 사라집니다.', function(){
+            fetch(surveyApi('/delete/' + id), {method:'DELETE'}).then(function(r){ return r.json(); }).then(function(d){
+                showSurveyToast(d.message || '삭제 완료');
+                loadSurveyList();
+            });
+            surveyCloseModal();
+        }, true);
+    } else if(action === 'close') {
+        surveyShowModal('앙케이트 마감', '마감하면 더 이상 응답할 수 없습니다.<br>마감하시겠습니까?', function(){
+            fetch(surveyApi('/close/' + id), {method:'POST'}).then(function(r){ return r.json(); }).then(function(d){
+                showSurveyToast(d.message || '마감 완료');
+                loadSurveyList();
+            });
+            surveyCloseModal();
+        });
+    } else if(action === 'release') {
+        fetch(surveyApi('/release/' + id), {method:'POST'}).then(function(r){ return r.json(); }).then(function(d){
+            showSurveyToast(d.message || '완료');
+            loadSurveyList();
+        });
+    }
+};
+
+function surveyShowModal(title, body, onConfirm, isDanger) {
+    document.getElementById('survey-modal-title').textContent = title;
+    document.getElementById('survey-modal-body').innerHTML = body;
+    var btn = document.getElementById('survey-modal-confirm');
+    btn.className = isDanger ? 'danger-btn' : 'confirm-btn';
+    btn.onclick = onConfirm;
+    document.getElementById('survey-confirm-modal').classList.add('show');
+}
+window.surveyCloseModal = function() {
+    document.getElementById('survey-confirm-modal').classList.remove('show');
+};
+
+function escHtml(s) {
+    var d = document.createElement('div');
+    d.textContent = s || '';
+    return d.innerHTML;
+}
+
+function escAttr(s) {
+    return (s||'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/'/g,'&#39;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+function showSurveyToast(msg) {
+    if(window.showToast) { window.showToast(msg); return; }
+    var t = document.createElement('div');
+    t.style.cssText = 'position:fixed;bottom:80px;left:50%;transform:translateX(-50%);background:#333;color:#fff;padding:10px 20px;border-radius:20px;font-size:13px;font-weight:600;z-index:10000;white-space:nowrap;';
+    t.textContent = msg;
+    document.body.appendChild(t);
+    setTimeout(function(){ t.remove(); }, 2500);
+}
+
+loadSurveyList();
+
+})();
+</script>

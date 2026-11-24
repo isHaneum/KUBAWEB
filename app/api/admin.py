@@ -13,7 +13,7 @@ import os
 import io
 import threading
 
-from app.database import load_csv, save_csv, update_csv
+from app.database import _process_file_lock, load_csv, save_csv, update_csv
 from app.config import DATA_DIR, MISSION_MONTHS, OFFICIAL_EVENTS, WEEKEND_EVENTS
 from app.auth.dependencies import get_current_user, User
 
@@ -96,6 +96,12 @@ def require_admin(user: User):
 
 
 ATTENDANCE_STATUSES = {"출석", "참석", "지각", "결석", "공결"}
+
+
+def _attendance_event_mask(df: pd.DataFrame, event_name: str):
+    """공백 표기가 다른 행사명(예: 조원OT/조원 OT)도 같은 행사로 취급한다."""
+    normalized = str(event_name).replace(" ", "").lower()
+    return df["일정명"].astype(str).str.replace(" ", "", regex=False).str.lower() == normalized
 
 
 def _attendance_events() -> dict[str, str]:
@@ -917,17 +923,18 @@ async def get_event_attendance(request: Request, user: User = Depends(get_curren
         users_df = load_csv("users")
         att_df = load_csv("attendance")
 
-        # 조별 부원 목록 (운영진/버디 제외)
+        # 조별 일반 조원 목록 (조장·관리자·버디 제외, 중복 계정 제거)
         groups = {}
         for _, row in users_df.iterrows():
             name = str(row.get("이름", ""))
             group = str(row.get("조", ""))
             role = str(row.get("역할", ""))
-            if not name or group == "운영진" or role == "buddy":
+            if not name or group == "운영진" or role not in {"member", "조원"}:
                 continue
             if user.is_leader and not user.is_admin and not user.is_deputy and group != user.group:
                 continue
-            groups.setdefault(group, []).append(name)
+            if name not in groups.setdefault(group, []):
+                groups[group].append(name)
         for g in groups:
             groups[g].sort()
 
@@ -944,7 +951,7 @@ async def get_event_attendance(request: Request, user: User = Depends(get_curren
                 for member_name in groups[group_name]:
                     status = ""
                     if not att_df.empty and "이름" in att_df.columns:
-                        record = att_df[(att_df["이름"] == member_name) & (att_df["일정명"] == ev_name)]
+                        record = att_df[(att_df["이름"] == member_name) & _attendance_event_mask(att_df, ev_name)]
                         if not record.empty:
                             s = record.iloc[-1].get("상태", "")
                             status = str(s) if not pd.isna(s) else ""
@@ -963,7 +970,7 @@ async def get_event_attendance(request: Request, user: User = Depends(get_curren
                 for member_name in groups[group_name]:
                     status = ""
                     if not att_df.empty and "이름" in att_df.columns:
-                        record = att_df[(att_df["이름"] == member_name) & (att_df["일정명"] == ev_name)]
+                        record = att_df[(att_df["이름"] == member_name) & _attendance_event_mask(att_df, ev_name)]
                         if not record.empty:
                             s = record.iloc[-1].get("상태", "")
                             status = str(s) if not pd.isna(s) else ""
@@ -1226,52 +1233,56 @@ async def update_member_attendance(name: str, request: Request, user: User = Dep
         if status and status not in ATTENDANCE_STATUSES:
             return JSONResponse(status_code=400, content={"error": "잘못된 출석 상태입니다"})
 
-        df = load_csv("attendance")
-        
-        if not status:
-            # 미정(빈값) 선택 시 → 출석 기록 삭제 (scoring에서 미참석 처리되지 않도록)
-            existing = df[(df["이름"] == name) & (df["일정명"] == schedule)]
-            old_status = str(existing.iloc[0]["상태"]) if not existing.empty else "없음"
-            def remove_record(current):
-                return current[~((current["이름"].astype(str) == name) & (current["일정명"].astype(str) == schedule))]
-            update_csv("attendance", remove_record)
-            
-            # 변경 로그 기록
-            _write_admin_log(
-                admin_name=user.name,
-                action="출석_미정_변경",
-                target_user=name,
-                details=f"행사: {schedule}, 이전상태: {old_status} → 미정(삭제)"
-            )
-            
-            # 연관된 필수행사 활동 기록도 대기 상태로 되돌리기
-            _revert_activity_for_attendance(name, schedule, user.name)
-            
-            return {"success": True, "message": f"{name}의 {schedule} 출석 기록이 미정으로 변경되었습니다."}
-        
-        existing = df[(df["이름"] == name) & (df["일정명"] == schedule)]
+        return _save_member_attendance(name, schedule, status, user, member_row)
+    except Exception as e:
+        return JSONResponse(status_code=500, content={"error": str(e)})
+
+
+def _save_member_attendance(name: str, schedule: str, status: str, user: User, member_row):
+    df = load_csv("attendance")
+
+    if not status:
+        # 미정(빈값) 선택 시 → 출석 기록 삭제 (scoring에서 미참석 처리되지 않도록)
+        existing = df[(df["이름"] == name) & _attendance_event_mask(df, schedule)]
         old_status = str(existing.iloc[0]["상태"]) if not existing.empty else "없음"
-        row = _attendance_row(schedule, member_row, status)
-        def apply_member_update(current):
-            mask = (current["이름"].astype(str) == name) & (current["일정명"].astype(str) == schedule)
-            if mask.any():
-                for key, value in row.items():
-                    current.loc[mask, key] = value
-                return current
-            return pd.concat([current, pd.DataFrame([row])], ignore_index=True)
-        update_csv("attendance", apply_member_update)
-        
+        def remove_record(current):
+            return current[~((current["이름"].astype(str) == name) & _attendance_event_mask(current, schedule))]
+        update_csv("attendance", remove_record)
+
         # 변경 로그 기록
         _write_admin_log(
             admin_name=user.name,
-            action="출석_상태_변경",
+            action="출석_미정_변경",
             target_user=name,
-            details=f"행사: {schedule}, {old_status} → {status}"
+            details=f"행사: {schedule}, 이전상태: {old_status} → 미정(삭제)"
         )
-        
-        return {"success": True}
-    except Exception as e:
-        return JSONResponse(status_code=500, content={"error": str(e)})
+
+        # 연관된 필수행사 활동 기록도 대기 상태로 되돌리기
+        _revert_activity_for_attendance(name, schedule, user.name)
+
+        return {"success": True, "message": f"{name}의 {schedule} 출석 기록이 미정으로 변경되었습니다."}
+
+    existing = df[(df["이름"] == name) & _attendance_event_mask(df, schedule)]
+    old_status = str(existing.iloc[0]["상태"]) if not existing.empty else "없음"
+    row = _attendance_row(schedule, member_row, status)
+    def apply_member_update(current):
+        mask = (current["이름"].astype(str) == name) & _attendance_event_mask(current, schedule)
+        if mask.any():
+            for key, value in row.items():
+                current.loc[mask, key] = value
+            return current
+        return pd.concat([current, pd.DataFrame([row])], ignore_index=True)
+    update_csv("attendance", apply_member_update)
+
+    # 변경 로그 기록
+    _write_admin_log(
+        admin_name=user.name,
+        action="출석_상태_변경",
+        target_user=name,
+        details=f"행사: {schedule}, {old_status} → {status}"
+    )
+
+    return {"success": True}
 
 
 @router.get("/staff-list")
@@ -1484,9 +1495,7 @@ def _load_mission_data():
     return {}
 
 def _save_mission_data(data):
-    MISSION_FILE.parent.mkdir(parents=True, exist_ok=True)
-    with open(MISSION_FILE, 'w', encoding='utf-8') as f:
-        _json.dump(data, f, ensure_ascii=False, indent=2)
+    _write_progress_json(MISSION_FILE, data)
 
 
 @router.get("/mission")
@@ -1498,7 +1507,8 @@ async def get_mission(request: Request, month: int = 0, user: User = Depends(get
             return JSONResponse(status_code=400, content={"error": "미션 월은 9월, 10월, 11월만 가능합니다."})
         data = _load_mission_data()
         month_key = str(month)
-        return {"missions": data.get(month_key, {})}
+        allowed = set(_progress_members(user, editable_only=True)["이름"])
+        return {"missions": {name: status for name, status in data.get(month_key, {}).items() if name in allowed}}
     except Exception as e:
         return JSONResponse(
             status_code=403 if "권한" in str(e) else 500,
@@ -1518,9 +1528,14 @@ async def save_mission(request: Request, user: User = Depends(get_current_user))
         month = str(month_value)
         missions = body.get("missions", {})
         
-        data = _load_mission_data()
-        data[month] = missions
-        _save_mission_data(data)
+        allowed = set(_progress_members(user, editable_only=True)["이름"])
+        with _process_file_lock(MISSION_FILE):
+            data = _load_mission_data()
+            data.setdefault(month, {}).update({
+                name: value for name, value in missions.items()
+                if name in allowed and value in ("미정", "참여", "불참")
+            })
+            _save_mission_data(data)
         
         return {"success": True}
     except Exception as e:
@@ -1540,9 +1555,7 @@ def _load_langex_data():
     return {}
 
 def _save_langex_data(data):
-    LANGEX_FILE.parent.mkdir(parents=True, exist_ok=True)
-    with open(LANGEX_FILE, 'w', encoding='utf-8') as f:
-        _json.dump(data, f, ensure_ascii=False, indent=2)
+    _write_progress_json(LANGEX_FILE, data)
 
 
 @router.get("/langex")
@@ -1551,7 +1564,8 @@ async def get_langex(request: Request, user: User = Depends(get_current_user)):
     try:
         require_admin(user)
         data = _load_langex_data()
-        return {"langex": data}
+        allowed = set(_progress_members(user, editable_only=True)["이름"])
+        return {"langex": {name: value for name, value in data.items() if name in allowed}}
     except Exception as e:
         return JSONResponse(
             status_code=403 if "권한" in str(e) else 500,
@@ -1567,7 +1581,14 @@ async def save_langex(request: Request, user: User = Depends(get_current_user)):
         body = await request.json()
         langex = body.get("langex", {})
         
-        _save_langex_data(langex)
+        allowed = set(_progress_members(user, editable_only=True)["이름"])
+        with _process_file_lock(LANGEX_FILE):
+            data = _load_langex_data()
+            data.update({
+                name: value for name, value in langex.items()
+                if name in allowed and type(value) is int and 0 <= value <= 3
+            })
+            _save_langex_data(data)
         
         return {"success": True}
     except Exception as e:
@@ -1575,6 +1596,96 @@ async def save_langex(request: Request, user: User = Depends(get_current_user)):
             status_code=403 if "권한" in str(e) else 500,
             content={"error": str(e)}
         )
+
+
+def _write_progress_json(path: Path, data):
+    """Replace atomically so readers never observe a partially saved file."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    temporary = path.with_suffix(".json.tmp")
+    temporary.write_text(_json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
+    temporary.replace(path)
+
+
+def _progress_members(user: User, *, editable_only: bool = False) -> pd.DataFrame:
+    users = load_csv("users")
+    if users.empty:
+        return pd.DataFrame(columns=["이름", "조", "editable"])
+    members = users.loc[users["역할"].isin(["member", "조원"]), ["이름", "조"]].dropna()
+    members = members.drop_duplicates()
+    # Historical mission and LangEx files are keyed by name, not account ID.
+    # Mark ambiguous identities before applying the viewer's group filter.
+    ambiguous = users[["이름", "조"]].dropna().drop_duplicates()["이름"].value_counts()
+    members["editable"] = ~members["이름"].isin(ambiguous[ambiguous > 1].index)
+    if editable_only:
+        members = members[members["editable"]]
+    return members if user.is_admin else members[members["조"] == user.group]
+
+
+@router.get("/group-progress")
+async def get_group_progress(user: User = Depends(get_current_user)):
+    if not user or not (user.is_admin or user.is_leader or user.is_deputy):
+        return JSONResponse(status_code=403, content={"error": "조관리 권한이 필요합니다."})
+    members = _progress_members(user)
+    missions = _load_mission_data()
+    langex = _load_langex_data()
+    attendance = load_csv("attendance")
+    weekends = {}
+    for event in WEEKEND_EVENTS:
+        name = event["name"]
+        records = attendance[_attendance_event_mask(attendance, name)] if not attendance.empty else attendance
+        weekends[name] = dict(zip(records["이름"], records["상태"].fillna(""))) if not records.empty else {}
+    return {
+        "months": MISSION_MONTHS,
+        "events": WEEKEND_EVENTS,
+        "members": [
+            {
+                "name": name,
+                "group": group,
+                "editable": editable,
+                "missions": {str(month): missions.get(str(month), {}).get(name, "미정") for month in MISSION_MONTHS} if editable else {},
+                "weekends": {event: statuses.get(name, "") for event, statuses in weekends.items()} if editable else {},
+                "langex": langex.get(name, 0) if editable else None,
+            }
+            for name, group, editable in members.itertuples(index=False, name=None)
+        ],
+    }
+
+
+@router.patch("/group-progress")
+async def update_group_progress(request: Request, user: User = Depends(get_current_user)):
+    if not user or not (user.is_admin or user.is_leader or user.is_deputy):
+        return JSONResponse(status_code=403, content={"error": "조관리 권한이 필요합니다."})
+    try:
+        body = await request.json()
+    except ValueError:
+        body = None
+    if not isinstance(body, dict):
+        return JSONResponse(status_code=400, content={"error": "잘못된 저장 요청입니다."})
+    name, group, value = body.get("name"), body.get("group"), body.get("value")
+    if not isinstance(name, str) or not isinstance(group, str):
+        return JSONResponse(status_code=400, content={"error": "조원과 조를 확인해주세요."})
+    members = _progress_members(user, editable_only=True)
+    if members[(members["이름"] == name) & (members["조"] == group)].empty:
+        return JSONResponse(status_code=403, content={"error": "수정할 수 있는 조원이 아닙니다."})
+    kind = body.get("kind")
+    month = body.get("month")
+    if kind == "mission" and type(month) is int and month in MISSION_MONTHS and value in ("미정", "참여", "불참"):
+        with _process_file_lock(MISSION_FILE):
+            data = _load_mission_data()
+            data.setdefault(str(month), {})[name] = value
+            _save_mission_data(data)
+    elif kind == "langex" and type(value) is int and 0 <= value <= 3:
+        with _process_file_lock(LANGEX_FILE):
+            data = _load_langex_data()
+            data[name] = value
+            _save_langex_data(data)
+    elif kind == "weekend" and body.get("event") in [event["name"] for event in WEEKEND_EVENTS]:
+        if value not in ("", "출석", "결석", "공결"):
+            return JSONResponse(status_code=400, content={"error": "조모임 출석 상태를 확인해주세요."})
+        return _save_member_attendance(name, body["event"], value, user, {"이름": name, "조": group})
+    else:
+        return JSONResponse(status_code=400, content={"error": "현황 항목과 입력값을 확인해주세요."})
+    return {"success": True, "value": value}
 
 
 # ===== Excel 다운로드 (출석, 점수, 버디) =====
@@ -1623,7 +1734,7 @@ async def download_attendance_excel(
                 check_time = ""
                 ev_date = ev.get("date", "")
                 if not att_df.empty and "이름" in att_df.columns:
-                    record = att_df[(att_df["이름"] == name) & (att_df["일정명"] == ev_name)]
+                    record = att_df[(att_df["이름"] == name) & _attendance_event_mask(att_df, ev_name)]
                     if not record.empty:
                         s = record.iloc[0].get("상태", "")
                         status = str(s) if not pd.isna(s) else ""

@@ -36,7 +36,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    color: var(--primary);
+    color: var(--text-accent);
     transition: all 0.2s;
 }
 .kumap-myloc-btn:hover,
@@ -113,7 +113,7 @@
 }
 .kumap-cat:hover {
     border-color: var(--primary);
-    color: var(--primary);
+    color: var(--text-accent);
 }
 .kumap-cat.active {
     background: var(--primary);
@@ -219,7 +219,7 @@
 }
 .kumap-pc-walk {
     font-size: 10px;
-    color: var(--primary);
+    color: var(--text-accent);
     font-weight: 600;
 }
 
@@ -238,7 +238,7 @@
 .kumap-pd-dir-title {
     font-size: 12px;
     font-weight: 700;
-    color: var(--primary);
+    color: var(--text-accent);
     margin-bottom: 4px;
 }
 .kumap-pd-dir-text {
@@ -293,7 +293,7 @@
     margin-bottom: 10px;
 }
 .kumap-fallback-msg a {
-    color: var(--primary);
+    color: var(--text-accent);
     text-decoration: underline;
 }
 

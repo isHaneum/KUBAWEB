@@ -14,7 +14,7 @@ import pandas as pd
 
 from app.database import load_csv, save_csv
 from app.auth.dependencies import get_current_user, require_login, User
-from app.config import DATA_ROOT, FILES, UPLOADS_DIR
+from app.config import DATA_ROOT, FILES, UPLOADS_DIR, SCORE_CONFIG
 from app.api.admin import _write_admin_log
 from PIL import Image
 
@@ -77,8 +77,20 @@ def _safe_filename(s: str) -> str:
     return s or "file"
 
 
-def _apply_staff_bonus(user_name: str, user_group: str, activity_date: str, approver_name: str):
-    """스태프 출석 승인 시 0.5점 가점 자동 부여"""
+def _staff_bonus_points(required_event: str = "") -> float:
+    """행사별 스태프 가점을 반환한다. 역할 구분이 없으면 일반 스태프 점수를 쓴다."""
+    normalized = (required_event or "").replace(" ", "").lower()
+    staff_scores = SCORE_CONFIG["STAFF"]
+    if normalized == "전체ot":
+        return float(staff_scores["전체OT스태프"])
+    if normalized == "fieldday":
+        return float(staff_scores["필드데이스태프"])
+    return float(staff_scores["일반스태프"])
+
+
+def _apply_staff_bonus(user_name: str, user_group: str, activity_date: str,
+                       approver_name: str, required_event: str = ""):
+    """스태프 출석 승인 시 행사별 가점을 자동 부여한다."""
     df = load_csv("bonus_points")
     
     # 중복 체크: 같은 날짜에 같은 사람에게 이미 STAFF 가점이 있는지
@@ -95,7 +107,7 @@ def _apply_staff_bonus(user_name: str, user_group: str, activity_date: str, appr
         "이름": user_name,
         "조": user_group,
         "사유": "STAFF",
-        "점수": 0.5,
+        "점수": _staff_bonus_points(required_event),
         "부여자": approver_name,
         "날짜": activity_date
     }])
@@ -110,14 +122,11 @@ def _archive_photo(user_name: str, user_group: str, activity_type: str,
     
     구조: archive/행사명/조/이름_제출시간.ext
     """
-    if not local_photo_path or not os.path.exists(
-        os.path.join(DATA_ROOT, local_photo_path.lstrip("/"))
-    ):
+    photo_paths = [p.strip() for p in str(local_photo_path or "").split(",") if p.strip()]
+    if not photo_paths:
         return ""
     
     try:
-        source = os.path.join(DATA_ROOT, local_photo_path.lstrip("/"))
-        
         # 행사명 결정
         event_name = required_event if required_event and required_event != "nan" else activity_type
         safe_event = event_name.replace("/", "_").replace(" ", "_")
@@ -126,15 +135,21 @@ def _archive_photo(user_name: str, user_group: str, activity_type: str,
         dest_dir = os.path.join(ARCHIVE_DIR, safe_event, safe_group)
         os.makedirs(dest_dir, exist_ok=True)
         
-        ext = os.path.splitext(source)[1] or ".jpg"
         safe_name = user_name.replace(" ", "_").replace("/", "_")
         # 제출시간에서 안전한 파일명 생성
         safe_time = submitted_at.replace(":", "").replace(" ", "_").replace("-", "")
-        filename = f"{safe_name}_{safe_time}{ext}"
-        dest_path = os.path.join(dest_dir, filename)
-        
-        shutil.copy2(source, dest_path)
-        return dest_path
+        archived = []
+        for index, photo_path in enumerate(photo_paths, start=1):
+            source = os.path.join(DATA_ROOT, photo_path.lstrip("/"))
+            if not os.path.exists(source):
+                continue
+            ext = os.path.splitext(source)[1] or ".jpg"
+            suffix = f"_{index}" if len(photo_paths) > 1 else ""
+            filename = f"{safe_name}_{safe_time}{suffix}{ext}"
+            dest_path = os.path.join(dest_dir, filename)
+            shutil.copy2(source, dest_path)
+            archived.append(dest_path)
+        return ",".join(archived)
     except Exception:
         return ""
 
@@ -333,6 +348,13 @@ async def create_activity(
     
     staff_flag = is_staff.lower() in ("true", "1", "yes") if is_staff else False
     group_flag = is_group.lower() in ("true", "1", "yes") if is_group else False
+
+    # 단체 인증은 조장만 생성할 수 있다. 사진을 저장하기 전에 권한을 차단한다.
+    if group_flag and not user.is_leader:
+        raise HTTPException(status_code=403, detail="단체 인증은 조장만 제출할 수 있습니다.")
+
+    if not photo or not photo.filename:
+        return JSONResponse(status_code=400, content={"error": "인증 사진을 등록해주세요."})
     
     # 내용 생성 (빈 값 처리)
     content_parts = []
@@ -357,7 +379,7 @@ async def create_activity(
         sub_dir = "batch" if group_flag else "pending"
         os.makedirs(f"{UPLOAD_DIR}/{sub_dir}", exist_ok=True)
         safe_name = _safe_filename(user.name)
-        filename = f"{safe_name}_{date}_{datetime.now().strftime('%H%M%S')}{ext}"
+        filename = f"{safe_name}_{date}_{datetime.now().strftime('%H%M%S%f')}{ext}"
         file_path = f"{UPLOAD_DIR}/{sub_dir}/{filename}"
         
         try:
@@ -388,7 +410,7 @@ async def create_activity(
                 sub_dir = "batch" if group_flag else "pending"
                 os.makedirs(f"{UPLOAD_DIR}/{sub_dir}", exist_ok=True)
                 safe_name = user.name.replace(" ", "_").replace("/", "_")
-                filename = f"{safe_name}_{date}_{datetime.now().strftime('%H%M%S')}_extra{idx+1}{ext}"
+                filename = f"{safe_name}_{date}_{datetime.now().strftime('%H%M%S%f')}_extra{idx+1}{ext}"
                 file_path = f"{UPLOAD_DIR}/{sub_dir}/{filename}"
                 try:
                     content_bytes = await ep.read()
@@ -410,7 +432,7 @@ async def create_activity(
     df = load_csv("activity")
     
     # === 단체 인증 처리 ===
-    if group_flag and selected_members:
+    if group_flag:
         member_names = [m.strip() for m in selected_members.split(",") if m.strip()]
         # 본인도 포함
         if user.name not in member_names:
@@ -429,7 +451,6 @@ async def create_activity(
         group_content = " / ".join(group_content_parts)
         
         new_rows = []
-        skipped = []
         for member_name in member_names:
             # 멤버의 조 정보 조회
             member_group = user.group
@@ -437,20 +458,6 @@ async def create_activity(
                 member_row = users_df[users_df["이름"] == member_name]
                 if not member_row.empty:
                     member_group = str(member_row.iloc[0].get("조", user.group))
-            
-            # 중복 체크
-            if not df.empty and "이름" in df.columns:
-                existing = df[
-                    (df["이름"] == member_name) &
-                    (df["날짜"] == date) &
-                    (df["유형"] == activity_type) &
-                    (df["승인상태"].isin(["대기", "승인"]))
-                ]
-                if activity_type == "필수행사" and required_event and "필수행사명" in df.columns:
-                    existing = existing[existing["필수행사명"] == required_event]
-                if not existing.empty:
-                    skipped.append(member_name)
-                    continue
             
             new_data = {
                 "이름": member_name,
@@ -467,46 +474,16 @@ async def create_activity(
                 new_data["필수행사명"] = required_event
             new_rows.append(new_data)
         
-        if not new_rows:
-            skip_msg = f"이미 인증된 조원: {', '.join(skipped)}" if skipped else "인증할 대상이 없습니다."
-            return {"success": False, "message": skip_msg}
-        
         new_df = pd.DataFrame(new_rows)
         df = pd.concat([df, new_df], ignore_index=True)
         save_csv("activity", df)
         
         registered = [r["이름"] for r in new_rows]
         msg = f"{len(registered)}명 단체 인증 제출 완료! 조장 승인을 기다려주세요."
-        if skipped:
-            msg += f" (이미 인증됨: {', '.join(skipped)})"
         return {"success": True, "message": msg}
     
     # === 개인 인증 처리 ===
-    # 중복 제출 방지: CSV를 다시 로드하여 최신 상태로 체크
-    if not df.empty and "이름" in df.columns and "날짜" in df.columns and "유형" in df.columns:
-        recent = df[(df["이름"] == user.name) & (df["날짜"] == date) & (df["유형"] == activity_type)]
-        
-        # 필수행사인 경우 행사명도 체크
-        if activity_type == "필수행사" and required_event and "필수행사명" in df.columns:
-            event_match = recent[recent["필수행사명"] == required_event]
-        else:
-            event_match = recent
-        
-        # 같은 활동에 대기 중인 제출이 이미 있으면 중복으로 처리
-        if not event_match.empty and "승인상태" in df.columns:
-            pending_entries = event_match[event_match["승인상태"] == "대기"]
-            if not pending_entries.empty:
-                return {"success": False, "message": "이미 같은 활동에 대해 승인 대기 중인 제출이 있습니다.", "duplicate": True}
-        
-        # 시간 기반 중복 체크 (5분 이내 동일 유형+날짜 재제출 방지)
-        if not event_match.empty and "제출시간" in df.columns:
-            for _, row in event_match.iterrows():
-                try:
-                    submitted = datetime.strptime(str(row["제출시간"]), "%Y-%m-%d %H:%M:%S")
-                    if (datetime.now() - submitted).total_seconds() < 300:
-                        return {"success": False, "message": "같은 활동을 최근에 제출하셨습니다. 잠시 후 다시 시도해주세요.", "duplicate": True}
-                except Exception:
-                    pass
+    # 단체 인증 포함 기존 기록이 있더라도 개인 인증을 별도로 신청할 수 있다.
     
     # 새 활동 추가
     new_data = {
@@ -572,14 +549,15 @@ async def approve_activity(activity_id: int, request: Request):
             status="출석"
         )
     
-    # 스태프 가점 자동 부여 (0.5점)
+    # 스태프 가점 자동 부여 (행사별 차등)
     staff_val = str(df.at[activity_id, "스태프"]) if "스태프" in df.columns else ""
     if staff_val == "Y":
         _apply_staff_bonus(
             user_name=str(df.at[activity_id, "이름"]),
             user_group=str(df.at[activity_id, "조"]),
             activity_date=str(df.at[activity_id, "날짜"]),
-            approver_name=user.name
+            approver_name=user.name,
+            required_event=str(df.at[activity_id, "필수행사명"]) if "필수행사명" in df.columns else ""
         )
     
     # 승인된 사진을 아카이브 폴더에 자동 정리
@@ -841,10 +819,12 @@ async def get_my_group_members(request: Request):
 
 @router.get("/group-members")
 async def get_group_members_for_member(request: Request):
-    """조원 목록 반환 (일반 조원용 - 단체 인증시 멤버 선택)"""
+    """단체 인증용 조원 목록 반환 (조장 전용)."""
     user = get_current_user(request)
     if not user:
         return {"members": [], "group": ""}
+    if not user.is_leader:
+        raise HTTPException(status_code=403, detail="단체 인증은 조장만 사용할 수 있습니다.")
     
     users_df = load_csv("users")
     if users_df.empty:
@@ -892,6 +872,9 @@ async def create_batch_activity(
     # 스태프 플래그 파싱
     staff_flag = is_staff.lower() in ("true", "1", "yes") if is_staff else False
 
+    if not photo or not photo.filename:
+        return JSONResponse(status_code=400, content={"error": "인증 사진을 등록해주세요."})
+
     # 선택된 멤버 파싱
     member_names = [m.strip() for m in selected_members.split(",") if m.strip()]
     if not member_names:
@@ -909,7 +892,7 @@ async def create_batch_activity(
         
         os.makedirs(f"{UPLOAD_DIR}/batch", exist_ok=True)
         safe_submitter = _safe_filename(user.name)
-        timestamp = datetime.now().strftime('%H%M%S')
+        timestamp = datetime.now().strftime('%H%M%S%f')
         filename = f"batch_{safe_submitter}_{date}_{timestamp}{ext}"
         file_path = f"{UPLOAD_DIR}/batch/{filename}"
         
@@ -1009,7 +992,8 @@ async def create_batch_activity(
                 user_name=row_data["이름"],
                 user_group=row_data["조"],
                 activity_date=date,
-                approver_name=user.name
+                approver_name=user.name,
+                required_event=required_event
             )
 
     # 아카이브

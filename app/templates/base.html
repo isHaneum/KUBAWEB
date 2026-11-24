@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ko">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
@@ -17,6 +17,15 @@
     <meta name="msapplication-TileColor" content="#8B2635">
     <meta name="msapplication-TileImage" content="/static/icons/icon-144x144-v3.png">
     <meta name="description" content="KUBA 47기 동아리 캘린더 및 활동 관리 앱">
+
+    <!-- Apply the saved theme before CSS paints, including minimal login pages. -->
+    <script>
+    (function () {
+        var savedTheme = 'light';
+        try { savedTheme = localStorage.getItem('theme') || 'light'; } catch (_) {}
+        document.documentElement.setAttribute('data-theme', savedTheme === 'dark' ? 'dark' : 'light');
+    })();
+    </script>
     
     <title>{% block title %}KUBA 47기 캘린더{% endblock %}</title>
     
@@ -41,19 +50,22 @@
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;600;700&display=swap">
     
     <!-- Main CSS (캐시 방지용 버전 쿼리) -->
-    <link rel="stylesheet" href="/static/css/main.css?v=20260813b">
+    <link rel="stylesheet" href="/static/css/main.css?v=20260901-theme">
     
+    {% if not minimal_assets|default(false) %}
     <!-- KUMAP CSS -->
-    <link rel="stylesheet" href="/static/css/kumap.css?v=20260224d">
+    <link rel="stylesheet" href="/static/css/kumap.css?v=20260901-theme">
     
     <!-- Calendar JS (캐시 방지) -->
     <script>var CALENDAR_VERSION = '20260216a';</script>
+    {% endif %}
     
     {% block head %}{% endblock %}
 </head>
 <body>
     {% block body %}{% endblock %}
     
+    {% if not minimal_assets|default(false) %}
     <!-- 이미지 모달 -->
     <div id="image-modal" class="image-modal" onclick="closeImageModal()">
         <span class="image-modal-close">&times;</span>
@@ -74,7 +86,7 @@
     <!-- JavaScript (순서 중요, 캐시 방지) -->
     <script src="/static/js/api.js?v=20260217c"></script>
     <script src="/static/js/calendar.js?v=20260217c"></script>
-    <script src="/static/js/app.js?v=20260817a"></script>
+    <script src="/static/js/app.js?v=20261109-group-progress"></script>
     
     <!-- KUMAP (data first, then logic) -->
     <script src="/static/js/kumap_data.js?v=20260225a"></script>
@@ -319,6 +331,7 @@
         }
     }
     </style>
+    {% endif %}
     
     {% block scripts %}{% endblock %}
 </body>
