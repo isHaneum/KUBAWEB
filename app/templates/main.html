@@ -512,12 +512,6 @@ function uploadSetupPhoto(callback) {
         {% endif %}
         <button class="tab-btn{% if user.is_buddy or user.group not in ['6조', '7조'] %} active{% endif %}" data-tab="calendar" data-kr="캘린더" data-en="Calendar">{% if user.is_buddy %}Calendar{% else %}캘린더{% endif %}</button>
         <button class="tab-btn" data-tab="hoi" data-kr="HOI" data-en="HOI">HOI</button>
-        {% if user.group == "7조" or user.is_admin %}
-        <button class="tab-btn" data-tab="hangang" data-kr="한강 모임" data-en="Hangang">Hangang</button>
-        {% if not user.is_buddy %}
-        <button class="tab-btn" data-tab="hangang-manage" data-kr="한강 운영" data-en="Hangang Management">한강 운영</button>
-        {% endif %}
-        {% endif %}
         <button class="tab-btn" data-tab="notices" data-kr="공지" data-en="Notices">{% if user.is_buddy %}Notices{% else %}공지{% endif %}</button>
         {% if not user.is_buddy %}
         {% if user.group != "운영진" and not user.is_deputy %}
@@ -593,18 +587,6 @@ function uploadSetupPhoto(callback) {
         </section>
         
         <!-- KUMAP 탭 -->
-        {% if user.group == "7조" or user.is_admin %}
-        <section id="tab-hangang" class="tab-pane">
-            <p><a href="/hangang" target="_blank" rel="noopener">Hangang · Open full page</a></p>
-            <iframe src="/hangang" title="Hangang registration" loading="lazy" style="width:100%;height:85vh;border:0;"></iframe>
-        </section>
-        {% if not user.is_buddy %}
-        <section id="tab-hangang-manage" class="tab-pane">
-            <p><a href="/hangang/manage" target="_blank" rel="noopener">한강 운영 화면 열기</a></p>
-            <iframe src="/hangang/manage" title="Hangang management" loading="lazy" allow="camera" style="width:100%;height:85vh;border:0;"></iframe>
-        </section>
-        {% endif %}
-        {% endif %}
         <section id="tab-kumap" class="tab-pane">
             {% include "components/kumap.html" %}
         </section>

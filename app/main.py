@@ -42,17 +42,12 @@ from app.api.korean_quiz import router as korean_quiz_router
 from app.api.fortune import router as fortune_router
 from app.api.hoi import router as hoi_router
 from app.api.survey import router as survey_router
-from app.api.halloween import (
-    is_admin as is_halloween_admin,
-    router as halloween_router,
-)
 from app.api.group7_purchases import (
     is_group7_admin,
     is_group7_member,
     router as group7_purchases_router,
     sync_seed_orders,
 )
-from app.api.hangang import router as hangang_router
 from app.config import COHORT, DATA_DIR, DATA_ROOT, FILES, UPLOADS_DIR
 
 # 앱 생성
@@ -184,9 +179,7 @@ app.include_router(korean_quiz_router)
 app.include_router(fortune_router)
 app.include_router(hoi_router)
 app.include_router(survey_router)
-app.include_router(halloween_router)
 app.include_router(group7_purchases_router)
-app.include_router(hangang_router)
 
 
 @app.on_event("startup")
@@ -287,33 +280,6 @@ async def login_page(request: Request):
         "error": None,
         "minimal_assets": True,
     })
-
-
-@app.get("/halloween", response_class=HTMLResponse)
-async def halloween_page(request: Request):
-    """Public Halloween registration lookup and QR ticket page."""
-    return templates.TemplateResponse("halloween.html", {"request": request, "token": ""})
-
-
-@app.get("/halloween/ticket/{token}", response_class=HTMLResponse)
-async def halloween_ticket_page(token: str, request: Request):
-    return templates.TemplateResponse("halloween.html", {"request": request, "token": token})
-
-
-@app.get("/halloween/scanner", response_class=HTMLResponse)
-async def halloween_scanner_page(request: Request):
-    """Public no-login scanner used at the event entrance."""
-    return templates.TemplateResponse("halloween_scanner.html", {"request": request})
-
-
-@app.get("/halloween/admin", response_class=HTMLResponse)
-async def halloween_admin_page(request: Request):
-    user = get_current_user(request)
-    can_manage = is_halloween_admin(user)
-    return templates.TemplateResponse(
-        "halloween_admin.html",
-        {"request": request, "user": user, "can_manage": can_manage},
-    )
 
 
 @app.get("/group7-purchase", response_class=HTMLResponse)

@@ -67,5 +67,11 @@ class GroupProgressTests(unittest.TestCase):
 
     def test_retired_event_routes_are_unavailable(self):
         client = TestClient(app)
-        for route in ("/afterparty", "/afterparty/scanner", "/api/afterparty/roster", "/group-mt", "/api/group-mt/survey-results"):
+        routes = (
+            "/afterparty", "/afterparty/scanner", "/api/afterparty/roster",
+            "/group-mt", "/api/group-mt/survey-results",
+            "/halloween", "/halloween/scanner", "/halloween/admin", "/api/halloween/lookup",
+            "/hangang", "/hangang/manage",
+        )
+        for route in routes:
             self.assertEqual(client.get(route).status_code, 404, route)
