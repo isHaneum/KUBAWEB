@@ -1,0 +1,650 @@
+<!-- ===== ISF 관리 (International Student Festival) ===== -->
+<style>
+.isf-wrap{font-family:inherit;color:var(--text-primary);}
+.isf-header{display:flex;align-items:center;gap:10px;margin-bottom:16px;flex-wrap:wrap;}
+.isf-header .section-title{margin:0;flex:1;}
+.isf-country-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px;margin-bottom:20px;}
+.isf-country-btn{padding:10px 8px;border:2px solid var(--border-color);border-radius:10px;background:var(--bg-card);color:var(--text-primary);font-size:13px;cursor:pointer;text-align:center;transition:all .2s;}
+.isf-country-btn:hover{border-color:var(--primary);background:var(--bg-hover,rgba(108,92,231,.06));}
+.isf-country-btn.active{border-color:var(--primary);background:var(--primary);color:#fff;font-weight:600;}
+.isf-detail{display:none;}
+.isf-detail.active{display:block;}
+.isf-back-btn{display:inline-flex;align-items:center;gap:4px;padding:6px 12px;border:none;background:var(--bg-card);color:var(--text-accent);font-size:13px;font-weight:600;border-radius:8px;cursor:pointer;margin-bottom:12px;}
+.isf-back-btn:hover{background:var(--bg-hover,#f0f0f0);}
+.isf-detail-title{font-size:18px;font-weight:700;margin-bottom:16px;display:flex;align-items:center;gap:8px;}
+.isf-tabs{display:flex;gap:4px;overflow-x:auto;border-bottom:2px solid var(--border-color);padding-bottom:0;margin-bottom:16px;}
+.isf-tab{padding:8px 14px;border:none;background:none;color:var(--text-secondary);font-size:13px;font-weight:500;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-2px;white-space:nowrap;}
+.isf-tab.active{color:var(--text-accent);border-bottom-color:var(--primary);font-weight:600;}
+.isf-section{display:none;}
+.isf-section.active{display:block;}
+.isf-card{background:var(--bg-card);border:1px solid var(--border-color);border-radius:10px;padding:14px;margin-bottom:10px;}
+.isf-label{font-size:12px;font-weight:600;color:var(--text-secondary);margin-bottom:6px;}
+.isf-input{width:100%;box-sizing:border-box;padding:8px 12px;border:1.5px solid var(--border-color);border-radius:8px;background:var(--bg-card);color:var(--text-primary);font-size:13px;outline:none;}
+.isf-input:focus{border-color:var(--primary);}
+.isf-select{width:100%;box-sizing:border-box;padding:8px 12px;border:1.5px solid var(--border-color);border-radius:8px;background:var(--bg-card);color:var(--text-primary);font-size:13px;}
+.isf-btn{padding:7px 14px;border:none;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;transition:all .15s;}
+.isf-btn-primary{background:var(--primary);color:#fff;}
+.isf-btn-primary:hover{opacity:.85;}
+.isf-btn-outline{background:transparent;border:1.5px solid var(--border-color);color:var(--text-primary);}
+.isf-btn-outline:hover{border-color:var(--primary);color:var(--text-accent);}
+.isf-btn-danger{background:#e74c3c;color:#fff;}
+.isf-btn-danger:hover{opacity:.85;}
+.isf-btn-sm{padding:5px 10px;font-size:11px;}
+.isf-btn-group{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap;}
+.isf-list-item{display:flex;align-items:center;justify-content:space-between;padding:10px 12px;border:1px solid var(--border-color);border-radius:8px;margin-bottom:6px;background:var(--bg-card);gap:8px;flex-wrap:wrap;}
+.isf-item-info{flex:1;min-width:0;}
+.isf-item-name{font-weight:600;font-size:14px;}
+.isf-item-desc{font-size:12px;color:var(--text-secondary);margin-top:2px;}
+.isf-badge{display:inline-block;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:600;}
+.isf-badge-blue{background:var(--status-info-bg);color:var(--status-info-text);}
+.isf-badge-green{background:var(--status-success-bg);color:var(--status-success-text);}
+.isf-badge-orange{background:var(--status-warning-bg);color:var(--status-warning-text);}
+.isf-empty{text-align:center;padding:30px 16px;color:var(--text-secondary);font-size:13px;}
+.isf-notes-area{width:100%;box-sizing:border-box;min-height:120px;padding:10px 12px;border:1.5px solid var(--border-color);border-radius:8px;background:var(--bg-card);color:var(--text-primary);font-size:13px;resize:vertical;font-family:inherit;}
+/* modal */
+.isf-modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:9998;display:flex;align-items:center;justify-content:center;padding:16px;}
+.isf-modal{background:var(--bg-card);border-radius:14px;padding:20px;max-width:420px;width:100%;max-height:80vh;overflow-y:auto;box-shadow:0 8px 30px rgba(0,0,0,.2);}
+.isf-modal-title{font-size:16px;font-weight:700;margin-bottom:14px;}
+/* toast */
+.isf-toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);padding:10px 20px;border-radius:10px;font-size:13px;font-weight:600;color:#fff;z-index:9999;animation:isfToastIn .3s ease;}
+@keyframes isfToastIn{from{opacity:0;transform:translateX(-50%) translateY(10px);}to{opacity:1;transform:translateX(-50%) translateY(0);}}
+</style>
+
+<div class="isf-wrap">
+  <div class="isf-header">
+    <div class="section-title" data-kr="ISF 관리" data-en="ISF Management"> ISF 관리</div>
+  </div>
+
+  <!-- Country List -->
+  <div id="isf-country-list">
+    <p style="font-size:13px;color:var(--text-secondary);margin-bottom:12px;">부스 국가를 선택하세요</p>
+    <div class="isf-country-grid" id="isf-country-grid"></div>
+  </div>
+
+  <!-- Country Detail -->
+  <div id="isf-detail" class="isf-detail">
+    <button class="isf-back-btn" onclick="isfBackToList()">← 국가 목록</button>
+    <div class="isf-detail-title"><span id="isf-detail-country-name"></span></div>
+    
+    <div class="isf-tabs" id="isf-detail-tabs">
+      <button class="isf-tab active" onclick="isfShowSection('staff',this)">스태프</button>
+      <button class="isf-tab" onclick="isfShowSection('roles',this)">역할 관리</button>
+      <button class="isf-tab" onclick="isfShowSection('timeline',this)">타임라인</button>
+      <button class="isf-tab" onclick="isfShowSection('checklist',this)">체크리스트</button>
+      <button class="isf-tab" onclick="isfShowSection('inventory',this)">물품</button>
+      <button class="isf-tab" onclick="isfShowSection('budget',this)">예산</button>
+      <button class="isf-tab" onclick="isfShowSection('zonemap',this)">구역배치</button>
+      <button class="isf-tab" onclick="isfShowSection('notes',this)">메모</button>
+    </div>
+
+    <!-- Staff Section -->
+    <div id="isf-sec-staff" class="isf-section active">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <span style="font-size:14px;font-weight:600;">스태프 목록</span>
+        <button class="isf-btn isf-btn-primary isf-btn-sm" onclick="isfShowAddStaff()">+ 추가</button>
+      </div>
+      <div id="isf-staff-list"></div>
+      <div id="isf-staff-empty" class="isf-empty" style="display:none;">등록된 스태프가 없습니다</div>
+    </div>
+
+    <!-- Roles Section -->
+    <div id="isf-sec-roles" class="isf-section">
+      <div style="margin-bottom:10px;">
+        <span style="font-size:14px;font-weight:600;">역할 관리</span>
+        <p style="font-size:12px;color:var(--text-secondary);margin-top:4px;">부스장, 부스원 등 커스텀 역할을 관리합니다</p>
+      </div>
+      <div id="isf-roles-list" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;"></div>
+      <div style="display:flex;gap:6px;">
+        <input type="text" class="isf-input" id="isf-new-role" placeholder="새 역할 이름" style="flex:1;">
+        <button class="isf-btn isf-btn-primary isf-btn-sm" onclick="isfAddRole()">추가</button>
+      </div>
+    </div>
+
+    <!-- Timeline Section -->
+    <div id="isf-sec-timeline" class="isf-section">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <span style="font-size:14px;font-weight:600;">타임라인</span>
+        <button class="isf-btn isf-btn-primary isf-btn-sm" onclick="isfShowAddTimeline()">+ 추가</button>
+      </div>
+      <div id="isf-timeline-list"></div>
+      <div id="isf-timeline-empty" class="isf-empty" style="display:none;">타임라인이 비어있습니다</div>
+    </div>
+
+    <!-- Checklist Section -->
+    <div id="isf-sec-checklist" class="isf-section">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <span style="font-size:14px;font-weight:600;">체크리스트</span>
+        <button class="isf-btn isf-btn-primary isf-btn-sm" onclick="isfShowAddChecklist()">+ 추가</button>
+      </div>
+      <div id="isf-checklist-list"></div>
+      <div id="isf-checklist-empty" class="isf-empty" style="display:none;">체크리스트가 비어있습니다</div>
+    </div>
+
+    <!-- Inventory Section -->
+    <div id="isf-sec-inventory" class="isf-section">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <span style="font-size:14px;font-weight:600;">물품 목록</span>
+        <button class="isf-btn isf-btn-primary isf-btn-sm" onclick="isfShowAddInventory()">+ 추가</button>
+      </div>
+      <div id="isf-inventory-list"></div>
+      <div id="isf-inventory-empty" class="isf-empty" style="display:none;">등록된 물품이 없습니다</div>
+    </div>
+
+    <!-- Budget Section -->
+    <div id="isf-sec-budget" class="isf-section">
+      <div class="isf-card" style="margin-bottom:12px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <div>
+            <div class="isf-label">전체 예산</div>
+            <div style="font-size:18px;font-weight:700;"><span id="isf-budget-alloc">0</span>원</div>
+          </div>
+          <button class="isf-btn isf-btn-outline isf-btn-sm" onclick="isfShowSetBudgetTotal()">설정</button>
+        </div>
+        <div style="margin-top:8px;height:6px;background:var(--border-color);border-radius:3px;overflow:hidden;">
+          <div id="isf-budget-bar" style="height:100%;background:var(--primary);border-radius:3px;width:0%;transition:width .3s;"></div>
+        </div>
+        <div style="display:flex;justify-content:space-between;margin-top:4px;font-size:11px;color:var(--text-secondary);">
+          <span>사용: <span id="isf-budget-used-pct">0</span>%</span>
+          <span>잔여: <span id="isf-budget-remain">0</span>원</span>
+        </div>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <span style="font-size:14px;font-weight:600;">지출 내역</span>
+        <button class="isf-btn isf-btn-primary isf-btn-sm" onclick="isfShowAddBudget()">+ 등록</button>
+      </div>
+      <div id="isf-budget-list"></div>
+      <div id="isf-budget-empty" class="isf-empty" style="display:none;">지출 내역이 없습니다</div>
+    </div>
+
+    <!-- Zone Map Section -->
+    <div id="isf-sec-zonemap" class="isf-section">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <span style="font-size:14px;font-weight:600;">구역배치 지도</span>
+        <label class="isf-btn isf-btn-primary isf-btn-sm" style="cursor:pointer;"> 업로드<input type="file" accept="image/*" style="display:none;" onchange="isfUploadZoneMap(this.files)"></label>
+      </div>
+      <div id="isf-zonemap-tabs" style="display:flex;gap:4px;overflow-x:auto;margin-bottom:10px;"></div>
+      <div id="isf-zonemap-viewer" style="display:none;text-align:center;"><img style="max-width:100%;border-radius:8px;border:1px solid var(--border-color);" id="isf-zonemap-img"></div>
+      <div id="isf-zonemap-empty" class="isf-empty">업로드된 지도가 없습니다</div>
+    </div>
+
+    <!-- Notes Section -->
+    <div id="isf-sec-notes" class="isf-section">
+      <div style="margin-bottom:10px;font-size:14px;font-weight:600;">메모</div>
+      <textarea class="isf-notes-area" id="isf-notes-area" placeholder="이 국가 부스에 대한 메모를 작성하세요..."></textarea>
+      <div class="isf-btn-group">
+        <button class="isf-btn isf-btn-primary" onclick="isfSaveNotes()">저장</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal -->
+  <div id="isf-modal-bg" class="isf-modal-bg" style="display:none;" onclick="if(event.target===this)isfCloseModal();">
+    <div class="isf-modal">
+      <div class="isf-modal-title" id="isf-modal-title"></div>
+      <div id="isf-modal-body"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+var _isfCountry=''; // current selected country
+var _isfData={}; // current country data
+var _isfActiveMap=0;
+
+// ========== Utilities ==========
+function _isfE(s){var d=document.createElement('div');d.textContent=s||'';return d.innerHTML;}
+function _isfT(msg,err){var t=document.createElement('div');t.className='isf-toast';t.style.background=err?'#e74c3c':'#27ae60';t.textContent=msg;document.body.appendChild(t);setTimeout(function(){t.remove();},2500);}
+function _isfM(title,html){document.getElementById('isf-modal-title').textContent=title;document.getElementById('isf-modal-body').innerHTML=html;document.getElementById('isf-modal-bg').style.display='flex';}
+window.isfCloseModal=function(){document.getElementById('isf-modal-bg').style.display='none';};
+
+// ========== Init ==========
+var _ISF_FALLBACK_COUNTRIES = [
+  "미국","일본","호주","영국","스페인","멕시코","튀르키예",
+  "캐나다","중국","인도","프랑스","네덜란드","독일","이탈리아",
+  "브라질","러시아","태국","베트남","인도네시아","말레이시아",
+  "필리핀","싱가포르","대만","홍콩","스위스","스웨덴",
+  "노르웨이","덴마크","핀란드","폴란드"
+];
+
+function _isfRenderGrid(countries) {
+  var grid=document.getElementById('isf-country-grid');
+  if(!grid)return;
+  grid.innerHTML=(countries||[]).map(function(c){
+    return'<button class="isf-country-btn" onclick="isfSelectCountry(\''+_isfE(c)+'\')">'+_isfE(c)+'</button>';
+  }).join('');
+}
+
+window.initISF=async function(){
+  var grid=document.getElementById('isf-country-grid');
+  if(!grid)return;
+  // Always render fallback immediately so grid is never empty
+  _isfRenderGrid(_ISF_FALLBACK_COUNTRIES);
+  // Also ensure the country list container is visible and detail is hidden
+  var countryList=document.getElementById('isf-country-list');
+  if(countryList)countryList.style.display='';
+  if(!_isfCountry){
+    var det=document.getElementById('isf-detail');
+    if(det){det.classList.remove('active');det.style.display='none';}
+  }
+  try{
+    var r=await fetch('/api/official-events/isf/countries');
+    if(r.ok){
+      var d=await r.json();
+      if(d.countries&&d.countries.length>0){
+        _isfRenderGrid(d.countries);
+      }
+    }
+  }catch(e){
+    console.error('ISF init error',e);
+  }
+};
+
+// ========== Country Selection ==========
+window.isfSelectCountry=async function(country){
+  _isfCountry=country;
+  try{
+    var r=await fetch('/api/official-events/isf/'+encodeURIComponent(country));
+    if(!r.ok){_isfT('데이터 로드 실패',1);return;}
+    _isfData=await r.json();
+  }catch(e){_isfData={country:country,staff:[],roles:['부스장','부스원'],timeline:[],checklist:[],inventory:[],budget:[],total_budget:0,notes:'',zone_maps:[]};}
+  document.getElementById('isf-country-list').style.display='none';
+  var det=document.getElementById('isf-detail');
+  det.classList.add('active');
+  det.style.display='block';
+  document.getElementById('isf-detail-country-name').textContent=' '+country;
+  // highlight country button
+  document.querySelectorAll('.isf-country-btn').forEach(function(b){b.classList.toggle('active',b.textContent===country);});
+  // load first tab
+  isfShowSection('staff',document.querySelector('#isf-detail-tabs .isf-tab'));
+};
+
+window.isfBackToList=function(){
+  document.getElementById('isf-country-list').style.display='';
+  var det=document.getElementById('isf-detail');
+  det.classList.remove('active');
+  det.style.display='none';
+  _isfCountry='';
+  _isfData={};
+};
+
+window.isfShowSection=function(sec,btn){
+  document.querySelectorAll('#isf-detail .isf-section').forEach(function(el){el.classList.remove('active');});
+  var target=document.getElementById('isf-sec-'+sec);
+  if(target)target.classList.add('active');
+  document.querySelectorAll('#isf-detail-tabs .isf-tab').forEach(function(b){b.classList.remove('active');});
+  if(btn)btn.classList.add('active');
+  // render
+  switch(sec){
+    case 'staff':_isfRdStaff();break;
+    case 'roles':_isfRdRoles();break;
+    case 'timeline':_isfRdTimeline();break;
+    case 'checklist':_isfRdChecklist();break;
+    case 'inventory':_isfRdInventory();break;
+    case 'budget':_isfRdBudget();break;
+    case 'zonemap':_isfRdZoneMaps();break;
+    case 'notes':_isfRdNotes();break;
+  }
+};
+
+// ========== Staff ==========
+function _isfRdStaff(){
+  var l=document.getElementById('isf-staff-list'),em=document.getElementById('isf-staff-empty');
+  var staff=_isfData.staff||[];
+  if(!staff.length){l.innerHTML='';em.style.display='block';return;}
+  em.style.display='none';
+  l.innerHTML=staff.map(function(s){
+    return'<div class="isf-list-item"><div class="isf-item-info"><div class="isf-item-name">'+_isfE(s.name)+' <span class="isf-badge isf-badge-blue">'+_isfE(s.role||'부스원')+'</span></div>'+(s.phone?'<div class="isf-item-desc"> '+_isfE(s.phone)+'</div>':'')+(s.note?'<div class="isf-item-desc">'+_isfE(s.note)+'</div>':'')+'</div><div style="display:flex;gap:4px;"><button class="isf-btn isf-btn-outline isf-btn-sm" onclick="isfEditStaff(\''+s.id+'\')">수정</button><button class="isf-btn isf-btn-danger isf-btn-sm" onclick="isfRemoveStaff(\''+s.id+'\')">삭제</button></div></div>';
+  }).join('');
+}
+
+window.isfShowAddStaff=function(){
+  var roles=_isfData.roles||['부스장','부스원'];
+  var opts=roles.map(function(r){return'<option value="'+_isfE(r)+'">'+_isfE(r)+'</option>';}).join('');
+  _isfM('스태프 추가','<label class="isf-label">이름</label><input class="isf-input" id="isf-add-staff-name" placeholder="이름"><label class="isf-label">역할</label><select class="isf-select" id="isf-add-staff-role">'+opts+'</select><label class="isf-label">연락처</label><input class="isf-input" id="isf-add-staff-phone" placeholder="010-0000-0000"><label class="isf-label">메모</label><input class="isf-input" id="isf-add-staff-note" placeholder="비고"><div class="isf-btn-group"><button class="isf-btn isf-btn-primary" onclick="isfAddStaff()">추가</button><button class="isf-btn isf-btn-outline" onclick="isfCloseModal()">취소</button></div>');
+};
+
+window.isfAddStaff=async function(){
+  var name=(document.getElementById('isf-add-staff-name')||{}).value;
+  if(!name)return _isfT('이름 입력',1);
+  var body={name:name,role:(document.getElementById('isf-add-staff-role')||{}).value||'부스원',phone:(document.getElementById('isf-add-staff-phone')||{}).value||'',note:(document.getElementById('isf-add-staff-note')||{}).value||''};
+  try{
+    var r=await fetch('/api/official-events/isf/'+encodeURIComponent(_isfCountry)+'/staff/add',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+    if(r.ok){var d=await r.json();_isfData.staff=_isfData.staff||[];_isfData.staff.push(d.staff);_isfRdStaff();isfCloseModal();_isfT('추가 완료');}else _isfT('실패',1);
+  }catch(e){_isfT('실패',1);}
+};
+
+window.isfEditStaff=function(id){
+  var s=(_isfData.staff||[]).find(function(x){return x.id===id;});if(!s)return;
+  var roles=_isfData.roles||['부스장','부스원'];
+  var opts=roles.map(function(r){return'<option value="'+_isfE(r)+'"'+(r===s.role?' selected':'')+'>'+_isfE(r)+'</option>';}).join('');
+  _isfM('스태프 수정','<label class="isf-label">이름</label><input class="isf-input" id="isf-edit-staff-name" value="'+_isfE(s.name)+'"><label class="isf-label">역할</label><select class="isf-select" id="isf-edit-staff-role">'+opts+'</select><label class="isf-label">연락처</label><input class="isf-input" id="isf-edit-staff-phone" value="'+_isfE(s.phone||'')+'"><label class="isf-label">메모</label><input class="isf-input" id="isf-edit-staff-note" value="'+_isfE(s.note||'')+'"><div class="isf-btn-group"><button class="isf-btn isf-btn-primary" onclick="isfUpdateStaff(\''+id+'\')">저장</button><button class="isf-btn isf-btn-outline" onclick="isfCloseModal()">취소</button></div>');
+};
+
+window.isfUpdateStaff=async function(id){
+  var body={name:(document.getElementById('isf-edit-staff-name')||{}).value,role:(document.getElementById('isf-edit-staff-role')||{}).value,phone:(document.getElementById('isf-edit-staff-phone')||{}).value,note:(document.getElementById('isf-edit-staff-note')||{}).value};
+  try{
+    var r=await fetch('/api/official-events/isf/'+encodeURIComponent(_isfCountry)+'/staff/'+id+'/update',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+    if(r.ok){var d=await r.json();var st=_isfData.staff||[];for(var i=0;i<st.length;i++){if(st[i].id===id){st[i]=d.staff;break;}}_isfRdStaff();isfCloseModal();_isfT('수정 완료');}else _isfT('실패',1);
+  }catch(e){_isfT('실패',1);}
+};
+
+window.isfRemoveStaff=async function(id){
+  if(!confirm('삭제하시겠습니까?'))return;
+  try{
+    var r=await fetch('/api/official-events/isf/'+encodeURIComponent(_isfCountry)+'/staff/'+id,{method:'DELETE'});
+    if(r.ok){_isfData.staff=(_isfData.staff||[]).filter(function(s){return s.id!==id;});_isfRdStaff();_isfT('삭제 완료');}else _isfT('실패',1);
+  }catch(e){_isfT('실패',1);}
+};
+
+// ========== Roles ==========
+function _isfRdRoles(){
+  var rl=_isfData.roles||['부스장','부스원'];
+  var el=document.getElementById('isf-roles-list');
+  el.innerHTML=rl.map(function(r){
+    return'<div style="display:inline-flex;align-items:center;gap:4px;padding:5px 10px;border:1.5px solid var(--border-color);border-radius:20px;font-size:12px;font-weight:600;background:var(--bg-card);">'+_isfE(r)+'<button onclick="isfRemoveRole(\''+_isfE(r)+'\')" style="border:none;background:none;color:#e74c3c;cursor:pointer;font-size:14px;line-height:1;">×</button></div>';
+  }).join('');
+}
+
+window.isfAddRole=async function(){
+  var inp=document.getElementById('isf-new-role');
+  var v=(inp||{}).value;if(!v)return;
+  var rl=_isfData.roles||[];
+  if(rl.indexOf(v)>=0)return _isfT('이미 존재하는 역할',1);
+  rl.push(v);
+  try{
+    var r=await fetch('/api/official-events/isf/'+encodeURIComponent(_isfCountry)+'/roles',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({roles:rl})});
+    if(r.ok){_isfData.roles=rl;_isfRdRoles();inp.value='';_isfT('추가 완료');}else _isfT('실패',1);
+  }catch(e){_isfT('실패',1);}
+};
+
+window.isfRemoveRole=async function(role){
+  if(!confirm('"'+role+'" 역할을 삭제하시겠습니까?'))return;
+  var rl=(_isfData.roles||[]).filter(function(r){return r!==role;});
+  try{
+    var r=await fetch('/api/official-events/isf/'+encodeURIComponent(_isfCountry)+'/roles',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({roles:rl})});
+    if(r.ok){_isfData.roles=rl;_isfRdRoles();_isfT('삭제 완료');}else _isfT('실패',1);
+  }catch(e){_isfT('실패',1);}
+};
+
+// ========== Timeline ==========
+function _isfRdTimeline(){
+  var l=document.getElementById('isf-timeline-list'),em=document.getElementById('isf-timeline-empty');
+  var tl=_isfData.timeline||[];
+  if(!tl.length){l.innerHTML='';em.style.display='block';return;}
+  em.style.display='none';
+  tl.sort(function(a,b){return(a.time||'').localeCompare(b.time||'');});
+  l.innerHTML=tl.map(function(t,i){
+    return'<div class="isf-list-item"><div class="isf-item-info"><div class="isf-item-name">'+_isfE(t.time||'')+' - '+_isfE(t.title||'')+'</div>'+(t.description?'<div class="isf-item-desc">'+_isfE(t.description)+'</div>':'')+'</div><div style="display:flex;gap:4px;"><button class="isf-btn isf-btn-outline isf-btn-sm" onclick="isfEditTimeline('+i+')">수정</button><button class="isf-btn isf-btn-danger isf-btn-sm" onclick="isfRemoveTimeline('+i+')">삭제</button></div></div>';
+  }).join('');
+}
+
+window.isfShowAddTimeline=function(){
+  _isfM('타임라인 추가','<label class="isf-label">시간</label><input type="time" class="isf-input" id="isf-add-tl-time"><label class="isf-label">항목</label><input class="isf-input" id="isf-add-tl-title" placeholder="예: 부스 오픈"><label class="isf-label">설명</label><input class="isf-input" id="isf-add-tl-desc" placeholder="설명"><div class="isf-btn-group"><button class="isf-btn isf-btn-primary" onclick="isfAddTimeline()">추가</button><button class="isf-btn isf-btn-outline" onclick="isfCloseModal()">취소</button></div>');
+};
+
+window.isfAddTimeline=function(){
+  var t={time:(document.getElementById('isf-add-tl-time')||{}).value||'',title:(document.getElementById('isf-add-tl-title')||{}).value||'',description:(document.getElementById('isf-add-tl-desc')||{}).value||''};
+  if(!t.title)return _isfT('항목 입력',1);
+  _isfData.timeline=_isfData.timeline||[];_isfData.timeline.push(t);
+  _isfSaveAll(function(){_isfRdTimeline();isfCloseModal();_isfT('추가 완료');});
+};
+
+window.isfEditTimeline=function(i){
+  var t=(_isfData.timeline||[])[i];if(!t)return;
+  _isfM('타임라인 수정','<label class="isf-label">시간</label><input type="time" class="isf-input" id="isf-edit-tl-time" value="'+_isfE(t.time||'')+'"><label class="isf-label">항목</label><input class="isf-input" id="isf-edit-tl-title" value="'+_isfE(t.title||'')+'"><label class="isf-label">설명</label><input class="isf-input" id="isf-edit-tl-desc" value="'+_isfE(t.description||'')+'"><div class="isf-btn-group"><button class="isf-btn isf-btn-primary" onclick="isfUpdateTimeline('+i+')">저장</button><button class="isf-btn isf-btn-outline" onclick="isfCloseModal()">취소</button></div>');
+};
+
+window.isfUpdateTimeline=function(i){
+  _isfData.timeline[i]={time:(document.getElementById('isf-edit-tl-time')||{}).value||'',title:(document.getElementById('isf-edit-tl-title')||{}).value||'',description:(document.getElementById('isf-edit-tl-desc')||{}).value||''};
+  _isfSaveAll(function(){_isfRdTimeline();isfCloseModal();_isfT('수정 완료');});
+};
+
+window.isfRemoveTimeline=function(i){
+  if(!confirm('삭제?'))return;
+  _isfData.timeline.splice(i,1);
+  _isfSaveAll(function(){_isfRdTimeline();_isfT('삭제 완료');});
+};
+
+// ========== Checklist ==========
+function _isfRdChecklist(){
+  var l=document.getElementById('isf-checklist-list'),em=document.getElementById('isf-checklist-empty');
+  var cl=_isfData.checklist||[];
+  if(!cl.length){l.innerHTML='';em.style.display='block';return;}
+  em.style.display='none';
+  l.innerHTML=cl.map(function(c,i){
+    return'<div class="isf-list-item"><div style="display:flex;align-items:center;gap:8px;flex:1;"><input type="checkbox" '+(c.done?'checked':'')+' onchange="isfToggleCheck('+i+',this.checked)" style="width:18px;height:18px;cursor:pointer;"><div class="isf-item-info"><div class="isf-item-name" style="'+(c.done?'text-decoration:line-through;opacity:.5;':'')+'">'+_isfE(c.title||'')+'</div>'+(c.assignee?'<div class="isf-item-desc">담당: '+_isfE(c.assignee)+'</div>':'')+'</div></div><button class="isf-btn isf-btn-danger isf-btn-sm" onclick="isfRemoveChecklist('+i+')">삭제</button></div>';
+  }).join('');
+}
+
+window.isfShowAddChecklist=function(){
+  _isfM('체크리스트 추가','<label class="isf-label">항목</label><input class="isf-input" id="isf-add-cl-title" placeholder="할 일"><label class="isf-label">담당자 (선택)</label><input class="isf-input" id="isf-add-cl-assignee" placeholder="담당자"><div class="isf-btn-group"><button class="isf-btn isf-btn-primary" onclick="isfAddChecklist()">추가</button><button class="isf-btn isf-btn-outline" onclick="isfCloseModal()">취소</button></div>');
+};
+
+window.isfAddChecklist=function(){
+  var title=(document.getElementById('isf-add-cl-title')||{}).value;
+  if(!title)return _isfT('항목 입력',1);
+  _isfData.checklist=_isfData.checklist||[];
+  _isfData.checklist.push({title:title,assignee:(document.getElementById('isf-add-cl-assignee')||{}).value||'',done:false});
+  _isfSaveAll(function(){_isfRdChecklist();isfCloseModal();_isfT('추가 완료');});
+};
+
+window.isfToggleCheck=function(i,val){
+  if(_isfData.checklist&&_isfData.checklist[i]){_isfData.checklist[i].done=val;}
+  _isfSaveAll(function(){_isfRdChecklist();});
+};
+
+window.isfRemoveChecklist=function(i){
+  if(!confirm('삭제?'))return;
+  _isfData.checklist.splice(i,1);
+  _isfSaveAll(function(){_isfRdChecklist();_isfT('삭제 완료');});
+};
+
+// ========== Inventory ==========
+function _isfRdInventory(){
+  var l=document.getElementById('isf-inventory-list'),em=document.getElementById('isf-inventory-empty');
+  var inv=_isfData.inventory||[];
+  if(!inv.length){l.innerHTML='';em.style.display='block';return;}
+  em.style.display='none';
+  l.innerHTML=inv.map(function(it,i){
+    return'<div class="isf-list-item"><div class="isf-item-info"><div class="isf-item-name">'+_isfE(it.name||'')+(it.quantity?' <span class="isf-badge isf-badge-green">'+_isfE(it.quantity)+'</span>':'')+'</div>'+(it.note?'<div class="isf-item-desc">'+_isfE(it.note)+'</div>':'')+'</div><div style="display:flex;gap:4px;"><button class="isf-btn isf-btn-outline isf-btn-sm" onclick="isfEditInventory('+i+')">수정</button><button class="isf-btn isf-btn-danger isf-btn-sm" onclick="isfRemoveInventory('+i+')">삭제</button></div></div>';
+  }).join('');
+}
+
+window.isfShowAddInventory=function(){
+  _isfM('물품 추가','<label class="isf-label">물품명</label><input class="isf-input" id="isf-add-inv-name" placeholder="물품명"><label class="isf-label">수량</label><input class="isf-input" id="isf-add-inv-qty" placeholder="예: 10개"><label class="isf-label">메모</label><input class="isf-input" id="isf-add-inv-note" placeholder="비고"><div class="isf-btn-group"><button class="isf-btn isf-btn-primary" onclick="isfAddInventory()">추가</button><button class="isf-btn isf-btn-outline" onclick="isfCloseModal()">취소</button></div>');
+};
+
+window.isfAddInventory=function(){
+  var name=(document.getElementById('isf-add-inv-name')||{}).value;
+  if(!name)return _isfT('물품명 입력',1);
+  _isfData.inventory=_isfData.inventory||[];
+  _isfData.inventory.push({name:name,quantity:(document.getElementById('isf-add-inv-qty')||{}).value||'',note:(document.getElementById('isf-add-inv-note')||{}).value||''});
+  _isfSaveAll(function(){_isfRdInventory();isfCloseModal();_isfT('추가 완료');});
+};
+
+window.isfEditInventory=function(i){
+  var it=(_isfData.inventory||[])[i];if(!it)return;
+  _isfM('물품 수정','<label class="isf-label">물품명</label><input class="isf-input" id="isf-edit-inv-name" value="'+_isfE(it.name||'')+'"><label class="isf-label">수량</label><input class="isf-input" id="isf-edit-inv-qty" value="'+_isfE(it.quantity||'')+'"><label class="isf-label">메모</label><input class="isf-input" id="isf-edit-inv-note" value="'+_isfE(it.note||'')+'"><div class="isf-btn-group"><button class="isf-btn isf-btn-primary" onclick="isfUpdateInventory('+i+')">저장</button><button class="isf-btn isf-btn-outline" onclick="isfCloseModal()">취소</button></div>');
+};
+
+window.isfUpdateInventory=function(i){
+  _isfData.inventory[i]={name:(document.getElementById('isf-edit-inv-name')||{}).value,quantity:(document.getElementById('isf-edit-inv-qty')||{}).value,note:(document.getElementById('isf-edit-inv-note')||{}).value};
+  _isfSaveAll(function(){_isfRdInventory();isfCloseModal();_isfT('수정 완료');});
+};
+
+window.isfRemoveInventory=function(i){
+  if(!confirm('삭제?'))return;
+  _isfData.inventory.splice(i,1);
+  _isfSaveAll(function(){_isfRdInventory();_isfT('삭제 완료');});
+};
+
+// ========== Budget ==========
+function _isfRdBudget(){
+  var l=document.getElementById('isf-budget-list'),em=document.getElementById('isf-budget-empty');
+  var bd=_isfData.budget||[];
+  var totBudget=_isfData.total_budget||0;
+  var tot=bd.reduce(function(s,b){return s+(parseFloat(b.amount)||0);},0);
+  var e;
+  if((e=document.getElementById('isf-budget-alloc')))e.textContent=totBudget.toLocaleString();
+  var remain=totBudget-tot;
+  if((e=document.getElementById('isf-budget-remain')))e.textContent=remain.toLocaleString();
+  var pct=totBudget>0?Math.min(100,Math.round(tot/totBudget*100)):0;
+  if((e=document.getElementById('isf-budget-used-pct')))e.textContent=pct;
+  if((e=document.getElementById('isf-budget-bar')))e.style.width=pct+'%';
+  if(!bd.length){l.innerHTML='';em.style.display='block';return;}
+  em.style.display='none';
+  l.innerHTML=bd.map(function(b,i){
+    return'<div class="isf-list-item" style="flex-wrap:wrap;"><div class="isf-item-info"><div class="isf-item-name">'+_isfE(b.description||'')+' <span class="isf-badge isf-badge-orange">'+(parseFloat(b.amount)||0).toLocaleString()+'원</span></div><div class="isf-item-desc">'+_isfE(b.category||'기타')+' / '+_isfE(b.paid_by||'')+' / '+_isfE(b.date||'')+'</div>'+(b.receipt_url?'<a href="'+b.receipt_url+'" target="_blank" style="font-size:11px;color:var(--text-accent);">영수증 보기</a>':'')+'</div><div style="display:flex;gap:4px;flex-wrap:wrap;"><button class="isf-btn isf-btn-outline isf-btn-sm" onclick="isfEditBudget('+i+')">수정</button><label class="isf-btn isf-btn-outline isf-btn-sm" style="cursor:pointer;'+(b.receipt_url?'color:#27ae60;border-color:#27ae60;':'')+'">영수증<input type="file" accept="image/*,application/pdf" style="display:none;" onchange="isfUploadReceipt('+i+',this.files)"></label><button class="isf-btn isf-btn-danger isf-btn-sm" onclick="isfRemoveBudget('+i+')">삭제</button></div></div>';
+  }).join('');
+}
+
+window.isfShowSetBudgetTotal=function(){
+  var cur=_isfData.total_budget||0;
+  _isfM('전체 예산 설정','<label class="isf-label">전체 예산 (원)</label><input type="number" class="isf-input" id="isf-set-budget-total" value="'+cur+'" placeholder="1000000"><div class="isf-btn-group"><button class="isf-btn isf-btn-primary" onclick="isfSaveBudgetTotal()">저장</button><button class="isf-btn isf-btn-outline" onclick="isfCloseModal()">취소</button></div>');
+};
+
+window.isfSaveBudgetTotal=function(){
+  var v=parseInt((document.getElementById('isf-set-budget-total')||{}).value)||0;
+  if(v<0)return _isfT('올바른 금액 입력',1);
+  _isfData.total_budget=v;
+  _isfSaveAll(function(){_isfRdBudget();isfCloseModal();_isfT('예산 설정 완료');});
+};
+
+window.isfShowAddBudget=function(){
+  _isfM('지출 등록','<label class="isf-label">항목</label><input class="isf-input" id="isf-add-bd-desc" placeholder="항목"><label class="isf-label">금액</label><input type="number" class="isf-input" id="isf-add-bd-amount" placeholder="50000"><label class="isf-label">분류</label><select class="isf-select" id="isf-add-bd-category"><option value="식재료">식재료</option><option value="장식">장식</option><option value="의상">의상</option><option value="인쇄">인쇄</option><option value="기타">기타</option></select><label class="isf-label">지출자</label><input class="isf-input" id="isf-add-bd-paid" value="'+(window.USER_NAME||'')+'"><label class="isf-label">날짜</label><input type="date" class="isf-input" id="isf-add-bd-date" value="'+new Date().toISOString().slice(0,10)+'"><div class="isf-btn-group"><button class="isf-btn isf-btn-primary" onclick="isfAddBudget()">등록</button><button class="isf-btn isf-btn-outline" onclick="isfCloseModal()">취소</button></div>');
+};
+
+window.isfAddBudget=function(){
+  var d=(document.getElementById('isf-add-bd-desc')||{}).value;
+  if(!d)return _isfT('항목 입력',1);
+  var a=(document.getElementById('isf-add-bd-amount')||{}).value;
+  if(!a)return _isfT('금액 입력',1);
+  _isfData.budget=_isfData.budget||[];
+  _isfData.budget.push({id:Date.now().toString(36),description:d,amount:parseFloat(a),category:(document.getElementById('isf-add-bd-category')||{}).value||'기타',paid_by:(document.getElementById('isf-add-bd-paid')||{}).value||'',date:(document.getElementById('isf-add-bd-date')||{}).value||''});
+  _isfSaveAll(function(){_isfRdBudget();isfCloseModal();_isfT('등록 완료');});
+};
+
+window.isfEditBudget=function(i){
+  var b=(_isfData.budget||[])[i];if(!b)return;
+  _isfM('지출 수정','<label class="isf-label">항목</label><input class="isf-input" id="isf-edit-bd-desc" value="'+_isfE(b.description||'')+'"><label class="isf-label">금액</label><input type="number" class="isf-input" id="isf-edit-bd-amount" value="'+(b.amount||'')+'"><label class="isf-label">분류</label><select class="isf-select" id="isf-edit-bd-category"><option value="식재료"'+(b.category==='식재료'?' selected':'')+'>식재료</option><option value="장식"'+(b.category==='장식'?' selected':'')+'>장식</option><option value="의상"'+(b.category==='의상'?' selected':'')+'>의상</option><option value="인쇄"'+(b.category==='인쇄'?' selected':'')+'>인쇄</option><option value="기타"'+(b.category==='기타'?' selected':'')+'>기타</option></select><label class="isf-label">지출자</label><input class="isf-input" id="isf-edit-bd-paid" value="'+_isfE(b.paid_by||'')+'"><div class="isf-btn-group"><button class="isf-btn isf-btn-primary" onclick="isfUpdateBudget('+i+')">저장</button><button class="isf-btn isf-btn-outline" onclick="isfCloseModal()">취소</button></div>');
+};
+
+window.isfUpdateBudget=function(i){
+  _isfData.budget[i].description=(document.getElementById('isf-edit-bd-desc')||{}).value;
+  _isfData.budget[i].amount=parseFloat((document.getElementById('isf-edit-bd-amount')||{}).value)||0;
+  _isfData.budget[i].category=(document.getElementById('isf-edit-bd-category')||{}).value;
+  _isfData.budget[i].paid_by=(document.getElementById('isf-edit-bd-paid')||{}).value;
+  _isfSaveAll(function(){_isfRdBudget();isfCloseModal();_isfT('수정 완료');});
+};
+
+window.isfRemoveBudget=function(i){
+  if(!confirm('삭제?'))return;
+  _isfData.budget.splice(i,1);
+  _isfSaveAll(function(){_isfRdBudget();_isfT('삭제 완료');});
+};
+
+window.isfUploadReceipt=async function(i,files){
+  if(!files||!files.length)return;
+  var fd=new FormData();fd.append('file',files[0]);fd.append('name','receipt_'+Date.now());
+  try{
+    var r=await fetch('/api/official-events/isf/'+encodeURIComponent(_isfCountry)+'/zone-maps/add',{method:'POST',body:fd});
+    if(r.ok){var d=await r.json();_isfData.budget[i].receipt_url=d.zone_map.url;_isfSaveAll(function(){_isfRdBudget();_isfT('영수증 등록 완료');});}
+    else _isfT('업로드 실패',1);
+  }catch(e){_isfT('실패',1);}
+};
+
+// ========== Zone Maps ==========
+function _isfRdZoneMaps(){
+  var tabs=document.getElementById('isf-zonemap-tabs');
+  var viewer=document.getElementById('isf-zonemap-viewer');
+  var empty=document.getElementById('isf-zonemap-empty');
+  var maps=_isfData.zone_maps||[];
+  if(!maps.length){tabs.innerHTML='';viewer.style.display='none';empty.style.display='block';return;}
+  empty.style.display='none';
+  if(_isfActiveMap>=maps.length)_isfActiveMap=0;
+  tabs.innerHTML=maps.map(function(m,i){
+    return'<button class="isf-tab'+(i===_isfActiveMap?' active':'')+'" onclick="isfSelectZoneMap('+i+')" style="font-size:12px;">'+_isfE(m.name||'지도 '+(i+1))+'</button>';
+  }).join('')+'<button class="isf-tab" onclick="isfRenameZoneMap()" style="font-size:11px;opacity:.7;"></button>'+'<button class="isf-tab" onclick="isfDeleteZoneMap()" style="font-size:11px;color:#e74c3c;"></button>';
+  var cur=maps[_isfActiveMap];
+  if(cur&&cur.url){
+    document.getElementById('isf-zonemap-img').src=cur.url;
+    viewer.style.display='block';
+  }else{viewer.style.display='none';}
+}
+
+window.isfSelectZoneMap=function(i){_isfActiveMap=i;_isfRdZoneMaps();};
+
+window.isfUploadZoneMap=async function(files){
+  if(!files||!files.length)return;
+  var fd=new FormData();fd.append('file',files[0]);fd.append('name','지도 '+((_isfData.zone_maps||[]).length+1));
+  try{
+    var r=await fetch('/api/official-events/isf/'+encodeURIComponent(_isfCountry)+'/zone-maps/add',{method:'POST',body:fd});
+    if(r.ok){var d=await r.json();_isfData.zone_maps=_isfData.zone_maps||[];_isfData.zone_maps.push(d.zone_map);_isfActiveMap=_isfData.zone_maps.length-1;_isfRdZoneMaps();_isfT('업로드 완료');}else{var e=await r.json().catch(function(){return{};});_isfT(e.detail||'업로드 실패',1);}
+  }catch(e){_isfT('실패',1);}
+};
+
+window.isfRenameZoneMap=function(){
+  var maps=_isfData.zone_maps||[];if(!maps.length)return;
+  var cur=maps[_isfActiveMap];
+  _isfM('탭 이름 변경','<label class="isf-label">이름</label><input class="isf-input" id="isf-rename-zm" value="'+_isfE(cur.name||'')+'"><div class="isf-btn-group"><button class="isf-btn isf-btn-primary" onclick="isfSaveRenameZoneMap()">저장</button><button class="isf-btn isf-btn-outline" onclick="isfCloseModal()">취소</button></div>');
+};
+
+window.isfSaveRenameZoneMap=function(){
+  var v=(document.getElementById('isf-rename-zm')||{}).value;
+  if(!v)return _isfT('이름 입력',1);
+  if(_isfData.zone_maps&&_isfData.zone_maps[_isfActiveMap]){
+    _isfData.zone_maps[_isfActiveMap].name=v;
+    _isfSaveAll(function(){_isfRdZoneMaps();isfCloseModal();_isfT('변경 완료');});
+  }
+};
+
+window.isfDeleteZoneMap=function(){
+  var maps=_isfData.zone_maps||[];if(!maps.length)return;
+  if(!confirm('지도를 삭제하시겠습니까?'))return;
+  maps.splice(_isfActiveMap,1);
+  _isfActiveMap=Math.max(0,_isfActiveMap-1);
+  _isfSaveAll(function(){_isfRdZoneMaps();_isfT('삭제 완료');});
+};
+
+// ========== Notes ==========
+function _isfRdNotes(){
+  var area=document.getElementById('isf-notes-area');
+  if(area)area.value=_isfData.notes||'';
+}
+
+window.isfSaveNotes=function(){
+  _isfData.notes=(document.getElementById('isf-notes-area')||{}).value||'';
+  _isfSaveAll(function(){_isfT('저장 완료');});
+};
+
+// ========== Save All (bulk update) ==========
+function _isfSaveAll(cb){
+  fetch('/api/official-events/isf/'+encodeURIComponent(_isfCountry)+'/update',{
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({
+      timeline:_isfData.timeline||[],
+      checklist:_isfData.checklist||[],
+      inventory:_isfData.inventory||[],
+      budget:_isfData.budget||[],
+      total_budget:_isfData.total_budget||0,
+      notes:_isfData.notes||'',
+      zone_maps:_isfData.zone_maps||[]
+    })
+  }).then(function(r){
+    if(r.ok&&cb)cb();
+    else if(!r.ok)_isfT('저장 실패',1);
+  }).catch(function(){_isfT('저장 실패',1);});
+}
+
+// Auto-init: render fallback grid immediately so it's never empty
+(function _autoInit(){
+  var grid=document.getElementById('isf-country-grid');
+  if(grid && (!grid.innerHTML || grid.innerHTML.trim()==='')){
+    _isfRenderGrid(_ISF_FALLBACK_COUNTRIES);
+  }
+})();
+
+})();
+</script>

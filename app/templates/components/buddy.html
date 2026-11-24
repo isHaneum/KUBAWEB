@@ -1,0 +1,1131 @@
+<!-- 버디 매칭 컴포넌트 (전체 한국인 조원용) -->
+<div class="buddy-section">
+    <!-- ========== 버디 매칭 뷰 (모든 사용자) ========== -->
+    <div id="buddy-manager-view">
+        <!-- 조장·운영진은 모든 조의 연락 현황을 확인할 수 있음 -->
+        {% if user.is_admin or user.is_leader or user.is_deputy %}
+        <div style="display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap;align-items:center;">
+            <button class="buddy-grp-btn active" data-group="" onclick="selectBuddyGroup(this,'')" data-kr="전체" data-en="All">전체</button>
+            <button class="buddy-grp-btn" data-group="1조" onclick="selectBuddyGroup(this,'1조')">1조</button>
+            <button class="buddy-grp-btn" data-group="2조" onclick="selectBuddyGroup(this,'2조')">2조</button>
+            <button class="buddy-grp-btn" data-group="3조" onclick="selectBuddyGroup(this,'3조')">3조</button>
+            <button class="buddy-grp-btn" data-group="4조" onclick="selectBuddyGroup(this,'4조')">4조</button>
+            <button class="buddy-grp-btn" data-group="5조" onclick="selectBuddyGroup(this,'5조')">5조</button>
+            <button class="buddy-grp-btn" data-group="6조" onclick="selectBuddyGroup(this,'6조')">6조</button>
+            <button class="buddy-grp-btn" data-group="7조" onclick="selectBuddyGroup(this,'7조')">7조</button>
+        </div>
+        {% else %}
+        <!-- 일반 조원은 자기 조 전체 현황을 읽기 전용으로 확인 -->
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+            <div>
+                <div style="font-size:15px;font-weight:700;color:var(--text-primary);">{{ user.group }} 전체 버디</div>
+                <div style="font-size:11px;color:var(--text-muted);">같은 조의 전체 현황을 확인하고, 본인에게 배정된 버디만 편집할 수 있습니다.</div>
+            </div>
+            <span class="buddy-grp-btn active" data-group="{{ user.group }}">{{ user.group }}</span>
+        </div>
+        {% endif %}
+
+        <!-- 통계 바 -->
+        <div id="buddy-tab-stats" style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;">
+            <div style="flex:1;min-width:55px;text-align:center;padding:8px;background:var(--bg-card);border-radius:var(--radius-md);border:1px solid var(--border-light);">
+                <div style="font-size:18px;font-weight:700;color:var(--text-accent)" id="bt-total">-</div>
+                <div style="font-size:10px;color:var(--text-muted)" data-kr="전체" data-en="Total">전체</div>
+            </div>
+            <div style="flex:1;min-width:55px;text-align:center;padding:8px;background:var(--bg-card);border-radius:var(--radius-md);border:1px solid var(--border-light);">
+                <div style="font-size:18px;font-weight:700;color:#38A169" id="bt-contacted">-</div>
+                <div style="font-size:10px;color:var(--text-muted)" data-kr="답장완료" data-en="Replied">답장완료</div>
+            </div>
+            <div style="flex:1;min-width:55px;text-align:center;padding:8px;background:var(--bg-card);border-radius:var(--radius-md);border:1px solid var(--border-light);">
+                <div style="font-size:18px;font-weight:700;color:#DD6B20" id="bt-pending">-</div>
+                <div style="font-size:10px;color:var(--text-muted)" data-kr="미연락" data-en="Pending">미연락</div>
+            </div>
+            <div style="flex:1;min-width:55px;text-align:center;padding:8px;background:var(--bg-card);border-radius:var(--radius-md);border:1px solid var(--border-light);">
+                <div style="font-size:18px;font-weight:700;color:#E53E3E" id="bt-unreachable">-</div>
+                <div style="font-size:10px;color:var(--text-muted)" data-kr="연락불가" data-en="N/A">연락불가</div>
+            </div>
+        </div>
+
+        <!-- 검색 필터 -->
+        <div style="margin-bottom:10px;">
+            <div style="display:flex;gap:6px;margin-bottom:6px;flex-wrap:wrap;">
+                <input type="search" id="buddy-tab-search" placeholder="버디 이름·담당 조원·학번·이메일·전화번호 검색..." oninput="handleBuddySearch()" style="flex:1;min-width:180px;padding:8px 12px;border:1px solid var(--border-color);border-radius:var(--radius-md);background:var(--bg-input);color:var(--text-primary);font-size:13px;" data-kr-ph="버디 이름·담당 조원·학번·이메일·전화번호 검색..." data-en-ph="Search buddy, member, ID, email or phone...">
+                <select id="buddy-filter-country" onchange="handleBuddySearch()" style="flex:0 0 auto;padding:8px 10px;border:1px solid var(--border-color);border-radius:var(--radius-md);background:var(--bg-input);color:var(--text-primary);font-size:12px;max-width:120px;">
+                    <option value="">국가 전체</option>
+                </select>
+                <select id="buddy-filter-gender" onchange="handleBuddySearch()" style="flex:0 0 auto;padding:8px 10px;border:1px solid var(--border-color);border-radius:var(--radius-md);background:var(--bg-input);color:var(--text-primary);font-size:12px;">
+                    <option value="">성별 전체</option>
+                </select>
+                <select id="buddy-filter-univ" onchange="handleBuddySearch()" style="flex:0 0 auto;padding:8px 10px;border:1px solid var(--border-color);border-radius:var(--radius-md);background:var(--bg-input);color:var(--text-primary);font-size:12px;max-width:120px;">
+                    <option value="">학교 전체</option>
+                </select>
+            </div>
+            <div style="display:flex;gap:8px;align-items:center;">
+                <span id="buddy-filter-count" style="font-size:11px;color:var(--text-muted);flex:1;"></span>
+                <button onclick="downloadBuddyTabCSV()" style="padding:6px 12px;border:none;border-radius:var(--radius-md);background:var(--primary);color:#fff;font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap;" title="CSV 다운로드" data-kr="다운로드" data-en="Download">다운로드</button>
+            </div>
+        </div>
+
+        <div id="buddy-tab-list"><div class="loading" data-kr="로딩 중..." data-en="Loading...">로딩 중...</div></div>
+    </div>
+</div>
+
+<style>
+.buddy-section{padding:0}
+.buddy-grp-btn{padding:6px 12px;border:1px solid var(--border-color);border-radius:var(--radius-md);background:transparent;color:var(--text-muted);font-size:12px;font-weight:600;cursor:pointer;transition:all .2s}
+.buddy-grp-btn.active{background:var(--primary);color:#fff;border-color:var(--primary)}
+.buddy-grp-btn:hover:not(.active){background:var(--bg-main)}
+.buddy-group-summary{padding:12px 14px;margin-bottom:6px;background:var(--bg-card);border:1px solid var(--border-light);border-radius:var(--radius-md);cursor:pointer;transition:background .2s,transform .1s}
+.buddy-group-summary:hover{background:var(--bg-main);transform:translateY(-1px)}
+.buddy-group-summary:active{transform:translateY(0)}
+.buddy-group-section{margin-bottom:8px;border:1px solid var(--border-light);border-radius:var(--radius-md);overflow:hidden}
+.buddy-group-header{padding:10px 12px;background:var(--bg-card);cursor:pointer;display:flex;justify-content:space-between;align-items:center;user-select:none;transition:background .2s}
+.buddy-group-header:hover{background:var(--bg-main)}
+.buddy-group-title{font-weight:700;font-size:14px;color:var(--text-primary)}
+.buddy-group-meta{font-size:11px;color:var(--text-muted);display:flex;gap:6px;align-items:center}
+.buddy-group-body{display:none;padding:4px 8px 8px}
+.buddy-group-section.open .buddy-group-body{display:block}
+.buddy-group-arrow{display:inline-block;transition:transform .2s;font-size:11px;margin-right:4px}
+.buddy-group-section.open .buddy-group-arrow{transform:rotate(90deg)}
+.buddy-member-row{margin-bottom:6px}
+.buddy-member-chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;padding-bottom:8px;border-bottom:1px solid var(--border-light)}
+.buddy-member-chip{padding:6px 12px;border:1.5px solid var(--border-color);border-radius:20px;background:transparent;color:var(--text-secondary);font-size:12px;font-weight:600;cursor:pointer;transition:all .2s;white-space:nowrap;display:flex;align-items:center;gap:4px}
+.buddy-member-chip.active{background:var(--primary);color:#fff;border-color:var(--primary)}
+.buddy-member-chip:hover:not(.active){background:var(--bg-main);border-color:var(--primary)}
+.buddy-member-chip .chip-count{font-size:10px;opacity:.7}
+.buddy-member-label{font-weight:600;font-size:13px;padding:6px 8px;background:var(--bg-main);border-radius:var(--radius-sm);margin-bottom:4px;display:flex;justify-content:space-between;align-items:center;cursor:pointer;user-select:none}
+.buddy-member-body{display:none}
+.buddy-member-row.open .buddy-member-body{display:block}
+.buddy-view-toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:2px 0 10px;padding:6px;background:var(--bg-card);border:1px solid var(--border-light);border-radius:var(--radius-md)}
+.buddy-view-tabs{display:flex;gap:4px}
+.buddy-view-btn{padding:7px 13px;border:0;border-radius:8px;background:transparent;color:var(--text-muted);font-size:12px;font-weight:800;cursor:pointer;transition:background .2s ease,color .2s ease,transform .15s ease}
+.buddy-view-btn:hover{background:var(--bg-main);color:var(--text-primary)}
+.buddy-view-btn:active{transform:scale(.97)}
+.buddy-view-btn.active{background:var(--primary);color:#fff}
+.buddy-view-total{font-size:11px;color:var(--text-muted);font-weight:700;padding-right:6px}
+.buddy-member-picker{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:7px;overflow:visible;padding:2px 1px 10px;margin-bottom:6px}
+.buddy-member-pick{width:100%;min-width:0;padding:8px 10px;border:1px solid var(--border-color);border-radius:12px;background:var(--bg-card);color:var(--text-secondary);font-size:11px;font-weight:700;cursor:pointer;transition:background .2s ease,color .2s ease,border-color .2s ease,transform .15s ease;display:flex;align-items:center;justify-content:space-between;gap:8px;text-align:left}
+.buddy-member-pick:active{transform:scale(.97)}
+.buddy-member-pick.active{background:var(--primary);border-color:var(--primary);color:#fff}
+.buddy-member-pick-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;font-weight:800}
+.buddy-member-progress{flex:0 0 auto;font-size:10px;font-weight:800;color:var(--text-muted);white-space:nowrap}
+.buddy-member-pick.active .buddy-member-progress{color:rgba(255,255,255,.88)}
+.buddy-selected-summary{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 7px;padding:8px 10px;border-left:3px solid var(--primary);border-radius:7px;background:var(--bg-main);color:var(--text-primary);font-size:12px}
+.buddy-selected-summary strong{font-size:13px}
+.buddy-card-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;align-items:start}
+.buddy-card-compact{background:var(--bg-card);border:1px solid var(--border-light);border-radius:var(--radius-sm);margin-bottom:0;overflow:hidden;transition:border-color .25s ease,box-shadow .25s ease,transform .2s ease}
+.buddy-card-compact.expanded{border-color:color-mix(in srgb,var(--primary) 35%,var(--border-light));box-shadow:0 6px 18px rgba(0,0,0,.07)}
+.buddy-card-top{display:flex;justify-content:space-between;align-items:center;padding:10px 12px;cursor:pointer;transition:background .2s}
+.buddy-card-top:hover{background:var(--bg-main)}
+.buddy-card-name{font-weight:600;font-size:13px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
+.buddy-card-sub{font-size:11px;color:var(--text-muted);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.buddy-card-right{display:flex;align-items:center;gap:6px;flex-shrink:0;margin-left:8px}
+.bsc{font-size:10px;padding:2px 8px;border-radius:10px;font-weight:600;white-space:nowrap}
+.bsc-ok{background:var(--status-success-bg);color:var(--status-success-text)}
+.bsc-no{background:#FEFCBF;color:#975A16}
+.bsc-na{background:#FED7D7;color:#9B2C2C}
+.buddy-card-chevron{display:inline-block;color:var(--text-muted);font-size:16px;line-height:1;transition:transform .32s cubic-bezier(.22,1,.36,1),color .2s ease}
+.buddy-card-compact.expanded .buddy-card-chevron{transform:rotate(180deg);color:var(--text-accent)}
+.buddy-card-detail{display:grid;grid-template-rows:0fr;opacity:0;padding:0 12px;border-top:1px solid transparent;transition:grid-template-rows .34s cubic-bezier(.22,1,.36,1),opacity .2s ease,padding .34s cubic-bezier(.22,1,.36,1),border-color .25s ease}
+.buddy-card-detail-inner{min-height:0;overflow:hidden}
+.buddy-card-compact.expanded .buddy-card-detail{grid-template-rows:1fr;opacity:1;padding:10px 12px;border-top-color:var(--border-light)}
+.buddy-search-result{padding:12px 14px;margin-bottom:7px;background:var(--bg-card);border:1px solid var(--border-light);border-radius:var(--radius-md)}
+.buddy-search-result-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.buddy-search-result-name{font-size:14px;font-weight:800;color:var(--text-primary);word-break:break-word}
+.buddy-search-result-match{font-size:11px;font-weight:700;color:var(--text-accent);white-space:nowrap}
+.buddy-search-result-meta{margin-top:4px;font-size:12px;color:var(--text-muted);word-break:break-word}
+.bcd-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;margin-bottom:8px}
+.bcd-item{font-size:12px}
+.bcd-label{color:var(--text-muted);font-weight:600;display:block;margin-bottom:1px}
+.bcd-val{color:var(--text-primary);word-break:break-all}
+.bcd-val a{color:var(--text-accent);text-decoration:none}
+.bcd-val a:hover{text-decoration:underline}
+.bcd-full{grid-column:1/-1}
+.bcd-actions{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.bcd-select{padding:6px 8px;border:1px solid var(--border-color);border-radius:var(--radius-sm);background:var(--bg-input);color:var(--text-primary);font-size:12px}
+.bcd-input{flex:1;min-width:100px;padding:6px 8px;border:1px solid var(--border-color);border-radius:var(--radius-sm);background:var(--bg-input);color:var(--text-primary);font-size:12px}
+.bcd-save{padding:6px 12px;border:none;border-radius:var(--radius-sm);background:var(--primary);color:#fff;font-size:12px;font-weight:600;cursor:pointer;flex-shrink:0}
+.bcd-save:hover{opacity:.9}
+.buddy-purchase-box{margin-top:8px;padding:9px 10px;border:1px solid var(--border-light);border-radius:10px;background:var(--bg-main)}
+.buddy-purchase-title{margin-bottom:7px;font-size:11px;font-weight:800;color:var(--text-primary)}
+.buddy-purchase-controls{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.buddy-purchase-field{display:flex;align-items:center;gap:4px;font-size:10px;font-weight:700;color:var(--text-muted)}
+.buddy-purchase-field select{padding:5px 6px;border:1px solid var(--border-color);border-radius:7px;background:var(--bg-input);color:var(--text-primary);font-size:11px}
+.buddy-purchase-paid{display:inline-flex;align-items:center;gap:5px;padding:5px 7px;border:1px solid var(--border-color);border-radius:7px;background:var(--bg-input);color:var(--text-primary);font-size:11px;font-weight:700;cursor:pointer}
+.buddy-purchase-save{margin-left:auto;padding:6px 10px;border:0;border-radius:7px;background:var(--primary);color:#fff;font-size:11px;font-weight:800;cursor:pointer}
+.buddy-purchase-save:disabled{opacity:.6;cursor:wait}
+.buddy-detail-card{background:var(--bg-card);border-radius:var(--radius-md);border:1px solid var(--border-light);overflow:hidden;margin-bottom:var(--space-md)}
+.buddy-detail-header{padding:16px;display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--border-light)}
+.buddy-avatar{width:48px;height:48px;border-radius:50%;background:var(--primary);color:#fff;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:700;flex-shrink:0}
+.buddy-header-info{flex:1;min-width:0}
+.buddy-header-name{font-size:16px;font-weight:700;color:var(--text-primary);margin-bottom:2px;word-break:break-word}
+.buddy-header-sub{font-size:13px;color:var(--text-muted)}
+.buddy-detail-body{padding:16px}
+.buddy-detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.buddy-detail-item{display:flex;flex-direction:column;gap:2px}
+.buddy-detail-item.full{grid-column:1/-1}
+.buddy-detail-label{font-size:11px;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:.5px}
+.buddy-detail-value{font-size:14px;color:var(--text-primary);word-break:break-all}
+.buddy-detail-value a{color:var(--text-accent);text-decoration:none}
+.buddy-detail-value a:hover{text-decoration:underline}
+.buddy-detail-footer{padding:12px 16px;border-top:1px solid var(--border-light);background:var(--bg-main)}
+.buddy-control-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.buddy-ctrl-select{flex:0 0 auto;padding:8px 10px;border:1px solid var(--border-color);border-radius:var(--radius-md);background:var(--bg-input);color:var(--text-primary);font-size:13px}
+.buddy-ctrl-input{flex:1;min-width:100px;padding:8px 10px;border:1px solid var(--border-color);border-radius:var(--radius-md);background:var(--bg-input);color:var(--text-primary);font-size:13px}
+.buddy-ctrl-btn{padding:8px 16px;border:none;border-radius:var(--radius-md);background:var(--primary);color:#fff;font-size:13px;font-weight:600;cursor:pointer;flex-shrink:0}
+.buddy-ctrl-btn:hover{opacity:.9}
+.buddy-ctrl-btn:disabled{opacity:.65;cursor:wait}
+.buddy-contact-badge{display:inline-block;padding:3px 10px;border-radius:12px;font-size:12px;font-weight:600}
+.buddy-contact-badge.contacted{background:var(--status-success-bg);color:var(--status-success-text)}
+.buddy-contact-badge.not-contacted{background:#FEFCBF;color:#975A16}
+.buddy-contact-badge.unreachable{background:#FED7D7;color:#9B2C2C}
+.buddy-empty{text-align:center;padding:40px 20px;color:var(--text-muted)}
+.buddy-empty-icon{font-size:48px;margin-bottom:12px}
+.buddy-empty-text{font-size:14px}
+.my-buddy-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.copy-buddy-emails-btn{display:inline-flex;align-items:center;gap:5px;padding:7px 11px;border:1px solid var(--primary);border-radius:9px;background:transparent;color:var(--text-accent);font-size:11px;font-weight:800;cursor:pointer;transition:background .2s ease,color .2s ease,transform .15s ease,opacity .2s ease;white-space:nowrap}
+.copy-buddy-emails-btn:hover:not(:disabled){background:var(--primary);color:#fff}
+.copy-buddy-emails-btn:active:not(:disabled){transform:scale(.97)}
+.copy-buddy-emails-btn:disabled{opacity:.45;cursor:not-allowed}
+@media(max-width:720px){.buddy-card-grid{grid-template-columns:1fr}.buddy-member-picker{grid-template-columns:repeat(2,minmax(0,1fr))}.buddy-view-toolbar{position:sticky;top:0;z-index:3}.buddy-view-total{font-size:10px}}
+@media(max-width:390px){.buddy-member-picker{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.buddy-card-detail,.buddy-card-chevron,.buddy-card-compact,.buddy-view-btn,.buddy-member-pick{transition:none!important}}
+</style>
+
+<script>
+var _buddyCanManageAll = {{ 'true' if user.is_admin else 'false' }};
+var _buddyCanBrowseAll = {{ 'true' if user.is_admin or user.is_leader or user.is_deputy else 'false' }};
+var _buddyAutoGroup = {{ ('' if (user.is_admin or user.is_leader or user.is_deputy) else user.group)|tojson }};
+var _buddySearchTimer = null;
+var _buddyFilterOptionsLoaded = false;
+var _buddyAllFilterOptions = null;
+/* ============================================================
+   버디 탭 JS — 성능 최적화 버전
+   - "전체" 선택 시 조별 요약 카드만 표시 (DOM 7개)
+   - 특정 조 선택 시 해당 조만 로드 (~15명, ~130 버디)
+   - JS 캐시: 같은 조 재클릭 시 API 호출 없음
+   - API 1회 호출 (group-buddies에 stats 포함)
+   ============================================================ */
+var _buddyTabGroup = '';
+var _buddyCache = {};      // { '1조': {buddies, stats, time}, ...  }
+var _buddyCacheTTL = 60000; // 60초 캐시
+var _buddyPurchaseMap = {};
+var _buddyPurchaseLoaded = false;
+var _buddyPurchaseSizeOptions = ['NONE','S','M','L','XL','2XL','3XL','4XL','5XL','6XL','7XL'];
+
+function buddyPurchaseKey(value) {
+    return String(value || '').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase().replace(/[^a-z0-9가-힣]+/g,' ').trim().replace(/\s+/g, ' ');
+}
+
+function buddyPurchaseForBuddy(name) {
+    var key = buddyPurchaseKey(name);
+    if (_buddyPurchaseMap[key]) return _buddyPurchaseMap[key];
+    var buddyTokens = key.split(' ').filter(Boolean);
+    if (buddyTokens.length < 2) return null;
+    var matches = Object.keys(_buddyPurchaseMap).filter(function(orderKey) {
+        var orderTokens = orderKey.split(' ').filter(Boolean);
+        if (orderTokens.length < 2) return false;
+        var shorter = orderTokens.length <= buddyTokens.length ? orderTokens : buddyTokens;
+        var longer = orderTokens.length <= buddyTokens.length ? buddyTokens : orderTokens;
+        return shorter.every(function(token){ return longer.indexOf(token) !== -1; });
+    });
+    return matches.length === 1 ? _buddyPurchaseMap[matches[0]] : null;
+}
+
+async function loadBuddyPurchases() {
+    if (_buddyPurchaseLoaded || window.USER_GROUP !== '7조') return;
+    try {
+        var response = await fetch('/api/group7-purchases/manager/orders', {cache:'no-store'});
+        if (!response.ok) return;
+        var payload = await response.json();
+        _buddyPurchaseSizeOptions = payload.size_options || _buddyPurchaseSizeOptions;
+        (payload.orders || []).forEach(function(order) {
+            _buddyPurchaseMap[buddyPurchaseKey(order.name)] = order;
+        });
+        _buddyPurchaseLoaded = true;
+    } catch (error) {
+        console.error('purchase load error:', error);
+    }
+}
+
+function buddyPurchaseOptions(selected) {
+    return _buddyPurchaseSizeOptions.map(function(size) {
+        var label = size === 'NONE' ? '없음' : size;
+        return '<option value="'+buddyEscapeHtml(size)+'"'+(size === selected ? ' selected' : '')+'>'+label+'</option>';
+    }).join('');
+}
+
+function renderBuddyPurchase(buddy, uid) {
+    var order = buddyPurchaseForBuddy(buddy.name);
+    if (!order) return '';
+    return '<div class="buddy-purchase-box"><div class="buddy-purchase-title" data-kr="티·자켓 / 입금" data-en="T-shirt · Jacket / Payment">티·자켓 / 입금</div>'+
+        '<div class="buddy-purchase-controls">'+
+        '<label class="buddy-purchase-field">티 <select id="bpt-'+uid+'">'+buddyPurchaseOptions(order.tshirt_size || 'NONE')+'</select></label>'+
+        '<label class="buddy-purchase-field">자켓 <select id="bpj-'+uid+'">'+buddyPurchaseOptions(order.jacket_size || 'NONE')+'</select></label>'+
+        '<label class="buddy-purchase-paid"><input type="checkbox" id="bpp-'+uid+'"'+(order.paid?' checked':'')+'> 입금 완료</label>'+
+        '<button class="buddy-purchase-save" id="bps-'+uid+'" onclick="saveBuddyPurchase(\''+uid+'\',\''+order.id+'\')">저장</button></div></div>';
+}
+
+async function saveBuddyPurchase(uid, orderId) {
+    var button = document.getElementById('bps-'+uid);
+    if (!button) return;
+    button.disabled = true;
+    button.textContent = '저장 중';
+    try {
+        var response = await fetch('/api/group7-purchases/manager/orders/'+encodeURIComponent(orderId), {
+            method:'POST', headers:{'Content-Type':'application/json'},
+            body:JSON.stringify({
+                tshirt_size:document.getElementById('bpt-'+uid).value,
+                jacket_size:document.getElementById('bpj-'+uid).value,
+                paid:document.getElementById('bpp-'+uid).checked
+            })
+        });
+        var payload = await response.json();
+        if (!response.ok) throw new Error(payload.error || '저장 실패');
+        _buddyPurchaseMap[buddyPurchaseKey(payload.order.name)] = payload.order;
+        button.textContent = '저장됨 ✓';
+        setTimeout(function(){button.disabled=false;button.textContent='저장';}, 1200);
+    } catch (error) {
+        button.disabled = false;
+        button.textContent = '재시도';
+        alert(error.message);
+    }
+}
+
+// ── 조 선택 ──
+function selectBuddyGroup(btn, group) {
+    _buddyTabGroup = group;
+    _buddyViewMode = 'all';
+    _buddySelectedMember = '';
+    document.querySelectorAll('.buddy-grp-btn').forEach(function(b){b.classList.remove('active');});
+    btn.classList.add('active');
+    loadBuddyTabData().then(function(){ handleBuddySearch(); });
+}
+
+// ── 캐시 체크 ──
+function getCachedData(key) {
+    var c = _buddyCache[key];
+    if (c && (Date.now() - c.time) < _buddyCacheTTL) return c;
+    return null;
+}
+
+// ── 통계 업데이트 ──
+function updateBuddyStats(stats) {
+    var el;
+    if ((el = document.getElementById('bt-total'))) el.textContent = stats.total || 0;
+    if ((el = document.getElementById('bt-contacted'))) el.textContent = stats.contacted || 0;
+    if ((el = document.getElementById('bt-pending'))) el.textContent = stats.not_contacted || 0;
+    if ((el = document.getElementById('bt-unreachable'))) el.textContent = stats.unreachable || 0;
+}
+
+// ── 메인 로드 ──
+async function loadBuddyTabData() {
+    var list = document.getElementById('buddy-tab-list');
+    if (!list) return;
+
+    var isAll = !_buddyTabGroup;
+    if (_buddyTabGroup === '7조') await loadBuddyPurchases();
+    if (_buddyCanBrowseAll && isAll) await loadBuddyFilterOptions();
+    var cacheKey = _buddyTabGroup || '__all__';
+    var cached = getCachedData(cacheKey);
+
+    if (!cached) {
+        list.innerHTML = '<div style="text-align:center;padding:20px;color:var(--text-muted);">로딩 중...</div>';
+        try {
+            if (isAll) {
+                // "전체" → stats만 가져옴 (작은 응답, 버디 목록 불필요)
+                var res = await fetch('/api/buddy-matching/stats');
+                var stats = await res.json();
+                cached = { buddies: [], stats: stats, time: Date.now() };
+            } else {
+                // 특정 조 → group-buddies (버디 + stats 한번에)
+                var res = await fetch('/api/buddy-matching/group-buddies?group=' + encodeURIComponent(_buddyTabGroup));
+                var data = await res.json();
+                cached = { buddies: data.buddies || [], stats: data.stats || {}, time: Date.now() };
+            }
+            _buddyCache[cacheKey] = cached;
+        } catch(e) {
+            console.error('buddy load error:', e);
+            list.innerHTML = '<div style="text-align:center;padding:20px;color:var(--text-muted);">데이터를 불러올 수 없습니다.</div>';
+            return;
+        }
+    }
+
+    updateBuddyStats(cached.stats);
+
+    // "전체" → 조별 요약 카드만 (DOM 최소화)
+    if (!_buddyTabGroup) {
+        renderGroupSummary(list, cached);
+    } else {
+        renderGroupDetail(list, cached);
+    }
+}
+
+// 운영진 전체 검색은 서버에서, 특정 조 검색은 현재 화면에서 즉시 처리한다.
+function handleBuddySearch() {
+    if (_buddySearchTimer) clearTimeout(_buddySearchTimer);
+    _buddySearchTimer = setTimeout(function() {
+        var input = document.getElementById('buddy-tab-search');
+        var query = input ? input.value.trim() : '';
+        var country = (document.getElementById('buddy-filter-country') || {}).value || '';
+        var gender = (document.getElementById('buddy-filter-gender') || {}).value || '';
+        var university = (document.getElementById('buddy-filter-univ') || {}).value || '';
+        if (_buddyCanBrowseAll && !_buddyTabGroup) {
+            if (!query && !country && !gender && !university) { loadBuddyTabData(); return; }
+            searchBuddyAcrossScope(query, country, gender, university);
+            return;
+        }
+        filterBuddyTab();
+    }, 180);
+}
+
+async function searchBuddyAcrossScope(query, country, gender, university) {
+    var list = document.getElementById('buddy-tab-list');
+    if (!list) return;
+    list.innerHTML = '<div style="text-align:center;padding:20px;color:var(--text-muted);">검색 중...</div>';
+    try {
+        var params = new URLSearchParams();
+        if (query) params.set('q', query);
+        if (country) params.set('country', country);
+        if (gender) params.set('gender', gender);
+        if (university) params.set('university', university);
+        var url = '/api/buddy-matching/search?' + params.toString();
+        var res = await fetch(url);
+        var data = await res.json();
+        if (!res.ok) throw new Error(data.error || '검색 실패');
+        renderBuddySearchResults(list, data);
+    } catch (e) {
+        list.innerHTML = '<div style="text-align:center;padding:20px;color:var(--text-muted);">검색 결과를 불러올 수 없습니다.</div>';
+    }
+}
+
+function renderBuddySearchResults(list, data) {
+    var results = data.results || [];
+    var count = data.count || 0;
+    var counter = document.getElementById('buddy-filter-count');
+    if (counter) counter.textContent = count + '명 검색됨';
+    if (!results.length) {
+        list.innerHTML = '<div style="text-align:center;padding:24px;color:var(--text-muted);">일치하는 버디가 없습니다.</div>';
+        return;
+    }
+    var html = '';
+    results.forEach(function(buddy) {
+        var member = buddy.member_display_name || displayBuddyMemberName(buddy.member_name) || '미정';
+        var group = buddy.matched_group || '미정';
+        var nationality = buddy.nationality || buddy.country || '-';
+        html += '<article class="buddy-search-result">' +
+            '<div class="buddy-search-result-top"><div class="buddy-search-result-name">'+buddyEscapeHtml(buddy.name || '-')+'</div>' +
+            '<div class="buddy-search-result-match">'+buddyEscapeHtml(group)+' · 담당 '+buddyEscapeHtml(member)+'</div></div>' +
+            '<div class="buddy-search-result-meta">'+buddyEscapeHtml(buddy.university || '-')+' · '+buddyEscapeHtml(nationality)+'</div></article>';
+    });
+    list.innerHTML = html;
+}
+
+function buddyEscapeHtml(value) {
+    return String(value == null ? '' : value).replace(/[&<>"']/g, function(ch) {
+        return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch];
+    });
+}
+
+function displayBuddyMemberName(value) {
+    return String(value || '').replace(/\d{2}$/, '');
+}
+
+function buddyStatusLabel(value) {
+    return value === '연락완료' ? '답장완료' : value;
+}
+
+async function loadBuddyFilterOptions() {
+    if (_buddyFilterOptionsLoaded && _buddyAllFilterOptions) {
+        setBuddyFilterOptions(_buddyAllFilterOptions.countries, _buddyAllFilterOptions.genders, _buddyAllFilterOptions.universities);
+        return;
+    }
+    try {
+        var res = await fetch('/api/buddy-matching/filters');
+        var data = await res.json();
+        if (!res.ok) throw new Error(data.error || '필터 로딩 실패');
+        _buddyAllFilterOptions = {
+            countries: data.countries || [],
+            genders: data.genders || [],
+            universities: data.universities || []
+        };
+        setBuddyFilterOptions(_buddyAllFilterOptions.countries, _buddyAllFilterOptions.genders, _buddyAllFilterOptions.universities);
+        _buddyFilterOptionsLoaded = true;
+    } catch (e) {
+        console.error('buddy filter load error:', e);
+    }
+}
+
+function setBuddyFilterOptions(countries, genders, universities) {
+    var cf = document.getElementById('buddy-filter-country');
+    if (cf) { var cv=cf.value; cf.innerHTML='<option value="">국가 전체</option>'+countries.map(function(v){return '<option value="'+buddyEscapeHtml(v)+'">'+buddyEscapeHtml(v)+'</option>';}).join(''); cf.value=cv; }
+    var gf = document.getElementById('buddy-filter-gender');
+    if (gf) { var gv=gf.value; gf.innerHTML='<option value="">성별 전체</option>'+genders.map(function(v){return '<option value="'+buddyEscapeHtml(v)+'">'+buddyEscapeHtml(v)+'</option>';}).join(''); gf.value=gv; }
+    var uf = document.getElementById('buddy-filter-univ');
+    if (uf) { var uv=uf.value; uf.innerHTML='<option value="">학교 전체</option>'+universities.map(function(v){return '<option value="'+buddyEscapeHtml(v)+'">'+buddyEscapeHtml(v)+'</option>';}).join(''); uf.value=uv; }
+}
+
+// ── 전체 보기: 조별 요약 카드 ──
+function renderGroupSummary(list, cached) {
+    var counter = document.getElementById('buddy-filter-count');
+    if (counter) counter.textContent = '';
+    var byGroup = cached.stats.by_group || {};
+    var groups = Object.keys(byGroup).sort();
+    if (groups.length === 0) {
+        list.innerHTML = '<div style="text-align:center;padding:20px;color:var(--text-muted);">매칭된 버디가 없습니다.</div>';
+        return;
+    }
+    var html = '';
+    groups.forEach(function(grp) {
+        var gs = byGroup[grp];
+        var pct = gs.total > 0 ? Math.round(gs.contacted / gs.total * 100) : 0;
+        var barColor = pct === 100 ? '#38A169' : pct > 50 ? '#DD6B20' : '#E53E3E';
+        html += '<div class="buddy-group-summary" onclick="selectBuddyGroupByName(\'' + grp + '\')">' +
+            '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">' +
+            '<span style="font-weight:700;font-size:14px;">' + grp + '</span>' +
+            '<span style="font-size:12px;color:var(--text-muted);">' + gs.contacted + '/' + gs.total + ' 답장완료</span>' +
+            '</div>' +
+            '<div style="height:6px;background:var(--border-light);border-radius:3px;overflow:hidden;">' +
+            '<div style="height:100%;width:' + pct + '%;background:' + barColor + ';border-radius:3px;transition:width .3s;"></div>' +
+            '</div>' +
+            '<div style="display:flex;justify-content:space-between;margin-top:4px;font-size:11px;color:var(--text-muted);">' +
+            '<span>미연락 ' + gs.not_contacted + '</span>' +
+            '<span>연락불가 ' + gs.unreachable + '</span>' +
+            '</div></div>';
+    });
+    list.innerHTML = html;
+}
+
+function selectBuddyGroupByName(grp) {
+    var btns = document.querySelectorAll('.buddy-grp-btn');
+    var found = false;
+    btns.forEach(function(b) {
+        if (b.getAttribute('data-group') === grp) {
+            selectBuddyGroup(b, grp);
+            found = true;
+        }
+    });
+    // 일반 조원: 그룹 버튼이 없어도 직접 로드
+    if (!found) {
+        _buddyTabGroup = grp;
+        loadBuddyTabData();
+    }
+}
+
+// ── 조별 상세 보기: 담당 조원별 전체 버디를 한 화면에 표시 ──
+var _buddyByMember = {};
+var _buddyCurrentMember = '';
+var _buddyViewMode = 'all';
+var _buddySelectedMember = '';
+var _buddyCurrentBuddies = [];
+function renderGroupDetail(list, cached) {
+    var buddies = cached.buddies;
+    if (!buddies || buddies.length === 0) {
+        list.innerHTML = '<div style="text-align:center;padding:20px;color:var(--text-muted);">매칭된 버디가 없습니다.</div>';
+        return;
+    }
+
+    _buddyCurrentBuddies = buddies;
+    // 조원별 그룹화
+    _buddyByMember = {};
+    buddies.forEach(function(b) {
+        var mem = b.member_name || '미정';
+        if (!_buddyByMember[mem]) _buddyByMember[mem] = [];
+        _buddyByMember[mem].push(b);
+    });
+
+    // 필터 드롭다운 업데이트
+    _updateBuddyFilters(buddies);
+
+    renderBuddyGroupView(list);
+}
+
+function renderBuddyGroupView(list) {
+    if (!list) list = document.getElementById('buddy-tab-list');
+    if (!list) return;
+    var memberNames = Object.keys(_buddyByMember).sort(function(a,b){return a.localeCompare(b,'ko');});
+    if (!memberNames.length) return;
+    if (!_buddySelectedMember || !_buddyByMember[_buddySelectedMember]) _buddySelectedMember = memberNames[0];
+
+    var html = '<div class="buddy-view-toolbar"><div class="buddy-view-tabs">' +
+        '<button class="buddy-view-btn '+(_buddyViewMode==='all'?'active':'')+'" onclick="setBuddyViewMode(\'all\')">전체</button>' +
+        '<button class="buddy-view-btn '+(_buddyViewMode==='member'?'active':'')+'" onclick="setBuddyViewMode(\'member\')">조원별</button></div>' +
+        '<div class="buddy-view-total">버디 '+_buddyCurrentBuddies.length+'명 · 조원 '+memberNames.length+'명</div></div>';
+
+    if (_buddyViewMode === 'member') {
+        html += '<div class="buddy-member-picker" role="tablist" aria-label="조원 선택">';
+        memberNames.forEach(function(name) {
+            var memberBuddies = _buddyByMember[name] || [];
+            var contacted = memberBuddies.filter(function(b){ return b.contact_status === '연락완료'; }).length;
+            html += '<button class="buddy-member-pick '+(name===_buddySelectedMember?'active':'')+'" role="tab" aria-selected="'+(name===_buddySelectedMember?'true':'false')+'" onclick="selectBuddyMemberView(\''+name.replace(/'/g,"\\'")+'\')">' +
+                '<span class="buddy-member-pick-name">'+buddyEscapeHtml(displayBuddyMemberName(name))+'</span>' +
+                '<span class="buddy-member-progress" data-member-key="'+buddyEscapeHtml(name)+'">연락 '+contacted+'/'+memberBuddies.length+'</span></button>';
+        });
+        html += '</div>';
+        var selected = _buddyByMember[_buddySelectedMember] || [];
+        var selectedContacted = selected.filter(function(b){ return b.contact_status === '연락완료'; }).length;
+        html += '<div class="buddy-selected-summary"><strong>'+buddyEscapeHtml(displayBuddyMemberName(_buddySelectedMember))+'의 버디</strong>' +
+            '<span class="buddy-member-progress" data-member-key="'+buddyEscapeHtml(_buddySelectedMember)+'">연락 '+selectedContacted+'/'+selected.length+'</span></div>' +
+            '<section class="buddy-member-row open" data-member="'+buddyEscapeHtml(_buddySelectedMember)+'"><div class="buddy-card-grid">';
+        selected.forEach(function(buddy){ html += renderBuddyCompactCard(buddy, _buddySelectedMember, false); });
+        html += '</div></section>';
+    } else {
+        html += '<div class="buddy-card-grid buddy-all-view">';
+        memberNames.forEach(function(memberName) {
+            _buddyByMember[memberName].forEach(function(buddy){ html += renderBuddyCompactCard(buddy, memberName, true); });
+        });
+        html += '</div>';
+    }
+    list.innerHTML = html;
+    filterBuddyTab();
+}
+
+function setBuddyViewMode(mode) {
+    _buddyViewMode = mode === 'member' ? 'member' : 'all';
+    renderBuddyGroupView();
+}
+
+function selectBuddyMemberView(memberName) {
+    if (!_buddyByMember[memberName]) return;
+    _buddySelectedMember = memberName;
+    _buddyViewMode = 'member';
+    renderBuddyGroupView();
+}
+
+function updateBuddyMemberProgress(memberName) {
+    var buddies = _buddyByMember[memberName] || [];
+    var contacted = buddies.filter(function(b){ return b.contact_status === '연락완료'; }).length;
+    document.querySelectorAll('.buddy-member-progress').forEach(function(el) {
+        if (el.getAttribute('data-member-key') === memberName) el.textContent = '연락 '+contacted+'/'+buddies.length;
+    });
+}
+
+function _updateBuddyFilters(buddies) {
+    var countries = {}, genders = {}, univs = {};
+    buddies.forEach(function(b) {
+        if (b.country) countries[b.country] = 1;
+        if (b.nationality) countries[b.nationality] = 1;
+        if (b.gender) genders[b.gender] = 1;
+        if (b.university) univs[b.university] = 1;
+    });
+    var cf = document.getElementById('buddy-filter-country');
+    if (cf) { var cv = cf.value; cf.innerHTML = '<option value="">국가 전체</option>' + Object.keys(countries).sort().map(function(c){return '<option value="'+c+'">'+c+'</option>';}).join(''); cf.value = cv; }
+    var gf = document.getElementById('buddy-filter-gender');
+    if (gf) { var gv = gf.value; gf.innerHTML = '<option value="">성별 전체</option>' + Object.keys(genders).sort().map(function(g){return '<option value="'+g+'">'+g+'</option>';}).join(''); gf.value = gv; }
+    var uf = document.getElementById('buddy-filter-univ');
+    if (uf) { var uv = uf.value; uf.innerHTML = '<option value="">학교 전체</option>' + Object.keys(univs).sort().map(function(u){return '<option value="'+u+'">'+u+'</option>';}).join(''); uf.value = uv; }
+}
+
+function renderBuddyCompactCard(buddy, memberName, showMember) {
+    var sc = buddy.contact_status==='연락완료'?'bsc-ok':buddy.contact_status==='연락불가'?'bsc-na':'bsc-no';
+    var st = buddy.contact_status || '미연락';
+    var statusLabel = buddyStatusLabel(st);
+    var canEditContact = _buddyCanManageAll || buddy.can_edit === true;
+    var uid = (memberName+'_'+buddy.name).replace(/[^a-zA-Z0-9가-힣]/g,'_');
+    var dn = buddy.name; if (dn.length>28) dn = dn.substring(0,25)+'...';
+    var searchText = (buddy.name+' '+(buddy.student_id||'')+' '+(buddy.country||'')+' '+(buddy.nationality||'')+' '+(buddy.university||'')+' '+(buddy.email1||'')+' '+(buddy.email2||'')+' '+(buddy.phone||'')+' '+memberName).toLowerCase();
+
+    var subline = (showMember ? '담당 '+displayBuddyMemberName(memberName)+' · ' : '') + (buddy.country||buddy.nationality||'-') + ' · ' + (buddy.university||'-');
+    var h = '<div class="buddy-card-compact" id="bcc-'+uid+'" data-member="'+buddyEscapeHtml(memberName)+'" data-search="'+searchText+'" data-country="'+(buddy.country||'')+'" data-nationality="'+(buddy.nationality||'')+'" data-gender="'+(buddy.gender||'')+'" data-univ="'+(buddy.university||'')+'">';
+    h += '<div class="buddy-card-top" role="button" tabindex="0" aria-expanded="false" onclick="toggleBuddyCompact(\''+uid+'\')" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();toggleBuddyCompact(\''+uid+'\');}">' +
+        '<div style="min-width:0;flex:1;"><div class="buddy-card-name">'+dn+'</div>' +
+        '<div class="buddy-card-sub">'+subline+'</div></div>' +
+        '<div class="buddy-card-right"><span class="bsc '+sc+'">'+statusLabel+'</span><span class="buddy-card-chevron" aria-hidden="true">⌄</span></div></div>';
+
+    h += '<div class="buddy-card-detail"><div class="buddy-card-detail-inner"><div class="bcd-grid">' +
+        '<div class="bcd-item"><span class="bcd-label">이름</span><span class="bcd-val">'+buddy.name+'</span></div>' +
+        '<div class="bcd-item"><span class="bcd-label">학번</span><span class="bcd-val">'+(buddy.student_id||'-')+'</span></div>' +
+        '<div class="bcd-item"><span class="bcd-label">프로그램</span><span class="bcd-val">'+(buddy.program||'-')+'</span></div>' +
+        '<div class="bcd-item"><span class="bcd-label">지역</span><span class="bcd-val">'+(buddy.region||'-')+'</span></div>' +
+        '<div class="bcd-item"><span class="bcd-label">나라</span><span class="bcd-val">'+(buddy.country||'-')+'</span></div>' +
+        '<div class="bcd-item"><span class="bcd-label">국적</span><span class="bcd-val">'+(buddy.nationality||'-')+'</span></div>' +
+        '<div class="bcd-item"><span class="bcd-label">성별</span><span class="bcd-val">'+(buddy.gender||'-')+'</span></div>' +
+        '<div class="bcd-item"><span class="bcd-label">출신교</span><span class="bcd-val">'+(buddy.university||'-')+'</span></div>' +
+        '<div class="bcd-item bcd-full"><span class="bcd-label">전화번호</span><span class="bcd-val">' +
+        (buddy.phone?'<a href="tel:'+buddy.phone.replace(/[^+0-9]/g,'')+'">'+buddy.phone+'</a>':'-')+'</span></div>' +
+        '<div class="bcd-item bcd-full"><span class="bcd-label">이메일</span><span class="bcd-val">' +
+        (buddy.email1?'<a href="mailto:'+buddy.email1+'">'+buddy.email1+'</a>':'-') +
+        (buddy.email2?' / <a href="mailto:'+buddy.email2+'">'+buddy.email2+'</a>':'')+'</span></div></div>';
+
+    if (canEditContact) {
+    h += '<div class="bcd-actions">' +
+        '<select class="bcd-select" id="bs2-'+uid+'" onchange="saveBuddyTab(\''+memberName.replace(/'/g,"\\'")+'\',\''+buddy.name.replace(/'/g,"\\'")+'\',\''+uid+'\')">' +
+        '<option value="미연락"'+(st==='미연락'?' selected':'')+'>미연락</option>' +
+        '<option value="연락완료"'+(st==='연락완료'?' selected':'')+'>답장완료</option>' +
+        '<option value="연락불가"'+(st==='연락불가'?' selected':'')+'>연락불가</option></select>' +
+        '<input type="text" class="bcd-input" id="bn2-'+uid+'" placeholder="메모..." value="'+(buddy.notes||'').replace(/"/g,'&quot;')+'" oninput="debounceBuddyTabSave(\''+memberName.replace(/'/g,"\\'")+'\',\''+buddy.name.replace(/'/g,"\\'")+'\',\''+uid+'\')">' +
+        '</div>';
+    h += renderBuddyPurchase(buddy, uid);
+    }
+    
+    if (_buddyCanManageAll) {
+    // 매칭 조원 변경
+    h += '<div class="bcd-actions" style="margin-top:6px;">' +
+        '<span style="font-size:11px;color:var(--text-muted);font-weight:600;white-space:nowrap;" data-kr="매칭 조원:" data-en="Matched to:">매칭 조원:</span>' +
+        '<select class="bcd-select" id="bm2-'+uid+'" style="flex:1;min-width:80px;" onchange="onMatchedMemberChange(\''+uid+'\')"><option value="">로딩중...</option></select>' +
+        '<button class="bcd-save" id="bmsave-'+uid+'" style="display:none;" onclick="changeMatchedMember(\''+memberName.replace(/'/g,"\\'")+'\',\''+buddy.name.replace(/'/g,"\\'")+'\',\''+uid+'\')" data-kr="이동" data-en="Move">이동</button></div>';
+
+    // 상세 내역 수정 (접이식)
+    h += '<div style="margin-top:6px;"><span class="bcd-edit-toggle" onclick="toggleBuddyEdit(\''+uid+'\')" style="font-size:11px;color:var(--text-accent);cursor:pointer;user-select:none;" data-kr="▸ 상세 수정" data-en="▸ Edit details">▸ 상세 수정</span></div>';
+    h += '<div class="bcd-edit-form" id="bedit-'+uid+'" style="display:none;margin-top:6px;">' +
+        '<div class="bcd-grid">' +
+        '<div class="bcd-item"><span class="bcd-label">이름</span><input class="bcd-input" id="be-name-'+uid+'" value="'+(buddy.name||'').replace(/"/g,'&quot;')+'"></div>' +
+        '<div class="bcd-item"><span class="bcd-label">학번</span><input class="bcd-input" id="be-sid-'+uid+'" value="'+(buddy.student_id||'').replace(/"/g,'&quot;')+'"></div>' +
+        '<div class="bcd-item"><span class="bcd-label">프로그램</span><input class="bcd-input" id="be-prog-'+uid+'" value="'+(buddy.program||'').replace(/"/g,'&quot;')+'"></div>' +
+        '<div class="bcd-item"><span class="bcd-label">지역</span><input class="bcd-input" id="be-region-'+uid+'" value="'+(buddy.region||'').replace(/"/g,'&quot;')+'"></div>' +
+        '<div class="bcd-item"><span class="bcd-label">나라</span><input class="bcd-input" id="be-country-'+uid+'" value="'+(buddy.country||'').replace(/"/g,'&quot;')+'"></div>' +
+        '<div class="bcd-item"><span class="bcd-label">국적</span><input class="bcd-input" id="be-nat-'+uid+'" value="'+(buddy.nationality||'').replace(/"/g,'&quot;')+'"></div>' +
+        '<div class="bcd-item"><span class="bcd-label">성별</span><input class="bcd-input" id="be-gender-'+uid+'" value="'+(buddy.gender||'').replace(/"/g,'&quot;')+'"></div>' +
+        '<div class="bcd-item"><span class="bcd-label">출신교</span><input class="bcd-input" id="be-univ-'+uid+'" value="'+(buddy.university||'').replace(/"/g,'&quot;')+'"></div>' +
+        '<div class="bcd-item bcd-full"><span class="bcd-label">전화번호</span><input class="bcd-input" id="be-phone-'+uid+'" value="'+(buddy.phone||'').replace(/"/g,'&quot;')+'"></div>' +
+        '<div class="bcd-item bcd-full"><span class="bcd-label">이메일1</span><input class="bcd-input" id="be-email1-'+uid+'" value="'+(buddy.email1||'').replace(/"/g,'&quot;')+'"></div>' +
+        '<div class="bcd-item bcd-full"><span class="bcd-label">이메일2</span><input class="bcd-input" id="be-email2-'+uid+'" value="'+(buddy.email2||'').replace(/"/g,'&quot;')+'"></div>' +
+        '</div>' +
+        '<button class="bcd-save" style="margin-top:6px;width:100%;" onclick="saveEditedDetails(\''+memberName.replace(/'/g,"\\'")+'\',\''+buddy.name.replace(/'/g,"\\'")+'\',\''+uid+'\')" data-kr="상세 저장" data-en="Save details">상세 저장</button>' +
+        '</div>';
+    }
+
+    h += '</div></div></div>';
+    return h;
+}
+
+function toggleBuddyMember(uid){var el=document.getElementById('bmr-'+uid);if(el)el.classList.toggle('open');}
+function toggleBuddyCompact(uid){
+    var el=document.getElementById('bcc-'+uid);
+    if(el) {
+        var willOpen = !el.classList.contains('expanded');
+        document.querySelectorAll('#buddy-tab-list .buddy-card-compact.expanded').forEach(function(card) {
+            if (card !== el) {
+                card.classList.remove('expanded');
+                var otherTop = card.querySelector('.buddy-card-top');
+                if (otherTop) otherTop.setAttribute('aria-expanded','false');
+            }
+        });
+        el.classList.toggle('expanded', willOpen);
+        var top = el.querySelector('.buddy-card-top');
+        if (top) top.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+        // Auto-populate matched member dropdown when expanded
+        if (_buddyCanManageAll && willOpen) {
+            var sel = document.getElementById('bm2-'+uid);
+            if (sel && sel.options.length <= 1) {
+                var currentMember = el.getAttribute('data-member') || '';
+                populateMatchedMemberDropdown(uid, currentMember);
+            }
+        }
+    }
+}
+
+var _buddyTabSaveTimers = {};
+function debounceBuddyTabSave(memberName, buddyName, uid) {
+    if (_buddyTabSaveTimers[uid]) clearTimeout(_buddyTabSaveTimers[uid]);
+    _buddyTabSaveTimers[uid] = setTimeout(function() {
+        saveBuddyTab(memberName, buddyName, uid);
+    }, 800);
+}
+
+function showBuddyTabToast(msg) {
+    var toast = document.getElementById('buddy-tab-toast');
+    if (!toast) {
+        toast = document.createElement('div');
+        toast.id = 'buddy-tab-toast';
+        toast.style.cssText = 'position:fixed;bottom:80px;left:50%;transform:translateX(-50%);background:var(--primary);color:#fff;padding:8px 18px;border-radius:20px;font-size:13px;font-weight:600;z-index:9999;opacity:0;transition:opacity .3s;pointer-events:none;';
+        document.body.appendChild(toast);
+    }
+    toast.textContent = msg;
+    toast.style.opacity = '1';
+    setTimeout(function(){ toast.style.opacity = '0'; }, 1500);
+}
+
+async function saveBuddyTab(memberName,buddyName,uid) {
+    try {
+        var status = document.getElementById('bs2-'+uid).value;
+        var notes = document.getElementById('bn2-'+uid).value;
+        var res = await fetch('/api/buddy-matching/update-status',{
+            method:'POST',headers:{'Content-Type':'application/json'},
+            body:JSON.stringify({member_name:memberName,buddy_name:buddyName,contact_status:status,notes:notes})
+        });
+        if (res.ok) {
+            // 배지 즉시 업데이트
+            var card = document.getElementById('bcc-'+uid);
+            if(card){var badge=card.querySelector('.bsc');if(badge){badge.className='bsc '+(status==='연락완료'?'bsc-ok':status==='연락불가'?'bsc-na':'bsc-no');badge.textContent=buddyStatusLabel(status);}}
+            var memberBuddy = (_buddyByMember[memberName] || []).find(function(b){ return b.name === buddyName; });
+            if (memberBuddy) memberBuddy.contact_status = status;
+            updateBuddyMemberProgress(memberName);
+            // 캐시 무효화 (다음 로드 시 최신 데이터)
+            _buddyCache = {};
+            // 통계만 가볍게 리로드
+            try{var gp=_buddyTabGroup?'?group='+encodeURIComponent(_buddyTabGroup):'';
+            var sr=await fetch('/api/buddy-matching/stats'+gp);var sd=await sr.json();
+            updateBuddyStats(sd);}catch(e){}
+            showBuddyTabToast('저장 완료');
+        } else {var err=await res.json();alert(err.error||'저장 실패');}
+    } catch(e){alert('오류: '+e.message);}
+}
+
+function downloadBuddyTabCSV(){
+    var url='/api/buddy-matching/download';
+    if(_buddyTabGroup) url+='?group='+encodeURIComponent(_buddyTabGroup);
+    window.open(url,'_blank');
+}
+
+function filterBuddyTab(){
+    var q=(document.getElementById('buddy-tab-search').value||'').toLowerCase();
+    var fc=(document.getElementById('buddy-filter-country')||{}).value||'';
+    var fg=(document.getElementById('buddy-filter-gender')||{}).value||'';
+    var fu=(document.getElementById('buddy-filter-univ')||{}).value||'';
+    var total=0, shown=0;
+    document.querySelectorAll('#buddy-tab-list .buddy-card-compact').forEach(function(card){
+        total++;
+        var s=card.getAttribute('data-search')||'';
+        var dc=card.getAttribute('data-country')||'';
+        var dn=card.getAttribute('data-nationality')||'';
+        var dg=card.getAttribute('data-gender')||'';
+        var du=card.getAttribute('data-univ')||'';
+        var match = true;
+        if(q && !s.includes(q)) match=false;
+        if(fc && dc!==fc && dn!==fc) match=false;
+        if(fg && dg!==fg) match=false;
+        if(fu && du!==fu) match=false;
+        card.style.display=match?'':'none';
+        if(match) shown++;
+    });
+    var cnt=document.getElementById('buddy-filter-count');
+    if(cnt){cnt.textContent=(q||fc||fg||fu)?shown+'/'+total+'명 표시':'';} 
+    // 조원 행도 필터링 (모든 카드가 숨겨지면 조원 행도 숨김)
+    document.querySelectorAll('#buddy-tab-list .buddy-member-row').forEach(function(row){
+        var cards = row.querySelectorAll('.buddy-card-compact');
+        var visible = Array.from(cards).some(function(c){return c.style.display !== 'none';});
+        row.style.display = visible ? '' : 'none';
+    });
+}
+
+// ── 매칭 조원 변경 ──
+var _memberListCache = null;
+var _memberLabelCache = {};
+async function loadMemberList() {
+    if (_memberListCache) return _memberListCache;
+    try {
+        var res = await fetch('/api/buddy-matching/members');
+        var data = await res.json();
+        _memberListCache = data.members || {};
+        _memberLabelCache = data.member_labels || {};
+        return _memberListCache;
+    } catch(e) { return {}; }
+}
+
+function onMatchedMemberChange(uid) {
+    var sel = document.getElementById('bm2-'+uid);
+    var btn = document.getElementById('bmsave-'+uid);
+    if (sel && btn) btn.style.display = sel.value ? '' : 'none';
+}
+
+async function populateMatchedMemberDropdown(uid, currentMember) {
+    var sel = document.getElementById('bm2-'+uid);
+    if (!sel) return;
+    var members = await loadMemberList();
+    var html = '<option value="">-- 선택 --</option>';
+    var sorted = Object.keys(members).sort();
+    sorted.forEach(function(name) {
+        var grp = members[name] || '';
+        var selected = (name === currentMember) ? ' selected' : '';
+        html += '<option value="'+name+'"'+selected+'>'+grp+' '+(_memberLabelCache[name] || displayBuddyMemberName(name))+'</option>';
+    });
+    sel.innerHTML = html;
+}
+
+async function changeMatchedMember(memberName, buddyName, uid) {
+    var sel = document.getElementById('bm2-'+uid);
+    if (!sel) return;
+    var newMember = sel.value;
+    if (!newMember || newMember === memberName) return;
+    if (!confirm(buddyName+' 을(를) '+newMember+' 에게 이동하겠습니까?')) return;
+    try {
+        var res = await fetch('/api/buddy-matching/update-status',{
+            method:'POST',headers:{'Content-Type':'application/json'},
+            body:JSON.stringify({member_name:memberName,buddy_name:buddyName,new_matched_member:newMember})
+        });
+        if (res.ok) {
+            _buddyCache = {}; _memberListCache = null; _memberLabelCache = {};
+            loadBuddyTabData();
+        } else {var err=await res.json();alert(err.error||'이동 실패');}
+    } catch(e){alert('오류: '+e.message);}
+}
+
+// ── 상세 수정 ──
+function toggleBuddyEdit(uid) {
+    var form = document.getElementById('bedit-'+uid);
+    if (!form) return;
+    var isHidden = form.style.display === 'none';
+    form.style.display = isHidden ? 'block' : 'none';
+    // Toggle label
+    var toggle = form.previousElementSibling.querySelector('.bcd-edit-toggle');
+    if (toggle) {
+        var isKr = (document.documentElement.lang || 'ko') !== 'en';
+        toggle.textContent = isHidden ? (isKr?'▾ 상세 수정':'▾ Edit details') : (isKr?'▸ 상세 수정':'▸ Edit details');
+    }
+    // Lazily populate matched member dropdown
+    if (isHidden) {
+        var sel = document.getElementById('bm2-'+uid);
+        if (sel && sel.options.length <= 1) {
+            var card = document.getElementById('bcc-'+uid);
+            var currentMember = card ? (card.getAttribute('data-member') || '') : '';
+            populateMatchedMemberDropdown(uid, currentMember);
+        }
+    }
+}
+
+async function saveEditedDetails(memberName, buddyName, uid) {
+    try {
+        var fields = {
+            name: document.getElementById('be-name-'+uid).value,
+            student_id: document.getElementById('be-sid-'+uid).value,
+            program: document.getElementById('be-prog-'+uid).value,
+            region: document.getElementById('be-region-'+uid).value,
+            country: document.getElementById('be-country-'+uid).value,
+            nationality: document.getElementById('be-nat-'+uid).value,
+            gender: document.getElementById('be-gender-'+uid).value,
+            university: document.getElementById('be-univ-'+uid).value,
+            phone: document.getElementById('be-phone-'+uid).value,
+            email1: document.getElementById('be-email1-'+uid).value,
+            email2: document.getElementById('be-email2-'+uid).value
+        };
+        var res = await fetch('/api/buddy-matching/update-status',{
+            method:'POST',headers:{'Content-Type':'application/json'},
+            body:JSON.stringify({member_name:memberName,buddy_name:buddyName,update_fields:fields})
+        });
+        if (res.ok) {
+            _buddyCache = {};
+            alert('저장되었습니다.');
+            loadBuddyTabData();
+        } else {var err=await res.json();alert(err.error||'저장 실패');}
+    } catch(e){alert('오류: '+e.message);}
+}
+
+// ── 일반 조원 뷰 ──
+function getMyBuddyEmails(data) {
+    var seen = new Set();
+    var emails = [];
+    ((data && data.buddies) || []).forEach(function(buddy) {
+        [buddy.email1, buddy.email2].forEach(function(value) {
+            var matches = String(value || '').match(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi) || [];
+            matches.forEach(function(email) {
+                var normalized = email.trim().toLowerCase();
+                if (!seen.has(normalized)) {
+                    seen.add(normalized);
+                    emails.push(email.trim());
+                }
+            });
+        });
+    });
+    return emails;
+}
+
+function updateMyBuddyEmailButton(data) {
+    var button = document.getElementById('copy-my-buddy-emails');
+    if (!button) return;
+    var count = getMyBuddyEmails(data).length;
+    button.disabled = count === 0;
+    button.innerHTML = '<span aria-hidden="true">✉</span> 이메일 전체 복사' + (count ? ' ('+count+')' : '');
+}
+
+async function copyMyBuddyEmails() {
+    var emails = getMyBuddyEmails(window._myBuddyData);
+    if (!emails.length) {
+        showBuddyTabToast('복사할 이메일이 없습니다.');
+        return;
+    }
+    var text = emails.join(', ');
+    try {
+        if (navigator.clipboard && window.isSecureContext) {
+            await navigator.clipboard.writeText(text);
+        } else {
+            var textarea = document.createElement('textarea');
+            textarea.value = text;
+            textarea.setAttribute('readonly', '');
+            textarea.style.cssText = 'position:fixed;left:-9999px;top:-9999px;';
+            document.body.appendChild(textarea);
+            textarea.select();
+            var copied = document.execCommand('copy');
+            document.body.removeChild(textarea);
+            if (!copied) throw new Error('clipboard unavailable');
+        }
+        showBuddyTabToast('이메일 '+emails.length+'개를 복사했습니다.');
+        var button = document.getElementById('copy-my-buddy-emails');
+        if (button) {
+            button.innerHTML = '<span aria-hidden="true">✓</span> '+emails.length+'개 복사 완료';
+            setTimeout(function(){ updateMyBuddyEmailButton(window._myBuddyData); }, 1600);
+        }
+    } catch (e) {
+        showBuddyTabToast('이메일을 복사하지 못했습니다.');
+    }
+}
+
+async function loadMyBuddies() {
+    var list = document.getElementById('my-buddy-list');
+    if (!list) return;
+    try {
+        var res = await fetch('/api/buddy-matching/my-buddies');
+        var data = await res.json();
+        window._myBuddyData = data;
+        updateMyBuddyEmailButton(data);
+        if (!data.buddies || data.buddies.length === 0) {
+            list.innerHTML = '<div class="buddy-empty">' +
+                '<div class="buddy-empty-text" data-kr="아직 매칭된 버디가 없습니다." data-en="No buddy matched yet.">아직 매칭된 버디가 없습니다.</div></div>';
+            return;
+        }
+        var html = '';
+        data.buddies.forEach(function(buddy, idx) {
+            var initials = (buddy.name||'?').charAt(0).toUpperCase();
+            var statusClass = buddy.contact_status==='연락완료'?'contacted':buddy.contact_status==='연락불가'?'unreachable':'not-contacted';
+            var statusText = buddyStatusLabel(buddy.contact_status || '미연락');
+            var uid = 'mybuddy_'+idx;
+
+            html += '<div class="buddy-detail-card"><div class="buddy-detail-header">' +
+                '<div class="buddy-avatar">'+initials+'</div><div class="buddy-header-info">' +
+                '<div class="buddy-header-name">'+buddy.name+'</div>' +
+                '<div class="buddy-header-sub">'+(buddy.university||'')+(buddy.country?' · '+buddy.country:'')+'</div></div>' +
+                '<span class="buddy-contact-badge '+statusClass+'">'+statusText+'</span></div>';
+
+            html += '<div class="buddy-detail-body"><div class="buddy-detail-grid">' +
+                '<div class="buddy-detail-item"><span class="buddy-detail-label" data-kr="학번" data-en="Student ID">학번</span><span class="buddy-detail-value">'+(buddy.student_id||'-')+'</span></div>' +
+                '<div class="buddy-detail-item"><span class="buddy-detail-label" data-kr="성별" data-en="Gender">성별</span><span class="buddy-detail-value">'+(buddy.gender||'-')+'</span></div>' +
+                '<div class="buddy-detail-item"><span class="buddy-detail-label" data-kr="프로그램" data-en="Program">프로그램</span><span class="buddy-detail-value">'+(buddy.program||'-')+'</span></div>' +
+                '<div class="buddy-detail-item"><span class="buddy-detail-label" data-kr="지역" data-en="Region">지역</span><span class="buddy-detail-value">'+(buddy.region||'-')+'</span></div>' +
+                '<div class="buddy-detail-item"><span class="buddy-detail-label" data-kr="나라" data-en="Country">나라</span><span class="buddy-detail-value">'+(buddy.country||'-')+'</span></div>' +
+                '<div class="buddy-detail-item"><span class="buddy-detail-label" data-kr="국적" data-en="Nationality">국적</span><span class="buddy-detail-value">'+(buddy.nationality||'-')+'</span></div>' +
+                '<div class="buddy-detail-item full"><span class="buddy-detail-label" data-kr="출신교" data-en="University">출신교</span><span class="buddy-detail-value">'+(buddy.university||'-')+'</span></div>' +
+                '<div class="buddy-detail-item full"><span class="buddy-detail-label" data-kr="전화번호" data-en="Phone">전화번호</span><span class="buddy-detail-value">' +
+                (buddy.phone?'<a href="tel:'+buddy.phone.replace(/[^+0-9]/g,'')+'">'+buddy.phone+'</a>':'-')+'</span></div>' +
+                '<div class="buddy-detail-item full"><span class="buddy-detail-label" data-kr="이메일" data-en="Email">이메일</span><span class="buddy-detail-value">' +
+                (buddy.email1?'<a href="mailto:'+buddy.email1+'">'+buddy.email1+'</a>':'-') +
+                (buddy.email2?'<br><a href="mailto:'+buddy.email2+'">'+buddy.email2+'</a>':'')+'</span></div>' +
+                '</div></div>';
+
+            html += '<div class="buddy-detail-footer"><div class="buddy-control-row">' +
+                '<select class="buddy-ctrl-select" id="mybs-'+uid+'" onchange="queueMyBuddySave('+idx+',\''+uid+'\',true)">' +
+                '<option value="미연락"'+(buddy.contact_status==='미연락'||!buddy.contact_status?' selected':'')+' data-kr="미연락" data-en="Not contacted">미연락</option>' +
+                '<option value="연락완료"'+(buddy.contact_status==='연락완료'?' selected':'')+' data-kr="답장완료" data-en="Replied">답장완료</option>' +
+                '<option value="연락불가"'+(buddy.contact_status==='연락불가'?' selected':'')+' data-kr="연락불가" data-en="Unreachable">연락불가</option></select>' +
+                '<input type="text" class="buddy-ctrl-input" id="mybn-'+uid+'" placeholder="메모 입력..." value="'+(buddy.notes||'').replace(/"/g,'&quot;')+'" oninput="queueMyBuddySave('+idx+',\''+uid+'\',false)" data-kr-ph="메모 입력..." data-en-ph="Add notes...">' +
+                '<button class="buddy-ctrl-btn" id="mybsave-'+uid+'" onclick="queueMyBuddySave('+idx+',\''+uid+'\',true)" data-kr="자동저장" data-en="Auto save">자동저장</button>' +
+                '</div></div></div>';
+        });
+        list.innerHTML = html;
+    } catch(e) {
+        console.error('my buddy load error:', e);
+        updateMyBuddyEmailButton(null);
+        document.getElementById('my-buddy-list').innerHTML = '<div class="buddy-empty"><div class="buddy-empty-text">버디 정보를 불러올 수 없습니다.</div></div>';
+    }
+}
+
+var _myBuddySaveTimers = {};
+var _myBuddySaveQueues = {};
+
+function setMyBuddySaveState(uid, state) {
+    var button = document.getElementById('mybsave-'+uid);
+    if (!button) return;
+    if (state === 'saving') {
+        button.disabled = true;
+        button.textContent = '저장 중...';
+    } else if (state === 'saved') {
+        button.disabled = false;
+        button.textContent = '저장됨 ✓';
+        setTimeout(function() {
+            if (button.textContent === '저장됨 ✓') button.textContent = '자동저장';
+        }, 1400);
+    } else {
+        button.disabled = false;
+        button.textContent = '재시도';
+    }
+}
+
+function queueMyBuddySave(idx, uid, immediate) {
+    if (_myBuddySaveTimers[uid]) clearTimeout(_myBuddySaveTimers[uid]);
+    if (!immediate) {
+        setMyBuddySaveState(uid, 'saving');
+        _myBuddySaveTimers[uid] = setTimeout(function() {
+            enqueueMyBuddySave(idx, uid);
+        }, 700);
+        return;
+    }
+    enqueueMyBuddySave(idx, uid);
+}
+
+function enqueueMyBuddySave(idx, uid) {
+    var previous = _myBuddySaveQueues[uid] || Promise.resolve();
+    var current = previous.catch(function(){}).then(function() {
+        return saveMyBuddyStatus(idx, uid);
+    });
+    _myBuddySaveQueues[uid] = current;
+    current.finally(function() {
+        if (_myBuddySaveQueues[uid] === current) delete _myBuddySaveQueues[uid];
+    });
+    return current;
+}
+
+async function saveMyBuddyStatus(idx, uid) {
+    try {
+        if (!window._myBuddyData) return;
+        setMyBuddySaveState(uid, 'saving');
+        var buddy = window._myBuddyData.buddies[idx];
+        var memberName = window._myBuddyData.member_name;
+        var status = document.getElementById('mybs-'+uid).value;
+        var notes = document.getElementById('mybn-'+uid).value;
+        var res = await fetch('/api/buddy-matching/update-status',{
+            method:'POST',headers:{'Content-Type':'application/json'},
+            body:JSON.stringify({member_name:memberName,buddy_name:buddy.name,buddy_id:buddy.student_id,contact_status:status,notes:notes})
+        });
+        if (res.ok) {
+            var card = document.querySelectorAll('#my-buddy-list .buddy-detail-card')[idx];
+            if(card){var badge=card.querySelector('.buddy-contact-badge');if(badge){
+                badge.className='buddy-contact-badge '+(status==='연락완료'?'contacted':status==='연락불가'?'unreachable':'not-contacted');
+                badge.textContent=buddyStatusLabel(status);}}
+            window._myBuddyData.buddies[idx].contact_status=status;
+            window._myBuddyData.buddies[idx].notes=notes;
+            // Invalidate buddy tab cache so group view refreshes
+            _buddyCache = {};
+            // Reload buddy tab stats
+            try{var gp=_buddyTabGroup?'?group='+encodeURIComponent(_buddyTabGroup):'';
+            var sr=await fetch('/api/buddy-matching/stats'+gp);var sd=await sr.json();
+            updateBuddyStats(sd);}catch(e){}
+            // Also refresh group tab stats if loaded
+            try{
+                var sr2=await fetch('/api/buddy-matching/stats');var sd2=await sr2.json();
+                var el;
+                if((el=document.getElementById('bs-total')))el.textContent=sd2.total||0;
+                if((el=document.getElementById('bs-contacted')))el.textContent=sd2.contacted||0;
+                if((el=document.getElementById('bs-pending')))el.textContent=sd2.not_contacted||0;
+                if((el=document.getElementById('bs-unreachable')))el.textContent=sd2.unreachable||0;
+            }catch(e){}
+            setMyBuddySaveState(uid, 'saved');
+        } else {
+            var err=await res.json();
+            setMyBuddySaveState(uid, 'error');
+            alert(err.error||'자동저장 실패');
+            return false;
+        }
+    } catch(e){
+        setMyBuddySaveState(uid, 'error');
+        alert('자동저장 중 오류: '+e.message);
+        return false;
+    }
+    return true;
+}
+
+// ── 탭 로드 ──
+var _buddyTabLoaded = false;
+(function(){
+    var buddyPane = document.getElementById('tab-buddy');
+    if (!buddyPane) return;
+    function doLoad(){
+        if(_buddyTabLoaded) return;
+        _buddyTabLoaded = true;
+        // 조장·운영진은 전체 조, 일반 조원은 자기 조 전체 현황을 로드.
+        if (_buddyAutoGroup) _buddyTabGroup = _buddyAutoGroup;
+        loadBuddyTabData();
+    }
+    document.querySelectorAll('.tab-btn').forEach(function(btn){
+        btn.addEventListener('click',function(){if(btn.dataset.tab==='buddy') doLoad();});
+    });
+    if(buddyPane.classList.contains('active')) doLoad();
+})();
+</script>

@@ -1,0 +1,1210 @@
+{% extends "base.html" %}
+
+{% block title %}KUBA 47{% endblock %}
+
+{% block body %}
+<style>
+/* ===== Real Birthday Calendar Popup ===== */
+.bd-cal-overlay{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.5);z-index:10000;display:flex;align-items:center;justify-content:center;padding:16px;}
+.bd-cal-popup{background:var(--surface,#fff);border-radius:16px;padding:20px;width:320px;max-width:95vw;box-shadow:0 12px 40px rgba(0,0,0,.25);animation:bdCalIn .2s ease;}
+@keyframes bdCalIn{from{transform:scale(.9);opacity:0}to{transform:scale(1);opacity:1}}
+.bd-cal-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;}
+.bd-cal-top button{background:none;border:none;font-size:20px;cursor:pointer;padding:6px 10px;color:var(--text,#333);border-radius:8px;transition:background .15s;}
+.bd-cal-top button:hover{background:var(--bg-hover,#f0f0f0);}
+.bd-cal-title{font-weight:700;font-size:16px;cursor:pointer;padding:4px 12px;border-radius:8px;transition:background .15s;color:var(--text,#333);}
+.bd-cal-title:hover{background:var(--bg-hover,#f0f0f0);}
+.bd-cal-weekdays{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;margin-bottom:4px;}
+.bd-cal-weekdays span{text-align:center;font-size:11px;font-weight:600;color:var(--text-muted,#999);padding:4px 0;}
+.bd-cal-weekdays span:first-child{color:#e74c3c;}
+.bd-cal-weekdays span:last-child{color:#3498db;}
+.bd-cal-days{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;}
+.bd-cal-day{text-align:center;padding:8px 2px;font-size:13px;border-radius:8px;cursor:pointer;border:none;background:none;color:var(--text,#333);transition:all .12s;}
+.bd-cal-day:hover{background:rgba(74,144,217,.15);}
+.bd-cal-day.today{font-weight:700;box-shadow:inset 0 0 0 1.5px var(--primary,#4A90D9);}
+.bd-cal-day.selected{background:var(--primary,#4A90D9)!important;color:#fff!important;font-weight:700;}
+.bd-cal-day.other-month{color:#ccc;opacity:.4;}
+.bd-cal-day.sun{color:#e74c3c;}
+.bd-cal-day.sat{color:#3498db;}
+.bd-cal-months{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:8px 0;}
+.bd-cal-months button{padding:10px 4px;border:1px solid var(--border,#ddd);border-radius:10px;background:none;cursor:pointer;font-size:14px;color:var(--text,#333);transition:all .12s;}
+.bd-cal-months button:hover,.bd-cal-months button.active{background:var(--primary,#4A90D9);color:#fff;border-color:var(--primary,#4A90D9);}
+.bd-cal-years{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:8px 0;}
+.bd-cal-years button{padding:10px 4px;border:1px solid var(--border,#ddd);border-radius:10px;background:none;cursor:pointer;font-size:14px;color:var(--text,#333);transition:all .12s;}
+.bd-cal-years button:hover,.bd-cal-years button.active{background:var(--primary,#4A90D9);color:#fff;border-color:var(--primary,#4A90D9);}
+.hidden{display:none!important;}
+</style>
+<div class="auth-container">
+    <div class="auth-card">
+        <div class="auth-banner" aria-label="Young KUKU, Korea University Buddy Assistant 47th">
+            <img class="kuba-banner-img" data-theme-banner src="/static/images/branding/kuba47-banner-light.png" alt="" width="1600" height="480" fetchpriority="high">
+        </div>
+        
+        <!-- Top tabs -->
+        <div class="auth-tabs">
+            <button class="auth-tab active" data-tab="login" data-kr="로그인" data-en="Login">로그인</button>
+            <button class="auth-tab" data-tab="register" data-kr="회원가입" data-en="Register">회원가입</button>
+            <button class="auth-tab" data-tab="reset-password" data-kr="비밀번호 찾기" data-en="Reset PW">비밀번호 찾기</button>
+            <button class="auth-tab buddy-reg-tab" data-tab="buddy-register"><span class="buddy-tab-line1">BUDDY</span><span class="buddy-tab-line2">register</span></button>
+            <button class="auth-tab buddy-reg-tab" data-tab="buddy-reset"><span class="buddy-tab-line1">BUDDY</span><span class="buddy-tab-line2">reset PW</span></button>
+        </div>
+        
+        <div id="error-message" class="error-message hidden"></div>
+        
+        <!-- Login Form -->
+        <form id="login-form" class="auth-form" action="/auth/login" method="POST" novalidate>
+            <div class="form-group">
+                <label for="login-name" data-kr="이름 또는 BUDDY ID" data-en="Name or BUDDY ID">이름 또는 BUDDY ID</label>
+                <input type="text" id="login-name" name="name" data-kr-ph="이름 또는 BUDDY 아이디" data-en-ph="Name or Buddy ID" placeholder="이름 또는 BUDDY 아이디">
+            </div>
+            <div class="form-group">
+                <label data-kr="조 선택" data-en="Select Group">조 선택</label>
+                <div class="group-grid">
+                    <div class="group-row row-4">
+                        <label class="group-btn"><input type="radio" name="group" value="1조" checked><span>1조</span></label>
+                        <label class="group-btn"><input type="radio" name="group" value="2조"><span>2조</span></label>
+                        <label class="group-btn"><input type="radio" name="group" value="3조"><span>3조</span></label>
+                        <label class="group-btn"><input type="radio" name="group" value="4조"><span>4조</span></label>
+                    </div>
+                    <div class="group-row row-4">
+                        <label class="group-btn"><input type="radio" name="group" value="5조"><span>5조</span></label>
+                        <label class="group-btn"><input type="radio" name="group" value="6조"><span>6조</span></label>
+                        <label class="group-btn"><input type="radio" name="group" value="7조"><span>7조</span></label>
+                        <label class="group-btn"><input type="radio" name="group" value="운영진"><span data-kr="운영진" data-en="Staff">운영진</span></label>
+                    </div>
+                </div>
+                <p id="staff-notice" class="staff-notice hidden" data-kr="회장/부회장 용입니다. 조장/부장은 각자의 조를 선택해주세요." data-en="For President/Vice President only. Leaders/Deputies please select your group.">회장/부회장 용입니다. 조장/부장은 각자의 조를 선택해주세요.</p>
+            </div>
+            <div class="form-group">
+                <label for="login-password" data-kr="비밀번호" data-en="Password">비밀번호</label>
+                <input type="password" id="login-password" name="password" data-kr-ph="비밀번호" data-en-ph="Password" placeholder="비밀번호">
+            </div>
+            <div class="form-group" style="display:flex;align-items:center;gap:8px;">
+                <input type="checkbox" id="remember-me" style="width:16px;height:16px;accent-color:var(--primary);">
+                <label for="remember-me" style="font-size:13px;color:var(--text-muted);cursor:pointer;" data-kr="이름/조 기억" data-en="Remember name/group">이름/조 기억</label>
+            </div>
+            <button type="submit" id="login-submit-btn" class="btn btn-primary btn-full" data-kr="로그인" data-en="Login">로그인</button>
+            <input type="hidden" id="login-goto" name="goto" value="">
+        </form>
+        
+        <!-- Register Section -->
+        <div id="register-section" class="auth-form hidden">
+            <form id="register-form" action="/auth/register" method="POST" novalidate>
+                <div class="form-group">
+                    <label for="reg-name" data-kr="이름" data-en="Name">이름</label>
+                    <input type="text" id="reg-name" name="name" data-kr-ph="이름을 입력하세요" data-en-ph="Enter your name" placeholder="이름을 입력하세요" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="reg-student-id" data-kr="학번 (10자리)" data-en="Student ID (10 digits)">학번 (10자리)</label>
+                    <input type="text" id="reg-student-id" name="student_id" data-kr-ph="예: 20213200500" data-en-ph="e.g. 20213200500" placeholder="예: 20213200500" maxlength="10" required>
+                </div>
+                
+                <div class="form-group">
+                    <label data-kr="역할 선택" data-en="Select Role">역할 선택</label>
+                    <div class="group-grid">
+                        <div class="group-row row-4">
+                            <label class="group-btn"><input type="radio" name="role_type" value="member" checked><span data-kr="조원" data-en="Member">조원</span></label>
+                            <label class="group-btn"><input type="radio" name="role_type" value="leader"><span data-kr="조장" data-en="Leader">조장</span></label>
+                            <label class="group-btn"><input type="radio" name="role_type" value="deputy"><span data-kr="부장" data-en="Deputy">부장</span></label>
+                            <label class="group-btn"><input type="radio" name="role_type" value="president"><span data-kr="회장/부회장" data-en="President" style="font-size:11px;">회장/부회장</span></label>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="form-group" id="reg-group-section">
+                    <label data-kr="조 선택" data-en="Select Group">조 선택</label>
+                    <div class="group-grid">
+                        <div class="group-row row-4">
+                            <label class="group-btn"><input type="radio" name="group" value="1조" checked><span>1조</span></label>
+                            <label class="group-btn"><input type="radio" name="group" value="2조"><span>2조</span></label>
+                            <label class="group-btn"><input type="radio" name="group" value="3조"><span>3조</span></label>
+                            <label class="group-btn"><input type="radio" name="group" value="4조"><span>4조</span></label>
+                        </div>
+                        <div class="group-row row-3">
+                            <label class="group-btn"><input type="radio" name="group" value="5조"><span>5조</span></label>
+                            <label class="group-btn"><input type="radio" name="group" value="6조"><span>6조</span></label>
+                            <label class="group-btn"><input type="radio" name="group" value="7조"><span>7조</span></label>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="form-group" id="reg-position-group" style="display:none;">
+                    <label for="reg-position" data-kr="직책 선택" data-en="Position">직책 선택</label>
+                    <select id="reg-position" name="position" style="width:100%;padding:10px;background:var(--bg-main);color:var(--text-primary);border:1px solid var(--border-color);border-radius:var(--radius-md);font-size:14px;">
+                        <option value="" data-kr="선택" data-en="Select">선택</option>
+                        <option value="커뮤니케이션부장">커뮤니케이션부장</option>
+                        <option value="기획부장">기획부장</option>
+                        <option value="총무부장">총무부장</option>
+                        <option value="조직부장">조직부장</option>
+                        <option value="홍보부장">홍보부장</option>
+                        <option value="미디어부장">미디어부장</option>
+                    </select>
+                </div>
+
+                <div class="form-group" id="reg-president-position-group" style="display:none;">
+                    <label for="reg-president-position" data-kr="직책 선택" data-en="Position">직책 선택</label>
+                    <select id="reg-president-position" name="president_position" style="width:100%;padding:10px;background:var(--bg-main);color:var(--text-primary);border:1px solid var(--border-color);border-radius:var(--radius-md);font-size:14px;">
+                        <option value="" data-kr="선택" data-en="Select">선택</option>
+                        <option value="회장" data-kr="회장" data-en="President">회장</option>
+                        <option value="부회장" data-kr="부회장" data-en="Vice President">부회장</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="reg-password" data-kr="비밀번호" data-en="Password">비밀번호</label>
+                    <input type="password" id="reg-password" name="password" data-kr-ph="비밀번호 (8자 이상, 영문+숫자)" data-en-ph="Password (8+ chars, letters+numbers)" placeholder="비밀번호 (8자 이상, 영문+숫자)">
+                </div>
+                
+                <div class="form-group" id="reg-code-group">
+                    <label for="reg-code" data-kr="가입 코드 (필수)" data-en="Join Code (Required)">가입 코드 (필수)</label>
+                    <input type="text" id="reg-code" name="join_code" data-kr-ph="코드 입력 필수" data-en-ph="Code required" placeholder="코드 입력 필수" required>
+                </div>
+                
+                <button type="submit" class="btn btn-secondary btn-full" data-kr="회원가입" data-en="Register">회원가입</button>
+            </form>
+        </div>
+        
+        <!-- Reset Password Form -->
+        <div id="reset-password-section" class="auth-form hidden">
+            <form id="reset-password-form" onsubmit="handleResetPassword(event)" novalidate>
+                <div style="text-align:center;margin-bottom:var(--space-md);">
+                    <p style="font-size:12px;color:var(--text-muted);" data-kr="본인 확인 후 비밀번호를 재설정할 수 있습니다." data-en="Reset your password after verification.">본인 확인 후 비밀번호를 재설정할 수 있습니다.</p>
+                </div>
+                <div class="form-group">
+                    <label data-kr="역할 선택" data-en="Select Role">역할 선택</label>
+                    <div class="group-grid">
+                        <div class="group-row row-3">
+                            <label class="group-btn"><input type="radio" name="reset_role_type" value="member" checked><span data-kr="조원" data-en="Member">조원</span></label>
+                            <label class="group-btn"><input type="radio" name="reset_role_type" value="leader"><span data-kr="조장" data-en="Leader">조장</span></label>
+                            <label class="group-btn"><input type="radio" name="reset_role_type" value="deputy"><span data-kr="운영진" data-en="Staff">부장/운영진</span></label>
+                        </div>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="reset-name" data-kr="이름" data-en="Name">이름</label>
+                    <input type="text" id="reset-name" name="name" data-kr-ph="이름을 입력하세요" data-en-ph="Enter your name" placeholder="이름을 입력하세요" required>
+                </div>
+                <div class="form-group">
+                    <label data-kr="조 선택" data-en="Select Group">조 선택</label>
+                    <div class="group-grid">
+                        <div class="group-row row-4">
+                            <label class="group-btn"><input type="radio" name="group" value="1조" checked><span>1조</span></label>
+                            <label class="group-btn"><input type="radio" name="group" value="2조"><span>2조</span></label>
+                            <label class="group-btn"><input type="radio" name="group" value="3조"><span>3조</span></label>
+                            <label class="group-btn"><input type="radio" name="group" value="4조"><span>4조</span></label>
+                        </div>
+                        <div class="group-row row-3">
+                            <label class="group-btn"><input type="radio" name="group" value="5조"><span>5조</span></label>
+                            <label class="group-btn"><input type="radio" name="group" value="6조"><span>6조</span></label>
+                            <label class="group-btn"><input type="radio" name="group" value="7조"><span>7조</span></label>
+                        </div>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="reset-student-id" data-kr="학번 (10자리)" data-en="Student ID (10 digits)">학번 (10자리)</label>
+                    <input type="text" id="reset-student-id" name="student_id" data-kr-ph="예: 20213200500" data-en-ph="e.g. 20213200500" placeholder="예: 20213200500" maxlength="10" required>
+                </div>
+                <div class="form-group">
+                    <label for="reset-birthday" data-kr="생일" data-en="Birthday">생일</label>
+                    <input type="text" id="reset-birthday" name="birthday" data-kr-ph="생일을 선택하세요" data-en-ph="Select your birthday" placeholder="생일을 선택하세요" required readonly onclick="openBdCal('reset')">
+                </div>
+                <div class="form-group">
+                    <label for="reset-new-password" data-kr="새 비밀번호" data-en="New Password">새 비밀번호</label>
+                    <input type="password" id="reset-new-password" name="new_password" data-kr-ph="새 비밀번호 (8자 이상, 영문+숫자)" data-en-ph="New password (8+ chars, letters+numbers)" placeholder="새 비밀번호 (8자 이상, 영문+숫자)" required>
+                </div>
+                <div class="form-group">
+                    <label for="reset-confirm-password" data-kr="비밀번호 확인" data-en="Confirm Password">비밀번호 확인</label>
+                    <input type="password" id="reset-confirm-password" name="confirm_password" data-kr-ph="비밀번호 재입력" data-en-ph="Re-enter password" placeholder="비밀번호 재입력" required>
+                </div>
+                <div class="form-group" id="reset-code-group">
+                    <label for="reset-code" data-kr="가입 코드 (필수)" data-en="Join Code (Required)">가입 코드 (필수)</label>
+                    <input type="text" id="reset-code" name="join_code" data-kr-ph="코드 입력 필수" data-en-ph="Code required" placeholder="코드 입력 필수" required>
+                </div>
+                <button type="submit" class="btn btn-secondary btn-full" data-kr="비밀번호 재설정" data-en="Reset Password">비밀번호 재설정</button>
+            </form>
+        </div>
+        
+        <!-- BUDDY Reset Password Form -->
+        <div id="buddy-reset-section" class="auth-form hidden">
+            <form id="buddy-reset-form" onsubmit="handleBuddyResetPassword(event)" novalidate>
+                <div style="text-align:center;margin-bottom:var(--space-md);">
+                    <div style="font-size:18px;font-weight:700;">BUDDY Password Reset</div>
+                    <p style="font-size:12px;color:var(--text-muted);margin-top:4px;">Enter your ID, name, and group to reset your password.</p>
+                </div>
+                <div class="form-group">
+                    <label for="buddy-reset-id">BUDDY ID</label>
+                    <input type="text" id="buddy-reset-id" name="buddy_id" placeholder="Enter your login ID" required>
+                </div>
+                <div class="form-group">
+                    <label for="buddy-reset-name">Full Name</label>
+                    <input type="text" id="buddy-reset-name" name="name" placeholder="Enter your full name" required>
+                </div>
+                <div class="form-group">
+                    <label>Select Group</label>
+                    <div class="group-grid">
+                        <div class="group-row row-4">
+                            <label class="group-btn"><input type="radio" name="buddy_reset_group" value="1조" checked><span>1조</span></label>
+                            <label class="group-btn"><input type="radio" name="buddy_reset_group" value="2조"><span>2조</span></label>
+                            <label class="group-btn"><input type="radio" name="buddy_reset_group" value="3조"><span>3조</span></label>
+                            <label class="group-btn"><input type="radio" name="buddy_reset_group" value="4조"><span>4조</span></label>
+                        </div>
+                        <div class="group-row row-4">
+                            <label class="group-btn"><input type="radio" name="buddy_reset_group" value="5조"><span>5조</span></label>
+                            <label class="group-btn"><input type="radio" name="buddy_reset_group" value="6조"><span>6조</span></label>
+                            <label class="group-btn"><input type="radio" name="buddy_reset_group" value="7조"><span>7조</span></label>
+                        </div>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="buddy-reset-new-pw">New Password</label>
+                    <input type="password" id="buddy-reset-new-pw" name="new_password" placeholder="8+ chars, letters+numbers" required>
+                </div>
+                <div class="form-group">
+                    <label for="buddy-reset-confirm-pw">Confirm Password</label>
+                    <input type="password" id="buddy-reset-confirm-pw" name="confirm_password" placeholder="Re-enter password" required>
+                </div>
+                <button type="submit" class="btn btn-secondary btn-full">Reset Password</button>
+            </form>
+        </div>
+        
+        <!-- BUDDY Register Form -->
+        <form id="buddy-register-form" class="auth-form hidden" action="/auth/register-buddy" method="POST" novalidate>
+            <div style="text-align:center;margin-bottom:var(--space-md);">
+                <div style="font-size:18px;font-weight:700;">BUDDY Register</div>
+                <p style="font-size:12px;color:var(--text-muted);margin-top:4px;" data-kr="KUBA 47기에 오신 것을 환영합니다!" data-en="Welcome to KUBA 47! Register to join your group.">Welcome to KUBA 47! Register to join your group.</p>
+            </div>
+            <div class="form-group">
+                <label for="buddy-id" data-kr="아이디 (로그인용)" data-en="ID (for login)">ID (for login)</label>
+                <input type="text" id="buddy-id" name="buddy_id" data-kr-ph="영문 아이디를 만드세요 (예: john_doe)" data-en-ph="Create your login ID (e.g. john_doe)" placeholder="Create your login ID (e.g. john_doe)" required>
+            </div>
+            <div class="form-group">
+                <label for="buddy-name" data-kr="이름 (실명)" data-en="Full Name">Full Name</label>
+                <input type="text" id="buddy-name" name="name" data-kr-ph="실명을 입력하세요" data-en-ph="Enter your full name" placeholder="Enter your full name" required>
+            </div>
+            <div class="form-group">
+                <label for="buddy-university" data-kr="출신 대학교" data-en="Home University">Home University</label>
+                <input type="text" id="buddy-university" name="university" data-kr-ph="예: UCLA, TU Berlin" data-en-ph="e.g. UCLA, TU Berlin" placeholder="e.g. UCLA, TU Berlin">
+            </div>
+            <div class="form-group">
+                <label for="buddy-nationality" data-kr="국적" data-en="Nationality">Nationality</label>
+                <div class="country-search-wrapper">
+                    <input type="text" id="buddy-nationality" name="nationality" autocomplete="off" data-kr-ph="국가명 입력 (예: Korea)" data-en-ph="Type to search (e.g. Korea)" placeholder="Type to search (e.g. Korea)" required>
+                    <div id="country-dropdown" class="country-dropdown hidden"></div>
+                </div>
+            </div>
+            <div class="form-group">
+                <label data-kr="조 선택" data-en="Select Group">Select Group</label>
+                <div class="group-grid">
+                    <div class="group-row row-4">
+                        <label class="group-btn"><input type="radio" name="group" value="1조" checked><span>1조</span></label>
+                        <label class="group-btn"><input type="radio" name="group" value="2조"><span>2조</span></label>
+                        <label class="group-btn"><input type="radio" name="group" value="3조"><span>3조</span></label>
+                        <label class="group-btn"><input type="radio" name="group" value="4조"><span>4조</span></label>
+                    </div>
+                    <div class="group-row row-4">
+                        <label class="group-btn"><input type="radio" name="group" value="5조"><span>5조</span></label>
+                        <label class="group-btn"><input type="radio" name="group" value="6조"><span>6조</span></label>
+                        <label class="group-btn"><input type="radio" name="group" value="7조"><span>7조</span></label>
+                    </div>
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="buddy-password" data-kr="비밀번호" data-en="Password">Password</label>
+                <input type="password" id="buddy-password" name="password" data-kr-ph="8자 이상, 영문+숫자" data-en-ph="8+ chars, letters+numbers" placeholder="8+ chars, letters+numbers" required>
+            </div>
+            <button type="submit" class="btn btn-secondary btn-full" data-kr="가입하기" data-en="Register">Register</button>
+        </form>
+    </div>
+    
+    </div>
+
+<!-- 앱 설치 가이드 -->
+<div class="install-guide">
+    <div class="qr-divider">
+        <span class="qr-divider-line"></span>
+        <span class="qr-divider-text" data-kr=" 앱으로 설치하기" data-en=" Install as App"> 앱으로 설치하기</span>
+        <span class="qr-divider-line"></span>
+    </div>
+    <div class="install-steps">
+        <div class="install-step">
+            <div class="step-number">1</div>
+            <div class="step-text">
+                <span data-kr="Safari에서 <b>kuba47.art</b> 접속" data-en="Open <b>kuba47.art</b> in Safari">Safari에서 <b>kuba47.art</b> 접속</span>
+            </div>
+        </div>
+        <div class="install-step">
+            <div class="step-number">2</div>
+            <div class="step-text">
+                <span data-kr="하단 <b>공유 버튼</b> <span class='share-icon'>⬆</span> 탭" data-en="Tap the <b>Share</b> button <span class='share-icon'>⬆</span> at the bottom">하단 <b>공유 버튼</b> <span class="share-icon">⬆</span> 탭</span>
+            </div>
+        </div>
+        <div class="install-step">
+            <div class="step-number">3</div>
+            <div class="step-text">
+                <span data-kr="아래로 스크롤 → <b>홈 화면에 추가</b> 클릭" data-en="Scroll down → Tap <b>Add to Home Screen</b>">아래로 스크롤 → <b>홈 화면에 추가</b> 클릭</span>
+            </div>
+        </div>
+        <div class="install-step">
+            <div class="step-number"></div>
+            <div class="step-text">
+                <span data-kr="홈 화면에서 앱처럼 실행!" data-en="Launch like an app from Home Screen!">홈 화면에서 앱처럼 실행!</span>
+            </div>
+        </div>
+    </div>
+    <p class="install-note" data-kr="⚠ Safari에서만 가능합니다 (Chrome 불가)" data-en="⚠ Safari only (not available in Chrome)">⚠ Safari에서만 가능합니다 (Chrome 불가)</p>
+</div>
+
+<div class="lang-toggle-bar">
+    <button id="lang-btn-ko" class="lang-btn active" onclick="setLang('ko')">Korean</button>
+    <button id="lang-btn-en" class="lang-btn" onclick="setLang('en')">English</button>
+</div>
+
+<style>
+.lang-toggle-bar {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    padding: 10px 0;
+    background: var(--bg-card);
+    border-top: 1px solid var(--border-color);
+    z-index: 900;
+}
+.auth-container {
+    padding-bottom: 60px;
+}
+
+/* QR Section */
+.qr-section {
+    text-align: center;
+    padding: 20px 16px 24px;
+    max-width: 400px;
+    margin: 0 auto;
+}
+.qr-divider {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 16px;
+}
+.qr-divider-line {
+    flex: 1;
+    height: 1px;
+    background: var(--border-color, #ddd);
+}
+.qr-divider-text {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-muted, #999);
+    white-space: nowrap;
+}
+.qr-link {
+    display: inline-block;
+    text-decoration: none;
+    transition: transform 0.2s;
+}
+.qr-link:active {
+    transform: scale(0.96);
+}
+.qr-img {
+    width: 160px;
+    height: 160px;
+    border-radius: 12px;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+    border: 3px solid var(--primary, #4A90D9);
+}
+.qr-url {
+    margin-top: 8px;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text-accent, #4A90D9);
+    letter-spacing: 0.5px;
+}
+.qr-hint {
+    margin-top: 6px;
+    font-size: 11px;
+    color: var(--text-muted, #999);
+}
+
+/* Install Guide */
+.install-guide {
+    text-align: center;
+    padding: 8px 16px 28px;
+    max-width: 400px;
+    margin: 0 auto;
+}
+.install-steps {
+    text-align: left;
+    background: var(--bg-card, #f9f9fb);
+    border: 1px solid var(--border-color, #e5e5e5);
+    border-radius: 12px;
+    padding: 14px 16px;
+    margin-bottom: 10px;
+}
+.install-step {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 0;
+}
+.install-step + .install-step {
+    border-top: 1px solid var(--border-light, #f0f0f0);
+}
+.step-number {
+    flex-shrink: 0;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: var(--primary, #4A90D9);
+    color: #fff;
+    font-size: 13px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.step-text {
+    font-size: 13px;
+    color: var(--text-primary, #333);
+    line-height: 1.4;
+}
+.step-text b {
+    color: var(--text-accent, #4A90D9);
+}
+.share-icon {
+    display: inline-block;
+    font-size: 14px;
+    vertical-align: middle;
+    color: var(--text-accent, #4A90D9);
+}
+.install-note {
+    font-size: 11px;
+    color: var(--text-muted, #999);
+    margin-top: 4px;
+}
+
+/* BUDDY register tab: 2-line smaller text */
+.buddy-reg-tab {
+    line-height: 1.1 !important;
+    padding: 6px 4px !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 0px !important;
+}
+.buddy-tab-line1 {
+    font-size: 11px;
+    font-weight: 700;
+    display: block;
+    line-height: 1.2;
+}
+.buddy-tab-line2 {
+    font-size: 9px;
+    font-weight: 600;
+    display: block;
+    line-height: 1.2;
+    opacity: 0.8;
+}
+.lang-btn {
+    padding: 6px 16px;
+    border: 1px solid var(--border-color);
+    background: transparent;
+    color: var(--text-muted);
+    font-size: 12px;
+    border-radius: var(--radius-md);
+    cursor: pointer;
+}
+.lang-btn.active {
+    background: var(--primary);
+    color: white;
+    border-color: var(--primary);
+}
+
+/* Country search dropdown */
+.country-search-wrapper { position: relative; }
+.country-dropdown {
+    position: absolute; top: 100%; left: 0; right: 0;
+    max-height: 200px; overflow-y: auto;
+    background: var(--bg-card); border: 1px solid var(--border-color);
+    border-radius: var(--radius-sm); z-index: 100;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+}
+.country-dropdown.hidden { display: none; }
+.country-option {
+    padding: 8px 12px; font-size: 13px; cursor: pointer;
+    color: var(--text-primary);
+}
+.country-option:hover, .country-option.highlighted {
+    background: var(--primary-light, rgba(139,38,53,0.1));
+}
+/* 운영진 안내 문구 스타일 */
+.staff-notice {
+    font-size: 12px;
+    color: var(--text-accent);
+    margin-top: 6px;
+    padding: 6px 10px;
+    background: rgba(139, 38, 53, 0.08);
+    border-radius: var(--radius-sm);
+    text-align: center;
+}
+.staff-notice.hidden { display: none; }
+</style>
+
+<script>
+var currentLang = localStorage.getItem('kuba-lang') || 'en';
+
+// Deep link: preserve ?goto= param through login
+(function() {
+    var params = new URLSearchParams(window.location.search);
+    var goto = params.get('goto');
+    if (goto) {
+        var gotoInput = document.getElementById('login-goto');
+        if (gotoInput) gotoInput.value = goto;
+    }
+})();
+
+document.querySelectorAll('.auth-tab').forEach(function(tab) {
+    tab.addEventListener('click', function() {
+        var tabName = tab.dataset.tab;
+        document.querySelectorAll('.auth-tab').forEach(function(t) { t.classList.remove('active'); });
+        tab.classList.add('active');
+        document.getElementById('error-message').classList.add('hidden');
+        
+        document.getElementById('login-form').classList.add('hidden');
+        document.getElementById('register-section').classList.add('hidden');
+        document.getElementById('reset-password-section').classList.add('hidden');
+        document.getElementById('buddy-register-form').classList.add('hidden');
+        document.getElementById('buddy-reset-section').classList.add('hidden');
+        
+        if (tabName === 'login') document.getElementById('login-form').classList.remove('hidden');
+        else if (tabName === 'register') document.getElementById('register-section').classList.remove('hidden');
+        else if (tabName === 'reset-password') document.getElementById('reset-password-section').classList.remove('hidden');
+        else if (tabName === 'buddy-register') document.getElementById('buddy-register-form').classList.remove('hidden');
+        else if (tabName === 'buddy-reset') document.getElementById('buddy-reset-section').classList.remove('hidden');
+    });
+});
+
+// 운영진 버튼 클릭 시 안내 문구 표시
+document.querySelectorAll('#login-form input[name="group"]').forEach(function(radio) {
+    radio.addEventListener('change', function() {
+        var notice = document.getElementById('staff-notice');
+        if (notice) {
+            if (this.value === '운영진') {
+                notice.classList.remove('hidden');
+            } else {
+                notice.classList.add('hidden');
+            }
+        }
+    });
+});
+
+function showError(msg) {
+    var el = document.getElementById('error-message');
+    el.textContent = msg;
+    el.classList.remove('hidden');
+}
+
+function isStrongPassword(pw) {
+    return !!pw && pw.length >= 8 && /[A-Za-z]/.test(pw) && /\d/.test(pw);
+}
+
+function passwordRuleMessage() {
+    return currentLang==='en' ? 'Password must be at least 8 characters and include both letters and numbers' : '비밀번호는 최소 8자 이상이며 영문자와 숫자를 모두 포함해야 합니다';
+}
+
+document.getElementById('login-form').addEventListener('submit', function(e) {
+    var name = document.getElementById('login-name').value.trim();
+    var pw = document.getElementById('login-password').value;
+    var group = document.querySelector('#login-form input[name="group"]:checked').value;
+    if (!name) { e.preventDefault(); showError(currentLang==='en'?'Please enter your name':'이름을 먼저 작성해주세요'); return; }
+    if (!pw) { e.preventDefault(); showError(currentLang==='en'?'Please enter your password':'비밀번호를 입력해주세요'); return; }
+    
+    // SQL injection 방지: 위험한 문자 차단
+    var dangerousPattern = /[';"\\\-\-\/\*]|(\.\.)|(union|select|insert|update|delete|drop|alter|create|exec|execute|xp_|sp_)/i;
+    if (dangerousPattern.test(name)) {
+        e.preventDefault();
+        showError(currentLang==='en'?'Invalid characters in name':'이름에 허용되지 않는 문자가 포함되어 있습니다');
+        return;
+    }
+    
+    // 로그인 시도 5초 제한
+    var lastAttempt = parseInt(localStorage.getItem('kuba-login-last') || '0');
+    var now = Date.now();
+    if (now - lastAttempt < 5000) {
+        e.preventDefault();
+        var remaining = Math.ceil((5000 - (now - lastAttempt)) / 1000);
+        showError(currentLang==='en'?'Please wait ' + remaining + ' seconds before trying again':remaining + '초 후에 다시 시도해주세요');
+        return;
+    }
+    localStorage.setItem('kuba-login-last', String(now));
+    
+    // 이름/조만 저장
+    if (document.getElementById('remember-me').checked) {
+        localStorage.setItem('kuba-auto-login', JSON.stringify({name: name, group: group}));
+    } else {
+        localStorage.removeItem('kuba-auto-login');
+    }
+});
+
+// 역할 선택에 따라 조/직책/코드 표시 토글
+document.querySelectorAll('#register-form input[name="role_type"]').forEach(function(radio) {
+    radio.addEventListener('change', function() {
+        var roleType = this.value;
+        var groupSection = document.getElementById('reg-group-section');
+        var positionGroup = document.getElementById('reg-position-group');
+        var codeGroup = document.getElementById('reg-code-group');
+        
+        var presidentPositionGroup = document.getElementById('reg-president-position-group');
+        
+        if (roleType === 'member') {
+            // 조원: 조 선택 O, 직책 X, 코드 필수
+            groupSection.style.display = 'block';
+            positionGroup.style.display = 'none';
+            presidentPositionGroup.style.display = 'none';
+            codeGroup.style.display = 'block';
+            document.getElementById('reg-code').required = true;
+        } else if (roleType === 'leader') {
+            // 조장: 조 선택 O, 직책 X, 코드 필수
+            groupSection.style.display = 'block';
+            positionGroup.style.display = 'none';
+            presidentPositionGroup.style.display = 'none';
+            codeGroup.style.display = 'block';
+            document.getElementById('reg-code').required = true;
+        } else if (roleType === 'deputy') {
+            // 부장: 조 선택 O, 직책 필수, 코드 필수
+            groupSection.style.display = 'block';
+            positionGroup.style.display = 'block';
+            presidentPositionGroup.style.display = 'none';
+            codeGroup.style.display = 'block';
+            document.getElementById('reg-code').required = true;
+        } else if (roleType === 'president') {
+            // 회장/부회장: 조 선택 숨김(자동 운영진), 직책 선택 필수, 코드 필수
+            groupSection.style.display = 'none';
+            positionGroup.style.display = 'none';
+            presidentPositionGroup.style.display = 'block';
+            codeGroup.style.display = 'block';
+            document.getElementById('reg-code').required = true;
+        }
+    });
+});
+
+document.getElementById('register-form').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    var name = document.getElementById('reg-name').value.trim();
+    var studentId = document.getElementById('reg-student-id').value.trim();
+    var pw = document.getElementById('reg-password').value;
+    var roleType = document.querySelector('#register-form input[name="role_type"]:checked');
+    var joinCode = document.getElementById('reg-code').value.trim();
+    var position = document.getElementById('reg-position').value;
+    
+    if (!name) { showError(currentLang==='en'?'Please enter your name':'이름을 먼저 작성해주세요'); return; }
+    if (!studentId || studentId.length !== 10 || !/^\d{10}$/.test(studentId)) { 
+        showError(currentLang==='en'?'Student ID must be 10 digits (e.g. 20213200500)':'학번은 10자리 숫자여야 합니다 (예: 2021320500)'); 
+        return; 
+    }
+    if (!isStrongPassword(pw)) { showError(passwordRuleMessage()); return; }
+    
+    if (!joinCode) {
+        showError(currentLang==='en'?'Join code is required':'가입 코드가 필요합니다'); return;
+    }
+    
+    if (roleType && roleType.value === 'deputy') {
+        if (!position) {
+            showError(currentLang==='en'?'Please select a position':'직책을 선택해주세요'); return;
+        }
+    }
+    
+    // 회장/부회장: 직책 선택 & group을 운영진으로 강제 설정
+    var presidentPosition = document.getElementById('reg-president-position').value;
+    if (roleType && roleType.value === 'president') {
+        if (!presidentPosition) {
+            showError(currentLang==='en'?'Please select President or Vice President':'회장/부회장을 선택해주세요'); return;
+        }
+        // position 필드에 회장/부회장 값 설정
+        document.getElementById('reg-position').value = '';
+    }
+    
+    try {
+        var formData = new FormData(document.getElementById('register-form'));
+        // 회장/부회장: group을 운영진으로 강제, position에 직책 설정
+        if (roleType && roleType.value === 'president') {
+            formData.set('group', '운영진');
+            formData.set('position', presidentPosition);
+        }
+        var res = await fetch('/auth/register', {
+            method: 'POST',
+            credentials: 'include',
+            body: formData
+        });
+        
+        if (res.redirected) {
+            window.location.href = res.url;
+            return;
+        }
+        
+        var data = await res.json();
+        if (data.duplicate) {
+            if (confirm(data.message || '기존 이용자가 있습니다. 대체하시겠습니까?\nExisting user found. Do you want to replace?')) {
+                formData.append('force_replace', 'yes');
+                var res2 = await fetch('/auth/register', {
+                    method: 'POST',
+                    credentials: 'include',
+                    body: formData
+                });
+                if (res2.redirected) {
+                    window.location.href = res2.url;
+                } else {
+                    window.location.href = '/';
+                }
+            }
+            return;
+        }
+        if (data.success) {
+            alert(currentLang==='en'?'Registration successful!':'회원가입이 완료되었습니다!');
+            window.location.href = '/';
+        } else {
+            showError(data.message || (currentLang==='en'?'Registration failed':'회원가입 실패'));
+        }
+    } catch (err) {
+        showError(currentLang==='en'?'Error: '+err.message:'오류: '+err.message);
+    }
+});
+
+// ===== Real Birthday Calendar =====
+var _bdCal = { year: 2000, month: 1, target: null, view: 'days' };
+
+function openBdCal(targetId) {
+    _bdCal.target = targetId;
+    var inp = document.getElementById(targetId + '-birthday');
+    if (!inp) return;
+    var val = inp.value;
+    if (val && /^\d{4}\.\d{2}\.\d{2}$/.test(val)) {
+        var p = val.split('.');
+        _bdCal.year = parseInt(p[0]); _bdCal.month = parseInt(p[1]);
+    } else {
+        _bdCal.year = 2000; _bdCal.month = 1;
+    }
+    _bdCal.view = 'days';
+    var overlay = document.getElementById('bd-cal-overlay');
+    if (!overlay) { createBdCalOverlay(); overlay = document.getElementById('bd-cal-overlay'); }
+    overlay.style.display = 'flex';
+    renderBdCal();
+}
+
+function closeBdCal() {
+    var o = document.getElementById('bd-cal-overlay');
+    if (o) o.style.display = 'none';
+}
+
+function createBdCalOverlay() {
+    var div = document.createElement('div');
+    div.id = 'bd-cal-overlay';
+    div.className = 'bd-cal-overlay';
+    div.style.display = 'none';
+    div.onclick = function(e) { if (e.target === div) closeBdCal(); };
+    div.innerHTML = '<div class="bd-cal-popup" onclick="event.stopPropagation()">' +
+        '<div class="bd-cal-top">' +
+            '<button type="button" onclick="bdCalPrev()">◀</button>' +
+            '<span class="bd-cal-title" id="bd-cal-title" onclick="bdCalToggleView()"></span>' +
+            '<button type="button" onclick="bdCalNext()">▶</button>' +
+        '</div>' +
+        '<div id="bd-cal-body"></div>' +
+    '</div>';
+    document.body.appendChild(div);
+}
+
+function renderBdCal() {
+    var title = document.getElementById('bd-cal-title');
+    var body = document.getElementById('bd-cal-body');
+    if (_bdCal.view === 'days') {
+        var mn = ['1월','2월','3월','4월','5월','6월','7월','8월','9월','10월','11월','12월'];
+        title.textContent = _bdCal.year + '년 ' + mn[_bdCal.month - 1];
+        var wd = '<div class="bd-cal-weekdays"><span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span></div>';
+        var firstDay = new Date(_bdCal.year, _bdCal.month - 1, 1).getDay();
+        var lastDate = new Date(_bdCal.year, _bdCal.month, 0).getDate();
+        var prevLast = new Date(_bdCal.year, _bdCal.month - 1, 0).getDate();
+        var selVal = '';
+        if (_bdCal.target) { var si = document.getElementById(_bdCal.target + '-birthday'); if (si) selVal = si.value; }
+        var days = '<div class="bd-cal-days">';
+        for (var i = firstDay - 1; i >= 0; i--) {
+            days += '<button type="button" class="bd-cal-day other-month" disabled>' + (prevLast - i) + '</button>';
+        }
+        for (var d = 1; d <= lastDate; d++) {
+            var dow = new Date(_bdCal.year, _bdCal.month - 1, d).getDay();
+            var cls = 'bd-cal-day';
+            if (dow === 0) cls += ' sun';
+            if (dow === 6) cls += ' sat';
+            var ds = _bdCal.year + '.' + String(_bdCal.month).padStart(2,'0') + '.' + String(d).padStart(2,'0');
+            if (ds === selVal) cls += ' selected';
+            days += '<button type="button" class="' + cls + '" onclick="bdCalSelectDay(' + d + ')">' + d + '</button>';
+        }
+        var remain = (7 - (firstDay + lastDate) % 7) % 7;
+        for (var r = 1; r <= remain; r++) {
+            days += '<button type="button" class="bd-cal-day other-month" disabled>' + r + '</button>';
+        }
+        days += '</div>';
+        body.innerHTML = wd + days;
+    } else if (_bdCal.view === 'months') {
+        title.textContent = _bdCal.year + '년';
+        var mn = ['1월','2월','3월','4월','5월','6월','7월','8월','9월','10월','11월','12월'];
+        var html = '<div class="bd-cal-months">';
+        for (var m = 0; m < 12; m++) {
+            var ac = (m + 1 === _bdCal.month) ? ' active' : '';
+            html += '<button type="button" class="' + ac + '" onclick="bdCalSelectMonth(' + (m+1) + ')">' + mn[m] + '</button>';
+        }
+        html += '</div>';
+        body.innerHTML = html;
+    } else if (_bdCal.view === 'years') {
+        title.textContent = '연도 입력';
+        var maxYear = new Date().getFullYear();
+        var html = '<div style="padding:12px 4px;">' +
+            '<input type="number" id="bd-cal-year-input" min="1920" max="' + maxYear + '" value="' + _bdCal.year + '" ' +
+            'style="width:100%;padding:10px;font-size:20px;text-align:center;border:2px solid var(--primary,#4A90D9);border-radius:10px;outline:none;box-sizing:border-box;" ' +
+            'onkeydown="if(event.key===\'Enter\')bdCalConfirmYear()" ' +
+            'oninput="this.value=this.value.slice(0,4)" ' +
+            'placeholder="예: 2000">' +
+            '<div style="font-size:12px;color:var(--text-muted,#999);text-align:center;margin:6px 0;">' +
+            '1920 ~ ' + maxYear + '</div>' +
+            '<button type="button" onclick="bdCalConfirmYear()" ' +
+            'style="width:100%;padding:10px;background:var(--primary,#4A90D9);color:#fff;border:none;border-radius:10px;font-size:15px;font-weight:600;cursor:pointer;">' +
+            '확인</button>' +
+        '</div>';
+        body.innerHTML = html;
+        setTimeout(function() {
+            var inp = document.getElementById('bd-cal-year-input');
+            if (inp) { inp.focus(); inp.select(); }
+        }, 50);
+    }
+}
+
+function bdCalToggleView() {
+    if (_bdCal.view === 'days') _bdCal.view = 'months';
+    else if (_bdCal.view === 'months') _bdCal.view = 'years';
+    else _bdCal.view = 'days';
+    renderBdCal();
+}
+function bdCalPrev() {
+    if (_bdCal.view === 'years') return;
+    if (_bdCal.view === 'days') { _bdCal.month--; if (_bdCal.month < 1) { _bdCal.month = 12; _bdCal.year--; } }
+    else if (_bdCal.view === 'months') _bdCal.year--;
+    renderBdCal();
+}
+function bdCalNext() {
+    if (_bdCal.view === 'years') return;
+    if (_bdCal.view === 'days') { _bdCal.month++; if (_bdCal.month > 12) { _bdCal.month = 1; _bdCal.year++; } }
+    else if (_bdCal.view === 'months') _bdCal.year++;
+    renderBdCal();
+}
+function bdCalSelectYear(y) { _bdCal.year = y; _bdCal.view = 'months'; renderBdCal(); }
+function bdCalConfirmYear() {
+    var inp = document.getElementById('bd-cal-year-input');
+    if (!inp) return;
+    var y = parseInt(inp.value);
+    var maxYear = new Date().getFullYear();
+    if (!y || y < 1920 || y > maxYear) {
+        inp.style.borderColor = '#e74c3c';
+        inp.focus();
+        return;
+    }
+    _bdCal.year = y;
+    _bdCal.view = 'months';
+    renderBdCal();
+}
+function bdCalSelectMonth(m) { _bdCal.month = m; _bdCal.view = 'days'; renderBdCal(); }
+function bdCalSelectDay(d) {
+    var val = _bdCal.year + '.' + String(_bdCal.month).padStart(2,'0') + '.' + String(d).padStart(2,'0');
+    if (_bdCal.target) { var inp = document.getElementById(_bdCal.target + '-birthday'); if (inp) inp.value = val; }
+    closeBdCal();
+}
+
+async function handleResetPassword(e) {
+    e.preventDefault();
+    var roleType = document.querySelector('#reset-password-form input[name="reset_role_type"]:checked').value;
+    var name = document.getElementById('reset-name').value.trim();
+    var group = document.querySelector('#reset-password-form input[name="group"]:checked').value;
+    var studentId = document.getElementById('reset-student-id').value.trim();
+    var newPassword = document.getElementById('reset-new-password').value;
+    var confirmPassword = document.getElementById('reset-confirm-password').value;
+    var joinCode = document.getElementById('reset-code').value.trim();
+    
+    if (!name) { showError(currentLang==='en'?'Please enter your name':'이름을 입력해주세요'); return; }
+    if (!studentId || studentId.length !== 10 || !/^\d{10}$/.test(studentId)) {
+        showError(currentLang==='en'?'Student ID must be 10 digits':'학번은 10자리 숫자여야 합니다');
+        return;
+    }
+    var birthday = document.getElementById('reset-birthday').value.trim();
+    if (!birthday || !/^\d{4}\.\d{2}\.\d{2}$/.test(birthday)) {
+        showError(currentLang==='en'?'Please select your birthday':'생일을 선택해주세요 (예: 2000.01.01)');
+        return;
+    }
+    if (!joinCode) {
+        showError(currentLang==='en'?'Join code is required':'가입 코드가 필요합니다'); return;
+    }
+    if (!isStrongPassword(newPassword)) {
+        showError(passwordRuleMessage());
+        return;
+    }
+    if (newPassword !== confirmPassword) {
+        showError(currentLang==='en'?'Passwords do not match':'비밀번호가 일치하지 않습니다');
+        return;
+    }
+    
+    try {
+        var formData = new FormData();
+        formData.append('role_type', roleType);
+        formData.append('join_code', joinCode);
+        formData.append('name', name);
+        formData.append('group', group);
+        formData.append('student_id', studentId);
+        formData.append('birthday', birthday);
+        formData.append('new_password', newPassword);
+        formData.append('confirm_password', confirmPassword);
+        
+        var res = await fetch('/auth/reset-password', {
+            method: 'POST',
+            credentials: 'include',
+            body: formData
+        });
+        var data = await res.json();
+        
+        if (data.success) {
+            alert(currentLang==='en'?'Password reset successful! Please login with your new password.':'비밀번호가 재설정되었습니다! 새 비밀번호로 로그인하세요.');
+            window.location.href = '/login';
+        } else {
+            showError(data.message || (currentLang==='en'?'Password reset failed':'비밀번호 재설정 실패'));
+        }
+    } catch (err) {
+        showError(currentLang==='en'?'Error: '+err.message:'오류: '+err.message);
+    }
+}
+
+async function handleBuddyResetPassword(e) {
+    e.preventDefault();
+    var buddyId = document.getElementById('buddy-reset-id').value.trim();
+    var name = document.getElementById('buddy-reset-name').value.trim();
+    var group = document.querySelector('#buddy-reset-form input[name="buddy_reset_group"]:checked').value;
+    var newPw = document.getElementById('buddy-reset-new-pw').value;
+    var confirmPw = document.getElementById('buddy-reset-confirm-pw').value;
+    
+    if (!buddyId) { showError('Please enter your BUDDY ID'); return; }
+    if (!name) { showError('Please enter your full name'); return; }
+    if (!isStrongPassword(newPw)) { showError('Password must be at least 8 characters and include both letters and numbers'); return; }
+    if (newPw !== confirmPw) { showError('Passwords do not match'); return; }
+    
+    try {
+        var formData = new FormData();
+        formData.append('buddy_id', buddyId);
+        formData.append('name', name);
+        formData.append('group', group);
+        formData.append('new_password', newPw);
+        formData.append('confirm_password', confirmPw);
+        
+        var res = await fetch('/auth/reset-password-buddy', {
+            method: 'POST',
+            credentials: 'include',
+            body: formData
+        });
+        var data = await res.json();
+        
+        if (data.success) {
+            alert('Password has been reset! Please login with your new password.');
+            window.location.href = '/login';
+        } else {
+            showError(data.message || 'Password reset failed');
+        }
+    } catch (err) {
+        showError('Error: ' + err.message);
+    }
+}
+
+document.getElementById('buddy-register-form').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    var buddyId = document.getElementById('buddy-id').value.trim();
+    var name = document.getElementById('buddy-name').value.trim();
+    var nationality = document.getElementById('buddy-nationality').value.trim();
+    var pw = document.getElementById('buddy-password').value;
+    if (!buddyId) { showError(currentLang==='en'?'Please create a login ID':'아이디를 입력해주세요'); return; }
+    if (!/^[a-zA-Z0-9_.-]+$/.test(buddyId)) { showError(currentLang==='en'?'ID must be alphanumeric (a-z, 0-9, _, -, .)':'아이디는 영문, 숫자, _, -, . 만 가능합니다'); return; }
+    if (!name) { showError(currentLang==='en'?'Please enter your full name':'이름을 입력해주세요'); return; }
+    if (!nationality) { showError(currentLang==='en'?'Please select your nationality':'국적을 선택해주세요'); return; }
+    if (!isStrongPassword(pw)) { showError(passwordRuleMessage()); return; }
+    
+    try {
+        var formData = new FormData(document.getElementById('buddy-register-form'));
+        var res = await fetch('/auth/register-buddy', {
+            method: 'POST',
+            credentials: 'include',
+            body: formData
+        });
+        
+        if (res.redirected) {
+            window.location.href = res.url;
+            return;
+        }
+        
+        var contentType = res.headers.get('content-type') || '';
+        if (contentType.includes('application/json')) {
+            var data = await res.json();
+            if (data.duplicate) {
+                if (confirm(data.message || 'Existing user found. Do you want to replace your password?\n기존 이용자가 있습니다. 대체하시겠습니까?')) {
+                    formData.append('force_replace', 'yes');
+                    var res2 = await fetch('/auth/register-buddy', {
+                        method: 'POST',
+                        credentials: 'include',
+                        body: formData
+                    });
+                    if (res2.redirected) {
+                        window.location.href = res2.url;
+                    } else {
+                        window.location.href = '/';
+                    }
+                }
+                return;
+            }
+            showError(data.message || (currentLang==='en'?'Registration failed':'회원가입 실패'));
+        } else {
+            // 성공 시 리다이렉트
+            window.location.href = '/';
+        }
+    } catch (err) {
+        showError(currentLang==='en'?'Error: '+err.message:'오류: '+err.message);
+    }
+});
+
+
+
+var urlParams = new URLSearchParams(window.location.search);
+var errorType = urlParams.get('error');
+var savedName = urlParams.get('name');
+var savedGroup = urlParams.get('group');
+var initialTab = urlParams.get('tab');
+if (savedName) document.getElementById('login-name').value = decodeURIComponent(savedName);
+if (savedGroup) { var rb = document.querySelector('input[name="group"][value="'+decodeURIComponent(savedGroup)+'"]'); if(rb) rb.checked=true; }
+if (errorType==='auth') showError(currentLang==='en'?'User not found.':'존재하지 않는 사용자입니다.');
+else if (errorType==='password') showError(currentLang==='en'?'Wrong password.':'비밀번호가 틀렸습니다.');
+else if (errorType==='rate_limit') showError(currentLang==='en'?'Too many attempts. Please wait 5 seconds.':'로그인 시도가 너무 많습니다. 5초 후에 다시 시도해주세요.');
+else if (errorType==='duplicate_id') showError(currentLang==='en'?'This ID is already taken.':'이미 사용 중인 아이디입니다.');
+else if (errorType==='duplicate_name') showError(currentLang==='en'?'This name is already registered in this group.':'이미 해당 조에 등록된 이름입니다.');
+else if (errorType==='duplicate') showError(currentLang==='en'?'Already registered.':'이미 등록된 사용자입니다.');
+
+// URL ?tab= 파라미터로 초기 탭 전환
+if (initialTab) {
+    var tabBtn = document.querySelector('.auth-tab[data-tab="'+initialTab+'"]');
+    if (tabBtn) tabBtn.click();
+}
+
+function setLang(lang) {
+    currentLang = lang;
+    localStorage.setItem('kuba-lang', lang);
+    document.getElementById('lang-btn-ko').classList.toggle('active', lang==='ko');
+    document.getElementById('lang-btn-en').classList.toggle('active', lang==='en');
+    var key = lang==='en'?'data-en':'data-kr';
+    var phKey = lang==='en'?'data-en-ph':'data-kr-ph';
+    document.querySelectorAll('['+key+']').forEach(function(el) {
+        var v = el.getAttribute(key); if(v) el.textContent = v;
+    });
+    document.querySelectorAll('['+phKey+']').forEach(function(el) {
+        var v = el.getAttribute(phKey); if(v) el.placeholder = v;
+    });
+}
+if (currentLang!=='ko') setLang(currentLang);
+
+// ===== 이름/조 기억 =====
+(function() {
+    var urlP = new URLSearchParams(window.location.search);
+    var hasError = urlP.get('error');
+    
+    // 로그인 실패 시 저장된 정보는 유지하되, 과거 비밀번호 저장 포맷은 제거
+    if (hasError) {
+        return;
+    }
+    
+    var saved = localStorage.getItem('kuba-auto-login');
+    if (saved) {
+        try {
+            var data = JSON.parse(saved);
+            if (data && data.password) {
+                localStorage.removeItem('kuba-auto-login');
+                return;
+            }
+            if (data.name && data.group) {
+                document.getElementById('login-name').value = data.name;
+                var groupRadio = document.querySelector('#login-form input[name="group"][value="' + data.group + '"]');
+                if (groupRadio) groupRadio.checked = true;
+                document.getElementById('remember-me').checked = true;
+            }
+        } catch(e) {
+            localStorage.removeItem('kuba-auto-login');
+        }
+    }
+})();
+
+// ===== Searchable Country Dropdown =====
+var COUNTRIES = [
+    "Afghanistan","Albania","Algeria","Andorra","Angola","Antigua and Barbuda","Argentina","Armenia","Australia","Austria",
+    "Azerbaijan","Bahamas","Bahrain","Bangladesh","Barbados","Belarus","Belgium","Belize","Benin","Bhutan",
+    "Bolivia","Bosnia and Herzegovina","Botswana","Brazil","Brunei","Bulgaria","Burkina Faso","Burundi","Cabo Verde","Cambodia",
+    "Cameroon","Canada","Central African Republic","Chad","Chile","China","Colombia","Comoros","Congo","Costa Rica",
+    "Croatia","Cuba","Cyprus","Czech Republic","Denmark","Djibouti","Dominica","Dominican Republic","Ecuador","Egypt",
+    "El Salvador","Equatorial Guinea","Eritrea","Estonia","Eswatini","Ethiopia","Fiji","Finland","France","Gabon",
+    "Gambia","Georgia","Germany","Ghana","Greece","Grenada","Guatemala","Guinea","Guinea-Bissau","Guyana",
+    "Haiti","Honduras","Hungary","Iceland","India","Indonesia","Iran","Iraq","Ireland","Israel",
+    "Italy","Jamaica","Japan","Jordan","Kazakhstan","Kenya","Kiribati","Kosovo","Kuwait","Kyrgyzstan",
+    "Laos","Latvia","Lebanon","Lesotho","Liberia","Libya","Liechtenstein","Lithuania","Luxembourg","Madagascar",
+    "Malawi","Malaysia","Maldives","Mali","Malta","Marshall Islands","Mauritania","Mauritius","Mexico","Micronesia",
+    "Moldova","Monaco","Mongolia","Montenegro","Morocco","Mozambique","Myanmar","Namibia","Nauru","Nepal",
+    "Netherlands","New Zealand","Nicaragua","Niger","Nigeria","North Korea","North Macedonia","Norway","Oman","Pakistan",
+    "Palau","Palestine","Panama","Papua New Guinea","Paraguay","Peru","Philippines","Poland","Portugal","Qatar",
+    "Romania","Russia","Rwanda","Saint Kitts and Nevis","Saint Lucia","Saint Vincent and the Grenadines","Samoa","San Marino",
+    "Sao Tome and Principe","Saudi Arabia","Senegal","Serbia","Seychelles","Sierra Leone","Singapore","Slovakia","Slovenia",
+    "Solomon Islands","Somalia","South Africa","South Korea","South Sudan","Spain","Sri Lanka","Sudan","Suriname","Sweden",
+    "Switzerland","Syria","Taiwan","Tajikistan","Tanzania","Thailand","Timor-Leste","Togo","Tonga","Trinidad and Tobago",
+    "Tunisia","Turkey","Turkmenistan","Tuvalu","Uganda","Ukraine","United Arab Emirates","United Kingdom","United States","Uruguay",
+    "Uzbekistan","Vanuatu","Vatican City","Venezuela","Vietnam","Yemen","Zambia","Zimbabwe"
+];
+
+(function() {
+    var input = document.getElementById('buddy-nationality');
+    var dropdown = document.getElementById('country-dropdown');
+    if (!input || !dropdown) return;
+    var highlightIdx = -1;
+
+    function render(filter) {
+        var matches = COUNTRIES.filter(function(c) {
+            return c.toLowerCase().indexOf(filter.toLowerCase()) >= 0;
+        });
+        if (!filter || matches.length === 0) { dropdown.classList.add('hidden'); return; }
+        highlightIdx = -1;
+        dropdown.innerHTML = matches.map(function(c, i) {
+            return '<div class="country-option" data-idx="' + i + '">' + c + '</div>';
+        }).join('');
+        dropdown.classList.remove('hidden');
+        dropdown.querySelectorAll('.country-option').forEach(function(opt) {
+            opt.addEventListener('mousedown', function(e) {
+                e.preventDefault();
+                input.value = opt.textContent;
+                dropdown.classList.add('hidden');
+            });
+        });
+    }
+
+    input.addEventListener('input', function() { render(input.value); });
+    input.addEventListener('focus', function() { if (input.value) render(input.value); });
+    input.addEventListener('blur', function() { setTimeout(function(){ dropdown.classList.add('hidden'); }, 200); });
+    input.addEventListener('keydown', function(e) {
+        var opts = dropdown.querySelectorAll('.country-option');
+        if (e.key === 'ArrowDown') { e.preventDefault(); highlightIdx = Math.min(highlightIdx + 1, opts.length - 1); }
+        else if (e.key === 'ArrowUp') { e.preventDefault(); highlightIdx = Math.max(highlightIdx - 1, 0); }
+        else if (e.key === 'Enter' && highlightIdx >= 0 && opts[highlightIdx]) {
+            e.preventDefault(); input.value = opts[highlightIdx].textContent; dropdown.classList.add('hidden'); return;
+        } else return;
+        opts.forEach(function(o, i) { o.classList.toggle('highlighted', i === highlightIdx); });
+        if (opts[highlightIdx]) opts[highlightIdx].scrollIntoView({block:'nearest'});
+    });
+})();
+</script>
+{% endblock %}

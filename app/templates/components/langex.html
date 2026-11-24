@@ -1,0 +1,1218 @@
+<!-- 랭익(Language Exchange) 탭 -->
+<div class="langex-container">
+    <!-- 랭익 설명 배너 -->
+    <div class="langex-intro" id="langex-intro">
+        <div class="intro-content">
+            <h2 data-kr="랭익이란?" data-en="What is LangEx?">랭익이란?</h2>
+            <p><strong>Language Exchange(언어 교환)</strong>의 줄임말로, 외국인 버디들과 함께 언어를 교환하며 배우는 KUBA의 핵심 활동입니다!</p>
+            <div class="intro-features">
+                <div class="intro-feature">
+                    <span class="feature-icon">EN</span>
+                    <span data-kr="영어" data-en="English">영어</span>
+                </div>
+                <div class="intro-feature">
+                    <span class="feature-icon">JP</span>
+                    <span data-kr="일본어" data-en="Japanese">일본어</span>
+                </div>
+                <div class="intro-feature">
+                    <span class="feature-icon">CN</span>
+                    <span data-kr="중국어" data-en="Chinese">중국어</span>
+                </div>
+                <div class="intro-feature">
+                    <span class="feature-icon">ES</span>
+                    <span data-kr="스페인어" data-en="Spanish">스페인어</span>
+                </div>
+                <div class="intro-feature">
+                    <span class="feature-icon">FR</span>
+                    <span data-kr="프랑스어" data-en="French">프랑스어</span>
+                </div>
+            </div>
+            <p class="intro-desc">한국인 조원들이 주제를 설정하고 번개를 주선하면, 외국인 버디들과 함께 카페에서 언어 교환을 진행합니다. 일상회화, 유행어, 문화 교류 등 다양한 주제로 만나보세요!</p>
+            <div class="intro-tips">
+                <p><strong>Tip:</strong> 사전에 주제를 설정하고, 물어보고 싶은 표현이나 의문을 준비해 가면 더 유익한 랭익이 됩니다!</p>
+            </div>
+        </div>
+        <button class="intro-close" onclick="closeLangexIntro()" data-kr="시작하기" data-en="Get Started">시작하기</button>
+        <label class="intro-never" data-kr="다시 보지 않기" data-en="Don't show again">
+            <input type="checkbox" id="never-show-intro" onchange="setNeverShowIntro()">
+            다시 보지 않기
+        </label>
+    </div>
+
+    <!-- 메인 탭 (참가 / 생성 / 완료됨) -->
+    <div class="langex-main-tabs">
+        <button class="main-tab active" data-maintab="join" onclick="switchMainTab('join')" data-kr="랭익 참가" data-en="Join LangEx">랭익 참가</button>
+        <button class="main-tab" data-maintab="create" onclick="switchMainTab('create')" data-kr="랭익 생성" data-en="Create LangEx">랭익 생성</button>
+        <button class="main-tab" data-maintab="completed" onclick="switchMainTab('completed')" data-kr="완료됨" data-en="Completed">완료됨</button>
+    </div>
+
+    <!-- ===== 랭익 참가 섹션 ===== -->
+    <div class="langex-main-content" id="langex-join">
+        <!-- 언어 선택 탭 -->
+        <div class="lang-tabs">
+            <button class="lang-tab active" data-lang="전체" onclick="selectLanguage('전체', 'join')" data-kr="전체" data-en="All">전체</button>
+            <button class="lang-tab" data-lang="영어" onclick="selectLanguage('영어', 'join')" data-kr="영어" data-en="English">영어</button>
+            <button class="lang-tab" data-lang="일본어" onclick="selectLanguage('일본어', 'join')" data-kr="일본어" data-en="Japanese">일본어</button>
+            <button class="lang-tab" data-lang="중국어" onclick="selectLanguage('중국어', 'join')" data-kr="중국어" data-en="Chinese">중국어</button>
+            <button class="lang-tab" data-lang="스페인어" onclick="selectLanguage('스페인어', 'join')" data-kr="스페인어" data-en="Spanish">스페인어</button>
+            <button class="lang-tab" data-lang="프랑스어" onclick="selectLanguage('프랑스어', 'join')" data-kr="프랑스어" data-en="French">프랑스어</button>
+            <button class="lang-tab" data-lang="다른 언어" onclick="selectLanguage('다른 언어', 'join')" data-kr="다른 언어" data-en="Other">다른 언어</button>
+        </div>
+        <!-- 다른 언어 입력 (join) -->
+        <div id="custom-lang-join" class="custom-lang-input" style="display:none;margin:8px 0;">
+            <input type="text" id="custom-lang-join-input" placeholder="언어를 입력하세요 (예: 독일어, 아랍어)" style="width:100%;padding:8px 12px;border:1px solid var(--border,#ddd);border-radius:8px;font-size:13px;" onkeyup="applyCustomLangJoin()">
+        </div>
+
+        <!-- 번개 목록 -->
+        <div class="meetings-container" id="meetings-list">
+            <div class="loading-spinner">로딩 중...</div>
+        </div>
+    </div>
+
+    <!-- ===== 랭익 생성 섹션 ===== -->
+    <div class="langex-main-content hidden" id="langex-create">
+        <!-- 언어 선택 탭 -->
+        <div class="lang-tabs">
+            <button class="lang-tab active" data-lang="영어" onclick="selectLanguage('영어', 'create')" data-kr="영어" data-en="English">영어</button>
+            <button class="lang-tab" data-lang="일본어" onclick="selectLanguage('일본어', 'create')" data-kr="일본어" data-en="Japanese">일본어</button>
+            <button class="lang-tab" data-lang="중국어" onclick="selectLanguage('중국어', 'create')" data-kr="중국어" data-en="Chinese">중국어</button>
+            <button class="lang-tab" data-lang="스페인어" onclick="selectLanguage('스페인어', 'create')" data-kr="스페인어" data-en="Spanish">스페인어</button>
+            <button class="lang-tab" data-lang="프랑스어" onclick="selectLanguage('프랑스어', 'create')" data-kr="프랑스어" data-en="French">프랑스어</button>
+            <button class="lang-tab" data-lang="다른 언어" onclick="selectLanguage('다른 언어', 'create')" data-kr="다른 언어" data-en="Other">다른 언어</button>
+        </div>
+        <!-- 다른 언어 입력 (create) -->
+        <div id="custom-lang-create" class="custom-lang-input" style="display:none;margin:8px 0;">
+            <input type="text" id="custom-lang-create-input" placeholder="언어를 직접 입력하세요 (예: 독일어, 아랍어)" style="width:100%;padding:8px 12px;border:1px solid var(--border,#ddd);border-radius:8px;font-size:13px;" onkeyup="applyCustomLangCreate()">
+        </div>
+
+        <!-- 생성 폼 -->
+        <div class="create-form-container">
+            <form id="create-langex-form" onsubmit="return submitLangexForm(event)">
+                <input type="hidden" name="language" id="create-language" value="영어">
+                
+                <div class="form-group">
+                    <label data-kr="제목" data-en="Title">제목</label>
+                    <input type="text" name="title" placeholder="예: 일상회화 연습, 플러팅 표현 배우기" data-kr-ph="예: 일상회화 연습, 플러팅 표현 배우기" data-en-ph="e.g. Daily conversation practice" required>
+                </div>
+
+                <div class="form-group">
+                    <label data-kr="주제" data-en="Topic">주제</label>
+                    <select name="topic" required>
+                        <option value="" data-kr="주제를 선택하세요" data-en="Select a topic">주제를 선택하세요</option>
+                        <option value="일상회화" data-kr="일상회화" data-en="Daily Conversation">일상회화</option>
+                        <option value="공인어학성적">공인어학성적 준비 (토플/DELE/JLPT 등)</option>
+                        <option value="유행어/슬랭">유행어/슬랭</option>
+                        <option value="속담/관용어">속담/관용어</option>
+                        <option value="방언/사투리">방언/사투리</option>
+                        <option value="문화 교류">문화 교류</option>
+                        <option value="기타">기타</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label data-kr="언어 수준" data-en="Language Level">언어 수준</label>
+                    <select name="level" required>
+                        <option value="" data-kr="수준을 선택하세요" data-en="Select a level">수준을 선택하세요</option>
+                        <option value="초급">초급 (기초 회화)</option>
+                        <option value="중급">중급 (일상 대화 가능)</option>
+                        <option value="고급">고급 (심화 토론 가능)</option>
+                    </select>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label data-kr="날짜" data-en="Date">날짜</label>
+                        <input type="date" name="date" id="create-date" required>
+                    </div>
+                    <div class="form-group">
+                        <label data-kr="시간" data-en="Time">시간</label>
+                        <input type="time" name="time" value="14:00" required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label data-kr="장소 (선택)" data-en="Place (optional)">장소 (선택)</label>
+                    <input type="text" name="location" id="create-location" placeholder="장소를 입력하세요" data-kr-ph="장소를 입력하세요" data-en-ph="Enter location">
+                </div>
+
+                <div class="form-group">
+                    <label>상세 설명 (선택)</label>
+                    <textarea name="description" rows="3" placeholder="예: 플러팅, 상용표현 위주로 가볍게 연습해요! 초보자 환영"></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label data-kr="오픈 카카오톡 링크 (선택)" data-en="KakaoTalk Link (optional)">오픈 카카오톡 링크 (선택)</label>
+                    <input type="url" name="kakao_link" placeholder="https://open.kakao.com/o/...">
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label data-kr="최대 한국인" data-en="Max Korean">최대 한국인</label>
+                        <input type="number" name="max_korean" value="5" min="1" max="30" style="width:100%;padding:8px 12px;border:1px solid var(--border,#ddd);border-radius:8px;font-size:13px;">
+                    </div>
+                    <div class="form-group">
+                        <label data-kr="최대 버디" data-en="Max Buddy">최대 버디</label>
+                        <input type="number" name="max_buddy" value="3" min="1" max="30" style="width:100%;padding:8px 12px;border:1px solid var(--border,#ddd);border-radius:8px;font-size:13px;">
+                    </div>
+                </div>
+
+                <button type="submit" class="submit-btn" data-kr="랭익 번개 만들기" data-en="Create LangEx Flash">랭익 번개 만들기</button>
+            </form>
+        </div>
+    </div>
+    
+    <!-- ===== 완료된 랭익 ===== -->
+    <div class="langex-main-content hidden" id="langex-completed">
+        <div class="meetings-container" id="completed-meetings-list">
+            <div class="loading-spinner">로딩 중...</div>
+        </div>
+    </div>
+    
+    <!-- 수정 모달 -->
+    <div id="langex-edit-modal" class="modal" style="display:none;">
+        <div class="modal-overlay" onclick="closeLangexEditModal()"></div>
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title" data-kr="랭익 수정" data-en="Edit LangEx">랭익 수정</h3>
+                <button class="modal-close" onclick="closeLangexEditModal()">✕</button>
+            </div>
+            <div class="modal-body">
+                <form id="langex-edit-form" onsubmit="return submitLangexEdit(event)">
+                    <input type="hidden" name="edit_meeting_id" id="edit-meeting-id">
+                    <div class="form-group">
+                        <label>제목</label>
+                        <input type="text" name="title" id="edit-langex-title" required>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>날짜</label>
+                            <input type="date" name="date" id="edit-langex-date">
+                        </div>
+                        <div class="form-group">
+                            <label>시간</label>
+                            <input type="time" name="time" id="edit-langex-time">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>장소 (선택)</label>
+                        <input type="text" name="location" id="edit-langex-location">
+                    </div>
+                    <div class="form-group">
+                        <label>설명</label>
+                        <textarea name="description" id="edit-langex-desc" rows="2"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>오픈 카카오톡 링크</label>
+                        <input type="url" name="kakao_link" id="edit-langex-kakao" placeholder="https://open.kakao.com/o/...">
+                    </div>
+                    <button type="submit" class="submit-btn" data-kr="수정 완료" data-en="Done Editing">수정 완료</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.langex-container {
+    padding: var(--space-sm);
+    padding-bottom: 80px;
+}
+
+/* 인트로 팝업 */
+.langex-intro {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: var(--bg-main);
+    z-index: 1000;
+    padding: var(--space-lg);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    overflow-y: auto;
+}
+
+.langex-intro.hidden {
+    display: none;
+}
+
+.intro-content {
+    max-width: 400px;
+    margin: 0 auto;
+    text-align: center;
+}
+
+.intro-content h2 {
+    font-size: 24px;
+    margin-bottom: var(--space-md);
+    color: var(--text-accent);
+}
+
+.intro-content p {
+    font-size: 14px;
+    line-height: 1.6;
+    color: var(--text-secondary);
+    margin-bottom: var(--space-md);
+}
+
+.intro-features {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: var(--space-sm);
+    margin: var(--space-lg) 0;
+}
+
+.intro-feature {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    padding: var(--space-sm);
+    background: var(--bg-main);
+    border-radius: var(--radius-md);
+    min-width: 60px;
+}
+
+.feature-icon {
+    font-size: 24px;
+}
+
+.intro-feature span:last-child {
+    font-size: 12px;
+    font-weight: 500;
+}
+
+.intro-desc {
+    font-size: 13px !important;
+    background: var(--bg-main);
+    padding: var(--space-md);
+    border-radius: var(--radius-md);
+}
+
+.intro-tips {
+    background: #FFF3CD;
+    padding: var(--space-md);
+    border-radius: var(--radius-md);
+    margin-top: var(--space-md);
+}
+
+.intro-tips p {
+    font-size: 12px !important;
+    color: #856404;
+    margin: 0;
+}
+
+.intro-close {
+    display: block;
+    width: 100%;
+    max-width: 400px;
+    margin: var(--space-lg) auto var(--space-sm);
+    padding: var(--space-md);
+    font-size: 16px;
+    font-weight: 600;
+    background: var(--primary);
+    color: white;
+    border: none;
+    border-radius: var(--radius-md);
+    cursor: pointer;
+}
+
+.intro-never {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    font-size: 13px;
+    color: var(--text-muted);
+    cursor: pointer;
+}
+
+.intro-never input {
+    width: 16px;
+    height: 16px;
+}
+
+/* 메인 탭 */
+.langex-main-tabs {
+    display: flex;
+    gap: var(--space-xs);
+    margin-bottom: var(--space-md);
+}
+
+.main-tab {
+    flex: 1;
+    padding: var(--space-md);
+    font-size: 14px;
+    font-weight: 600;
+    background: var(--bg-card);
+    border: 2px solid var(--border-color);
+    border-radius: var(--radius-md);
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.main-tab.active {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: white;
+}
+
+/* 언어 탭 */
+.lang-tabs {
+    display: flex;
+    gap: 6px;
+    margin-bottom: var(--space-md);
+    overflow-x: auto;
+    padding-bottom: 6px;
+    -webkit-overflow-scrolling: touch;
+}
+
+.lang-tab {
+    flex-shrink: 0;
+    padding: 10px 14px;
+    font-size: 13px;
+    font-weight: 500;
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 20px;
+    cursor: pointer;
+    transition: all 0.2s;
+    white-space: nowrap;
+}
+
+.lang-tab.active {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: white;
+}
+
+/* 콘텐츠 영역 */
+.langex-main-content {
+    min-height: 300px;
+}
+
+.langex-main-content.hidden {
+    display: none;
+}
+
+/* 미팅 카드 */
+.meetings-container {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-sm);
+}
+
+.meeting-card {
+    background: var(--bg-card);
+    border-radius: var(--radius-lg);
+    padding: var(--space-md);
+    border-left: 4px solid var(--primary);
+    cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.meeting-card:active {
+    transform: scale(0.98);
+}
+
+.meeting-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 8px;
+}
+
+.meeting-datetime {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-accent);
+}
+
+.meeting-lang-badge {
+    font-size: 12px;
+    padding: 4px 10px;
+    background: var(--bg-main);
+    border-radius: 12px;
+}
+
+.meeting-title {
+    font-size: 15px;
+    font-weight: 600;
+    margin-bottom: 4px;
+}
+
+.meeting-topic {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-bottom: 8px;
+}
+
+.meeting-level {
+    display: inline-block;
+    font-size: 11px;
+    padding: 2px 8px;
+    border-radius: 10px;
+    margin-bottom: 8px;
+}
+
+.meeting-level.level-초급 {
+    background: var(--status-success-bg);
+    color: var(--status-success-text);
+}
+
+.meeting-level.level-중급 {
+    background: var(--status-warning-bg);
+    color: var(--status-warning-text);
+}
+
+.meeting-level.level-고급 {
+    background: var(--status-danger-bg);
+    color: var(--status-danger-text);
+}
+
+.meeting-location {
+    font-size: 12px;
+    color: var(--text-secondary);
+}
+
+.meeting-bottom {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: var(--space-sm);
+    padding-top: var(--space-sm);
+    border-top: 1px solid var(--border-color);
+}
+
+.meeting-creator {
+    font-size: 12px;
+    color: var(--text-muted);
+}
+
+.meeting-counts {
+    display: flex;
+    gap: 8px;
+}
+
+.count-tag {
+    font-size: 11px;
+    padding: 4px 8px;
+    border-radius: 10px;
+    background: var(--bg-main);
+}
+
+.count-tag.korean { color: var(--text-accent); }
+.count-tag.buddy { color: #198754; }
+
+/* 참가자 상세 (클릭 시 표시) */
+.meeting-details {
+    display: none;
+    margin-top: var(--space-md);
+    padding-top: var(--space-md);
+    border-top: 1px dashed var(--border-color);
+}
+
+.meeting-card.expanded .meeting-details {
+    display: block;
+}
+
+.meeting-participants {
+    margin-bottom: var(--space-md);
+}
+
+.participants-title {
+    font-size: 12px;
+    font-weight: 600;
+    margin-bottom: 6px;
+    color: var(--text-secondary);
+}
+
+.participant-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.participant-tag {
+    font-size: 12px;
+    padding: 4px 10px;
+    background: var(--bg-main);
+    border-radius: 12px;
+}
+
+.participant-tag.creator {
+    background: var(--primary-light);
+    color: var(--text-accent);
+    font-weight: 600;
+}
+
+.meeting-actions {
+    display: flex;
+    gap: var(--space-sm);
+}
+
+.meeting-actions .btn {
+    flex: 1;
+}
+
+.btn-join {
+    background: var(--primary);
+    color: white;
+    border: none;
+    padding: 12px;
+    font-size: 14px;
+    font-weight: 600;
+    border-radius: var(--radius-md);
+    cursor: pointer;
+}
+
+.btn-cancel {
+    background: #6c757d;
+    color: white;
+    border: none;
+    padding: 12px;
+    font-size: 14px;
+    font-weight: 600;
+    border-radius: var(--radius-md);
+    cursor: pointer;
+}
+
+/* 생성 폼 */
+.create-form-container {
+    background: var(--bg-card);
+    border-radius: var(--radius-lg);
+    padding: var(--space-md);
+}
+
+.form-group {
+    margin-bottom: var(--space-md);
+}
+
+.form-group label {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 6px;
+    color: var(--text-primary);
+}
+
+.form-group input,
+.form-group select,
+.form-group textarea {
+    width: 100%;
+    padding: 12px;
+    font-size: 14px;
+    font-family: inherit;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    background: var(--bg-input);
+    color: var(--text-primary);
+    box-sizing: border-box;
+}
+
+.form-group input::placeholder,
+.form-group textarea::placeholder {
+    color: var(--text-muted);
+}
+
+.form-group select option {
+    background: var(--bg-card);
+    color: var(--text-primary);
+}
+
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus {
+    outline: none;
+    border-color: var(--primary);
+}
+
+.form-row {
+    display: flex;
+    gap: var(--space-sm);
+}
+
+.form-row .form-group {
+    flex: 1;
+}
+
+.submit-btn {
+    width: 100%;
+    padding: var(--space-md);
+    font-size: 15px;
+    font-weight: 600;
+    background: var(--primary);
+    color: white;
+    border: none;
+    border-radius: var(--radius-md);
+    cursor: pointer;
+    margin-top: var(--space-sm);
+}
+
+.submit-btn:active {
+    opacity: 0.9;
+}
+
+.hidden {
+    display: none !important;
+}
+
+/* 로딩 */
+.loading-spinner {
+    text-align: center;
+    padding: var(--space-xl);
+    color: var(--text-muted);
+}
+
+/* 빈 상태 */
+.empty-state {
+    text-align: center;
+    padding: var(--space-xl);
+    color: var(--text-muted);
+}
+</style>
+
+<script>
+// ES5 스타일로 작성
+(function() {
+    'use strict';
+    
+    // 상태 변수
+    var langexCurrentLang = '전체';
+    var langexCurrentMode = 'join';
+    
+    // 전역 함수로 노출
+    window.closeLangexIntro = function() {
+        var intro = document.getElementById('langex-intro');
+        if (intro) intro.classList.add('hidden');
+    };
+    
+    window.setNeverShowIntro = function() {
+        var checkbox = document.getElementById('never-show-intro');
+        if (checkbox && checkbox.checked) {
+            localStorage.setItem('langex_intro_hidden', 'true');
+        }
+    };
+    
+    window.switchMainTab = function(mode) {
+        langexCurrentMode = mode;
+        
+        var tabs = document.querySelectorAll('.langex-container .main-tab');
+        for (var i = 0; i < tabs.length; i++) {
+            if (tabs[i].getAttribute('data-maintab') === mode) {
+                tabs[i].classList.add('active');
+            } else {
+                tabs[i].classList.remove('active');
+            }
+        }
+        
+        var joinContent = document.getElementById('langex-join');
+        var createContent = document.getElementById('langex-create');
+        var completedContent = document.getElementById('langex-completed');
+        
+        joinContent.classList.add('hidden');
+        createContent.classList.add('hidden');
+        completedContent.classList.add('hidden');
+        
+        if (mode === 'join') {
+            joinContent.classList.remove('hidden');
+            loadMeetingsList();
+        } else if (mode === 'create') {
+            createContent.classList.remove('hidden');
+        } else if (mode === 'completed') {
+            completedContent.classList.remove('hidden');
+            loadCompletedMeetings();
+        }
+    };
+    
+    window.selectLanguage = function(lang, mode) {
+        var container;
+        if (mode === 'join') {
+            container = document.getElementById('langex-join');
+        } else {
+            container = document.getElementById('langex-create');
+        }
+        
+        if (!container) return;
+        
+        var tabs = container.querySelectorAll('.lang-tab');
+        for (var i = 0; i < tabs.length; i++) {
+            if (tabs[i].getAttribute('data-lang') === lang) {
+                tabs[i].classList.add('active');
+            } else {
+                tabs[i].classList.remove('active');
+            }
+        }
+        
+        // 다른 언어 입력 표시/숨김
+        var customJoin = document.getElementById('custom-lang-join');
+        var customCreate = document.getElementById('custom-lang-create');
+        if (mode === 'join') {
+            if (customJoin) customJoin.style.display = (lang === '다른 언어') ? 'block' : 'none';
+        } else {
+            if (customCreate) customCreate.style.display = (lang === '다른 언어') ? 'block' : 'none';
+        }
+        
+        if (mode === 'join') {
+            if (lang === '다른 언어') {
+                var customVal = document.getElementById('custom-lang-join-input');
+                langexCurrentLang = (customVal && customVal.value.trim()) || '전체';
+            } else {
+                langexCurrentLang = lang;
+            }
+            loadMeetingsList();
+        } else {
+            var langInput = document.getElementById('create-language');
+            if (lang === '다른 언어') {
+                var customVal = document.getElementById('custom-lang-create-input');
+                if (langInput) langInput.value = (customVal && customVal.value.trim()) || '';
+            } else {
+                if (langInput) langInput.value = lang;
+            }
+        }
+    };
+    
+    window.applyCustomLangJoin = function() {
+        var val = document.getElementById('custom-lang-join-input').value.trim();
+        langexCurrentLang = val || '전체';
+        loadMeetingsList();
+    };
+    
+    window.applyCustomLangCreate = function() {
+        var val = document.getElementById('custom-lang-create-input').value.trim();
+        var langInput = document.getElementById('create-language');
+        if (langInput) langInput.value = val;
+    };
+    
+    function loadMeetingsList() {
+        var container = document.getElementById('meetings-list');
+        if (!container) return;
+        
+        container.innerHTML = '<div class="loading-spinner">로딩 중...</div>';
+        
+        var url = '/api/langex/meetings?limit=20';
+        if (langexCurrentLang && langexCurrentLang !== '전체') {
+            url += '&language=' + encodeURIComponent(langexCurrentLang);
+        }
+        
+        var xhr = new XMLHttpRequest();
+        xhr.open('GET', url, true);
+        xhr.onreadystatechange = function() {
+            if (xhr.readyState === 4) {
+                if (xhr.status === 200) {
+                    try {
+                        var data = JSON.parse(xhr.responseText);
+                        renderMeetingsList(data.meetings || []);
+                    } catch (e) {
+                        container.innerHTML = '<div class="empty-state">데이터를 불러올 수 없습니다.</div>';
+                    }
+                } else {
+                    container.innerHTML = '<div class="empty-state">오류가 발생했습니다.</div>';
+                }
+            }
+        };
+        xhr.onerror = function() {
+            container.innerHTML = '<div class="empty-state">네트워크 오류가 발생했습니다.</div>';
+        };
+        xhr.send();
+    }
+    
+    function renderMeetingsList(meetings) {
+        var container = document.getElementById('meetings-list');
+        
+        if (!meetings || meetings.length === 0) {
+            container.innerHTML = '<div class="empty-state">예정된 랭익 번개가 없습니다.<br><br>첫 번째 번개를 만들어보세요!</div>';
+            return;
+        }
+        
+        var html = '';
+        var dayNames = ['일', '월', '화', '수', '목', '금', '토'];
+        
+        for (var i = 0; i < meetings.length; i++) {
+            var m = meetings[i];
+            var dateObj = new Date(m.date);
+            var dayName = dayNames[dateObj.getDay()];
+            var dateStr = m.date.substring(5).replace('-', '/') + ' (' + dayName + ') ' + m.time;
+            var levelClass = 'level-' + (m.level || '중급');
+            
+            html += '<div class="meeting-card" id="meeting-' + m.id + '" onclick="toggleMeetingCard(\'' + m.id + '\')">';
+            html += '<div class="meeting-top">';
+            html += '<span class="meeting-datetime">' + dateStr + '</span>';
+            html += '<div style="display:flex;gap:6px;align-items:center;">';
+            if (m.status === 'closed') {
+                html += '<span style="font-size:10px;padding:2px 8px;border-radius:10px;background:#6c757d;color:white;font-weight:600;">모집마감</span>';
+            }
+            html += '<span class="meeting-lang-badge">' + (m.language_emoji || '') + ' ' + m.language + '</span>';
+            html += '</div>';
+            html += '</div>';
+            html += '<div class="meeting-title">' + (m.title || '제목 없음') + '</div>';
+            html += '<div class="meeting-topic">' + (m.topic || '-') + '</div>';
+            html += '<span class="meeting-level ' + levelClass + '">' + (m.level || '중급') + '</span>';
+            if (m.location) html += '<div class="meeting-location">' + m.location + '</div>';
+            html += '<div class="meeting-bottom">';
+            html += '<span class="meeting-creator">주최: ' + (m.creator_name || m.creator_id || '-') + '</span>';
+            html += '<div class="meeting-counts">';
+            html += '<span class="count-tag korean">한국인 ' + (m.korean_count || 0) + '/' + (m.max_korean || 5) + '</span>';
+            html += '<span class="count-tag buddy">버디 ' + (m.buddy_count || 0) + '/' + (m.max_buddy || 3) + '</span>';
+            html += '</div>';
+            html += '</div>';
+            
+            // 상세 정보 (클릭 시 표시)
+            html += '<div class="meeting-details">';
+            if (m.description) {
+                html += '<p style="font-size:13px; color:var(--text-secondary); margin-bottom:var(--space-md);">' + m.description + '</p>';
+            }
+            if (m.kakao_link) {
+                html += '<div style="margin-bottom:var(--space-md);">';
+                html += '<a href="' + m.kakao_link + '" target="_blank" style="display:inline-flex;align-items:center;gap:6px;padding:8px 14px;background:#FEE500;color:#391B1B;border-radius:var(--radius-md);font-size:13px;font-weight:600;text-decoration:none;">오픈카톡 참여</a>';
+                html += '</div>';
+            }
+            html += '<div class="meeting-participants">';
+            html += '<div class="participants-title">참가자</div>';
+            html += '<div class="participant-list">';
+            html += '<span class="participant-tag creator">' + (m.creator_name || m.creator_id || '주최자') + ' (주최)</span>';
+            if (m.participants && m.participants.length > 0) {
+                for (var p = 0; p < m.participants.length; p++) {
+                    // 주최자는 이미 표시됨 - 중복 방지
+                    if (m.participants[p] !== (m.creator_name || m.creator_id)) {
+                        html += '<span class="participant-tag">' + m.participants[p] + '</span>';
+                    }
+                }
+            }
+            html += '</div>';
+            html += '</div>';
+            html += '<div class="meeting-actions">';
+            var canManage = m.is_creator || m.is_staff;
+            if (canManage) {
+                html += '<button class="btn btn-cancel" onclick="event.stopPropagation(); openLangexEditModal(\'' + m.id + '\')" style="flex:1;">수정</button>';
+                if (m.status === 'open') {
+                    html += '<button class="btn" onclick="event.stopPropagation(); closeMeetingRecruitment(\'' + m.id + '\')" style="flex:1;background:#6c757d;color:white;border:none;padding:12px;font-size:14px;font-weight:600;border-radius:var(--radius-md);cursor:pointer;">모집 마감</button>';
+                }
+                html += '<button class="btn" onclick="event.stopPropagation(); deleteMeeting(\'' + m.id + '\')" style="flex:1;background:#DC3545;color:white;border:none;padding:12px;font-size:14px;font-weight:600;border-radius:var(--radius-md);cursor:pointer;">삭제</button>';
+            }
+            // 참가 상태 확인
+            var isJoined = m.participants && m.participants.indexOf(window.USER_NAME || '') >= 0;
+            if (!canManage) {
+                if (isJoined) {
+                    html += '<button class="btn btn-cancel" onclick="event.stopPropagation(); leaveMeeting(\'' + m.id + '\')" style="flex:1;">참가 취소</button>';
+                } else if (m.status !== 'closed') {
+                    html += '<button class="btn btn-join" onclick="event.stopPropagation(); joinMeeting(\'' + m.id + '\')" style="flex:1;">참가하기</button>';
+                } else {
+                    html += '<button class="btn" disabled style="flex:1;background:var(--bg-main);color:var(--text-muted);border:none;padding:12px;font-size:14px;border-radius:var(--radius-md);cursor:not-allowed;">모집 마감됨</button>';
+                }
+            }
+            html += '</div>';
+            html += '</div>';
+            
+            html += '</div>';
+        }
+        
+        container.innerHTML = html;
+    }
+    
+    window.toggleMeetingCard = function(meetingId) {
+        var card = document.getElementById('meeting-' + meetingId);
+        if (card) {
+            if (card.classList.contains('expanded')) {
+                card.classList.remove('expanded');
+            } else {
+                // 다른 카드 닫기
+                var allCards = document.querySelectorAll('.meeting-card.expanded');
+                for (var i = 0; i < allCards.length; i++) {
+                    allCards[i].classList.remove('expanded');
+                }
+                card.classList.add('expanded');
+            }
+        }
+    };
+    
+    window.joinMeeting = function(meetingId) {
+        var xhr = new XMLHttpRequest();
+        xhr.open('POST', '/api/langex/meetings/' + meetingId + '/join', true);
+        xhr.setRequestHeader('Content-Type', 'application/json');
+        xhr.onreadystatechange = function() {
+            if (xhr.readyState === 4) {
+                if (xhr.status === 200) {
+                    alert('랭익에 참가 신청되었습니다!');
+                    loadMeetingsList();
+                } else {
+                    try {
+                        var err = JSON.parse(xhr.responseText);
+                        alert(err.detail || '참가 신청에 실패했습니다.');
+                    } catch (ex) {
+                        alert('참가 신청에 실패했습니다. 로그인이 필요합니다.');
+                    }
+                }
+            }
+        };
+        xhr.send();
+    };
+    
+    window.leaveMeeting = function(meetingId) {
+        if (!confirm('참가를 취소하시겠습니까?')) return;
+        var xhr = new XMLHttpRequest();
+        xhr.open('POST', '/api/langex/meetings/' + meetingId + '/leave', true);
+        xhr.onreadystatechange = function() {
+            if (xhr.readyState === 4) {
+                if (xhr.status === 200) {
+                    loadMeetingsList();
+                } else {
+                    alert('취소에 실패했습니다.');
+                }
+            }
+        };
+        xhr.send();
+    };
+    
+    window.closeMeetingRecruitment = function(meetingId) {
+        if (!confirm('모집을 마감하시겠습니까? 마감 후에는 다른 사람이 참가할 수 없습니다.')) return;
+        var xhr = new XMLHttpRequest();
+        xhr.open('POST', '/api/langex/meetings/' + meetingId + '/close', true);
+        xhr.onreadystatechange = function() {
+            if (xhr.readyState === 4) {
+                if (xhr.status === 200) {
+                    alert('모집이 마감되었습니다.');
+                    loadMeetingsList();
+                } else {
+                    alert('마감에 실패했습니다.');
+                }
+            }
+        };
+        xhr.send();
+    };
+    
+    window.deleteMeeting = function(meetingId) {
+        if (!confirm('이 랭익을 삭제하시겠습니까? 삭제 후 복구할 수 없습니다.')) return;
+        var xhr = new XMLHttpRequest();
+        xhr.open('DELETE', '/api/langex/meetings/' + meetingId, true);
+        xhr.onreadystatechange = function() {
+            if (xhr.readyState === 4) {
+                if (xhr.status === 200) {
+                    alert('삭제되었습니다.');
+                    loadMeetingsList();
+                } else {
+                    alert('삭제에 실패했습니다.');
+                }
+            }
+        };
+        xhr.send();
+    };
+    
+    window.showMeetingDetail = function(meetingId) {
+        toggleMeetingCard(meetingId);
+    };
+    
+    window.submitLangexForm = function(e) {
+        e.preventDefault();
+        
+        var form = document.getElementById('create-langex-form');
+        if (!form) return false;
+        
+        var formData = new FormData(form);
+        
+        var location = formData.get('location') || '';
+        
+        var data = {
+            language: formData.get('language') || '영어',
+            title: formData.get('title'),
+            topic: formData.get('topic'),
+            level: formData.get('level') || '중급',
+            date: formData.get('date'),
+            time: formData.get('time'),
+            location: location,
+            description: formData.get('description') || '',
+            max_korean: parseInt(formData.get('max_korean')) || 5,
+            max_buddy: parseInt(formData.get('max_buddy')) || 3,
+            kakao_link: formData.get('kakao_link') || ''
+        };
+        
+        var xhr = new XMLHttpRequest();
+        xhr.open('POST', '/api/langex/meetings', true);
+        xhr.setRequestHeader('Content-Type', 'application/json');
+        xhr.onreadystatechange = function() {
+            if (xhr.readyState === 4) {
+                if (xhr.status === 200) {
+                    alert('랭익 번개가 생성되었습니다!');
+                    form.reset();
+                    var dateInput = document.getElementById('create-date');
+                    if (dateInput) {
+                        var today = new Date().toISOString().split('T')[0];
+                        dateInput.value = today;
+                    }
+                    window.switchMainTab('join');
+                } else {
+                    try {
+                        var err = JSON.parse(xhr.responseText);
+                        alert(err.detail || '생성에 실패했습니다.');
+                    } catch (ex) {
+                        alert('생성에 실패했습니다. 로그인이 필요합니다.');
+                    }
+                }
+            }
+        };
+        xhr.send(JSON.stringify(data));
+        
+        return false;
+    };
+    
+    // ===== 랭익 수정 모달 =====
+    window.openLangexEditModal = function(meetingId) {
+        document.getElementById('edit-meeting-id').value = meetingId;
+        
+        var xhr = new XMLHttpRequest();
+        xhr.open('GET', '/api/langex/meetings/' + meetingId, true);
+        xhr.onreadystatechange = function() {
+            if (xhr.readyState === 4 && xhr.status === 200) {
+                try {
+                    var m = JSON.parse(xhr.responseText);
+                    document.getElementById('edit-langex-title').value = m.title || '';
+                    document.getElementById('edit-langex-date').value = m.date || '';
+                    document.getElementById('edit-langex-time').value = m.time || '';
+                    document.getElementById('edit-langex-location').value = m.location || '';
+                    document.getElementById('edit-langex-desc').value = m.description || '';
+                    document.getElementById('edit-langex-kakao').value = m.kakao_link || '';
+                } catch (e) {}
+            }
+        };
+        xhr.send();
+        
+        document.getElementById('langex-edit-modal').style.display = 'flex';
+    };
+    
+    window.closeLangexEditModal = function() {
+        document.getElementById('langex-edit-modal').style.display = 'none';
+    };
+    
+    window.submitLangexEdit = function(e) {
+        e.preventDefault();
+        var meetingId = document.getElementById('edit-meeting-id').value;
+        var form = document.getElementById('langex-edit-form');
+        var formData = new FormData(form);
+        
+        var data = {
+            title: formData.get('title') || '',
+            date: formData.get('date') || '',
+            time: formData.get('time') || '',
+            location: formData.get('location') || '',
+            description: formData.get('description') || '',
+            kakao_link: formData.get('kakao_link') || ''
+        };
+        
+        var xhr = new XMLHttpRequest();
+        xhr.open('PUT', '/api/langex/meetings/' + meetingId, true);
+        xhr.setRequestHeader('Content-Type', 'application/json');
+        xhr.onreadystatechange = function() {
+            if (xhr.readyState === 4) {
+                if (xhr.status === 200) {
+                    window.closeLangexEditModal();
+                    loadMeetingsList();
+                } else {
+                    alert('수정에 실패했습니다.');
+                }
+            }
+        };
+        xhr.send(JSON.stringify(data));
+        return false;
+    };
+    
+    // ===== 완료된 랭익 =====
+    function loadCompletedMeetings() {
+        var container = document.getElementById('completed-meetings-list');
+        if (!container) return;
+        
+        container.innerHTML = '<div class="loading-spinner">로딩 중...</div>';
+        
+        // status=active로 open+closed 모두 가져온 뒤 날짜 기준 필터링
+        var xhr = new XMLHttpRequest();
+        xhr.open('GET', '/api/langex/meetings?status=active&limit=100', true);
+        xhr.onreadystatechange = function() {
+            if (xhr.readyState === 4) {
+                if (xhr.status === 200) {
+                    try {
+                        var data = JSON.parse(xhr.responseText);
+                        var meetings = data.meetings || [];
+                        
+                        var today = new Date().toISOString().split('T')[0];
+                        var completed = meetings.filter(function(m) {
+                            return m.date < today;
+                        });
+                        
+                        renderCompletedMeetings(completed);
+                    } catch (e) {
+                        container.innerHTML = '<div class="empty-state">데이터를 불러올 수 없습니다.</div>';
+                    }
+                } else {
+                    container.innerHTML = '<div class="empty-state">오류가 발생했습니다.</div>';
+                }
+            }
+        };
+        xhr.send();
+    }
+    
+    function renderCompletedMeetings(meetings) {
+        var container = document.getElementById('completed-meetings-list');
+        
+        if (!meetings || meetings.length === 0) {
+            container.innerHTML = '<div class="empty-state">완료된 랭익이 없습니다.</div>';
+            return;
+        }
+        
+        var html = '';
+        var dayNames = ['일', '월', '화', '수', '목', '금', '토'];
+        
+        for (var i = 0; i < meetings.length; i++) {
+            var m = meetings[i];
+            var dateObj = new Date(m.date);
+            var dayName = dayNames[dateObj.getDay()];
+            var dateStr = m.date.substring(5).replace('-', '/') + ' (' + dayName + ') ' + m.time;
+            
+            html += '<div class="meeting-card" style="opacity:0.65;cursor:default;">';
+            html += '<div class="meeting-top">';
+            html += '<span class="meeting-datetime">' + dateStr + '</span>';
+            html += '<span class="meeting-lang-badge">' + m.language + '</span>';
+            html += '</div>';
+            html += '<div class="meeting-title">' + (m.title || '제목 없음') + '</div>';
+            html += '<div class="meeting-location">' + (m.location || '-') + '</div>';
+            html += '<div class="meeting-bottom">';
+            html += '<span class="meeting-creator">주최: ' + (m.creator_name || m.creator_id || '-') + '</span>';
+            html += '<span style="font-size:11px;color:#198754;font-weight:600;">✓ 완료</span>';
+            html += '</div>';
+            html += '</div>';
+        }
+        
+        container.innerHTML = html;
+    }
+    
+    // 초기화 함수
+    function initLangex() {
+        // 인트로 표시 여부 확인
+        var neverShow = localStorage.getItem('langex_intro_hidden');
+        if (neverShow === 'true') {
+            var intro = document.getElementById('langex-intro');
+            if (intro) intro.classList.add('hidden');
+        }
+        
+        // 날짜 기본값 설정
+        var dateInput = document.getElementById('create-date');
+        if (dateInput) {
+            var today = new Date().toISOString().split('T')[0];
+            dateInput.value = today;
+            dateInput.min = today;
+        }
+        
+        // 초기 데이터 로드
+        loadMeetingsList();
+    }
+    
+    // DOM 로드 시 초기화
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initLangex);
+    } else {
+        // 이미 로드됨 - 약간 지연 후 실행
+        setTimeout(initLangex, 100);
+    }
+})();
+</script>

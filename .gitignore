@@ -11,6 +11,9 @@ __pycache__/
 venv/
 .env
 .env.*
+*.pem
+gemini.ts
+google.apikey
 
 # Streamlit uploads and local data
 uploads/
@@ -23,3 +26,17 @@ thumbs.db
 # Editor
 .vscode/
 .idea/
+
+# local venvs
+.venv/
+*.before-runtime-fix-*
+
+# Large local archives and sensitive runtime material
+archive/
+
+# Local runtime CSVs, dry-run payloads, and generated reports
+/kuba_*_db.csv
+.tmp_*/
+output/
+outputs/
+tmp/

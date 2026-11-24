@@ -1,0 +1,489 @@
+<!-- 사다리 타기 - Ghost Leg -->
+<style>
+.ladder-wrapper {
+    max-width: 400px;
+    margin: 0 auto;
+}
+
+.ladder-config {
+    background: var(--bg-card);
+    border-radius: var(--radius-md);
+    padding: var(--space-md);
+    border: 1px solid var(--border-color);
+    margin-bottom: var(--space-md);
+}
+
+.ladder-config label {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: var(--space-xs);
+}
+
+.ladder-config select,
+.ladder-config input {
+    width: 100%;
+    padding: 8px 12px;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-sm);
+    background: var(--bg-input);
+    color: var(--text-primary);
+    font-size: 14px;
+    margin-bottom: var(--space-sm);
+}
+
+.ladder-inputs-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-sm);
+}
+
+.ladder-inputs-col h5 {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-muted);
+    margin-bottom: var(--space-xs);
+    text-align: center;
+}
+
+.ladder-inputs-col input {
+    width: 100%;
+    padding: 6px 8px;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-sm);
+    background: var(--bg-input);
+    color: var(--text-primary);
+    font-size: 12px;
+    margin-bottom: 4px;
+    text-align: center;
+}
+
+.ladder-canvas-wrap {
+    position: relative;
+    width: 100%;
+    margin: 0 auto;
+}
+
+.ladder-canvas-wrap canvas {
+    width: 100%;
+    height: auto;
+    border-radius: var(--radius-md);
+    display: block;
+}
+
+.ladder-btn-row {
+    display: flex;
+    gap: var(--space-sm);
+    margin-top: var(--space-sm);
+}
+
+.ladder-btn {
+    flex: 1;
+    padding: 10px;
+    border: none;
+    border-radius: var(--radius-sm);
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.ladder-btn.primary {
+    background: var(--primary);
+    color: white;
+}
+
+.ladder-btn.secondary {
+    background: var(--bg-input);
+    color: var(--text-primary);
+    border: 1px solid var(--border-color);
+}
+
+.ladder-result-bar {
+    text-align: center;
+    margin-top: var(--space-md);
+    padding: var(--space-md);
+    background: var(--bg-card);
+    border-radius: var(--radius-md);
+    border: 2px solid var(--primary);
+    display: none;
+}
+
+.ladder-result-bar .result-name {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--text-accent);
+}
+
+.ladder-result-bar .result-arrow {
+    font-size: 18px;
+    color: var(--text-muted);
+    margin: 6px 0;
+}
+
+.ladder-result-bar .result-outcome {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--text-primary);
+}
+</style>
+
+<div class="ladder-wrapper">
+    <div class="ladder-config">
+        <label data-kr="인원 수" data-en="Players">인원 수</label>
+        <select id="ladder-count" onchange="updateLadderInputs()">
+            <option value="2" data-kr="2명" data-en="2 people">2명</option>
+            <option value="3" data-kr="3명" data-en="3 people">3명</option>
+            <option value="4" selected data-kr="4명" data-en="4 people">4명</option>
+            <option value="5" data-kr="5명" data-en="5 people">5명</option>
+            <option value="6" data-kr="6명" data-en="6 people">6명</option>
+            <option value="7" data-kr="7명" data-en="7 people">7명</option>
+            <option value="8" data-kr="8명" data-en="8 people">8명</option>
+            <option value="9" data-kr="9명" data-en="9 people">9명</option>
+            <option value="10" data-kr="10명" data-en="10 people">10명</option>
+        </select>
+
+        <div class="ladder-inputs-row">
+            <div class="ladder-inputs-col">
+                <h5 data-kr="이름 (위)" data-en="Names (top)">이름 (위)</h5>
+                <div id="ladder-names"></div>
+            </div>
+            <div class="ladder-inputs-col">
+                <h5 data-kr="결과 (아래)" data-en="Results (bottom)">결과 (아래)</h5>
+                <div id="ladder-results"></div>
+            </div>
+        </div>
+
+        <div class="ladder-btn-row">
+            <button class="ladder-btn primary" onclick="generateLadder()" data-kr="사다리 만들기" data-en="Create Ladder">사다리 만들기</button>
+            <button class="ladder-btn secondary" onclick="resetLadder()" data-kr="초기화" data-en="Reset">초기화</button>
+        </div>
+    </div>
+
+    <div class="ladder-canvas-wrap">
+        <canvas id="ladder-canvas"></canvas>
+    </div>
+
+    <div class="ladder-result-bar" id="ladder-result-bar">
+        <div class="result-name" id="ladder-res-name"></div>
+        <div class="result-arrow">v</div>
+        <div class="result-outcome" id="ladder-res-outcome"></div>
+    </div>
+</div>
+
+<script>
+var LD = {
+    canvas: null, ctx: null,
+    count: 4,
+    names: [], results: [],
+    rungs: [],
+    paths: [],
+    animating: false,
+    generated: false,
+    colors: ['#e94560','#0d6efd','#198754','#ff9800','#9c27b0','#00bcd4','#e91e63','#4caf50','#ff5722','#3f51b5'],
+    margin: 50,
+    topY: 55,
+    rowH: 35
+};
+
+function initLadder() {
+    LD.canvas = document.getElementById('ladder-canvas');
+    LD.ctx = LD.canvas.getContext('2d');
+    LD.generated = false;
+    updateLadderInputs();
+}
+
+function updateLadderInputs() {
+    var n = parseInt(document.getElementById('ladder-count').value);
+    LD.count = n;
+    var namesDiv = document.getElementById('ladder-names');
+    var resultsDiv = document.getElementById('ladder-results');
+    var nh = '', rh = '';
+    for (var i = 0; i < n; i++) {
+        var person = gameText('참가자 ', 'Player ') + (i+1);
+        var result = gameText('결과 ', 'Result ') + (i+1);
+        nh += '<input id="ln-' + i + '" placeholder="' + person + '" value="' + person + '">';
+        rh += '<input id="lr-' + i + '" placeholder="' + result + '" value="' + result + '">';
+    }
+    namesDiv.innerHTML = nh;
+    resultsDiv.innerHTML = rh;
+    LD.generated = false;
+}
+
+function generateLadder() {
+    var n = LD.count;
+    LD.names = []; LD.results = [];
+    for (var i = 0; i < n; i++) {
+        LD.names.push(document.getElementById('ln-' + i).value || gameText('참가자 ', 'Player ') + (i+1));
+        LD.results.push(document.getElementById('lr-' + i).value || gameText('결과 ', 'Result ') + (i+1));
+    }
+
+    /* Generate rungs */
+    var rungRows = 10 + Math.floor(Math.random() * 4);
+    LD.rungs = [];
+    for (var r = 0; r < rungRows; r++) {
+        var placed = {};
+        for (var c = 0; c < n - 1; c++) {
+            if (placed[c] || placed[c - 1]) continue;
+            if (Math.random() < 0.45) {
+                LD.rungs.push({ col1: c, col2: c + 1, row: r });
+                placed[c] = true;
+                placed[c + 1] = true;
+            }
+        }
+    }
+
+    /* Ensure every adjacent pair has at least one rung */
+    for (var c = 0; c < n - 1; c++) {
+        var found = false;
+        for (var r = 0; r < LD.rungs.length; r++) {
+            if (LD.rungs[r].col1 === c && LD.rungs[r].col2 === c + 1) { found = true; break; }
+        }
+        if (!found) {
+            LD.rungs.push({ col1: c, col2: c + 1, row: Math.floor(Math.random() * rungRows) });
+        }
+    }
+
+    /* Sort rungs by row for proper traversal */
+    LD.rungs.sort(function(a, b) { return a.row - b.row; });
+
+    var totalRows = 0;
+    for (var r = 0; r < LD.rungs.length; r++) {
+        if (LD.rungs[r].row > totalRows) totalRows = LD.rungs[r].row;
+    }
+    totalRows++;
+    LD.totalRows = totalRows;
+
+    /* Compute proper ladder paths
+       A ladder path goes DOWN a column, and at each rung that connects to current column,
+       it goes ACROSS to the other column, then continues DOWN.
+       Path waypoints: each is {col, row} where row = -1 means top, row = totalRows means bottom.
+       Between consecutive waypoints we draw: vertical down then horizontal across (or just vertical if no col change). */
+    LD.paths = [];
+    for (var start = 0; start < n; start++) {
+        var waypoints = [];
+        var col = start;
+        waypoints.push({ col: col, row: -1 }); /* top */
+
+        for (var ri = 0; ri < LD.rungs.length; ri++) {
+            var rung = LD.rungs[ri];
+            if (rung.col1 === col) {
+                /* Go down to this rung row, then cross right */
+                waypoints.push({ col: col, row: rung.row });   /* arrive at rung on current col */
+                col = rung.col2;
+                waypoints.push({ col: col, row: rung.row });   /* cross to other col */
+            } else if (rung.col2 === col) {
+                /* Go down to this rung row, then cross left */
+                waypoints.push({ col: col, row: rung.row });
+                col = rung.col1;
+                waypoints.push({ col: col, row: rung.row });
+            }
+        }
+
+        waypoints.push({ col: col, row: totalRows }); /* bottom */
+        LD.paths.push({ startCol: start, endCol: col, steps: waypoints });
+    }
+
+    LD.generated = true;
+    drawLadder();
+
+    /* Canvas click → trace path */
+    LD.canvas.onclick = function(e) {
+        if (LD.animating) return;
+        var rect = LD.canvas.getBoundingClientRect();
+        var scaleX = LD.canvas.width / rect.width;
+        var cx = (e.clientX - rect.left) * scaleX;
+        var spacing = _ldSpacing();
+        for (var i = 0; i < n; i++) {
+            var colX = LD.margin + i * spacing;
+            if (Math.abs(cx - colX) < spacing / 2) {
+                animateLadderPath(i);
+                break;
+            }
+        }
+    };
+    LD.canvas.ontouchstart = function(e) {
+        e.preventDefault();
+        var touch = e.touches[0];
+        LD.canvas.onclick({ clientX: touch.clientX, clientY: touch.clientY });
+    };
+
+    document.getElementById('ladder-result-bar').style.display = 'none';
+}
+
+function _ldSpacing() {
+    var cW = Math.max(320, LD.count * 65);
+    return (cW - LD.margin * 2) / (LD.count - 1 || 1);
+}
+
+function _ldRowY(row) {
+    if (row < 0) return LD.topY;
+    if (row >= LD.totalRows) return LD.topY + LD.totalRows * LD.rowH;
+    return LD.topY + row * LD.rowH + LD.rowH / 2;
+}
+
+function drawLadder(highlightSteps, highlightIdx) {
+    var c = LD.ctx;
+    var n = LD.count;
+
+    var cW = Math.max(320, n * 65);
+    var cH = LD.topY + LD.totalRows * LD.rowH + 75;
+    LD.canvas.width = cW;
+    LD.canvas.height = cH;
+
+    var spacing = _ldSpacing();
+    var bottomY = LD.topY + LD.totalRows * LD.rowH;
+
+    var isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+
+    /* Background with subtle gradient */
+    var grad = c.createLinearGradient(0, 0, 0, cH);
+    if (isDark) {
+        grad.addColorStop(0, '#2D2D2D');
+        grad.addColorStop(1, '#252525');
+    } else {
+        grad.addColorStop(0, '#FAFAFA');
+        grad.addColorStop(1, '#F0EEF0');
+    }
+    c.fillStyle = grad;
+    c.fillRect(0, 0, cW, cH);
+
+    /* Vertical lines (rounded ends) */
+    c.strokeStyle = isDark ? 'rgba(255,255,255,0.18)' : 'rgba(0,0,0,0.12)';
+    c.lineWidth = 3;
+    c.lineCap = 'round';
+    for (var i = 0; i < n; i++) {
+        var x = LD.margin + i * spacing;
+        c.beginPath();
+        c.moveTo(x, LD.topY);
+        c.lineTo(x, bottomY);
+        c.stroke();
+    }
+
+    /* Rungs (horizontal bridges) */
+    c.lineWidth = 3;
+    c.lineCap = 'round';
+    c.strokeStyle = isDark ? 'rgba(255,255,255,0.28)' : 'rgba(0,0,0,0.2)';
+    for (var ri = 0; ri < LD.rungs.length; ri++) {
+        var rung = LD.rungs[ri];
+        var x1 = LD.margin + rung.col1 * spacing;
+        var x2 = LD.margin + rung.col2 * spacing;
+        var ry = _ldRowY(rung.row);
+        c.beginPath();
+        c.moveTo(x1, ry);
+        c.lineTo(x2, ry);
+        c.stroke();
+    }
+
+    /* Names (top) */
+    c.textAlign = 'center';
+    c.font = 'bold 12px "Noto Sans KR", sans-serif';
+    c.fillStyle = isDark ? '#F5F5F5' : '#1A1A1A';
+    for (var i = 0; i < n; i++) {
+        var x = LD.margin + i * spacing;
+        c.fillText(LD.names[i], x, LD.topY - 14);
+        /* small circle at top */
+        c.fillStyle = isDark ? 'rgba(255,255,255,0.3)' : 'rgba(0,0,0,0.15)';
+        c.beginPath(); c.arc(x, LD.topY, 5, 0, Math.PI * 2); c.fill();
+        c.fillStyle = isDark ? '#F5F5F5' : '#1A1A1A';
+    }
+
+    /* Results (bottom) */
+    c.font = '11px "Noto Sans KR", sans-serif';
+    c.fillStyle = isDark ? '#D0D0D0' : '#3E3E3E';
+    for (var i = 0; i < n; i++) {
+        var x = LD.margin + i * spacing;
+        c.fillText(LD.results[i], x, bottomY + 22);
+        /* small circle at bottom */
+        c.fillStyle = isDark ? 'rgba(255,255,255,0.2)' : 'rgba(0,0,0,0.1)';
+        c.beginPath(); c.arc(x, bottomY, 4, 0, Math.PI * 2); c.fill();
+        c.fillStyle = isDark ? '#D0D0D0' : '#3E3E3E';
+    }
+
+    /* Highlighted path */
+    if (highlightSteps && highlightSteps.length > 1) {
+        var color = LD.colors[highlightIdx % LD.colors.length];
+        c.strokeStyle = color;
+        c.lineWidth = 5;
+        c.lineCap = 'round';
+        c.lineJoin = 'round';
+        c.beginPath();
+        for (var s = 0; s < highlightSteps.length; s++) {
+            var wp = highlightSteps[s];
+            var sx = LD.margin + wp.col * spacing;
+            var sy = _ldRowY(wp.row);
+            if (s === 0) c.moveTo(sx, sy);
+            else c.lineTo(sx, sy);
+        }
+        c.stroke();
+
+        /* ball at the end of the traced path */
+        var lastWp = highlightSteps[highlightSteps.length - 1];
+        var bx = LD.margin + lastWp.col * spacing;
+        var by = _ldRowY(lastWp.row);
+        /* glow */
+        c.fillStyle = color;
+        c.globalAlpha = 0.3;
+        c.beginPath(); c.arc(bx, by, 14, 0, Math.PI * 2); c.fill();
+        c.globalAlpha = 1;
+        /* solid ball */
+        c.fillStyle = color;
+        c.beginPath(); c.arc(bx, by, 8, 0, Math.PI * 2); c.fill();
+        c.fillStyle = '#fff';
+        c.beginPath(); c.arc(bx, by, 4, 0, Math.PI * 2); c.fill();
+
+        /* start dot */
+        var startX = LD.margin + highlightSteps[0].col * spacing;
+        c.fillStyle = color;
+        c.beginPath(); c.arc(startX, LD.topY, 9, 0, Math.PI * 2); c.fill();
+        c.fillStyle = '#fff';
+        c.beginPath(); c.arc(startX, LD.topY, 4, 0, Math.PI * 2); c.fill();
+    }
+}
+
+function animateLadderPath(idx) {
+    if (LD.animating || !LD.generated) return;
+    LD.animating = true;
+
+    var path = LD.paths[idx];
+    var steps = path.steps;
+    var step = 1; /* start from 1 since step 0 is the start point */
+
+    function tick() {
+        if (step > steps.length) {
+            LD.animating = false;
+            /* Show result */
+            var resultBar = document.getElementById('ladder-result-bar');
+            resultBar.style.display = 'block';
+            document.getElementById('ladder-res-name').textContent = LD.names[idx];
+            document.getElementById('ladder-res-outcome').textContent = LD.results[path.endCol];
+            return;
+        }
+        drawLadder(steps.slice(0, step), idx);
+        step++;
+        setTimeout(tick, 120);
+    }
+    tick();
+}
+
+function resetLadder() {
+    LD.generated = false;
+    LD.rungs = [];
+    LD.paths = [];
+    LD.totalRows = 0;
+    updateLadderInputs();
+    var c = LD.ctx;
+    if (c) {
+        LD.canvas.width = 320;
+        LD.canvas.height = 200;
+        var isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+        c.fillStyle = isDark ? '#2D2D2D' : '#F8F6F7';
+        c.fillRect(0, 0, 320, 200);
+        c.fillStyle = isDark ? '#9A9A9A' : '#7A7A7A';
+        c.textAlign = 'center';
+        c.font = '13px "Noto Sans KR", sans-serif';
+        c.fillText(gameText('인원 설정 후 사다리 만들기를 누르세요', 'Set players, then tap Create Ladder'), 160, 100);
+    }
+    document.getElementById('ladder-result-bar').style.display = 'none';
+}
+</script>

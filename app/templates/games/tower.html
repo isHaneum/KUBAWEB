@@ -1,0 +1,1511 @@
+<!-- Jeong Woon-oh Tower — Infinite Stairs v2 (Isometric Pixel Art) -->
+<style>
+.tw-wrapper{text-align:center;user-select:none;-webkit-user-select:none}
+.tw-canvas-wrap{position:relative;width:100%;max-width:420px;margin:0 auto;touch-action:none}
+.tw-canvas-wrap canvas{width:100%;height:auto;display:block;border-radius:var(--radius-lg);image-rendering:crisp-edges}
+
+/* ── Controls ── */
+.tw-controls{display:flex;gap:10px;justify-content:center;margin-top:8px;max-width:420px;margin-left:auto;margin-right:auto;padding:0 8px}
+.tw-ctrl{flex:1;max-width:180px;height:72px;border:none;border-radius:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:32px;font-weight:900;color:#fff;transition:transform 0.06s;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.tw-ctrl:active{transform:scale(0.93)}
+.tw-ctrl-l{background:linear-gradient(160deg,#5c2d91,#7e57c2);box-shadow:0 6px 20px rgba(94,45,145,0.45)}
+.tw-ctrl-r{background:linear-gradient(160deg,#00796b,#26a69a);box-shadow:0 6px 20px rgba(0,121,107,0.45)}
+.tw-ctrl span{pointer-events:none}
+
+/* ── Top Bar Buttons ── */
+.tw-topbar{position:absolute;top:8px;right:8px;z-index:5;display:flex;gap:6px}
+.tw-topbar-btn{width:38px;height:38px;border:none;border-radius:10px;background:rgba(255,255,255,0.75);backdrop-filter:blur(4px);color:#444;font-size:18px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:transform 0.08s,background 0.15s;-webkit-tap-highlight-color:transparent;touch-action:manipulation;border:1px solid rgba(0,0,0,0.1);box-shadow:0 2px 6px rgba(0,0,0,0.1)}
+.tw-topbar-btn:active{transform:scale(0.88);background:rgba(255,255,255,0.9)}
+.tw-topbar-btn:hover{background:rgba(255,255,255,0.9)}
+.tw-topbar-btn.paused{color:#2E7D32;border-color:rgba(46,125,50,0.3)}
+
+/* ── Overlays ── */
+.tw-overlay{position:absolute;top:0;left:0;right:0;bottom:0;border-radius:var(--radius-lg);z-index:10;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px;text-align:center}
+.tw-start{background:rgba(8,8,24,0.94)}
+.tw-start .ov-icon{font-size:52px;margin-bottom:10px}
+.tw-start .ov-title{font-size:20px;font-weight:900;color:#b9f6ca;margin-bottom:2px;font-family:'Courier New',Consolas,monospace}
+.tw-start .ov-sub{font-size:12px;color:rgba(255,255,255,0.5);margin-bottom:16px;font-family:'Courier New',Consolas,monospace}
+.tw-start .ov-desc{font-size:12px;color:rgba(255,255,255,0.7);line-height:1.7;max-width:280px;margin-bottom:22px}
+.tw-start .ov-btn{background:#b9f6ca;color:#1b5e20;border:none;border-radius:var(--radius-full);padding:14px 52px;font-size:16px;font-weight:800;cursor:pointer;font-family:'Courier New',Consolas,monospace}
+.tw-start .ov-btn:active{transform:scale(0.96)}
+
+.tw-gameover{display:none;background:rgba(8,8,24,0.94)}
+.tw-gameover.show{display:flex}
+.tw-gameover .go-title{font-size:22px;font-weight:900;font-family:'Courier New',Consolas,monospace}
+.tw-gameover .go-title.fail{color:#ff5252}
+.tw-gameover .go-title.clear{color:#69f0ae;text-shadow:0 0 20px rgba(105,240,174,0.6)}
+.tw-gameover .go-floor{color:#b9f6ca;font-size:14px;font-weight:700;margin:10px 0 4px;font-family:'Courier New',Consolas,monospace}
+.tw-gameover .go-steps{color:#fff;font-size:44px;font-weight:900;line-height:1}
+.tw-gameover .go-label{color:rgba(255,255,255,0.4);font-size:11px;margin:2px 0 10px}
+.tw-gameover .go-msg{color:rgba(255,255,255,0.6);font-size:12px;line-height:1.6;max-width:260px;margin-bottom:20px}
+.tw-gameover .go-retry{background:#7e57c2;color:#fff;border:none;border-radius:var(--radius-full);padding:14px 48px;font-size:16px;font-weight:700;cursor:pointer;font-family:'Courier New',Consolas,monospace}
+.tw-gameover .go-retry:active{transform:scale(0.96)}
+
+/* ── Record & Ranking ── */
+.tw-record{margin:var(--space-sm) 0;padding:8px var(--space-md);background:var(--bg-card);border-radius:var(--radius-md);border:1px solid var(--border-color);display:flex;justify-content:center;flex-wrap:wrap;gap:6px 16px;font-size:13px;font-family:'Courier New',Consolas,monospace}
+.tw-record .rec-l{color:var(--text-muted);font-weight:500}
+.tw-record .rec-v{color:var(--text-accent);font-weight:700;margin-left:4px}
+.tw-ranking{margin-top:var(--space-md);background:var(--bg-card);border-radius:var(--radius-md);padding:var(--space-md);border:1px solid var(--border-color)}
+.tw-rank-title{font-size:15px;font-weight:700;color:var(--text-primary);margin-bottom:8px;font-family:'Courier New',Consolas,monospace}
+.tw-rank-list{list-style:none;padding:0;margin:0}
+.tw-rank-item{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid var(--border-color);font-size:13px}
+.tw-rank-item:last-child{border-bottom:none}
+.tw-rank-pos{width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:11px;flex-shrink:0;color:#fff}
+.tw-rank-pos.p1{background:linear-gradient(135deg,#FFD700,#FFA000)}
+.tw-rank-pos.p2{background:linear-gradient(135deg,#B0BEC5,#78909C)}
+.tw-rank-pos.p3{background:linear-gradient(135deg,#A1887F,#795548)}
+.tw-rank-pos.pn{background:var(--bg-input);color:var(--text-muted)}
+.tw-rank-name{flex:1;font-weight:600;color:var(--text-primary)}
+.tw-rank-score{font-weight:700;color:var(--text-accent);font-family:'Courier New',Consolas,monospace}
+.tw-rank-floor{font-size:11px;color:var(--text-muted);margin-left:2px}
+</style>
+
+<div class="tw-wrapper">
+    <div class="tw-canvas-wrap">
+        <canvas id="towerCanvas" width="420" height="680"></canvas>
+
+        <!-- Top Bar Controls -->
+        <div class="tw-topbar" id="tw-topbar" style="display:none">
+            <button class="tw-topbar-btn" id="tw-btn-pause" onclick="twTogglePause()" title="Pause / Resume"></button>
+            <button class="tw-topbar-btn" id="tw-btn-restart" onclick="twRestart()" title="Restart">↺</button>
+        </div>
+
+        <!-- Start Overlay -->
+        <div class="tw-overlay tw-start" id="tw-start">
+            <div class="ov-icon"></div>
+            <div class="ov-title" id="tw-ov-title">정운오 IT 교양관</div>
+            <div class="ov-sub" id="tw-ov-sub">무한의 계단</div>
+            <div class="ov-desc" id="tw-ov-desc">B2부터 10F까지 1100계단을 올라 정상에 도달하세요!<br>올바른 방향의 계단을 밟으세요.</div>
+            <button class="ov-btn" onclick="twStart()" id="tw-ov-btn">START</button>
+        </div>
+
+        <!-- Game Over Overlay -->
+        <div class="tw-overlay tw-gameover" id="tw-gameover">
+            <div class="go-title fail" id="tw-go-title">GAME OVER</div>
+            <div class="go-floor" id="tw-go-floor"></div>
+            <div class="go-steps" id="tw-go-steps">0</div>
+            <div class="go-label">STEPS</div>
+            <div class="go-msg" id="tw-go-msg"></div>
+            <button class="go-retry" onclick="twStart()" id="tw-go-retry">RETRY</button>
+        </div>
+    </div>
+
+    <!-- Controls -->
+    <div class="tw-controls">
+        <button class="tw-ctrl tw-ctrl-l" id="tw-bl" ontouchstart="twTouchL(event)" onclick="twClickL()"><span></span></button>
+        <button class="tw-ctrl tw-ctrl-r" id="tw-br" ontouchstart="twTouchR(event)" onclick="twClickR()"><span></span></button>
+    </div>
+
+    <!-- Record -->
+    <div class="tw-record" id="tw-record" style="display:none">
+        <span><span class="rec-l" id="tw-rl-best">최고 기록</span><span class="rec-v" id="tw-rv-best">0</span></span>
+        <span><span class="rec-l" id="tw-rl-floor">최고 층</span><span class="rec-v" id="tw-rv-floor">B2</span></span>
+        <span><span class="rec-l" id="tw-rl-plays">도전</span><span class="rec-v" id="tw-rv-plays">0</span></span>
+    </div>
+
+    <!-- Ranking -->
+    <div class="tw-ranking" id="tw-ranking" style="display:none">
+        <div class="tw-rank-title" id="tw-rank-title"> 랭킹</div>
+        <ul class="tw-rank-list" id="tw-rank-list"></ul>
+    </div>
+</div>
+
+<script>
+(function(){
+'use strict';
+
+/* ════════════════════════════════════════════
+   i18n
+   ════════════════════════════════════════════ */
+var isEN = window.IS_BUDDY === true;
+var L = {
+    title: isEN ? 'JWO IT Building' : '정운오 IT 교양관',
+    subtitle: isEN ? 'Infinite Stairs' : '무한의 계단',
+    desc: isEN ? 'Climb 1100 stairs from B2 to 10F!<br>Step on the correct direction.' : 'B2부터 10F까지 1100계단을 올라 정상에 도달하세요!<br>올바른 방향의 계단을 밟으세요.',
+    start: 'START',
+    retry: 'RETRY',
+    gameover: 'GAME OVER',
+    clear: 'CLEAR!',
+    wrongDir: isEN ? 'Wrong direction!' : '방향을 틀렸습니다!',
+    timeUp: isEN ? "Time's up!" : '시간 초과!',
+    clearMsg: isEN ? 'You conquered JWO Tower!' : '정운오 타워를 정복했습니다!',
+    best: isEN ? 'Best' : '최고 기록',
+    topFloor: isEN ? 'Floor' : '최고 층',
+    plays: isEN ? 'Plays' : '도전',
+    ranking: isEN ? ' Ranking' : ' 랭킹',
+    floors: isEN ? {
+        'B2':'Liberal Arts Lab','B1':'Liberal Arts Lab',
+        '1F':'Classrooms','2F':'Industry-Academia','3F':'Research Labs',
+        '4F':'Classrooms','5F':'Research Labs','6F':'Labs & Classrooms',
+        '7F':'Smart Mobility','8F':'Labs','9F':'Labs','10F':'Semiconductor Eng.'
+    } : {
+        'B2':'교양 실험실','B1':'교양 실험실',
+        '1F':'강의실','2F':'산학협력단 & 강의실','3F':'연구실',
+        '4F':'강의실','5F':'연구실','6F':'연구실 & 강의실',
+        '7F':'스마트모빌리티학부','8F':'실험실','9F':'실험실','10F':'반도체공학과'
+    }
+};
+
+/* ════════════════════════════════════════════
+   Constants
+   ════════════════════════════════════════════ */
+var CW = 420, CH = 680;
+var SCX = CW / 2, PLAYER_SY = 440;
+var BLOCK_HW = 38, BLOCK_HH = 19, BLOCK_D = 20;
+var STEP_DX = 40, STEP_DY = 30;
+var NUM_STAIRS = 28;
+var MAX_STEPS = 1100;
+var JUMP_DUR = 0.10;
+var JUMP_H = 18;
+
+var FLOOR_ORDER = ['B2','B1','1F','2F','3F','4F','5F','6F','7F','8F','9F','10F'];
+var FLOOR_MAP = [
+    {min:0,max:50,f:'B2'},{min:51,max:100,f:'B1'},
+    {min:101,max:200,f:'1F'},{min:201,max:300,f:'2F'},{min:301,max:400,f:'3F'},
+    {min:401,max:500,f:'4F'},{min:501,max:600,f:'5F'},{min:601,max:700,f:'6F'},
+    {min:701,max:800,f:'7F'},{min:801,max:900,f:'8F'},{min:901,max:1000,f:'9F'},
+    {min:1001,max:1100,f:'10F'}
+];
+
+/* ── Floor themes (Modern Architectural) ── */
+var THEMES = {
+    'B2': {t:'#2c3e50',l:'#34495e',r:'#2c3e50',a:'#e74c3c',bg1:'#2c3e50',bg2:'#34495e',wall:'#95a5a6',cat:'server'},
+    'B1': {t:'#34495e',l:'#2c3e50',r:'#34495e',a:'#3498db',bg1:'#2c3e50',bg2:'#34495e',wall:'#bdc3c7',cat:'server'},
+    '1F': {t:'#fdfefe',l:'#ecf0f1',r:'#bdc3c7',a:'#e67e22',bg1:'#ffffff',bg2:'#f0f3f4',wall:'#dcdde1',cat:'class'},
+    '2F': {t:'#f4f6f7',l:'#dfe6e9',r:'#b2bec3',a:'#f1c40f',bg1:'#ffffff',bg2:'#f7f9f9',wall:'#dcdde1',cat:'class'},
+    '3F': {t:'#ecf0f1',l:'#bdc3c7',r:'#95a5a6',a:'#2ecc71',bg1:'#ffffff',bg2:'#f4f6f6',wall:'#dcdde1',cat:'lab'},
+    '4F': {t:'#e3f2fd',l:'#bbdefb',r:'#90caf9',a:'#2196f3',bg1:'#ffffff',bg2:'#e3f2fd',wall:'#ecf0f1',cat:'class'},
+    '5F': {t:'#e8f5e9',l:'#c8e6c9',r:'#a5d6a7',a:'#4caf50',bg1:'#ffffff',bg2:'#e8f5e9',wall:'#ecf0f1',cat:'lab'},
+    '6F': {t:'#fff3e0',l:'#ffe0b2',r:'#ffcc80',a:'#ff9800',bg1:'#ffffff',bg2:'#fff3e0',wall:'#ecf0f1',cat:'lab'},
+    '7F': {t:'#eceff1',l:'#cfd8dc',r:'#b0bec5',a:'#607d8b',bg1:'#f5f5f5',bg2:'#eceff1',wall:'#cfd8dc',cat:'tech'},
+    '8F': {t:'#e0f7fa',l:'#b2ebf2',r:'#80deea',a:'#00bcd4',bg1:'#f0f4c3',bg2:'#e6ee9c',wall:'#cfd8dc',cat:'tech'},
+    '9F': {t:'#f3e5f5',l:'#e1bee7',r:'#ce93d8',a:'#9c27b0',bg1:'#f3e5f5',bg2:'#e1bee7',wall:'#cfd8dc',cat:'tech'},
+    '10F':{t:'#fff8e1',l:'#ffecb3',r:'#ffe082',a:'#ffc107',bg1:'#fff8e1',bg2:'#ffecb3',wall:'#ffecb3',cat:'tech'}
+};
+
+/* ════════════════════════════════════════════
+   State
+   ════════════════════════════════════════════ */
+var G = {
+    canvas:null,ctx:null,running:false,animId:null,
+    stairs:[],stepCount:0,currentFloor:'B2',
+    worldX:0,worldY:0,
+    camX:0,camY:0,
+    timer:2.0,
+    jumping:false,jumpProg:0,jumpFromX:0,jumpFromY:0,
+    particles:[],
+    walkFrame:0,lastDir:'right',climbAnim:0,
+    flashTimer:0,flashFloor:'',flashRoom:'',
+    cleared:false,paused:false,
+    lastFrame:0,lastInput:0,
+    shakeTimer:0,shakeX:0,shakeY:0,
+    touchHandled:false
+};
+
+/* ════════════════════════════════════════════
+   Helpers
+   ════════════════════════════════════════════ */
+function getFloor(s){
+    for(var i=FLOOR_MAP.length-1;i>=0;i--) if(s>=FLOOR_MAP[i].min) return FLOOR_MAP[i].f;
+    return 'B2';
+}
+function getFloorIdx(f){ return Math.max(0,FLOOR_ORDER.indexOf(f)); }
+function getTimeLimit(f){
+    // Start at 2.0s (B2). Decrease by 0.2s per floor until 1.0s (4F).
+    // Then decrease by 0.1s from there.
+    var idx = getFloorIdx(f);
+    // B2(0)=2.0, B1(1)=1.8, 1F(2)=1.6, 2F(3)=1.4, 3F(4)=1.2, 4F(5)=1.0
+    if (idx <= 5) {
+        return Math.max(0.2, 2.0 - idx * 0.2);
+    }
+    // 5F(6) should be 0.9, 6F(7)=0.8, ...
+    else {
+        return Math.max(0.2, 1.0 - (idx - 5) * 0.1);
+    }
+}
+function lerp(a,b,t){ return a+(b-a)*t; }
+function clamp(v,mn,mx){ return v<mn?mn:(v>mx?mx:v); }
+function rng(seed){ seed=(seed*9301+49297)%233280; return seed/233280; }
+
+/* ════════════════════════════════════════════
+   Stair Generation (Linear Array / Queue)
+   ════════════════════════════════════════════ */
+function newStair(){ return {direction:Math.random()<0.5?'left':'right'}; }
+function initStairs(){
+    G.stairs=[];
+    for(var i=0;i<NUM_STAIRS;i++) G.stairs.push(newStair());
+}
+
+/* Compute screen positions for all visible stairs */
+function getStairPositions(){
+    var pos=[];
+    var wx=G.worldX, wy=G.worldY;
+    for(var i=0;i<G.stairs.length;i++){
+        if(i>0){
+            wx+=(G.stairs[i].direction==='left'?-STEP_DX:STEP_DX);
+            wy+=STEP_DY;
+        }
+        var sx=SCX+(wx-G.camX);
+        var sy=PLAYER_SY-(wy-G.camY);
+        pos.push({sx:sx,sy:sy,wx:wx,wy:wy,dir:G.stairs[i].direction});
+    }
+    return pos;
+}
+
+/* ════════════════════════════════════════════
+   Init
+   ════════════════════════════════════════════ */
+window.initTower = function(){
+    G.canvas=document.getElementById('towerCanvas');
+    if(!G.canvas) return;
+    G.ctx=G.canvas.getContext('2d');
+    G.canvas.width=CW; G.canvas.height=CH;
+
+    // i18n
+    var el;
+    el=document.getElementById('tw-ov-title');  if(el) el.textContent=L.title;
+    el=document.getElementById('tw-ov-sub');    if(el) el.textContent=L.subtitle;
+    el=document.getElementById('tw-ov-desc');   if(el) el.innerHTML=L.desc;
+    el=document.getElementById('tw-go-retry');  if(el) el.textContent=L.retry;
+    el=document.getElementById('tw-rank-title');if(el) el.textContent=L.ranking;
+    el=document.getElementById('tw-rl-best');   if(el) el.textContent=L.best;
+    el=document.getElementById('tw-rl-floor');  if(el) el.textContent=L.topFloor;
+    el=document.getElementById('tw-rl-plays');  if(el) el.textContent=L.plays;
+
+    // Keyboard
+    document.addEventListener('keydown',function(e){
+        if(!G.running) return;
+        if(e.key==='ArrowLeft'||e.key==='a'||e.key==='A'){e.preventDefault();twInput('left');}
+        if(e.key==='ArrowRight'||e.key==='d'||e.key==='D'){e.preventDefault();twInput('right');}
+    });
+
+    twLoadRecord(); twLoadRanking();
+    drawIdleScreen();
+};
+
+/* ════════════════════════════════════════════
+   Touch / Click handlers (prevent double-fire)
+   ════════════════════════════════════════════ */
+window.twTouchL=function(e){e.preventDefault();G.touchHandled=true;twInput('left');setTimeout(function(){G.touchHandled=false;},300);};
+window.twTouchR=function(e){e.preventDefault();G.touchHandled=true;twInput('right');setTimeout(function(){G.touchHandled=false;},300);};
+window.twClickL=function(){if(!G.touchHandled)twInput('left');};
+window.twClickR=function(){if(!G.touchHandled)twInput('right');};
+
+/* ════════════════════════════════════════════
+   Start
+   ════════════════════════════════════════════ */
+window.twStart = function(){
+    G.stepCount=0; G.currentFloor='B2'; G.cleared=false; G.paused=false;
+    G.worldX=0; G.worldY=0; G.camX=0; G.camY=0;
+    G.timer=getTimeLimit('B2');
+    G.jumping=false; G.jumpProg=0;
+    G.particles=[]; G.walkFrame=0; G.lastDir='right'; G.climbAnim=0;
+    G.flashTimer=0; G.shakeTimer=0;
+    initStairs();
+
+    document.getElementById('tw-start').style.display='none';
+    var go=document.getElementById('tw-gameover');
+    go.classList.remove('show'); go.style.display='none';
+    document.getElementById('tw-topbar').style.display='flex';
+    var pauseBtn=document.getElementById('tw-btn-pause');
+    pauseBtn.textContent=''; pauseBtn.classList.remove('paused');
+
+    G.running=true;
+    G.lastFrame=performance.now();
+    flashFloor('B2');
+    if(G.animId) cancelAnimationFrame(G.animId);
+    loop();
+};
+
+/* ════════════════════════════════════════════
+   Input
+   ════════════════════════════════════════════ */
+window.twInput = function(dir){
+    if(!G.running || G.paused) return;
+    var now=Date.now();
+    if(now-G.lastInput<40) return;
+    G.lastInput=now;
+
+    var next=G.stairs[1];
+    if(!next) return;
+
+    if(dir!==next.direction){
+        gameOver('wrong');
+        return;
+    }
+
+    // ── Correct step ──
+    G.stepCount++;
+    G.walkFrame++;
+    G.climbAnim=(G.climbAnim+1)%2;
+    G.lastDir=dir;
+
+    // Jump anim from current visual pos
+    if(G.jumping){
+        var t=clamp(G.jumpProg,0,1);
+        G.jumpFromX=lerp(G.jumpFromX,G.worldX,t);
+        G.jumpFromY=lerp(G.jumpFromY,G.worldY,t);
+    } else {
+        G.jumpFromX=G.worldX;
+        G.jumpFromY=G.worldY;
+    }
+
+    G.worldX+=(dir==='left'?-STEP_DX:STEP_DX);
+    G.worldY+=STEP_DY;
+    G.stairs.shift();
+    G.stairs.push(newStair());
+    G.jumping=true;
+    G.jumpProg=0;
+
+    // Timer reset to current floor limit
+    var nf=getFloor(G.stepCount);
+    G.timer=getTimeLimit(nf);
+
+    // Floor change?
+    if(nf!==G.currentFloor){
+        G.currentFloor=nf;
+        flashFloor(nf);
+    }
+
+    // Particles
+    spawnStepFx(G.worldX, G.worldY);
+
+    // Clear?
+    if(G.stepCount>=MAX_STEPS){
+        G.cleared=true; G.running=false;
+        showClear(); return;
+    }
+};
+
+/* ════════════════════════════════════════════
+   Game Over / Clear
+   ════════════════════════════════════════════ */
+/* ════════════════════════════════════════════
+   Pause / Resume / Restart
+   ════════════════════════════════════════════ */
+window.twTogglePause = function(){
+    if(!G.running && !G.paused) return;
+    G.paused=!G.paused;
+    var btn=document.getElementById('tw-btn-pause');
+    if(G.paused){
+        G.running=false;
+        btn.textContent=''; btn.classList.add('paused');
+    } else {
+        G.running=true;
+        btn.textContent=''; btn.classList.remove('paused');
+        G.lastFrame=performance.now();
+        if(!G.animId) loop();
+    }
+};
+window.twRestart = function(){
+    G.paused=false; G.running=false;
+    if(G.animId){cancelAnimationFrame(G.animId);G.animId=null;}
+    twStart();
+};
+
+function gameOver(reason){
+    G.running=false;
+    G.shakeTimer=0.3;
+    document.getElementById('tw-topbar').style.display='none';
+    var go=document.getElementById('tw-gameover');
+    var t=document.getElementById('tw-go-title');
+    t.className='go-title fail'; t.textContent=L.gameover;
+    document.getElementById('tw-go-floor').textContent=G.currentFloor+': '+(L.floors[G.currentFloor]||'');
+    document.getElementById('tw-go-steps').textContent=G.stepCount;
+    document.getElementById('tw-go-msg').textContent=reason==='wrong'?L.wrongDir:L.timeUp;
+    go.style.display='flex';
+    setTimeout(function(){go.classList.add('show');},20);
+    saveScore();
+}
+function showClear(){
+    document.getElementById('tw-topbar').style.display='none';
+    var go=document.getElementById('tw-gameover');
+    var t=document.getElementById('tw-go-title');
+    t.className='go-title clear'; t.textContent=L.clear;
+    document.getElementById('tw-go-floor').textContent='10F: '+(L.floors['10F']||'');
+    document.getElementById('tw-go-steps').textContent=MAX_STEPS;
+    document.getElementById('tw-go-msg').textContent=L.clearMsg;
+    go.style.display='flex';
+    setTimeout(function(){go.classList.add('show');},20);
+    saveScore();
+}
+
+/* ════════════════════════════════════════════
+   Floor Flash
+   ════════════════════════════════════════════ */
+function flashFloor(f){
+    G.flashTimer=2.2;
+    G.flashFloor=f;
+    G.flashRoom=L.floors[f]||'';
+}
+
+/* ════════════════════════════════════════════
+   Particles
+   ════════════════════════════════════════════ */
+function spawnStepFx(wx,wy){
+    var theme=THEMES[G.currentFloor]||THEMES['B2'];
+    var colors=[theme.a,'#5c6bc0','#2E7D32'];
+    for(var i=0;i<6;i++){
+        var a=Math.PI*2*i/6+Math.random()*0.5;
+        G.particles.push({
+            wx:wx,wy:wy,
+            vx:Math.cos(a)*(1.5+Math.random()*2),
+            vy:Math.sin(a)*1.2+Math.random()*1.5,
+            life:1.0, color:colors[i%colors.length],
+            sz:2+Math.random()*3
+        });
+    }
+}
+function updateParticles(dt){
+    for(var i=G.particles.length-1;i>=0;i--){
+        var p=G.particles[i];
+        p.wx+=p.vx; p.wy+=p.vy;
+        p.life-=dt*3;
+        if(p.life<=0) G.particles.splice(i,1);
+    }
+}
+
+/* ════════════════════════════════════════════
+   Drawing — Isometric Block (Modern Tech Stairs)
+   ════════════════════════════════════════════ */
+function drawIsoBlock(ctx,cx,cy,hw,hh,d,topC,leftC,rightC,outlineC,glowColor,isHighlighted){
+    // ── Shadow beneath the block ──
+    ctx.save();
+    ctx.fillStyle='rgba(0,0,0,0.18)';
+    ctx.beginPath();
+    ctx.moveTo(cx,cy+hh+d+4);
+    ctx.lineTo(cx+hw-2,cy+d+4);
+    ctx.lineTo(cx,cy+hh+d+8);
+    ctx.lineTo(cx-hw+2,cy+d+4);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+
+    // ── Right face (darker) ──
+    ctx.fillStyle=rightC;
+    ctx.beginPath();
+    ctx.moveTo(cx+hw,cy);
+    ctx.lineTo(cx,cy+hh);
+    ctx.lineTo(cx,cy+hh+d);
+    ctx.lineTo(cx+hw,cy+d);
+    ctx.closePath();
+    ctx.fill();
+    // Reflection stripe on right face
+    ctx.save();
+    ctx.globalAlpha=0.07;
+    ctx.fillStyle='#ffffff';
+    ctx.beginPath();
+    ctx.moveTo(cx+hw-4,cy+2);
+    ctx.lineTo(cx+4,cy+hh-2);
+    ctx.lineTo(cx+4,cy+hh+d*0.3);
+    ctx.lineTo(cx+hw-4,cy+d*0.3+2);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+
+    // ── Left face ──
+    ctx.fillStyle=leftC;
+    ctx.beginPath();
+    ctx.moveTo(cx-hw,cy);
+    ctx.lineTo(cx,cy+hh);
+    ctx.lineTo(cx,cy+hh+d);
+    ctx.lineTo(cx-hw,cy+d);
+    ctx.closePath();
+    ctx.fill();
+    // Reflection stripe on left face
+    ctx.save();
+    ctx.globalAlpha=0.05;
+    ctx.fillStyle='#ffffff';
+    ctx.beginPath();
+    ctx.moveTo(cx-hw+3,cy+2);
+    ctx.lineTo(cx-hw+3,cy+d*0.4);
+    ctx.lineTo(cx-hw+8,cy+d*0.4-1);
+    ctx.lineTo(cx-hw+8,cy+1);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+
+    // ── Top face (polished surface) ──
+    ctx.fillStyle=topC;
+    ctx.beginPath();
+    ctx.moveTo(cx,cy-hh);
+    ctx.lineTo(cx+hw,cy);
+    ctx.lineTo(cx,cy+hh);
+    ctx.lineTo(cx-hw,cy);
+    ctx.closePath();
+    ctx.fill();
+
+    // ── Circuit board pattern on top face ──
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(cx,cy-hh);
+    ctx.lineTo(cx+hw,cy);
+    ctx.lineTo(cx,cy+hh);
+    ctx.lineTo(cx-hw,cy);
+    ctx.closePath();
+    ctx.clip();
+    ctx.globalAlpha=isHighlighted?0.18:0.08;
+    ctx.strokeStyle=glowColor||'#44aaff';
+    ctx.lineWidth=0.7;
+    // Horizontal iso lines
+    for(var gi=-3;gi<=3;gi++){
+        var off=gi*5;
+        ctx.beginPath();
+        ctx.moveTo(cx-hw+8+off,cy+off*0.5);
+        ctx.lineTo(cx+hw-8+off,cy+off*0.5);
+        ctx.stroke();
+    }
+    // Vertical iso lines
+    for(var gj=-3;gj<=3;gj++){
+        var off2=gj*6;
+        ctx.beginPath();
+        ctx.moveTo(cx+off2,cy-hh+6);
+        ctx.lineTo(cx+off2,cy+hh-6);
+        ctx.stroke();
+    }
+    // Trace nodes (small dots)
+    ctx.fillStyle=glowColor||'#44aaff';
+    ctx.globalAlpha=isHighlighted?0.35:0.12;
+    for(var ni=0;ni<3;ni++){
+        var nx=cx-10+ni*10, ny=cy-4+ni*3;
+        ctx.beginPath(); ctx.arc(nx,ny,1.2,0,Math.PI*2); ctx.fill();
+    }
+    ctx.restore();
+
+    // ── Glowing edges ──
+    var gc=glowColor||'#44ddff';
+    ctx.save();
+    ctx.globalAlpha=isHighlighted?0.7:0.25;
+    ctx.strokeStyle=gc;
+    ctx.lineWidth=isHighlighted?2:1.2;
+    ctx.shadowColor=gc;
+    ctx.shadowBlur=isHighlighted?14:6;
+    // Top edge outline
+    ctx.beginPath();
+    ctx.moveTo(cx,cy-hh);
+    ctx.lineTo(cx+hw,cy);
+    ctx.lineTo(cx,cy+hh);
+    ctx.lineTo(cx-hw,cy);
+    ctx.closePath();
+    ctx.stroke();
+    // Bottom front edges
+    ctx.globalAlpha=isHighlighted?0.4:0.12;
+    ctx.beginPath();
+    ctx.moveTo(cx-hw,cy); ctx.lineTo(cx-hw,cy+d);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(cx+hw,cy); ctx.lineTo(cx+hw,cy+d);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(cx-hw,cy+d); ctx.lineTo(cx,cy+hh+d); ctx.lineTo(cx+hw,cy+d);
+    ctx.stroke();
+    ctx.restore();
+
+    if(outlineC){
+        ctx.strokeStyle=outlineC;ctx.lineWidth=1;
+        ctx.beginPath();
+        ctx.moveTo(cx,cy-hh);ctx.lineTo(cx+hw,cy);ctx.lineTo(cx,cy+hh);ctx.lineTo(cx-hw,cy);ctx.closePath();
+        ctx.stroke();
+    }
+}
+
+/* ════════════════════════════════════════════
+   Drawing — Background (Bright Atrium)
+   ════════════════════════════════════════════ */
+/* ════════════════════════════════════════════
+   Drawing — Background (Modern Atrium Redesign)
+   ════════════════════════════════════════════ */
+var FLOOR_HT = 180;
+
+function drawBackground(ctx){
+    var theme=THEMES[G.currentFloor]||THEMES['B2'];
+    var scroll=G.camY*0.15;
+    var baseY=(scroll%FLOOR_HT)-FLOOR_HT;
+    var numFloors=Math.ceil(CH/FLOOR_HT)+2;
+    var t=Date.now()*0.001;
+
+    // ── 1. Clean Modern Base (White/Airy) ──
+    var bgGrad=ctx.createLinearGradient(0,0,0,CH);
+    bgGrad.addColorStop(0,theme.bg1);
+    bgGrad.addColorStop(1,theme.bg2);
+    ctx.fillStyle=bgGrad;
+    ctx.fillRect(0,0,CW,CH);
+
+    // ── 2. Atrium Void (Center Light) ──
+    // Simulates the open space in the middle of the building
+    var centerGrad=ctx.createLinearGradient(CW*0.2,0,CW*0.8,0);
+    centerGrad.addColorStop(0,'rgba(255,255,255,0)');
+    centerGrad.addColorStop(0.5,'rgba(255,255,255,0.7)'); // Strong light in center
+    centerGrad.addColorStop(1,'rgba(255,255,255,0)');
+    ctx.fillStyle=centerGrad;
+    ctx.fillRect(0,0,CW,CH);
+
+    // ── 3. Floors & Walls ──
+    for(var fi=0;fi<numFloors;fi++){
+        var fy=baseY+fi*FLOOR_HT;
+        // Floor number calculation for unique details
+        // Approximate which floor this slice represents based on scroll
+        // This is purely visual, doesn't need to match perfect logic index
+        var visualFloorIdx = Math.floor((G.camY - (fy - CH/2))/FLOOR_HT); 
+        
+        if(fy<-FLOOR_HT||fy>CH+FLOOR_HT) continue;
+
+        // Draw architectural features relative to this floor slice
+        drawArchitecturalSlice(ctx, fy, theme, fi);
+    }
+
+    // ── 4. Global Atmosphere details ──
+    // Floating dust particles in the sunbeams
+    ctx.globalAlpha=0.3;
+    ctx.fillStyle='#fff';
+    for(var i=0;i<10;i++){
+        var px=((i*70+t*20)%CW);
+        var py=((i*50+t*10)%CH);
+        ctx.beginPath(); ctx.arc(px,py,1+Math.sin(i),0,Math.PI*2); ctx.fill();
+    }
+    ctx.globalAlpha=1;
+}
+
+function drawArchitecturalSlice(ctx, y, theme, index){
+    // Modern "Jeong Woon-oh" Style: White panels, Wood floors, Glass railings
+    
+    var SLAB_H = 15;
+    var SIDE_W = CW * 0.22; // Width of the walkways on left/right
+
+    // ── Back Wall (Far distance) ──
+    // Visible through the atrium void
+    ctx.fillStyle=theme.wall;
+    // Windows on back wall
+    var winW = 30, winH = 60, gap = 50;
+    var numWin = Math.ceil(CW/gap);
+    for(var i=0;i<numWin;i++){
+        var wx = i*gap;
+        if(Math.abs(wx-CW/2) < 40) continue; // Don't draw behind the main character path too much
+        // Window Frame
+        ctx.fillStyle='rgba(0,0,0,0.05)';
+        ctx.fillRect(wx, y, winW, winH);
+        // Glass reflection
+        ctx.fillStyle='rgba(255,255,255,0.2)';
+        ctx.beginPath();
+        ctx.moveTo(wx, y+winH);
+        ctx.lineTo(wx+winW, y);
+        ctx.lineTo(wx+winW, y+winH*0.6);
+        ctx.lineTo(wx, y+winH+20);
+        ctx.closePath();
+        ctx.fill();
+    }
+
+    // ── Floor Structure (Left & Right Sides) ──
+    
+    // 1. Concrete Base (White)
+    ctx.fillStyle='#F0F2F5'; // Off-white concrete
+    ctx.beginPath();
+    // Left Slab
+    ctx.moveTo(0, y+FLOOR_HT);
+    ctx.lineTo(SIDE_W, y+FLOOR_HT);
+    ctx.lineTo(SIDE_W, y+FLOOR_HT+SLAB_H);
+    ctx.lineTo(0, y+FLOOR_HT+SLAB_H*1.2); // slight perspective slant
+    // Right Slab
+    ctx.moveTo(CW, y+FLOOR_HT);
+    ctx.lineTo(CW-SIDE_W, y+FLOOR_HT);
+    ctx.lineTo(CW-SIDE_W, y+FLOOR_HT+SLAB_H);
+    ctx.lineTo(CW, y+FLOOR_HT+SLAB_H*1.2);
+    ctx.fill();
+
+    // 2. Wood Flooring (Top of slab)
+    ctx.fillStyle='#d4a373'; // Warm wood color
+    ctx.fillRect(0, y+FLOOR_HT, SIDE_W, 4);
+    ctx.fillRect(CW-SIDE_W, y+FLOOR_HT, SIDE_W, 4);
+
+    // 3. Glass Railings (Crucial for the "Atrium" look)
+    var railH = 35;
+    ctx.fillStyle='rgba(135, 206, 235, 0.25)'; // Blue tint glass
+    ctx.fillRect(SIDE_W-2, y+FLOOR_HT-railH, 4, railH); // Left glass
+    ctx.fillRect(CW-SIDE_W-2, y+FLOOR_HT-railH, 4, railH); // Right glass
+    
+    // Handrail (Metal/Silver)
+    ctx.fillStyle='#95a5a6';
+    ctx.fillRect(SIDE_W-3, y+FLOOR_HT-railH, 6, 3);
+    ctx.fillRect(CW-SIDE_W-3, y+FLOOR_HT-railH, 6, 3);
+
+    // ── Floor Specific Props (Contextual) ──
+    // Draw props *on* the walkways or walls based on the theme/floor
+    // We use the floor string from G.currentFloor to decide "general ambience"
+    // but distinct variations based on the index to avoid waviness.
+    
+    drawFloorProps(ctx, G.currentFloor, y, SIDE_W);
+}
+
+function drawFloorProps(ctx, floor, y, sideW){
+    var t = Date.now()*0.001;
+    
+    // --- B2: Machine Room ---
+    if(floor === 'B2'){ 
+        ctx.fillStyle='#555';
+        // Big Ventilation Fan
+        var fanX = 20;
+        var fanY = y + 50;
+        ctx.save();
+        ctx.translate(fanX, fanY);
+        ctx.rotate(t*2);
+        ctx.fillStyle='#333';
+        ctx.fillRect(-15,-2,30,4);
+        ctx.fillRect(-2,-15,4,30);
+        ctx.restore();
+        
+        ctx.fillStyle='#555'; // Pipes
+        ctx.fillRect(CW-16, y, 6, FLOOR_HT);
+    }
+    // --- B1: PC Lab ---
+    else if(floor === 'B1'){
+        // Lockers
+        ctx.fillStyle='#7f8c8d';
+        ctx.fillRect(10, y+20, 20, 40);
+        ctx.fillStyle='#95a5a6';
+        ctx.fillRect(12, y+24, 16, 8); // Vent
+        
+        // Vending Machine
+        ctx.fillStyle='#e74c3c';
+        ctx.fillRect(CW-30, y+40, 20, 40);
+        ctx.fillStyle='#fff';
+        ctx.fillRect(CW-28, y+45, 16, 20);
+    }
+    // --- 1F: Grand Lobby ---
+    else if(floor === '1F'){
+        // Digital Info Kiosk
+        ctx.fillStyle='#2c3e50';
+        ctx.fillRect(CW-sideW+5, y+50, 20, 30);
+        ctx.fillStyle='#3498db'; // Screen glow
+        ctx.fillRect(CW-sideW+7, y+52, 16, 26);
+        
+        // Automatic Doors (Glass)
+        ctx.fillStyle='rgba(135, 206, 235, 0.4)';
+        ctx.fillRect(10, y+10, 30, 80);
+        ctx.strokeStyle='#fff';
+        ctx.strokeRect(10, y+10, 30, 80);
+    }
+    // --- 2F: Industry-Academia ---
+    else if(floor === '2F'){
+        // Company Logos (Geometric)
+        ctx.fillStyle='#e67e22';
+        ctx.beginPath();
+        ctx.arc(20, y+40, 10, 0, Math.PI*2);
+        ctx.fill();
+        
+        // Glass Meeting Pod
+        ctx.fillStyle='rgba(46, 204, 113, 0.2)';
+        ctx.fillRect(CW-sideW, y+20, sideW, 60);
+        ctx.strokeStyle='#2ecc71';
+        ctx.strokeRect(CW-sideW, y+20, sideW, 60);
+    }
+    // --- 3F: Lecture Halls ---
+    else if(floor === '3F'){
+        // Cork Bulletin Board
+        ctx.fillStyle='#d35400';
+        ctx.fillRect(10, y+30, 30, 20);
+        ctx.fillStyle='#ecf0f1'; // Papers
+        ctx.fillRect(15, y+35, 5, 5);
+        ctx.fillRect(25, y+40, 5, 5);
+        
+        // Wooden Door
+        ctx.fillStyle='#a0522d';
+        ctx.fillRect(CW-sideW+5, y+10, 25, 60);
+        ctx.fillStyle='#cd853f';
+        ctx.beginPath(); ctx.arc(CW-sideW+10, y+40, 3, 0, Math.PI*2); ctx.fill();
+    }
+    // --- 4F: Atrium Lower ---
+    else if(floor === '4F'){
+        // Just the view! Open space.
+        // Maybe a bench?
+        ctx.fillStyle='#7f8c8d';
+        ctx.fillRect(sideW-20, y+FLOOR_HT-25, 20, 5); // Bench top
+        ctx.fillRect(sideW-18, y+FLOOR_HT-20, 2, 10); // Leg
+        ctx.fillRect(sideW-5, y+FLOOR_HT-20, 2, 10); // Leg
+    }
+    // --- 5F: The Bridge ---
+    else if(floor === '5F'){
+        // The Bridge Beam across the background
+        ctx.fillStyle='#bdc3c7';
+        ctx.fillRect(sideW-10, y+FLOOR_HT/2, CW-2*(sideW-10), 10);
+        ctx.fillStyle='rgba(135, 206, 235, 0.5)'; // Glass wall on bridge
+        ctx.fillRect(sideW-10, y+FLOOR_HT/2-15, CW-2*(sideW-10), 15);
+    }
+    // --- 6F: Upper Atrium ---
+    else if(floor === '6F'){
+        // Hanging Banners
+        var bannerH = 40 + Math.sin(t + y)*5;
+        ctx.fillStyle='#c0392b'; // Crimson banner
+        ctx.fillRect(20, y, 15, bannerH);
+        ctx.fillStyle='#f1c40f'; // Gold tip
+        ctx.beginPath();
+        ctx.moveTo(20, y+bannerH);
+        ctx.lineTo(27.5, y+bannerH+10);
+        ctx.lineTo(35, y+bannerH);
+        ctx.fill();
+    }
+    // --- 7F/8F/9F/10F: High Tech ---
+    else if(floor === '7F' || floor === '8F' || floor === '9F' || floor === '10F'){
+        // 7F: Blueprints
+        if(floor==='7F'){
+           ctx.fillStyle='#2980b9';
+           ctx.fillRect(10, y+30, 25, 25);
+           ctx.strokeStyle='#fff';
+           ctx.strokeRect(10, y+30, 25, 25);
+           ctx.beginPath(); ctx.moveTo(10,y+30); ctx.lineTo(35,y+55); ctx.stroke();
+        }
+        else if(floor === '10F'){
+            // Gold everything
+            ctx.fillStyle='#f1c40f';
+            ctx.fillRect(10, y, 4, FLOOR_HT); // Gold trim lines
+            ctx.fillRect(CW-14, y, 4, FLOOR_HT);
+            
+            // Circuit patterns
+            ctx.strokeStyle='rgba(46, 204, 113, 0.5)';
+            ctx.lineWidth=2;
+            ctx.beginPath();
+            ctx.moveTo(0, y+50);
+            ctx.lineTo(sideW, y+50);
+            ctx.stroke();
+        }
+    }
+}
+
+function drawFloorDetail(ctx, floorNum, scroll, slabW, baseY, numFloors, slabDepth){
+    // Deprecated in favor of integrated drawArchitecturalSlice to ensure depth consistency
+    // But kept empty to prevent crash if called elsewhere
+}
+
+/* ════════════════════════════════════════════
+   Drawing — Stairs
+   ════════════════════════════════════════════ */
+function drawStairs(ctx){
+    var positions=getStairPositions();
+    var theme=THEMES[G.currentFloor]||THEMES['B2'];
+
+    // Modern cool gray base + accent glow
+    var baseTop='#c8ccd4', baseLeft='#8a8e96', baseRight='#6a6e76';
+
+    // Draw from back(highest index) to front(0)
+    for(var i=positions.length-1;i>=0;i--){
+        var p=positions[i];
+        if(p.sy<-50||p.sy>CH+50) continue;
+
+        var isActive=(i===0);
+        var isNext=(i===1);
+
+        var tc=baseTop, lc=baseLeft, rc=baseRight;
+        var oc=null;
+        var glowC=theme.a;
+        var highlighted=false;
+
+        if(isActive){
+            tc=brighten(baseTop,20);
+            lc=brighten(baseLeft,15);
+            rc=brighten(baseRight,10);
+            highlighted=true;
+        }
+        if(isNext){
+            tc='#e8ecf4';
+            lc=brighten(baseLeft,30);
+            rc=brighten(baseRight,20);
+            oc='rgba(255,255,255,0.25)';
+            highlighted=true;
+        }
+
+        // Fade distant stairs
+        var alpha=1;
+        if(i>15) alpha=clamp(1-(i-15)/10,0.1,1);
+        ctx.globalAlpha=alpha;
+
+        drawIsoBlock(ctx, Math.round(p.sx), Math.round(p.sy),
+                     BLOCK_HW, BLOCK_HH, BLOCK_D, tc, lc, rc, oc, glowC, highlighted);
+
+        ctx.shadowBlur=0;
+
+        // Direction arrow on next stair
+        if(isNext){
+            ctx.fillStyle=theme.a;
+            ctx.globalAlpha=0.7+Math.sin(Date.now()*0.006)*0.3;
+            ctx.font='bold 18px Courier New';
+            ctx.textAlign='center';
+            ctx.shadowColor=theme.a;
+            ctx.shadowBlur=10;
+            ctx.fillText(p.dir==='left'?'':'', Math.round(p.sx), Math.round(p.sy)-28);
+            ctx.shadowBlur=0;
+            ctx.textAlign='start';
+        }
+
+        ctx.globalAlpha=1;
+    }
+}
+
+/* ════════════════════════════════════════════
+   Drawing — Character (Detailed Pixel-Art Student)
+   Two-frame climbing animation with dynamic pose
+   ════════════════════════════════════════════ */
+function drawCharacter(ctx){
+    var cx,cy;
+
+    if(G.jumping){
+        var t=clamp(G.jumpProg,0,1);
+        var wx=lerp(G.jumpFromX,G.worldX,t);
+        var wy=lerp(G.jumpFromY,G.worldY,t);
+        var arc=Math.sin(Math.PI*t)*JUMP_H;
+        cx=SCX+(wx-G.camX);
+        cy=PLAYER_SY-(wy-G.camY)-arc;
+    } else {
+        cx=SCX+(G.worldX-G.camX);
+        cy=PLAYER_SY-(G.worldY-G.camY);
+    }
+
+    cx=Math.round(cx);
+    cy=Math.round(cy);
+    var faceR=(G.lastDir==='right');
+    var mir=faceR?1:-1;
+    // Two-frame climbing animation: alternate legs
+    var frame=G.climbAnim%2; // 0 or 1
+    var isClimbing=G.jumping;
+    var bobble=isClimbing?(frame===0?-2:0):(G.walkFrame%2===0?0:-1);
+
+    // ── Shadow ──
+    ctx.fillStyle='rgba(0,0,0,0.3)';
+    ctx.beginPath();
+    ctx.ellipse(cx,cy+4,14,6,0,0,Math.PI*2);
+    ctx.fill();
+
+    // ═══ LEGS (Dynamic climbing pose) ═══
+    var legLy,legRy,legLx,legRx;
+    if(isClimbing){
+        // Frame 0: left leg up, right leg down; Frame 1: opposite
+        if(frame===0){
+            legLx=-5*mir; legLy=-6;   // left leg raised
+            legRx=3*mir;  legRy=0;    // right leg extended
+        } else {
+            legLx=-5*mir; legLy=0;
+            legRx=3*mir;  legRy=-6;
+        }
+    } else {
+        legLx=-5*mir; legLy=0;
+        legRx=3*mir;  legRy=0;
+    }
+
+    // Dark jeans
+    ctx.fillStyle='#1a1a38';
+    // Left leg
+    ctx.fillRect(cx+legLx-2, cy-18+bobble+legLy, 5, 14);
+    // Right leg
+    ctx.fillRect(cx+legRx-2, cy-18+bobble+legRy, 5, 14);
+
+    // ═══ SNEAKERS ═══
+    ctx.fillStyle='#f0f0f0';
+    ctx.fillRect(cx+legLx-3, cy-4+bobble+legLy, 6, 4);
+    ctx.fillRect(cx+legRx-3, cy-4+bobble+legRy, 6, 4);
+    // Sneaker accent stripe
+    ctx.fillStyle='#ff3d00';
+    ctx.fillRect(cx+legLx-3, cy-2+bobble+legLy, 6, 1);
+    ctx.fillRect(cx+legRx-3, cy-2+bobble+legRy, 6, 1);
+    // Sole
+    ctx.fillStyle='#333';
+    ctx.fillRect(cx+legLx-3, cy+bobble+legLy, 6, 1);
+    ctx.fillRect(cx+legRx-3, cy+bobble+legRy, 6, 1);
+
+    // ═══ HOODIE (visible underneath jacket) ═══
+    ctx.fillStyle='#555555';
+    ctx.fillRect(cx-9, cy-34+bobble, 18, 3);
+
+    // ═══ BODY — Crimson Varsity Jacket ═══
+    // Jacket main body
+    ctx.fillStyle='#8b1a1a';
+    ctx.fillRect(cx-10, cy-37+bobble, 20, 18);
+
+    // Jacket front panel line
+    ctx.fillStyle='#6b0e0e';
+    ctx.fillRect(cx, cy-37+bobble, 1, 18);
+
+    // Varsity letter "K" (Korea Univ)
+    ctx.fillStyle='#ffd700';
+    ctx.fillRect(cx+2*mir, cy-35+bobble, 1, 7);
+    ctx.fillRect(cx+2*mir, cy-32+bobble, 3, 1);
+    ctx.fillRect(cx+4*mir, cy-35+bobble, 1, 3);
+    ctx.fillRect(cx+4*mir, cy-31+bobble, 1, 3);
+
+    // Gold horizontal stripes (classic varsity)
+    ctx.fillStyle='#ffd700';
+    ctx.fillRect(cx-10, cy-22+bobble, 20, 2);
+    ctx.fillStyle='#ccaa00';
+    ctx.fillRect(cx-10, cy-20+bobble, 20, 1);
+
+    // Jacket sleeves
+    ctx.fillStyle='#8b1a1a';
+    ctx.fillRect(cx-13, cy-36+bobble, 4, 13);
+    ctx.fillRect(cx+9, cy-36+bobble, 4, 13);
+    // Sleeve cuff stripes
+    ctx.fillStyle='#ffd700';
+    ctx.fillRect(cx-13, cy-24+bobble, 4, 1);
+    ctx.fillRect(cx+9, cy-24+bobble, 4, 1);
+    ctx.fillStyle='#ccaa00';
+    ctx.fillRect(cx-13, cy-23+bobble, 4, 1);
+    ctx.fillRect(cx+9, cy-23+bobble, 4, 1);
+
+    // Hoodie collar/neckline
+    ctx.fillStyle='#666666';
+    ctx.fillRect(cx-4, cy-38+bobble, 8, 2);
+    // Hoodie hood outline behind head
+    ctx.fillStyle='#4a4a4a';
+    ctx.fillRect(cx-8, cy-46+bobble, 2, 8);
+    ctx.fillRect(cx+6, cy-46+bobble, 2, 8);
+    ctx.fillRect(cx-8, cy-47+bobble, 16, 2);
+
+    // ═══ BACKPACK (COMPUTER TOWER) ═══
+    var bpX=faceR?(cx-14):(cx+6);
+    // Main PC Case Body (Black/Dark Grey)
+    ctx.fillStyle='#2c3e50';
+    ctx.fillRect(bpX, cy-40+bobble, 8, 16);
+    
+    // PC Case details (vents/lights)
+    ctx.fillStyle='#34495e';
+    ctx.fillRect(bpX+1, cy-39+bobble, 6, 14);
+    
+    // RGB Fan / Power Light
+    var blink = Math.sin(Date.now()*0.01) > 0;
+    ctx.fillStyle= blink ? '#e74c3c' : '#3498db'; 
+    ctx.fillRect(bpX+(faceR?1:5), cy-30+bobble, 2, 2);
+    
+    // Straps
+    ctx.fillStyle='#2c3e50';
+    ctx.fillRect(bpX+(faceR?8:-2), cy-38+bobble, 2, 8);
+
+    // ═══ HANDS ═══
+    ctx.fillStyle='#ffe0bd';
+    ctx.fillRect(cx-13, cy-23+bobble, 3, 3);
+    ctx.fillRect(cx+10, cy-23+bobble, 3, 3);
+
+    // ═══ HEAD ═══
+    ctx.fillStyle='#ffe0bd';
+    ctx.fillRect(cx-7, cy-50+bobble, 14, 12);
+
+    // Ears
+    ctx.fillRect(cx-8, cy-46+bobble, 2, 4);
+    ctx.fillRect(cx+6, cy-46+bobble, 2, 4);
+
+    // ═══ MODERN HAIRCUT (two-block, textured) ═══
+    ctx.fillStyle='#1a0a00';
+    // Top hair volume
+    ctx.fillRect(cx-8, cy-54+bobble, 16, 6);
+    // Side part swept
+    ctx.fillRect(cx-8, cy-50+bobble, 2, 4);
+    ctx.fillRect(cx+6, cy-50+bobble, 2, 4);
+    // Hair highlight for texture
+    ctx.fillStyle='#2a1a08';
+    ctx.fillRect(cx-4, cy-54+bobble, 3, 2);
+    ctx.fillRect(cx+2, cy-53+bobble, 2, 1);
+    // Undercut fade (lighter sides)
+    ctx.fillStyle='#2a1808';
+    ctx.fillRect(cx-8, cy-48+bobble, 2, 2);
+    ctx.fillRect(cx+6, cy-48+bobble, 2, 2);
+
+    // ═══ EYES ═══
+    var eo=faceR?1:-1;
+    // Eye whites
+    ctx.fillStyle='#fff';
+    ctx.fillRect(cx-5+eo, cy-47+bobble, 4, 3);
+    ctx.fillRect(cx+1+eo, cy-47+bobble, 4, 3);
+    // Pupils
+    ctx.fillStyle='#1a0a00';
+    ctx.fillRect(cx-4+eo*2, cy-46+bobble, 2, 2);
+    ctx.fillRect(cx+2+eo*2, cy-46+bobble, 2, 2);
+    // Eye shine
+    ctx.fillStyle='#fff';
+    ctx.fillRect(cx-4+eo*2, cy-47+bobble, 1, 1);
+    ctx.fillRect(cx+2+eo*2, cy-47+bobble, 1, 1);
+
+    // ═══ EYEBROWS ═══
+    ctx.fillStyle='#1a0a00';
+    ctx.fillRect(cx-5+eo, cy-48+bobble, 4, 1);
+    ctx.fillRect(cx+1+eo, cy-48+bobble, 4, 1);
+
+    // ═══ MOUTH ═══
+    ctx.fillStyle='#cc7755';
+    ctx.fillRect(cx-1+eo, cy-42+bobble, 3, 1);
+    // Small smile
+    ctx.fillRect(cx+1+eo, cy-41+bobble, 1, 1);
+}
+
+/* ════════════════════════════════════════════
+   Drawing — Particles
+   ════════════════════════════════════════════ */
+function drawParticles(ctx){
+    for(var i=0;i<G.particles.length;i++){
+        var p=G.particles[i];
+        var sx=SCX+(p.wx-G.camX);
+        var sy=PLAYER_SY-(p.wy-G.camY);
+        ctx.globalAlpha=p.life*0.8;
+        ctx.fillStyle=p.color;
+        ctx.fillRect(Math.round(sx)-1,Math.round(sy)-1,Math.ceil(p.sz*p.life),Math.ceil(p.sz*p.life));
+    }
+    ctx.globalAlpha=1;
+}
+
+/* ════════════════════════════════════════════
+   Drawing — Timer Bar (top)
+   ════════════════════════════════════════════ */
+function drawTimerBar(ctx){
+    var tl=getTimeLimit(G.currentFloor);
+    var pct=clamp(G.timer/tl,0,1);
+    var bx=16, by=12, bw=CW-32, bh=16, br=8;
+
+    // Background
+    ctx.fillStyle='rgba(0,0,0,0.35)';
+    ctx.beginPath(); ctx.roundRect(bx-2,by-2,bw+4,bh+4,br+2); ctx.fill();
+
+    // Fill
+    var fillW=bw*pct;
+    if(fillW>0){
+        var gc;
+        if(pct>0.5){
+            gc=ctx.createLinearGradient(bx,0,bx+bw,0);
+            gc.addColorStop(0,'#69f0ae');gc.addColorStop(1,'#00e676');
+        } else if(pct>0.25){
+            gc=ctx.createLinearGradient(bx,0,bx+bw,0);
+            gc.addColorStop(0,'#ffd740');gc.addColorStop(1,'#ff9100');
+        } else {
+            gc=ctx.createLinearGradient(bx,0,bx+bw,0);
+            gc.addColorStop(0,'#ff5252');gc.addColorStop(1,'#d50000');
+        }
+        ctx.fillStyle=gc;
+        ctx.beginPath(); ctx.roundRect(bx,by,fillW,bh,br); ctx.fill();
+
+        // Glow
+        ctx.shadowColor=pct>0.5?'#69f0ae':(pct>0.25?'#ff9100':'#ff5252');
+        ctx.shadowBlur=8;
+        ctx.beginPath(); ctx.roundRect(bx,by,fillW,bh,br); ctx.fill();
+        ctx.shadowBlur=0;
+    }
+
+    // Border
+    ctx.strokeStyle='rgba(0,0,0,0.1)';
+    ctx.lineWidth=1;
+    ctx.beginPath(); ctx.roundRect(bx,by,bw,bh,br); ctx.stroke();
+
+    // Timer text
+    ctx.fillStyle='rgba(255,255,255,0.95)';
+    ctx.font='bold 10px Courier New';
+    ctx.textAlign='center';
+    ctx.shadowColor='rgba(0,0,0,0.4)';
+    ctx.shadowBlur=3;
+    ctx.fillText(G.timer.toFixed(1)+'s',SCX,by+bh-3);
+    ctx.shadowBlur=0;
+    ctx.textAlign='start';
+}
+
+/* ════════════════════════════════════════════
+   Drawing — HUD (floor info + steps)
+   ════════════════════════════════════════════ */
+function drawHUD(ctx){
+    var y=42;
+    ctx.font='bold 13px Courier New';
+    ctx.textAlign='left';
+
+    // Floor badge
+    ctx.fillStyle='rgba(255,255,255,0.75)';
+    var fTxt=G.currentFloor+' '+(L.floors[G.currentFloor]||'');
+    var fw=ctx.measureText(fTxt).width+16;
+    ctx.beginPath(); ctx.roundRect(14,y-12,fw,20,6); ctx.fill();
+    ctx.strokeStyle='rgba(0,0,0,0.1)';
+    ctx.lineWidth=1;
+    ctx.beginPath(); ctx.roundRect(14,y-12,fw,20,6); ctx.stroke();
+    ctx.fillStyle='#2E7D32';
+    ctx.fillText(fTxt,22,y+2);
+
+    // Step count
+    ctx.textAlign='right';
+    var sTxt=G.stepCount+' / '+MAX_STEPS;
+    var sw=ctx.measureText(sTxt).width+16;
+    ctx.fillStyle='rgba(255,255,255,0.75)';
+    ctx.beginPath(); ctx.roundRect(CW-14-sw,y-12,sw,20,6); ctx.fill();
+    ctx.strokeStyle='rgba(0,0,0,0.1)';
+    ctx.beginPath(); ctx.roundRect(CW-14-sw,y-12,sw,20,6); ctx.stroke();
+    ctx.fillStyle='#333333';
+    ctx.fillText(sTxt,CW-22,y+2);
+
+    ctx.textAlign='start';
+}
+
+/* ════════════════════════════════════════════
+   Drawing — Floor Flash
+   ════════════════════════════════════════════ */
+function drawFloorFlash(ctx,dt){
+    if(G.flashTimer<=0) return;
+    G.flashTimer-=dt;
+    var alpha=G.flashTimer>1.5?clamp((2.2-G.flashTimer)/0.7,0,1):clamp(G.flashTimer/1.5,0,1);
+
+    ctx.globalAlpha=alpha;
+
+    // Semi-transparent backdrop for readability
+    ctx.fillStyle='rgba(255,255,255,0.6)';
+    ctx.beginPath(); ctx.roundRect(SCX-120, CH*0.35-38, 240, 68, 12); ctx.fill();
+
+    // Big floor name
+    ctx.fillStyle='#1B5E20';
+    ctx.font='bold 36px Courier New';
+    ctx.textAlign='center';
+    ctx.shadowColor='rgba(0,0,0,0.15)';
+    ctx.shadowBlur=8;
+    ctx.fillText(G.flashFloor, SCX, CH*0.35);
+
+    // Room name
+    ctx.font='bold 14px Courier New';
+    ctx.fillStyle='#333333';
+    ctx.shadowBlur=4;
+    ctx.fillText(G.flashRoom, SCX, CH*0.35+22);
+
+    ctx.shadowBlur=0;
+    ctx.textAlign='start';
+    ctx.globalAlpha=1;
+}
+
+/* ════════════════════════════════════════════
+   Drawing — Progress bar (side)
+   ════════════════════════════════════════════ */
+function drawProgress(ctx){
+    var px=CW-14, py=70, ph=CH-190;
+    var pct=G.stepCount/MAX_STEPS;
+
+    // Track
+    ctx.fillStyle='rgba(0,0,0,0.08)';
+    ctx.beginPath(); ctx.roundRect(px-2,py,5,ph,2); ctx.fill();
+
+    // Fill
+    var fh=ph*pct;
+    if(fh>0){
+        var pg=ctx.createLinearGradient(0,py+ph-fh,0,py+ph);
+        pg.addColorStop(0,'#69f0ae'); pg.addColorStop(1,'#7e57c2');
+        ctx.fillStyle=pg;
+        ctx.beginPath(); ctx.roundRect(px-2,py+ph-fh,5,fh,2); ctx.fill();
+    }
+
+    // Current pos dot
+    var dy=py+ph-pct*ph;
+    ctx.fillStyle='#2E7D32';
+    ctx.shadowColor='#4CAF50';
+    ctx.shadowBlur=6;
+    ctx.beginPath(); ctx.arc(px,dy,4,0,Math.PI*2); ctx.fill();
+    ctx.shadowBlur=0;
+
+    // Floor markers (small)
+    ctx.font='7px Courier New';
+    ctx.textAlign='right';
+    ctx.fillStyle='rgba(0,0,0,0.2)';
+    for(var i=0;i<FLOOR_MAP.length;i++){
+        var my=py+ph-(FLOOR_MAP[i].min/MAX_STEPS)*ph;
+        if(i%2===0) ctx.fillText(FLOOR_MAP[i].f, px-7, my+3);
+    }
+    ctx.textAlign='start';
+}
+
+/* ════════════════════════════════════════════
+   Color Utility
+   ════════════════════════════════════════════ */
+function brighten(hex,amt){
+    var r=parseInt(hex.slice(1,3),16);
+    var g=parseInt(hex.slice(3,5),16);
+    var b=parseInt(hex.slice(5,7),16);
+    r=Math.min(255,r+amt); g=Math.min(255,g+amt); b=Math.min(255,b+amt);
+    return '#'+((1<<24)+(r<<16)+(g<<8)+b).toString(16).slice(1);
+}
+
+/* ════════════════════════════════════════════
+   Game Loop
+   ════════════════════════════════════════════ */
+function loop(){
+    // Stop if game view not active
+    var view=document.getElementById('game-tower');
+    if(view&&!view.classList.contains('active')){G.animId=null;return;}
+
+    var now=performance.now();
+    var dt=Math.min((now-G.lastFrame)/1000,0.05);
+    G.lastFrame=now;
+
+    // ── Update ──
+    if(G.running && !G.paused){
+        G.timer-=dt;
+        if(G.timer<=0){G.timer=0;gameOver('time');}
+    }
+
+    // Pause overlay
+    if(G.paused){
+        var ctx=G.ctx;
+        drawBackground(ctx);
+        drawStairs(ctx);
+        drawCharacter(ctx);
+        drawProgress(ctx);
+        drawTimerBar(ctx);
+        drawHUD(ctx);
+        // Dim overlay
+        ctx.fillStyle='rgba(255,255,255,0.55)';
+        ctx.fillRect(0,0,CW,CH);
+        ctx.fillStyle='#333333';
+        ctx.font='bold 28px Courier New';
+        ctx.textAlign='center';
+        ctx.shadowColor='rgba(0,0,0,0.1)';
+        ctx.shadowBlur=4;
+        ctx.fillText('PAUSED',SCX,CH*0.45);
+        ctx.font='14px Courier New';
+        ctx.fillStyle='#666666';
+        ctx.fillText(' to resume',SCX,CH*0.45+30);
+        ctx.shadowBlur=0;
+        ctx.textAlign='start';
+        G.animId=requestAnimationFrame(loop);
+        return;
+    }
+
+    // Camera smooth follow
+    G.camX+=(G.worldX-G.camX)*0.12;
+    G.camY+=(G.worldY-G.camY)*0.12;
+
+    // Jump animation
+    if(G.jumping){
+        G.jumpProg+=dt/JUMP_DUR;
+        if(G.jumpProg>=1){G.jumpProg=1;G.jumping=false;}
+    }
+
+    // Particles
+    updateParticles(dt);
+
+    // Screen shake
+    if(G.shakeTimer>0){
+        G.shakeTimer-=dt;
+        G.shakeX=(Math.random()-0.5)*8*G.shakeTimer;
+        G.shakeY=(Math.random()-0.5)*8*G.shakeTimer;
+    } else {G.shakeX=0;G.shakeY=0;}
+
+    // ── Draw ──
+    var ctx=G.ctx;
+    ctx.save();
+    ctx.translate(G.shakeX,G.shakeY);
+
+    drawBackground(ctx);
+    drawStairs(ctx);
+    drawCharacter(ctx);
+    drawParticles(ctx);
+    drawFloorFlash(ctx,dt);
+    drawProgress(ctx);
+    drawTimerBar(ctx);
+    drawHUD(ctx);
+
+    ctx.restore();
+
+    G.animId=requestAnimationFrame(loop);
+}
+
+/* ════════════════════════════════════════════
+   Idle Screen
+   ════════════════════════════════════════════ */
+function drawIdleScreen(){
+    var ctx=G.ctx;
+    if(!ctx)return;
+    // Bright idle background
+    var grad=ctx.createLinearGradient(0,0,0,CH);
+    grad.addColorStop(0,'#E0E6EE');grad.addColorStop(1,'#F4F6F8');
+    ctx.fillStyle=grad;
+    ctx.fillRect(0,0,CW,CH);
+
+    // Central light beam
+    var beam=ctx.createLinearGradient(CW*0.3,0,CW*0.7,0);
+    beam.addColorStop(0,'rgba(255,255,255,0)');
+    beam.addColorStop(0.5,'rgba(255,255,255,0.4)');
+    beam.addColorStop(1,'rgba(255,255,255,0)');
+    ctx.fillStyle=beam;
+    ctx.fillRect(0,0,CW,CH);
+
+    // Ambient architectural lines (pillar hints)
+    ctx.strokeStyle='rgba(0,0,0,0.04)';
+    ctx.lineWidth=2;
+    for(var i=0;i<6;i++){
+        var x=20+i*80;
+        ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,CH);ctx.stroke();
+    }
+    // Floor slab hints
+    ctx.fillStyle='rgba(0,0,0,0.03)';
+    for(var fi=0;fi<4;fi++){
+        var fy=120+fi*160;
+        ctx.fillRect(0,fy,CW*0.18,8);
+        ctx.fillRect(CW-CW*0.18,fy,CW*0.18,8);
+    }
+    // Glass railing hints
+    ctx.fillStyle='rgba(135,206,235,0.08)';
+    for(var fi=0;fi<4;fi++){
+        var fy=120+fi*160;
+        ctx.fillRect(CW*0.18+2,fy-20,4,20);
+        ctx.fillRect(CW-CW*0.18-6,fy-20,4,20);
+    }
+    // Decorative iso blocks
+    ctx.globalAlpha=0.3;
+    drawIsoBlock(ctx,140,420,BLOCK_HW,BLOCK_HH,BLOCK_D,'#c8ccd4','#8a8e96','#6a6e76',null,'#88bbdd',false);
+    drawIsoBlock(ctx,178,390,BLOCK_HW,BLOCK_HH,BLOCK_D,'#c8ccd4','#8a8e96','#6a6e76',null,'#88bbdd',false);
+    drawIsoBlock(ctx,216,360,BLOCK_HW,BLOCK_HH,BLOCK_D,'#c8ccd4','#8a8e96','#6a6e76',null,'#88bbdd',false);
+    drawIsoBlock(ctx,254,390,BLOCK_HW,BLOCK_HH,BLOCK_D,'#c8ccd4','#8a8e96','#6a6e76',null,'#88bbdd',false);
+    drawIsoBlock(ctx,292,360,BLOCK_HW,BLOCK_HH,BLOCK_D,'#c8ccd4','#8a8e96','#6a6e76',null,'#88bbdd',false);
+    ctx.globalAlpha=1;
+}
+
+/* ════════════════════════════════════════════
+   Score Save / Load
+   ════════════════════════════════════════════ */
+function saveScore(){
+    try{
+        var b=parseInt(localStorage.getItem('tw_best')||'0');
+        if(G.stepCount>b){localStorage.setItem('tw_best',G.stepCount);localStorage.setItem('tw_best_floor',G.currentFloor);}
+        localStorage.setItem('tw_plays',parseInt(localStorage.getItem('tw_plays')||'0')+1);
+    }catch(e){}
+
+    fetch('/api/games/tower/score',{
+        method:'POST',headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({steps:G.stepCount,floor:G.currentFloor,cleared:G.cleared})
+    }).then(function(r){return r.json();}).then(function(){twLoadRecord();twLoadRanking();}).catch(function(){});
+}
+
+function twLoadRecord(){
+    fetch('/api/games/tower/my-record').then(function(r){return r.json();}).then(function(d){
+        if(d&&d.best!==undefined){
+            document.getElementById('tw-record').style.display='flex';
+            document.getElementById('tw-rv-best').textContent=d.best;
+            document.getElementById('tw-rv-floor').textContent=d.best_floor||'B2';
+            document.getElementById('tw-rv-plays').textContent=d.games_played||0;
+        }
+    }).catch(function(){
+        try{
+            var b=localStorage.getItem('tw_best');
+            if(b){
+                document.getElementById('tw-record').style.display='flex';
+                document.getElementById('tw-rv-best').textContent=b;
+                document.getElementById('tw-rv-floor').textContent=localStorage.getItem('tw_best_floor')||'B2';
+                document.getElementById('tw-rv-plays').textContent=localStorage.getItem('tw_plays')||'0';
+            }
+        }catch(e){}
+    });
+}
+
+function twLoadRanking(){
+    fetch('/api/games/tower/ranking').then(function(r){return r.json();}).then(function(d){
+        if(!d||!d.ranking||!d.ranking.length) return;
+        document.getElementById('tw-ranking').style.display='block';
+        var html='';
+        for(var i=0;i<d.ranking.length;i++){
+            var r=d.ranking[i];
+            var pc=i===0?'p1':(i===1?'p2':(i===2?'p3':'pn'));
+            html+='<li class="tw-rank-item">';
+            html+='<span class="tw-rank-pos '+pc+'">'+(i+1)+'</span>';
+            html+='<span class="tw-rank-name">'+esc(r.user)+'</span>';
+            html+='<span class="tw-rank-score">'+r.best+'</span>';
+            html+='<span class="tw-rank-floor">'+esc(r.best_floor)+'</span>';
+            html+='</li>';
+        }
+        document.getElementById('tw-rank-list').innerHTML=html;
+    }).catch(function(){});
+}
+
+function esc(s){var d=document.createElement('div');d.textContent=s||'';return d.innerHTML;}
+
+})();
+</script>

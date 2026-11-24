@@ -1,0 +1,797 @@
+<!-- 조 커뮤니티 컴포넌트 -->
+<div class="community-container">
+    <!-- 조 선택 헤더 -->
+    <div class="group-header">
+        <h2 class="group-title">{{ user.group if user.group else '조 없음' }}</h2>
+    </div>
+    
+    <!-- 메인 탭 (조 활동 / 조원 정보) -->
+    <div class="community-tabs">
+        <button class="community-tab active" data-tab="activity" onclick="switchCommunityTab('activity')" data-kr="조 활동" data-en="Group Activity">조 활동</button>
+        <button class="community-tab" data-tab="members" onclick="switchCommunityTab('members')" data-kr="조원 정보" data-en="Member Info">조원 정보</button>
+        <button class="community-tab" data-tab="completed" onclick="switchCommunityTab('completed')" data-kr="완료됨" data-en="Completed">완료됨</button>
+    </div>
+
+    <!-- ===== 조 활동 탭 ===== -->
+    <div class="community-content" id="content-activity">
+        <!-- 게시글 작성 -->
+        <div class="post-form card">
+            <textarea id="post-content" placeholder="조원들과 공유할 내용을 작성하세요..." data-kr-ph="조원들과 공유할 내용을 작성하세요..." data-en-ph="Share something with your group..." rows="3"></textarea>
+            <div class="post-form-actions">
+                <div class="post-type-selector">
+                    <button type="button" class="type-btn active" data-type="general" onclick="selectPostType('general')" data-kr="일반" data-en="General">일반</button>
+                    <button type="button" class="type-btn" data-type="recruit" onclick="selectPostType('recruit')" data-kr="모집" data-en="Recruit">모집</button>
+                    <button type="button" class="type-btn" data-type="suggest" onclick="selectPostType('suggest')" data-kr="제안" data-en="Suggest">제안</button>
+                </div>
+                <button class="btn btn-primary" onclick="submitPost()" data-kr="게시" data-en="Post">게시</button>
+            </div>
+        </div>
+        
+        <!-- 게시글 목록 -->
+        <div class="posts-list" id="posts-list">
+            <div class="loading-center">로딩 중...</div>
+        </div>
+    </div>
+
+    <!-- ===== 조원 정보 탭 ===== -->
+    <div class="community-content hidden" id="content-members">
+        <div class="members-grid" id="members-grid">
+            <div class="loading-center">로딩 중...</div>
+        </div>
+    </div>
+    
+    <!-- ===== 완료됨 탭 ===== -->
+    <div class="community-content hidden" id="content-completed">
+        <div class="posts-list" id="completed-posts-list">
+            <div class="loading-center">로딩 중...</div>
+        </div>
+    </div>
+    
+    <!-- 수정 모달 -->
+    <div id="post-edit-modal" class="modal" style="display:none;">
+        <div class="modal-overlay" onclick="closePostEditModal()"></div>
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title" data-kr="게시글 수정" data-en="Edit Post">게시글 수정</h3>
+                <button class="modal-close" onclick="closePostEditModal()">x</button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="edit-post-id">
+                <div class="form-group">
+                    <textarea id="edit-post-content" rows="4" style="width:100%;padding:var(--space-sm);border:1px solid var(--border-color);border-radius:var(--radius-md);font-family:inherit;font-size:14px;background:var(--bg-main);color:var(--text-primary);resize:none;"></textarea>
+                </div>
+                <button class="btn btn-primary btn-full" onclick="submitPostEdit()" data-kr="수정 완료" data-en="Done Editing">수정 완료</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.community-container {
+    padding-bottom: var(--space-xl);
+}
+
+.group-header {
+    text-align: center;
+    margin-bottom: var(--space-md);
+}
+
+.group-title {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--text-accent);
+}
+
+/* 탭 */
+.community-tabs {
+    display: flex;
+    gap: var(--space-sm);
+    margin-bottom: var(--space-md);
+    background: var(--bg-card);
+    padding: var(--space-xs);
+    border-radius: var(--radius-lg);
+}
+
+.community-tab {
+    flex: 1;
+    padding: var(--space-sm) var(--space-md);
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    font-size: 14px;
+    font-weight: 600;
+    border-radius: var(--radius-md);
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.community-tab.active {
+    background: var(--primary);
+    color: white;
+}
+
+.community-content {
+    display: block;
+}
+
+.community-content.hidden {
+    display: none;
+}
+
+/* 게시글 폼 */
+.post-form {
+    padding: var(--space-md);
+    margin-bottom: var(--space-md);
+}
+
+.post-form textarea {
+    width: 100%;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    padding: var(--space-sm);
+    font-size: 14px;
+    font-family: inherit;
+    resize: none;
+    background: var(--bg-main);
+    color: var(--text-color);
+}
+
+.post-form textarea:focus {
+    outline: none;
+    border-color: var(--primary);
+}
+
+.post-form-actions {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: var(--space-sm);
+    gap: var(--space-sm);
+}
+
+.post-type-selector {
+    display: flex;
+    gap: 6px;
+}
+
+.type-btn {
+    padding: 8px 12px;
+    border: 1px solid var(--border-color);
+    background: var(--bg-card);
+    border-radius: var(--radius-md);
+    font-size: 13px;
+    font-weight: 500;
+    font-family: inherit;
+    cursor: pointer;
+    color: var(--text-muted);
+    transition: all 0.2s;
+}
+
+.type-btn.active {
+    border-color: var(--primary);
+    background: var(--primary-light);
+    color: var(--text-accent);
+}
+
+/* 게시글 목록 */
+.posts-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-md);
+}
+
+.post-card {
+    background: var(--bg-card);
+    border-radius: var(--radius-lg);
+    padding: var(--space-md);
+}
+
+.post-header {
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+    margin-bottom: var(--space-sm);
+}
+
+.post-avatar {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: var(--primary);
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.post-meta {
+    flex: 1;
+}
+
+.post-author {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-color);
+}
+
+.post-info {
+    font-size: 11px;
+    color: var(--text-muted);
+    display: flex;
+    gap: var(--space-sm);
+    align-items: center;
+}
+
+.post-type-badge {
+    font-size: 10px;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-weight: 600;
+}
+
+.post-type-badge.recruit {
+    background: #E3F2FD;
+    color: #1976D2;
+}
+
+.post-type-badge.suggest {
+    background: #FFF3E0;
+    color: #F57C00;
+}
+
+.post-content {
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--text-color);
+    margin-bottom: var(--space-sm);
+    white-space: pre-wrap;
+}
+
+.post-footer {
+    display: flex;
+    gap: var(--space-md);
+    padding-top: var(--space-sm);
+    border-top: 1px solid var(--border-color);
+}
+
+.post-action {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 12px;
+    color: var(--text-muted);
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: var(--space-xs) var(--space-sm);
+    border-radius: var(--radius-sm);
+}
+
+.post-action:hover {
+    background: var(--bg-main);
+}
+
+.post-action.liked {
+    color: #DC3545;
+}
+
+.post-action.joined {
+    color: var(--text-accent);
+}
+
+.btn-delete {
+    background: none;
+    border: none;
+    color: var(--text-muted);
+    cursor: pointer;
+    font-size: 16px;
+    padding: 4px;
+}
+
+/* ===== 조원 정보 ===== */
+.members-grid {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-md);
+}
+
+.member-card {
+    background: var(--bg-card);
+    border-radius: var(--radius-lg);
+    padding: var(--space-md);
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: var(--space-md);
+}
+
+.member-left {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-sm);
+    min-width: 100px;
+}
+
+.member-photo {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    object-fit: cover;
+    background: var(--bg-main);
+    border: 3px solid var(--primary);
+}
+
+.member-photo-placeholder {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 28px;
+    color: white;
+    font-weight: 700;
+}
+
+.member-role {
+    font-size: 11px;
+    padding: 3px 10px;
+    border-radius: 12px;
+    font-weight: 600;
+}
+
+.member-role.leader {
+    background: var(--primary);
+    color: white;
+}
+
+.member-role.vice {
+    background: #FF9800;
+    color: white;
+}
+
+.member-role.member {
+    background: var(--bg-main);
+    color: var(--text-muted);
+}
+
+.member-right {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+}
+
+.member-name {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--text-color);
+}
+
+.member-basic-info {
+    font-size: 12px;
+    color: var(--text-muted);
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-xs);
+}
+
+.member-basic-info span {
+    background: var(--bg-main);
+    padding: 2px 8px;
+    border-radius: var(--radius-sm);
+}
+
+.member-bio {
+    font-size: 13px;
+    color: var(--text-color);
+    line-height: 1.4;
+    margin: var(--space-xs) 0;
+    padding: var(--space-sm);
+    background: var(--bg-main);
+    border-radius: var(--radius-sm);
+    border-left: 3px solid var(--primary);
+}
+
+.member-contacts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-sm);
+    margin-top: var(--space-xs);
+}
+
+.contact-item {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 12px;
+    color: var(--text-color);
+    background: var(--bg-main);
+    padding: 4px 8px;
+    border-radius: var(--radius-sm);
+}
+
+.contact-item a {
+    color: var(--text-accent);
+    text-decoration: none;
+}
+
+.mbti-badge {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: var(--radius-sm);
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+}
+
+/* 빈 상태 */
+.empty-posts {
+    text-align: center;
+    padding: var(--space-xl);
+    color: var(--text-muted);
+}
+
+.loading-center {
+    text-align: center;
+    padding: var(--space-xl);
+    color: var(--text-muted);
+}
+</style>
+
+<script>
+var CommunityState = {
+    posts: [],
+    members: [],
+    postType: 'general'
+};
+
+function switchCommunityTab(tab) {
+    document.querySelectorAll('.community-tab').forEach(function(t) {
+        t.classList.toggle('active', t.dataset.tab === tab);
+    });
+    document.querySelectorAll('.community-content').forEach(function(c) {
+        c.classList.add('hidden');
+    });
+    document.getElementById('content-' + tab).classList.remove('hidden');
+    
+    if (tab === 'activity') {
+        loadPosts();
+    } else if (tab === 'members') {
+        loadMembers();
+    } else if (tab === 'completed') {
+        loadCompletedPosts();
+    }
+}
+
+function selectPostType(type) {
+    CommunityState.postType = type;
+    document.querySelectorAll('.type-btn').forEach(function(b) {
+        b.classList.toggle('active', b.dataset.type === type);
+    });
+}
+
+function loadPosts() {
+    var list = document.getElementById('posts-list');
+    list.innerHTML = '<div class="loading-center">로딩 중...</div>';
+    
+    var xhr = new XMLHttpRequest();
+    xhr.open('GET', '/api/community/posts');
+    xhr.onload = function() {
+        if (xhr.status === 200) {
+            var data = JSON.parse(xhr.responseText);
+            CommunityState.posts = data.posts || [];
+            renderPosts();
+        } else {
+            list.innerHTML = '<div class="empty-posts">게시글을 불러올 수 없습니다</div>';
+        }
+    };
+    xhr.send();
+}
+
+function renderPosts() {
+    var list = document.getElementById('posts-list');
+    var posts = CommunityState.posts;
+    
+    if (posts.length === 0) {
+        list.innerHTML = '<div class="empty-posts">아직 게시글이 없습니다.<br>첫 번째 글을 작성해보세요!</div>';
+        return;
+    }
+    
+    var html = '';
+    for (var i = 0; i < posts.length; i++) {
+        var p = posts[i];
+        var initial = p.author ? p.author.charAt(0) : '?';
+        var typeBadge = '';
+        if (p.post_type === 'recruit') {
+            typeBadge = '<span class="post-type-badge recruit">모집</span>';
+        } else if (p.post_type === 'suggest') {
+            typeBadge = '<span class="post-type-badge suggest">제안</span>';
+        }
+        
+        html += '<div class="post-card" data-id="' + p.id + '">';
+        html += '<div class="post-header">';
+        html += '<div class="post-avatar">' + initial + '</div>';
+        html += '<div class="post-meta">';
+        html += '<div class="post-author">' + (p.author || '익명') + '</div>';
+        html += '<div class="post-info">' + typeBadge + '<span>' + getTimeAgo(p.created_at) + '</span></div>';
+        html += '</div>';
+        if (p.is_mine) {
+            html += '<div style="display:flex;gap:4px;">';
+            html += '<button class="btn-delete" onclick="openPostEditModal(' + p.id + ')" title="수정">Edit</button>';
+            html += '<button class="btn-delete" onclick="deletePost(' + p.id + ')">x</button>';
+            html += '</div>';
+        }
+        html += '</div>';
+        html += '<div class="post-content">' + escapeHtml(p.content) + '</div>';
+        html += '<div class="post-footer">';
+        html += '<button class="post-action ' + (p.is_liked ? 'liked' : '') + '" onclick="toggleLike(' + p.id + ')">Like ' + (p.likes || 0) + '</button>';
+        if (p.post_type === 'recruit') {
+            html += '<button class="post-action ' + (p.is_joined ? 'joined' : '') + '" onclick="toggleJoin(' + p.id + ')">참가 ' + (p.joins || 0) + '</button>';
+        }
+        html += '<button class="post-action" onclick="toggleComments(' + p.id + ')">' + (p.comments_count || 0) + '</button>';
+        html += '</div>';
+        html += '</div>';
+    }
+    
+    list.innerHTML = html;
+}
+
+function submitPost() {
+    var content = document.getElementById('post-content').value.trim();
+    if (!content) {
+        alert('내용을 입력해주세요.');
+        return;
+    }
+    
+    var xhr = new XMLHttpRequest();
+    xhr.open('POST', '/api/community/posts');
+    xhr.setRequestHeader('Content-Type', 'application/json');
+    xhr.onload = function() {
+        if (xhr.status === 200) {
+            document.getElementById('post-content').value = '';
+            loadPosts();
+        } else {
+            alert('게시 실패');
+        }
+    };
+    xhr.send(JSON.stringify({content: content, post_type: CommunityState.postType}));
+}
+
+function deletePost(id) {
+    if (!confirm('삭제하시겠습니까?')) return;
+    var xhr = new XMLHttpRequest();
+    xhr.open('DELETE', '/api/community/posts/' + id);
+    xhr.onload = function() { loadPosts(); };
+    xhr.send();
+}
+
+function toggleLike(id) {
+    var xhr = new XMLHttpRequest();
+    xhr.open('POST', '/api/community/posts/' + id + '/like');
+    xhr.onload = function() { loadPosts(); };
+    xhr.send();
+}
+
+function toggleJoin(id) {
+    var xhr = new XMLHttpRequest();
+    xhr.open('POST', '/api/community/posts/' + id + '/join');
+    xhr.onload = function() { loadPosts(); };
+    xhr.send();
+}
+
+function toggleComments(id) {
+    // 추후 구현
+}
+
+function loadMembers() {
+    var grid = document.getElementById('members-grid');
+    grid.innerHTML = '<div class="loading-center">로딩 중...</div>';
+    
+    var xhr = new XMLHttpRequest();
+    xhr.open('GET', '/api/community/members');
+    xhr.onload = function() {
+        if (xhr.status === 200) {
+            var data = JSON.parse(xhr.responseText);
+            CommunityState.members = data.members || [];
+            renderMembers();
+        } else {
+            grid.innerHTML = '<div class="empty-posts">조원 정보를 불러올 수 없습니다</div>';
+        }
+    };
+    xhr.send();
+}
+
+function renderMembers() {
+    var grid = document.getElementById('members-grid');
+    var members = CommunityState.members;
+    
+    if (members.length === 0) {
+        grid.innerHTML = '<div class="empty-posts">조원 정보가 없습니다</div>';
+        return;
+    }
+    
+    // 정렬: 조장 > 부조장 > 생일순
+    members.sort(function(a, b) {
+        if (a.role === '조장') return -1;
+        if (b.role === '조장') return 1;
+        if (a.role === '부조장') return -1;
+        if (b.role === '부조장') return 1;
+        // 생일순 (월일만 비교)
+        var aBday = (a.birthday || '').slice(5);
+        var bBday = (b.birthday || '').slice(5);
+        return aBday.localeCompare(bBday);
+    });
+    
+    var html = '';
+    for (var i = 0; i < members.length; i++) {
+        var m = members[i];
+        var roleClass = m.role === '조장' ? 'leader' : (m.role === '부조장' ? 'vice' : 'member');
+        var roleText = m.role || '조원';
+        var initial = m.name ? m.name.charAt(0) : '?';
+        
+        html += '<div class="member-card">';
+        html += '<div class="member-left">';
+        if (m.photo_url) {
+            html += '<img class="member-photo" src="' + m.photo_url + '" alt="프로필">';
+        } else {
+            html += '<div class="member-photo-placeholder">' + initial + '</div>';
+        }
+        html += '<span class="member-role ' + roleClass + '">' + roleText + '</span>';
+        html += '</div>';
+        
+        html += '<div class="member-right">';
+        html += '<div class="member-name">' + (m.name || '이름 없음') + '</div>';
+        html += '<div class="member-basic-info">';
+        if (m.student_id) html += '<span>' + m.student_id + '</span>';
+        if (m.department) html += '<span>' + m.department + '</span>';
+        if (m.birthday) html += '<span>' + formatBirthday(m.birthday) + '</span>';
+        html += '</div>';
+        
+        if (m.bio) {
+            html += '<div class="member-bio">"' + escapeHtml(m.bio) + '"</div>';
+        }
+        
+        html += '<div class="member-contacts">';
+        if (m.mbti) html += '<span class="mbti-badge">' + m.mbti + '</span>';
+        if (m.phone) html += '<span class="contact-item"> ' + m.phone + '</span>';
+        if (m.instagram) html += '<span class="contact-item"> <a href="https://instagram.com/' + m.instagram + '" target="_blank">@' + m.instagram + '</a></span>';
+        html += '</div>';
+        
+        html += '</div></div>';
+    }
+    
+    grid.innerHTML = html;
+}
+
+function formatBirthday(date) {
+    if (!date) return '';
+    var parts = date.split('-');
+    if (parts.length >= 3) {
+        return parts[1] + '/' + parts[2];
+    }
+    return date;
+}
+
+function getTimeAgo(dateStr) {
+    if (!dateStr) return '';
+    var date = new Date(dateStr);
+    var now = new Date();
+    var diff = Math.floor((now - date) / 1000);
+    
+    if (diff < 60) return '방금 전';
+    if (diff < 3600) return Math.floor(diff / 60) + '분 전';
+    if (diff < 86400) return Math.floor(diff / 3600) + '시간 전';
+    if (diff < 604800) return Math.floor(diff / 86400) + '일 전';
+    return date.toLocaleDateString('ko-KR');
+}
+
+function escapeHtml(text) {
+    if (!text) return '';
+    var div = document.createElement('div');
+    div.textContent = text;
+    return div.innerHTML;
+}
+
+// ===== 게시글 수정 =====
+function openPostEditModal(postId) {
+    var post = CommunityState.posts.find(function(p) { return p.id == postId; });
+    if (!post) return;
+    
+    document.getElementById('edit-post-id').value = postId;
+    document.getElementById('edit-post-content').value = post.content || '';
+    document.getElementById('post-edit-modal').style.display = 'flex';
+}
+
+function closePostEditModal() {
+    document.getElementById('post-edit-modal').style.display = 'none';
+}
+
+function submitPostEdit() {
+    var postId = document.getElementById('edit-post-id').value;
+    var content = document.getElementById('edit-post-content').value.trim();
+    if (!content) { alert('내용을 입력해주세요.'); return; }
+    
+    var xhr = new XMLHttpRequest();
+    xhr.open('PUT', '/api/community/posts/' + postId);
+    xhr.setRequestHeader('Content-Type', 'application/json');
+    xhr.onload = function() {
+        if (xhr.status === 200) {
+            closePostEditModal();
+            loadPosts();
+        } else {
+            alert('수정에 실패했습니다.');
+        }
+    };
+    xhr.send(JSON.stringify({content: content}));
+}
+
+// ===== 완료된 게시글 =====
+function loadCompletedPosts() {
+    var list = document.getElementById('completed-posts-list');
+    list.innerHTML = '<div class="loading-center">로딩 중...</div>';
+    
+    var xhr = new XMLHttpRequest();
+    xhr.open('GET', '/api/community/posts');
+    xhr.onload = function() {
+        if (xhr.status === 200) {
+            var data = JSON.parse(xhr.responseText);
+            var posts = data.posts || [];
+            var today = new Date().toISOString().split('T')[0];
+            
+            // 7일 이상 지난 게시글 또는 event_date가 과거인 것
+            var completed = posts.filter(function(p) {
+                if (p.event_date && p.event_date < today) return true;
+                if (p.created_at) {
+                    var diff = (new Date() - new Date(p.created_at)) / (1000 * 60 * 60 * 24);
+                    return diff > 14;
+                }
+                return false;
+            });
+            
+            if (completed.length === 0) {
+                list.innerHTML = '<div class="empty-posts">완료된 게시글이 없습니다.</div>';
+                return;
+            }
+            
+            var html = '';
+            for (var i = 0; i < completed.length; i++) {
+                var p = completed[i];
+                var initial = p.author ? p.author.charAt(0) : '?';
+                html += '<div class="post-card" style="opacity:0.6;">';
+                html += '<div class="post-header">';
+                html += '<div class="post-avatar">' + initial + '</div>';
+                html += '<div class="post-meta">';
+                html += '<div class="post-author">' + (p.author || '익명') + '</div>';
+                html += '<div class="post-info"><span>' + getTimeAgo(p.created_at) + '</span></div>';
+                html += '</div></div>';
+                html += '<div class="post-content">' + escapeHtml(p.content) + '</div>';
+                html += '</div>';
+            }
+            
+            list.innerHTML = html;
+        } else {
+            list.innerHTML = '<div class="empty-posts">불러올 수 없습니다.</div>';
+        }
+    };
+    xhr.send();
+}
+
+// 초기화
+(function() {
+    function init() {
+        if (document.getElementById('posts-list')) {
+            loadPosts();
+        }
+    }
+    
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+    } else {
+        init();
+    }
+})();
+</script>
